@@ -128,7 +128,7 @@ export function demo() {
     builtin: true,
   };
   const scenes = [
-    [5, 0, "EVERY DAY\nLOOKS THE\nSAME."],
+    [5, 5, "EVERY DAY\nLOOKS THE\nSAME."],
     [9, 1, "UNTIL YOU\nDECIDE TO\nGO."],
     [14, 0, "TAKE THE\nLONG WAY\nHOME."],
     [18, 2, "FIND A\nQUIET PLACE."],
@@ -140,11 +140,11 @@ export function demo() {
     clips = [];
   for (let [end, i, text] of scenes) {
     clips.push(
-      { ...mediaClip(assets[i], start, end), dark: 18 },
+      { ...mediaClip(assets[i], start, end), dark: i === 0 ? 34 : 24 },
       textClip(text, start, end, {
-        y: 43,
+        y: 42,
         spacing: 1.02,
-        size: 211,
+        size: 264,
         shadow: true,
       }),
     );
@@ -191,22 +191,25 @@ export function parseScript(raw) {
       throw Error("Invalid subtitle file");
     return cues;
   }
-  return text.split(/\n+/).flatMap((line) => {
-    let m = line.trim().match(/^\[([\d:.,]+)\]\s*(.+)$/);
-    if (m) return [{ text: m[2], start: timeValue(m[1]) }];
-    return line
-      .trim()
-      .split(/(?<=[.!?।])\s+/)
-      .flatMap((phrase) => {
-        const words = phrase.trim().split(/\s+/),
-          result = [];
-        while (words.length)
-          result.push({
-            text: words.splice(0, words.length > 10 ? 8 : 10).join(" "),
-          });
-        return result;
-      });
-  });
+  return text
+    .split(/\n+/)
+    .filter((s) => s.trim())
+    .flatMap((line) => {
+      let m = line.trim().match(/^\[([\d:.,]+)\]\s*(.+)$/);
+      if (m) return [{ text: m[2], start: timeValue(m[1]) }];
+      return line
+        .trim()
+        .split(/(?<=[.!?।])\s+/)
+        .flatMap((phrase) => {
+          const words = phrase.trim().split(/\s+/),
+            result = [];
+          while (words.length)
+            result.push({
+              text: words.splice(0, words.length > 10 ? 8 : 10).join(" "),
+            });
+          return result;
+        });
+    });
 }
 // Energy in 20ms windows, keeping quiet breaths from dominating time estimates.
 export function envelope(pcm, rate) {
@@ -286,14 +289,14 @@ export function plan(p, levels) {
   if (!cues.length) throw Error("Enter your voiceover script first.");
   const length =
     voice?.duration ||
+    cues.at(-1).end ||
     Math.max(
-      cues.at(-1).end || 0,
       (cues.at(-1).start || 0) + 2,
       cues.reduce(
         (s, c) => s + Math.max(1.3, c.text.split(/\s+/).length * 0.39),
         0,
       ),
-      hook?.duration || 0,
+      hook ? p.hookEnd || hook.duration || 3 : 0,
     );
   const timed = align(cues, length, levels),
     clips = [];
@@ -302,15 +305,24 @@ export function plan(p, levels) {
   if (music) clips.push(mediaClip(music, 0, length, "music"));
   if (hook) clips.push({ ...mediaClip(hook, 0, until), volume: voice ? 0 : 1 });
   const inserts = p.inserts.filter((s) => find(s.id)),
-    free = timed.filter((c) => c.start >= until - 0.001);
-  inserts.forEach((s, i) => {
+    pinned = new Set(
+      inserts.filter((s) => s.line).map((s) => Number(s.line) - 1),
+    ),
+    free = timed.filter((c, i) => c.start >= until - 0.001 && !pinned.has(i));
+  let slot = 0;
+  const unpinned = inserts.filter((s) => !s.line).length;
+  inserts.forEach((s) => {
     const asset = find(s.id);
     const index = s.line
       ? Number(s.line) - 1
       : timed.indexOf(
-          free[Math.floor(((i + 0.5) * free.length) / inserts.length)],
+          free[Math.floor(((slot++ + 0.5) * free.length) / unpinned)],
         );
     const cue = timed[index];
+    if (!cue && !s.line)
+      throw Error(
+        "Not enough cues after the hook. Shorten the hook or add more script lines.",
+      );
     if (!cue || cue.start < until - 0.001)
       throw Error("Choose an insert line after the hook ends.");
     if (
@@ -329,9 +341,41 @@ export function plan(p, levels) {
       (c) => c.track === "visual" && c.start === cue.start && c.start >= until,
     );
     if (insert && !insert.dark) continue;
+    if (cue.start < until && p.hookCaptions === false) continue;
     const caption = p.mode === "Captions" || cue.start < until;
+    const words = cue.text.trim().split(/\s+/);
+    const span = cue.end - cue.start;
+    // Store relative offsets so trimming a cue scales the reveal with it.
+    const wordStarts =
+      words.length < 2
+        ? [0]
+        : align(
+            words.map((text) => ({ text })),
+            span,
+            levels?.slice(Math.floor(cue.start * 50), Math.ceil(cue.end * 50)),
+          ).map((w) => w.start / span);
+    let title = cue.text;
+    if (
+      !caption &&
+      !title.includes("\n") &&
+      words.length > 1 &&
+      p.style.highlight
+    ) {
+      const tail =
+        words.length > 3 && words.at(-1).length <= 6 && words.at(-2).length <= 3
+          ? 2
+          : 1;
+      const lines = [];
+      for (const word of words.slice(0, -tail)) {
+        if (!lines.length || lines.at(-1).length + word.length >= 12)
+          lines.push(word);
+        else lines[lines.length - 1] += " " + word;
+      }
+      title = [...lines, words.slice(-tail).join(" ")].join("\n");
+    }
     clips.push(
-      textClip(cue.text, cue.start, cue.end, {
+      textClip(title, cue.start, cue.end, {
+        wordStarts,
         ...p.style,
         ...(caption
           ? {
@@ -350,4 +394,37 @@ export function plan(p, levels) {
     );
   }
   return { ...p, clips, mute: {} };
+}
+
+export function subtitleFile(p) {
+  const stamp = (t) => {
+    const ms = Math.round(t * 1000),
+      sec = Math.floor(ms / 1000);
+    return (
+      [Math.floor(sec / 3600), Math.floor(sec / 60) % 60, sec % 60]
+        .map((x) => String(x).padStart(2, "0"))
+        .join(":") +
+      "," +
+      String(ms % 1000).padStart(3, "0")
+    );
+  };
+  const text = p.clips.filter((c) => c.track === "text" && c.text.trim());
+  const boundaries = [...new Set(text.flatMap((c) => [c.start, c.end]))].sort(
+    (a, b) => a - b,
+  );
+  const cues = [];
+  for (let i = 0; i < boundaries.length - 1; i++) {
+    const start = boundaries[i],
+      end = boundaries[i + 1];
+    const c = text.findLast((c) => c.start <= start && c.end > start);
+    if (!c) continue;
+    const prev = cues.at(-1);
+    if (prev?.id === c.id && prev.end === start) prev.end = end;
+    else cues.push({ id: c.id, start, end, text: c.text });
+  }
+  return cues
+    .map((c, i) =>
+      [i + 1, stamp(c.start) + " --> " + stamp(c.end), c.text].join("\n"),
+    )
+    .join("\n\n");
 }

@@ -127,7 +127,14 @@ export default function Timeline({
     if (c) {
       select(c.id);
       seek(clamp(at(e), c.start, c.end - 0.001));
-    } else seek(at(e));
+    } else {
+      const t = at(e);
+      seek(t);
+      const cue = p.clips.findLast(
+        (c) => c.track === "text" && t >= c.start && t < c.end,
+      );
+      if (cue) select(cue.id);
+    }
     drag.current = { c, side, x: e.clientX, px, origin: p, first: true };
   }
   function move(e) {
@@ -313,7 +320,9 @@ export default function Timeline({
           >
             <div className="ruler">
               {Array.from(
-                { length: Math.floor(total / interval) + 1 },
+                {
+                  length: Math.max(1, Math.ceil((total - 23 / px) / interval)),
+                },
                 (_, i) => (
                   <span
                     key={i}
@@ -357,7 +366,9 @@ export default function Timeline({
                           left: c.start * px + 10,
                           width: Math.max(3, (c.end - c.start) * px - 2),
                         }}
-                        onPointerDown={(e) => down(e, c, e.target.dataset.trim)}
+                        onPointerDown={(e) =>
+                          down(e, c, e.target.getAttribute("data-trim"))
+                        }
                       >
                         {k === "text" ? (
                           <>

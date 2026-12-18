@@ -67,9 +67,20 @@ function drift() {
           0.055 * Math.sin(2.005 * a) +
           0.03 * Math.sin(3 * a)) *
         Math.min(1, t * 40) *
-        Math.exp(-t * 2.4) *
+        (0.34 + 0.66 * Math.pow(Math.cos(n * 0.91), 2)) *
+        Math.exp(-t * (3.4 + (n % 4) * 0.65)) *
         Math.min(1, (s.length - k) / sr);
     }
+  }
+  for (let i = 0; i < s.length; i++) {
+    const t = i / sr,
+      beat = t % 0.25;
+    s[i] +=
+      0.04 *
+      Math.sin(2 * Math.PI * beat * (82 - 60 * beat)) *
+      Math.exp(-beat * 23) *
+      Math.pow(Math.cos(t * 0.84), 2) *
+      Math.min(1, 30 - t);
   }
   return b;
 }

@@ -36,3 +36,36 @@ test("voice bounds, hook and clean insert", () => {
   );
   assert.deepEqual(dimensions("9:16"), [1080, 1920]);
 });
+import { subtitleFile, textClip } from "../src/model.js";
+test("exports visible scenes even with overlaps", () => {
+  const p = {
+    clips: [textClip("background", 0, 4), textClip("foreground", 1.2, 2.3)],
+  };
+  assert.deepEqual(parseScript(subtitleFile(p)), [
+    { start: 0, end: 1.2, text: "background" },
+    { start: 1.2, end: 2.3, text: "foreground" },
+    { start: 2.3, end: 4, text: "background" },
+  ]);
+});
+test("hook caption toggle and mixed automatic and pinned images", () => {
+  const p = {
+    ...empty(),
+    assets: [{ id: "hook", duration: 2 }, { id: "one" }, { id: "two" }],
+    hook: "hook",
+    hookCaptions: false,
+    script: "[0] opening\n[2] cue two\n[4] cue three",
+    inserts: [{ id: "one", line: 3 }, { id: "two" }],
+  };
+  const { clips } = plan(p);
+  assert.equal(clips.find((c) => c.asset === "two").start, 2);
+  assert.equal(clips.find((c) => c.asset === "one").start, 4);
+  assert.equal(clips.find((c) => c.track === "text").start, 2);
+});
+test("WebVTT timing and stacked title with word offsets", () => {
+  const script = "WEBVTT\n\n00:00.000 --> 00:02.000\nTake the long way home";
+  const scene = plan({ ...empty(), script }).clips[0];
+  assert.equal(scene.end, 2);
+  assert.equal(scene.wordStarts.length, 5);
+  assert.ok(scene.text.includes("\n"));
+  assert.ok(scene.wordStarts.every((t, i, a) => !i || t > a[i - 1]));
+});

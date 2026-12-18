@@ -91,15 +91,26 @@ function title(ctx, c, w, h, t) {
   }
   const span = (c.end - c.start) * 0.76,
     interval = Math.min(0.57 / c.speed, span / lines.length);
+
+  let cursor = 0;
+  const marks =
+    c.wordStarts?.length === text.trim().split(/\s+/).length
+      ? c.wordStarts
+      : null;
+  const length = c.end - c.start;
+  const at = (j) => Math.min(0.93, marks[j] / Math.max(1, c.speed)) * length;
   lines.forEach((str, i) => {
-    const age = t - c.start - i * interval,
+    const begin = cursor;
+    cursor += str.trim().split(/\s+/).length;
+    const age = t - c.start - (marks ? at(begin) : i * interval),
       anim = c.anim;
     if (age < 0 && anim !== "None") return;
     const u = unit(
-        age /
+        (age + (anim === "Typewriter" ? 0.02 : 0)) /
           Math.min(
             (anim === "Typewriter" ? 0.175 : 0.34) / c.speed,
             interval * 0.94,
+            marks ? Math.max(0.01, length - at(begin)) * 0.78 : Infinity,
           ),
       ),
       k = 1 - (1 - u) ** 3;
@@ -150,7 +161,11 @@ function title(ctx, c, w, h, t) {
       let words = str.split(/\s+/),
         prefix = "";
       words.forEach((word, j) => {
-        const pop = unit(((age / interval) * words.length - j) * 2);
+        const pop = marks
+          ? unit(
+              (t - c.start - at(begin + j)) / Math.min(0.105, length * 0.055),
+            )
+          : unit(((age / interval) * words.length - j) * 2);
         ctx.globalAlpha = pop;
         ctx.fillText(word, measure(prefix), 0.16 * c.size * (1 - pop));
         prefix += word + " ";

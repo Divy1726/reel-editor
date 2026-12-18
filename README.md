@@ -1,0 +1,48 @@
+# ReelForge
+
+A local, browser-based video editor for a pre-edited hook, full voiceover, animated text, memes and stills. No accounts, API keys, AI models or upload server. Fonts, animation presets, a travel demo and its synthesized instrumental are bundled locally.
+
+## Run
+
+Use Node.js 22.12+ or 24 and desktop Chrome. In this folder run `npm ci` once and `npm run dev`, then open [the local editor](http://127.0.0.1:5173/). On Windows, double-click **Start ReelForge.cmd**. Keep the server running while editing. Once dependencies are installed the editor works offline.
+
+## Make your first cut
+
+1. Click the project name and choose **New project**. Rename the cut in the same menu.
+2. Open **Script**. Use the plus buttons for the full voiceover and opening hook. Choose the hook length and turn off hook captions if your video already includes them.
+3. Paste the voiceover text, including narration during the hook. Use one short phrase per line. Import TXT, SRT or VTT via the folder button.
+4. Add images, GIFs or video memes in **Memes & images**. Pick a cue or leave placement on auto. **Hide text on insert** lets the meme fill that cue. Select music if needed.
+5. Click **Build reel**. This replaces timeline edits, keeping the library. Undo restores the previous cut. Save a copy first if you want to keep both versions.
+6. Select a clip in the timeline. Drag its body to move it and either edge to trim it. Use **Timing** for precise times. Drag a thumbnail onto the timeline for a manual overlay. The most recently added visual or title takes priority during overlaps.
+7. Set the ratio from the top bar. Choose **Export** for a local 720p or 1080p MP4 at 30 or 60 fps. Check the preview after changing ratio.
+
+## Timing
+
+The voiceover sets the generated reel length. The planner estimates speech distribution using 20 ms audio windows, line and word lengths, and pauses. It cannot recognize speech or understand image content. For precise cues, use non-overlapping SRT/VTT, type start times like these, or choose **Tap to sync** and press Space at each new cue.
+
+```text
+[00:00.00] Every day looks the same.
+[00:02.50] Until you decide to go.
+[00:05.00] Take the long way home.
+```
+
+The last bracketed line runs to the end of the narration. Plain lines between anchors are estimated. Title mode uses condensed stacked type with a highlighted closing phrase. Captions place the text near the bottom. Change text, colors, animation, position and size in the inspector. Short videos hold their last frame if extended. Hook audio is muted when a voiceover is assigned. Set individual clip volumes in the inspector.
+
+## Keyboard and storage
+
+Space toggles playback. Left/right step by 1/30 second. Shift plus an arrow skips one second. S splits, Delete removes, Ctrl+D duplicates and Ctrl+Z / Ctrl+Shift+Z undo or redo.
+
+The current cut autosaves in IndexedDB. **Save a copy** creates a separate snapshot. Projects and imported media stay in this browser profile at this exact local address. Removing a clip or opening a new cut does not erase stored media. Clearing site data erases all local projects. Keep original files separately. Use short clips to limit browser memory consumption.
+
+MP4 export uses WebCodecs for H.264 and AAC, with Opus as the audio fallback where needed. Support depends on installed browser codecs. Use H.264 MP4, WAV/MP3, JPG/PNG and small GIFs for best results. A large project may exceed available memory.
+
+## Development checks
+
+- `npm test` runs the deterministic timing tests.
+- `npm run build` creates the local static build in `dist`.
+- With the dev server running, `node tests/editor.mjs` uses a disposable Chrome profile, synthetic audio and a generated video to exercise the editor and decode two MP4 exports.
+
+## Media credits
+
+The demo uses [Unsplash photographs](https://unsplash.com/license). Each filename under `public/demo` is the original Unsplash CDN photo identifier. Source URLs follow `https://images.unsplash.com/photo-<identifier>`. The local demo score is generated in `src/media.js`.
+

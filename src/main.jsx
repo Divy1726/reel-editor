@@ -9,18 +9,13 @@ import {
   Undo2,
   Redo2,
   ChevronDown,
-  ArrowUpRight,
   Download,
-  FolderOpen,
-  PanelsTopLeft,
   Images,
   FileText,
   Type,
   Music2,
   Palette,
   HelpCircle,
-  Settings2,
-  Check,
   Play,
   Pause,
   SkipBack,
@@ -31,34 +26,15 @@ import {
   Volume2,
   VolumeX,
   X,
-  Monitor,
-  Square,
   RectangleVertical,
   CloudCheck,
-  HardDrive,
-  FolderPlus,
   Folder,
-  Film,
   Clapperboard,
   Plus,
-  PanelLeft,
   SlidersHorizontal,
-  Keyboard,
   RefreshCw,
   Save,
   FilePlus,
-  TriangleAlert,
-  AudioLines,
-  ChevronLeft,
-  ChevronRight,
-  LoaderCircle,
-  CheckCheck,
-  PanelRight,
-  ImagePlus,
-  Layers,
-  Bookmark,
-  Import,
-  Clock3,
 } from "lucide-react";
 import {
   round,
@@ -75,6 +51,7 @@ import {
   textClip,
   plan,
   parseScript,
+  subtitleFile,
   duration,
 } from "./model";
 import {
@@ -112,6 +89,12 @@ const getInitial = (p) =>
 const cueAt = (p, t) =>
   active(p, "text", t) || active(p, "visual", t) || p.clips[0];
 function App({ initial, problem }) {
+  const [saved, setSaved] = useState([]);
+  useEffect(() => {
+    store("versions")
+      .then((items) => setSaved(items || []))
+      .catch(() => {});
+  }, []);
   const [p, setP] = useState(initial),
     [time, setTime] = useState(getInitial(initial)),
     [selection, select] = useState(cueAt(initial, time)?.id);
@@ -204,12 +187,26 @@ function App({ initial, problem }) {
     if (!from.length) return;
     to.push(p);
     last.current = null;
-    edit(from.pop(), false);
+    const previous = from.pop();
+    edit(previous, false);
+    if (!previous.clips.some((a) => a.id === selection))
+      select(cueAt(previous, time)?.id);
   }
   function patch(v) {
     if (c && !locked[c.track])
       edit(
-        { ...p, clips: p.clips.map((a) => (a === c ? { ...a, ...v } : a)) },
+        {
+          ...p,
+          clips: p.clips.map((a) =>
+            a === c
+              ? {
+                  ...a,
+                  ...v,
+                  ...("text" in v ? { wordStarts: undefined } : {}),
+                }
+              : a,
+          ),
+        },
         c.id + Object.keys(v).join(),
       );
   }
@@ -264,7 +261,28 @@ function App({ initial, problem }) {
     stop();
     show(v);
   }
-  function reset(project) {
+
+  async function saveVersion() {
+    try {
+      const next = [{ key: id(), date: Date.now(), project: p }, ...saved];
+      await store("versions", next);
+      setSaved(next);
+      notify("Saved a local copy");
+    } catch (e) {
+      notify(e.message);
+    }
+  }
+  async function reset(project) {
+    setBusy(true);
+    try {
+      await Promise.all(project.assets.map((a) => prepare(a)));
+    } catch (e) {
+      notify(e.message);
+      return;
+    } finally {
+      setBusy(false);
+    }
+
     edit(project);
     setLocked({});
     setMobile("");
@@ -275,6 +293,7 @@ function App({ initial, problem }) {
     show("");
   }
   function add(style) {
+    if (locked.text) return notify("Unlock the text track first.");
     const start = time >= total - 0.05 ? (total < 0.2 ? 0 : total) : time;
     const next = textClip("YOUR TEXT\nHERE", start, start + 3, style);
     edit({ ...p, clips: [...p.clips, next] });
@@ -282,6 +301,7 @@ function App({ initial, problem }) {
     inspect(next.id);
   }
   function apply(style) {
+    if (locked.text) return notify("Unlock the text track first.");
     edit({
       ...p,
       style: { ...p.style, ...style },
@@ -293,8 +313,11 @@ function App({ initial, problem }) {
     const a = project.assets.find((a) => a.id === key);
     if (!a) return;
     track ??= a.type === "audio" ? "voice" : "visual";
-    if (locked[track]) return notify("Unlock the track first.");
-    if (["voice", "music"].includes(track)) at = 0;
+    if (locked[track]) {
+      if (project !== current.current) edit(project);
+      return notify("Unlock the track first.");
+    }
+    if (track === "music" || track === "voice") at = 0;
     const end =
       track === "music" && project.clips.some((c) => c.track !== "music")
         ? Math.max(
@@ -307,7 +330,8 @@ function App({ initial, problem }) {
     const others = project.clips.filter(
       (c) => track === "visual" || c.track !== track,
     );
-    if (a.type === "video" && !project.voice) clip.volume = 1;
+    if (track === "visual" && a.type === "video" && !project.voice)
+      clip.volume = 1;
     edit({
       ...project,
       ...(track === "visual" ? {} : { [track]: a.id }),
@@ -396,6 +420,8 @@ function App({ initial, problem }) {
     }
   }
   function startTap() {
+    if (!cache.get(p.voice)?.buffer)
+      return notify("Choose a voiceover with audio first.");
     setMarks([]);
     modal("tap");
   }
@@ -859,9 +885,12 @@ function App({ initial, problem }) {
                   onChange={(e) => update({ name: e.target.value })}
                 />
                 <p>
-                  Autosaved in this browser. Opening a different cut replaces
-                  the current one. Use Undo to go back.
+                  Autosaved in this browser. Save a copy before starting another
+                  cut.
                 </p>
+                <button className="secondary wide" onClick={saveVersion}>
+                  <Save size={16} /> Save a copy
+                </button>
                 <button className="primary wide" onClick={() => reset(empty())}>
                   <FilePlus size={16} /> New project
                 </button>
@@ -877,6 +906,20 @@ function App({ initial, problem }) {
                 >
                   <HelpCircle size={16} /> Editor guide
                 </button>
+                {saved.length > 0 && <h4>Saved projects</h4>}
+                {saved.map((item) => (
+                  <button
+                    className="sound"
+                    key={item.key}
+                    onClick={() => reset(item.project)}
+                  >
+                    <Folder size={15} />
+                    <span className="truncate">
+                      {item.project.name || "Untitled reel"}
+                    </span>
+                    <small>{new Date(item.date).toLocaleString()}</small>
+                  </button>
+                ))}
               </>
             )}
             {dialog === "ratio" && (
@@ -949,6 +992,21 @@ function App({ initial, problem }) {
                     <button className="primary wide" onClick={exportNow}>
                       <Download size={16} /> Export MP4
                     </button>
+                    {p.clips.some((c) => c.track === "text") && (
+                      <button
+                        className="secondary wide"
+                        onClick={() =>
+                          download(
+                            new Blob([subtitleFile(p)], {
+                              type: "text/plain;charset=utf-8",
+                            }),
+                            (p.name || "Reel") + ".srt",
+                          )
+                        }
+                      >
+                        <FileText size={16} /> Download subtitles
+                      </button>
+                    )}
                   </>
                 )}
               </>

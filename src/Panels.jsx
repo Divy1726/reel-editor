@@ -10,28 +10,16 @@ import {
   AudioLines,
   Check,
   ChevronDown,
-  ChevronRight,
   AlignLeft,
   AlignRight,
   AlignCenter,
   Trash2,
-  Type,
-  Music2,
-  Mic,
-  Film,
-  FileText,
   Play,
   Timer,
-  Settings2,
-  SlidersHorizontal,
-  MousePointer2,
   ArrowRight,
   FolderOpen,
-  WandSparkles,
-  Palette,
   X,
   Video,
-  Volume2,
 } from "lucide-react";
 import { cache } from "./media";
 import { fonts, animations, clock, parseScript, round, base } from "./model";
@@ -117,6 +105,7 @@ function NumberBox({
   max = 36000,
   step = 0.01,
 }) {
+  const [draft, setDraft] = useState(null);
   return (
     <label className="numbox">
       {label}
@@ -125,8 +114,13 @@ function NumberBox({
         min={min}
         max={max}
         step={step}
-        value={round(value)}
+        value={draft ?? round(value)}
+        onBlur={() => setDraft(null)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+        }}
         onChange={(e) => {
+          setDraft(e.target.value);
           if (
             e.target.value !== "" &&
             e.target.validity.rangeOverflow === false &&
@@ -258,7 +252,7 @@ export function Media({ p, upload, place, details }) {
     </>
   );
 }
-export function Script({ p, update, upload, generate, tap, notify }) {
+export function Script({ p, update, upload, generate, tap }) {
   const ref = useRef();
   let cues = [],
     error = "";
@@ -271,7 +265,7 @@ export function Script({ p, update, upload, generate, tap, notify }) {
     sounds = p.assets.filter(
       (a) => a.type === "audio" || cache.get(a.id)?.buffer,
     );
-  const field = (key, label, assets, icon) => (
+  const field = (key, label, assets) => (
     <>
       <h4>
         {label}
@@ -310,6 +304,13 @@ export function Script({ p, update, upload, generate, tap, notify }) {
               p.hookEnd || visuals.find((a) => a.id === p.hook)?.duration || 3
             }
             change={(hookEnd) => update({ hookEnd })}
+          />
+        )}
+        {p.hook && (
+          <Toggle
+            name="Captions on hook"
+            value={p.hookCaptions !== false}
+            change={(hookCaptions) => update({ hookCaptions })}
           />
         )}
         <h4>
@@ -637,7 +638,7 @@ export function Inspector({
               ))}
             </div>
           )}
-          <div className="scroll pad inspector">
+          <div className="scroll pad inspector" key={c.id + ":" + tab}>
             {isText ? (
               tab === 0 ? (
                 <>
