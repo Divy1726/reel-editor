@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.local/
+*.log
+.env*
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.reel
