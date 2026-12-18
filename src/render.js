@@ -1,20 +1,10 @@
+import { masterMix } from "./audioTools";
 import { active, duration, dimensions, clamp } from "./model";
 import { cache, videoAt, schedule } from "./media";
 import { Muxer, ArrayBufferTarget } from "mp4-muxer";
 const unit = (t) => clamp(t, 0, 1);
-export const face = (c) =>
-  (c.font === "Inter Variable"
-    ? 800
-    : c.font === "Oswald"
-      ? 600
-      : c.font === "Arial"
-        ? 700
-        : 400) +
-  " " +
-  c.size +
-  'px "' +
-  c.font +
-  '",sans-serif';
+import { title } from "./typography";
+export { face } from "./typography";
 function picture(ctx, c, w, h, t) {
   const media = cache.get(c.asset),
     dt = t - c.start;
@@ -51,134 +41,7 @@ function picture(ctx, c, w, h, t) {
   }
   ctx.restore();
 }
-function title(ctx, c, w, h, t) {
-  ctx.save();
-  ctx.font = face(c);
-  const max = w * (1 - c.x / 100 - 0.065),
-    measure = (s) => ctx.measureText(s).width;
-  const text = c.upper ? c.text.toUpperCase() : c.text;
-  const lines = text.split("\n").flatMap((line) => {
-    if (text.includes("\n")) return [line];
-    return line.split(/\s+/).reduce(
-      (arr, word) => {
-        let last = arr.at(-1);
-        if (last && measure(last + " " + word) > max) arr.push(word);
-        else arr[arr.length - 1] = last ? last + " " + word : word;
-        return arr;
-      },
-      [""],
-    );
-  });
-  const step = c.size * c.spacing * (c.font === "Bebas Neue" ? 0.86 : 1.12);
-  const cap = ctx.measureText("H").actualBoundingBoxAscent || c.size * 0.75;
-  const full = step * (lines.length - 1) + cap;
-  const fit = Math.min(
-    1,
-    max / Math.max(1, ...lines.map(measure)),
-    (h * 0.86) / full,
-  );
-  const center = clamp(
-    (c.y * h) / 100,
-    full * fit * 0.5 + h * 0.04,
-    h * 0.94 - full * fit * 0.5,
-  );
-  ctx.translate(0, center - (full * fit) / 2);
-  ctx.scale(fit, fit);
-  if (c.shadow) {
-    ctx.shadowColor = "rgba(0,0,0,.52)";
-    ctx.shadowBlur = 10 * fit * ctx.getTransform().a;
-    ctx.shadowOffsetY = 2;
-  }
-  const span = (c.end - c.start) * 0.76,
-    interval = Math.min(0.57 / c.speed, span / lines.length);
-
-  let cursor = 0;
-  const marks =
-    c.wordStarts?.length === text.trim().split(/\s+/).length
-      ? c.wordStarts
-      : null;
-  const length = c.end - c.start;
-  const at = (j) => Math.min(0.93, marks[j] / Math.max(1, c.speed)) * length;
-  lines.forEach((str, i) => {
-    const begin = cursor;
-    cursor += str.trim().split(/\s+/).length;
-    const age = t - c.start - (marks ? at(begin) : i * interval),
-      anim = c.anim;
-    if (age < 0 && anim !== "None") return;
-    const u = unit(
-        (age + (anim === "Typewriter" ? 0.02 : 0)) /
-          Math.min(
-            (anim === "Typewriter" ? 0.175 : 0.34) / c.speed,
-            interval * 0.94,
-            marks ? Math.max(0.01, length - at(begin)) * 0.78 : Infinity,
-          ),
-      ),
-      k = 1 - (1 - u) ** 3;
-    const width = measure(str);
-    let x =
-      c.align === "left"
-        ? (c.x * w) / 100 / fit
-        : c.align === "right"
-          ? (w * (1 - c.x / 100)) / fit - width
-          : (w / fit - width) / 2;
-    ctx.save();
-    ctx.translate(x, i * step + cap);
-    ctx.fillStyle = c.highlight && i === lines.length - 1 ? c.accent : c.color;
-    if (anim === "Typewriter" || anim === "Wipe") {
-      ctx.translate(-0.18 * c.size * (1 - k), 0);
-      ctx.beginPath();
-      ctx.rect(-c.size, -c.size * 1.2, c.size + width * k, c.size * 1.65);
-      ctx.clip();
-      if (anim === "Typewriter" && u < 1) {
-        ctx.save();
-        ctx.fillStyle = c.accent;
-        ctx.fillRect(width * k - 7, -cap, 7, cap);
-        ctx.restore();
-      }
-    } else if (anim === "Slide up") {
-      ctx.translate(0, (1 - k) * step);
-      ctx.globalAlpha = k;
-    } else if (anim === "Fade") ctx.globalAlpha = u;
-    else if (anim === "Blur" && u < 1) {
-      ctx.filter = "blur(" + (1 - k) * 15 + "px)";
-      ctx.globalAlpha = k;
-    } else if (anim === "Bounce" || anim === "Impact") {
-      const s =
-        anim === "Bounce"
-          ? k + Math.sin(u * Math.PI) * 0.23
-          : 1 + (1 - k) * 0.65;
-      ctx.translate(width / 2, -cap / 2);
-      ctx.scale(s, s);
-      ctx.translate(-width / 2, cap / 2);
-      ctx.globalAlpha = k;
-    } else if (anim === "Glitch" && u < 1) {
-      ctx.save();
-      ctx.fillStyle = c.accent;
-      ctx.fillText(str, Math.sin(age * 170) * 32 * (1 - u), 4);
-      ctx.restore();
-      ctx.translate(Math.cos(age * 120) * 23 * (1 - u), 0);
-    } else if (anim === "Word pop") {
-      let words = str.split(/\s+/),
-        prefix = "";
-      words.forEach((word, j) => {
-        const pop = marks
-          ? unit(
-              (t - c.start - at(begin + j)) / Math.min(0.105, length * 0.055),
-            )
-          : unit(((age / interval) * words.length - j) * 2);
-        ctx.globalAlpha = pop;
-        ctx.fillText(word, measure(prefix), 0.16 * c.size * (1 - pop));
-        prefix += word + " ";
-      });
-      ctx.restore();
-      return;
-    }
-    ctx.fillText(str, 0, 0);
-    ctx.restore();
-  });
-  ctx.restore();
-}
-export function draw(canvas, p, seconds) {
+export function draw(canvas, p, seconds, editing) {
   const ctx = canvas.getContext("2d"),
     [w, h] = dimensions(p.ratio);
   const t = clamp(seconds, 0, duration(p) - 0.0001);
@@ -188,10 +51,25 @@ export function draw(canvas, p, seconds) {
   const isHook =
     image?.isHook ?? (image && image.asset === p.hook && image.start === 0);
   const blank = p.blackBackground && text && !isHook;
-  ctx.fillStyle = blank ? "#000000" : "#060607";
+  const until = p.clips.find((c) => c.hookBoundary)?.hookBoundary;
+  const sweep = text?.id !== editing && until && p.transition === "Red sweep";
+  const outro = sweep ? unit((t - until + 0.6) / 0.6) : 0;
+  ctx.fillStyle =
+    blank || p.preset === "TYP Signature" || text?.slate
+      ? "#000000"
+      : "#060607";
   ctx.fillRect(0, 0, w, h);
-  if (!p.mute.visual && !blank) {
-    if (image) picture(ctx, image, w, h, t);
+  if (!p.mute.visual && !blank && !text?.slate && !text?.soloLogo) {
+    if (image)
+      picture(
+        ctx,
+        isHook && outro
+          ? { ...image, scale: image.scale * (1 + 0.08 * outro) }
+          : image,
+        w,
+        h,
+        t,
+      );
     else if (text && p.background)
       picture(
         ctx,
@@ -211,10 +89,34 @@ export function draw(canvas, p, seconds) {
         t,
       );
   }
-  if (text) title(ctx, text, w, h, t);
+  if (
+    text &&
+    (!sweep ||
+      t < until ||
+      t >= Math.min(until + 0.2, text.start + (text.end - text.start) * 0.48))
+  )
+    title(ctx, p, text, w, h, t, text.id === editing);
+  if (sweep && t >= until - 0.6 && t < until + 0.37) {
+    ctx.save();
+    if (t < until) {
+      ctx.globalAlpha = outro;
+      ctx.fillStyle = "black";
+      ctx.fillRect(0, 0, w, h);
+    } else {
+      ctx.globalAlpha = unit((until + 0.37 - t) / 0.18);
+      ctx.fillStyle = p.brandColor || "#e00000";
+      ctx.fillRect(0, h / 2 - 3, w * unit((t - until + 0.04) / 0.22), 6);
+    }
+    ctx.restore();
+  }
   if (p.bar) {
     ctx.fillStyle = text?.accent || p.style.accent;
-    ctx.fillRect(0, 0, (w * t) / duration(p), 7);
+    ctx.fillRect(
+      0,
+      p.barPosition === "bottom" ? h - 7 : 0,
+      (w * t) / duration(p),
+      7,
+    );
   }
 }
 export async function renderMP4(p, short, fps, progress, signal) {
@@ -237,9 +139,15 @@ export async function renderMP4(p, short, fps, progress, signal) {
     throw Error(
       "Use desktop Chrome or Edge with H.264 support, or try 720p / 30 fps.",
     );
-  const sound = p.clips.some(
-    (c) => c.volume && !p.mute[c.track] && cache.get(c.asset)?.buffer,
-  );
+  const sound =
+    (!p.mute.music &&
+      (p.sfx || p.ding) &&
+      p.clips.some(
+        (c) => c.ding || c.logoReveal || c.hookBoundary || c.soloLogo,
+      )) ||
+    p.clips.some(
+      (c) => c.volume && !p.mute[c.track] && cache.get(c.asset)?.buffer,
+    );
   const audioConfig = {
     codec: "mp4a.40.2",
     numberOfChannels: 2,
@@ -282,6 +190,7 @@ export async function renderMP4(p, short, fps, progress, signal) {
       });
       ae.configure(audioConfig);
       const channels = [0, 1].map((i) => track.getChannelData(i));
+      if (p.master) masterMix(channels);
       for (let i = 0; i < track.length; i += 4800) {
         check();
         const n = Math.min(track.length - i, 4800),

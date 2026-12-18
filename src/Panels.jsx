@@ -21,7 +21,8 @@ import {
   X,
   Video,
 } from "lucide-react";
-import { cache } from "./media";
+import { Kit, Decor, Progress, EndControls } from "./Studio";
+import { cache, prepare } from "./media";
 import {
   fonts,
   animations,
@@ -74,7 +75,7 @@ export function Select({ value, options, change, label }) {
     </div>
   );
 }
-function Range({ label, v, min, max, step = 1, change, unit = "" }) {
+export function Range({ label, v, min, max, step = 1, change, unit = "" }) {
   return (
     <label className="range">
       <span>{label}</span>
@@ -94,7 +95,7 @@ function Range({ label, v, min, max, step = 1, change, unit = "" }) {
     </label>
   );
 }
-function Toggle({ name, value, change }) {
+export function Toggle({ name, value, change }) {
   return (
     <button
       role="switch"
@@ -298,7 +299,19 @@ export function VoiceMode({ project, change }) {
     </div>
   );
 }
-export function Script({ p, update, upload, generate, tap, autoSync, time }) {
+export function Script({
+  p,
+  update,
+  upload,
+  generate,
+  tap,
+  autoSync,
+  time,
+  notify,
+  seek,
+  select,
+  playing,
+}) {
   const ref = useRef();
   let cues = [],
     error = "";
@@ -355,6 +368,7 @@ export function Script({ p, update, upload, generate, tap, autoSync, time }) {
         <h2>Script & sync</h2>
       </div>
       <div className="scroll pad">
+        <Kit {...{ p, update, upload, notify }} />
         {field("voice", "Voiceover", sounds)}
         {field("hook", "Opening hook", visuals)}
         {p.hook && (
@@ -512,7 +526,26 @@ export function Script({ p, update, upload, generate, tap, autoSync, time }) {
               <div>
                 {cues.length
                   ? cues.map((cue, i) => (
-                      <div key={i}>
+                      <div
+                        key={i}
+                        className={
+                          p.clips.some(
+                            (c) =>
+                              c.scriptIndex === i &&
+                              time >= c.start &&
+                              time < c.end,
+                          )
+                            ? "live-line"
+                            : ""
+                        }
+                        onClick={() => {
+                          const c = p.clips.find((x) => x.scriptIndex === i);
+                          if (c) {
+                            seek(c.start);
+                            select(c.id);
+                          } else notify("Build the reel to jump to this line.");
+                        }}
+                      >
                         <span>{i + 1}</span>
                         {cue.text}
                       </div>
@@ -533,6 +566,11 @@ export function Script({ p, update, upload, generate, tap, autoSync, time }) {
             <AudioLines size={14} /> Auto voice sync
           </strong>
           <VoiceMode project={p} change={update} />
+          <Toggle
+            name="Voice activity detection"
+            value={!!p.enhanced}
+            change={(enhanced) => update({ enhanced })}
+          />
           <small>
             {p.pauseOnly
               ? "Hold each line through silence. Advance when the voice resumes."
@@ -642,11 +680,27 @@ export function Script({ p, update, upload, generate, tap, autoSync, time }) {
                 label="Insert at"
                 value={s.line}
                 options={[
-                  ["", "Auto • after hook"],
+                  ["", "Immediately after hook"],
+                  ["spread", "Spread across narration"],
                   ...cues.map((c, i) => [i + 1, i + 1 + " · " + c.text]),
                 ]}
                 change={(line) => set({ line })}
               />
+              {p.blackBackground && !s.clean && (
+                <small className="sync-warning">
+                  Black background hides this insert.{" "}
+                  <button onClick={() => update({ blackBackground: false })}>
+                    Show media behind text
+                  </button>
+                </small>
+              )}
+              {!s.line && (
+                <small>
+                  {p.inserts.slice(0, i).some((x) => !x.line)
+                    ? "Next available line"
+                    : "Starts at " + round(hookLength(p)) + "s"}
+                </small>
+              )}
               <Toggle
                 name="Hide text on insert"
                 value={s.clean}
@@ -676,6 +730,61 @@ export function AudioPanel({ p, update, upload, place }) {
         <h2>Audio</h2>
       </div>
       <div className="scroll pad">
+        <h4>Mix</h4>
+        <Toggle
+          name="Normalize to −15 LUFS"
+          value={!!p.master}
+          change={(master) => update({ master })}
+        />
+        <small>Peak limiting on export. Voice volume remains adjustable.</small>
+        <Toggle
+          name="Duck music under speech"
+          value={!!p.duck}
+          change={(duck) => update({ duck })}
+        />
+        {p.duck && (
+          <Range
+            label="Duck amount"
+            min={3}
+            max={16}
+            unit="dB"
+            v={p.duckDb || 8}
+            change={(duckDb) => update({ duckDb })}
+          />
+        )}
+        <Toggle
+          name="Notification ding"
+          value={!!p.ding}
+          change={(ding) => update({ ding })}
+        />
+        <Toggle
+          name="Sweep, bass & logo sounds"
+          value={!!p.sfx}
+          change={(sfx) => update({ sfx })}
+        />
+        <button
+          className="secondary wide"
+          onClick={async () => {
+            const song = {
+              id: "drift",
+              name: "Drift.wav",
+              builtin: true,
+              duration: 30,
+              type: "audio",
+            };
+            await prepare(song);
+            place(
+              song.id,
+              0,
+              "music",
+              p.assets.some((a) => a.id === song.id)
+                ? p
+                : { ...p, assets: [song, ...p.assets] },
+            );
+          }}
+        >
+          Use bundled music
+        </button>
         {["voice", "music"].map((k, i) => (
           <div key={k}>
             <h4>{i ? "Background music" : "Voiceover"}</h4>
@@ -789,6 +898,8 @@ export function Inspector({
   lock,
   preview,
   remove,
+  moving,
+  move,
 }) {
   const [tab, choose] = useState(0);
   const c = clip,
@@ -803,11 +914,7 @@ export function Inspector({
         </div>
         <div className="pad">
           <p>Select a timeline clip to edit it.</p>
-          <Toggle
-            name="Top progress bar"
-            value={p.bar}
-            change={(bar) => update({ bar })}
-          />
+          <Progress p={p} update={update} />
         </div>
       </>
     );
@@ -865,20 +972,24 @@ export function Inspector({
         <>
           {isText && (
             <div className="tabs">
-              {["Style", "Animation", "Timing"].map((name, i) => (
-                <button
-                  className={i === tab ? "active" : ""}
-                  key={name}
-                  onClick={() => choose(i)}
-                >
-                  {name}
-                </button>
-              ))}
+              {["Style", "Animation", "Timing"].map((name, i) =>
+                i === 1 && (c.slate || c.soloLogo) ? null : (
+                  <button
+                    className={i === tab ? "active" : ""}
+                    key={name}
+                    onClick={() => choose(i)}
+                  >
+                    {name}
+                  </button>
+                ),
+              )}
             </div>
           )}
           <div className="scroll pad inspector" key={c.id + ":" + tab}>
             {isText ? (
-              tab === 0 ? (
+              (c.slate || c.soloLogo) && tab !== 2 ? (
+                <EndControls {...{ p, c, patch, moving, move, update }} />
+              ) : tab === 0 ? (
                 <>
                   <textarea
                     aria-label="Text content"
@@ -886,6 +997,7 @@ export function Inspector({
                     value={c.text}
                     onChange={(e) => patch({ text: e.target.value })}
                   />
+                  <Decor {...{ p, c, patch, update, moving, move }} />
                   <h4>Typography</h4>
                   <div className="fontline">
                     <Select
@@ -958,7 +1070,9 @@ export function Inspector({
                   <Toggle
                     name="Highlight last line"
                     value={c.highlight}
-                    change={set("highlight")}
+                    change={(highlight) =>
+                      patch({ highlight, punch: false, redWords: undefined })
+                    }
                   />
                   <hr />
                   <h4>Layout</h4>
@@ -986,11 +1100,18 @@ export function Inspector({
                     step={0.01}
                     change={set("spacing")}
                   />
-                  <Toggle
-                    name="Reel progress bar"
-                    value={p.bar}
-                    change={(bar) => update({ bar })}
-                  />
+                  <button
+                    className="secondary wide"
+                    onClick={() =>
+                      patch(
+                        c.singleMove
+                          ? { lineX: 0, lineY: 0 }
+                          : { dx: 0, dy: 0, lineX: 0, lineY: 0 },
+                      )
+                    }
+                  >
+                    Reset drag position
+                  </button>
                   <button
                     className="secondary wide"
                     onClick={() =>

@@ -1649,3 +1649,192 @@ progress {
 .time-fixed {
   margin: 8px 0;
 }
+.studio {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 12px;
+  background: #1d1d21;
+  margin: 8px 0;
+  color: #d9d9e0;
+}
+.studio summary {
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.studio summary::marker {
+  color: #ff7b70;
+}
+.studio[open] summary {
+  margin-bottom: 11px;
+}
+.studio .search {
+  width: 100%;
+  margin: 0;
+  padding: 9px;
+}
+.studio .range {
+  grid-template-columns: 76px 1fr 35px;
+}
+.studio p {
+  font-size: 12px;
+  margin: 6px 0;
+}
+.logo-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: black;
+  border-radius: 7px;
+  padding: 10px;
+}
+.logo-preview img {
+  max-width: 95px;
+  max-height: 55px;
+}
+.logo-preview button,
+.fix button {
+  color: #ff8e85;
+  font-size: 11px;
+}
+.grab.armed,
+.grab[aria-checked="true"] {
+  border-color: #ff5fa9;
+  color: #ffa6d9;
+  background: #3a202d;
+}
+.grab-frame {
+  position: absolute;
+  touch-action: none;
+  cursor: grab;
+  outline: 1.5px solid #ff5eaf;
+  box-shadow: 0 0 0 1px #5112344d;
+}
+.grab-frame:active {
+  cursor: grabbing;
+}
+.grab-frame svg {
+  background: #ff5eaf;
+  color: white;
+  position: absolute;
+  right: -2px;
+  top: -8px;
+  border-radius: 4px;
+}
+.snap {
+  background: #ff58b5;
+  display: block;
+  position: absolute;
+  pointer-events: none;
+}
+.snap.left {
+  border: 0;
+  width: 1px;
+  top: 0;
+  bottom: 0;
+}
+.snap.top {
+  height: 1px;
+  left: 0;
+  right: 0;
+}
+.word-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0;
+  max-height: 132px;
+  overflow: auto;
+}
+.word-bank button {
+  background: #29292e;
+  border: 1px solid #39393e;
+  padding: 5px 8px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.word-bank button:hover {
+  border-color: #ff877c;
+}
+.word-bank button[aria-pressed="true"] {
+  background: #482a29;
+  color: #ff948d;
+  border-color: #a04038;
+}
+.word-bank button.lineWords[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.voice-gate {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.voice-gate input {
+  accent-color: var(--red);
+}
+.restart {
+  display: flex;
+  gap: 1px;
+}
+.restart button + button {
+  color: #ff988f;
+  background: #322628;
+}
+.tag-control details > div > div {
+  cursor: pointer;
+}
+.live-line {
+  color: #ff9388;
+  background: #ff594b15;
+}
+.scene {
+  margin-bottom: 6px;
+  border: 1px solid var(--line);
+  background: #202024;
+  border-radius: 8px;
+  padding: 9px;
+}
+.scene.live {
+  background: #ff594b13;
+  border-color: #a14c46;
+}
+.scene-line,
+.fix {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.scene-line > button:first-child {
+  flex: 1;
+  text-align: left;
+  font-size: 12px;
+  display: block;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.scene-line small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin-bottom: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.scene.live small {
+  color: #ff8e85;
+}
+.scene-line .icon {
+  width: 21px;
+}
+.fix {
+  margin-top: 9px;
+  gap: 10px;
+}
+.fix input {
+  flex: 1;
+}
+.fix button {
+  flex: none;
+}

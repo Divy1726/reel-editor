@@ -1,3 +1,4 @@
+import { automateMusic, effects, voiceGain } from "./audioTools";
 import { id, envelope, active, clamp } from "./model";
 import { parseGIF, decompressFrames } from "gifuct-js";
 export const cache = new Map();
@@ -182,6 +183,7 @@ export async function importFile(file) {
 }
 export function schedule(p, context, t = 0) {
   const sources = [];
+  effects(p, context, t, sources);
   for (let c of p.clips) {
     const b = cache.get(c.asset)?.buffer;
     if (!b || !c.volume || c.end <= t || p.mute[c.track]) continue;
@@ -190,6 +192,13 @@ export function schedule(p, context, t = 0) {
     node.buffer = b;
     node.loop = c.track === "music";
     gain.gain.value = c.volume;
+    if (p.master && c.track === "voice") {
+      const media = cache.get(c.asset);
+      media.norm ??= voiceGain(b);
+      gain.gain.value *= media.norm;
+    }
+    if (p.duck && c.track === "music")
+      automateMusic(context, gain.gain, c, b, p, cache.get(p.voice), t);
     node.connect(gain).connect(context.destination);
     const pos = (c.offset || 0) + Math.max(0, t - c.start);
     if (!node.loop && pos >= b.duration) continue;

@@ -1,0 +1,312 @@
+// 20 ms frames with zero padding. Cache spectral features when a slider moves.
+function spectrum(pcm, rate) {
+  const hop = Math.round(0.02 * rate),
+    n = 2 ** Math.ceil(Math.log2(hop));
+  const a = new Float64Array(n),
+    b = new Float64Array(n),
+    cos = [],
+    sin = [],
+    order = [],
+    win = [];
+  for (let i = 0; i < n; i++) {
+    cos.push(Math.cos((i * 2 * Math.PI) / n));
+    sin.push(-Math.sin((i * 2 * Math.PI) / n));
+    let k = 0;
+    for (let j = 1; j < n; j *= 2) k = k * 2 + (i & j ? 1 : 0);
+    order.push(k);
+    win.push(0.5 - 0.5 * Math.cos((2 * Math.PI * i) / hop));
+  }
+  const frames = [];
+  for (let start = 0; start < pcm.length; start += hop) {
+    a.fill(0);
+    b.fill(0);
+    let z = 0,
+      energy = 0;
+    for (let i = 0; i < hop; i++) {
+      const v = pcm[start + i] || 0;
+      if (i && v * pcm[start + i - 1] < 0) z++;
+      energy += v * v;
+      a[order[i]] = v * win[i];
+    }
+    for (let len = 2; len <= n; len *= 2) {
+      const half = len / 2;
+      for (let i = 0; i < n; i += len)
+        for (let j = 0; j < half; j++) {
+          const p = i + j,
+            q = p + half,
+            k = j * (n / len);
+          const r = cos[k] * a[q] - sin[k] * b[q],
+            im = cos[k] * b[q] + sin[k] * a[q];
+          a[q] = a[p] - r;
+          b[q] = b[p] - im;
+          a[p] += r;
+          b[p] += im;
+        }
+    }
+    let power = 0,
+      weighted = 0,
+      band = 0;
+    for (let i = 1; i < n / 2; i++) {
+      const hz = (i * rate) / n,
+        v = a[i] * a[i] + b[i] * b[i];
+      power += v;
+      weighted += hz * v;
+      if (hz >= 100 && hz <= 3400) band += v;
+    }
+    frames.push({
+      rms: Math.sqrt(energy / hop),
+      centroid: weighted / (power || 1),
+      voice: band / (power || 1),
+      zcr: z / hop,
+    });
+  }
+  return frames;
+}
+export function activity(media, db = 12) {
+  if (!media?.buffer) return media?.levels;
+  if (!media.features) {
+    const buffer = media.buffer;
+    let strongest = 0,
+      energy = 0;
+    for (let i = 0; i < buffer.numberOfChannels; i++) {
+      const samples = buffer.getChannelData(i);
+      let total = 0;
+      for (let j = 0; j < samples.length; j += 8) total += samples[j] ** 2;
+      if (total > energy) {
+        strongest = i;
+        energy = total;
+      }
+    }
+    media.features = spectrum(
+      buffer.getChannelData(strongest),
+      buffer.sampleRate,
+    );
+  }
+  if (media.vad?.db === db) return media.vad.data;
+  const features = media.features;
+  const sorted = features.map((x) => x.rms).sort((a, b) => a - b);
+  const high = sorted[Math.floor(sorted.length * 0.92)] || sorted.at(-1) || 0;
+  const floor = sorted[Math.floor(sorted.length * 0.1)] || 0;
+  const threshold = Math.max(
+    0.0007,
+    Math.min(high * 0.32, Math.max(high * 0.009, floor)) * 10 ** (db / 20),
+  );
+  const start = Math.min(Math.max(0.0008, high * 0.6), threshold);
+  let speaking = false;
+  const data = features.map((f) => {
+    const noisy = f.centroid > 3400 || f.voice < 0.32 || f.zcr > 0.3;
+    speaking =
+      f.rms > start * (speaking ? 0.52 : 1) &&
+      f.centroid > 85 &&
+      (!noisy || (f.rms > start * 3 && f.voice > 0.14));
+    return speaking ? f.rms : 0;
+  });
+  for (let i = 1; i < data.length; i++) {
+    if (data[i] && !data[i - 1]) {
+      for (let j = i - 1; j >= 0 && j >= i - 2; j--) {
+        if (features[j].rms < start * 0.18) break;
+        data[j] = Math.max(start, features[j].rms);
+      }
+    }
+  }
+  media.vad = { db, data };
+  return data;
+}
+export function audioLevels(media, p) {
+  return p.enhanced ? activity(media, p.noiseDb ?? 12) : media?.levels;
+}
+// ITU-R BS.1770 K-weighting for the editor's fixed 48 kHz audio graph.
+function filter(samples, b0, b1, b2, a1, a2) {
+  let x1 = 0,
+    x2 = 0,
+    y1 = 0,
+    y2 = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const x = samples[i],
+      y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+    samples[i] = y;
+    x2 = x1;
+    x1 = x;
+    y2 = y1;
+    y1 = y;
+  }
+}
+export function loudness(channels) {
+  const hop = 4800,
+    blocks = new Float64Array(Math.ceil(channels[0].length / hop));
+  for (const channel of channels) {
+    const s = channel.slice();
+    filter(
+      s,
+      1.53512485958697,
+      -2.69169618940638,
+      1.19839281085285,
+      -1.69065929318241,
+      0.73248077421585,
+    );
+    filter(s, 1, -2, 1, -1.99004745483398, 0.99007225036621);
+    for (let i = 0; i < s.length; i++)
+      blocks[Math.floor(i / hop)] += (s[i] * s[i]) / hop;
+  }
+  const values = [];
+  for (
+    let i = 0;
+    i <= Math.max(0, Math.floor(channels[0].length / hop) - 4);
+    i++
+  ) {
+    const energy =
+      blocks.slice(i, i + 4).reduce((a, b) => a + b, 0) /
+      Math.min(4, blocks.length);
+    if (energy > 10 ** ((-70 + 0.691) / 10)) values.push(energy);
+  }
+  const mean = (a) => a.reduce((sum, v) => sum + v, 0) / a.length;
+  if (!values.length) return -Infinity;
+  const gate = mean(values) * 0.1;
+  return -0.691 + 10 * Math.log10(mean(values.filter((v) => v >= gate)));
+}
+export function voiceGain(b) {
+  const level = loudness(
+    Array.from({ length: b.numberOfChannels }, (_, i) => b.getChannelData(i)),
+  );
+  return Number.isFinite(level) ? Math.min(6, 10 ** ((-15 - level) / 20)) : 1;
+}
+// Windowed-sinc interpolation estimates intersample peaks at 4x sample rate.
+const phases = [0.25, 0.5, 0.75].map((f) => {
+  const weights = Array.from({ length: 16 }, (_, i) => {
+    const x = i - 7 - f;
+    return (
+      (Math.sin(Math.PI * x) / (Math.PI * x)) *
+      (0.5 + 0.5 * Math.cos((Math.PI * x) / 8))
+    );
+  });
+  const sum = weights.reduce((a, b) => a + b);
+  return weights.map((a) => a / sum);
+});
+export function truePeak(channels) {
+  let peak = 0;
+  for (const s of channels) {
+    for (let i = 0; i < s.length; i++) {
+      peak = Math.max(peak, Math.abs(s[i]));
+      for (const weights of phases) {
+        let v = 0;
+        for (let j = 0; j < 16; j++) v += weights[j] * (s[i - 7 + j] || 0);
+        peak = Math.max(peak, Math.abs(v));
+      }
+    }
+  }
+  return peak;
+}
+export function masterMix(channels) {
+  const level = loudness(channels);
+  if (!Number.isFinite(level)) return;
+  const gain = Math.min(12, 10 ** ((-15 - level) / 20)),
+    limit = 0.86;
+  // Linked limiter with a short look-ahead and gradual release.
+  const length = channels[0].length,
+    block = 240;
+  const gains = new Float32Array(Math.ceil(length / block) + 2).fill(gain);
+  for (const samples of channels)
+    for (let i = 0; i < length; i++) {
+      const j = Math.floor(i / block) + 1;
+      gains[j] = Math.min(gains[j], limit / Math.abs(samples[i]));
+    }
+  for (let i = 1; i < gains.length; i++)
+    gains[i] = Math.min(gains[i], gains[i - 1] * 1.065);
+  for (let i = 0; i < length; i++) {
+    const j = Math.floor(i / block),
+      k = (i % block) / block;
+    const scale =
+      (1 - k) * Math.min(gains[j], gains[j + 1]) +
+      k * Math.min(gains[j + 1], gains[j + 2]);
+    for (const ch of channels) ch[i] *= scale;
+  }
+  const peak = truePeak(channels);
+  if (peak > limit)
+    for (const s of channels)
+      for (let i = 0; i < s.length; i++) s[i] *= limit / peak;
+}
+export function automateMusic(ctx, gain, c, b, project, voice, t) {
+  const start = Math.max(t, c.start);
+  let peak = 0;
+  for (let i = 0; i < b.numberOfChannels; i++)
+    for (const v of b.getChannelData(i)) peak = Math.max(peak, Math.abs(v));
+  const base = peak ? (c.volume * 0.1) / (0.22 * peak) : 0;
+  const speech = activity(voice, project.noiseDb ?? 12) || [];
+  const vo = project.clips.find((x) => x.track === "voice");
+  const logos = project.clips.filter((x) => x.soloLogo || x.logoReveal);
+  let prev = NaN;
+  for (let sec = start; sec < c.end; sec += 0.02) {
+    const idx = Math.floor((sec - (vo?.start || 0) + (vo?.offset || 0)) * 50);
+    const duck = vo && !project.mute.voice && sec < vo.end && speech[idx] > 0;
+    const swell = logos.some((x) => sec >= x.start && sec < x.start + 0.6);
+    const value =
+      base *
+      (duck ? 10 ** (-(project.duckDb || 8) / 20) : 1) *
+      (swell ? 1.35 : 1);
+    if (prev !== value) {
+      const at = ctx.currentTime + sec - t;
+      if (Number.isNaN(prev)) gain.setValueAtTime(value, at);
+      else gain.setTargetAtTime(value, at, duck ? 0.025 : 0.17);
+      prev = value;
+    }
+  }
+}
+export function effects(p, ctx, t, sources) {
+  if (p.mute.music) return;
+  function tone(when, hz, endHz, span, level) {
+    if (when < t) return;
+    const node = ctx.createOscillator(),
+      amp = ctx.createGain(),
+      at = ctx.currentTime + when - t;
+    node.frequency.setValueAtTime(hz, at);
+    node.frequency.exponentialRampToValueAtTime(endHz, at + span);
+    amp.gain.setValueAtTime(0.0001, at);
+    amp.gain.exponentialRampToValueAtTime(level, at + 0.012);
+    amp.gain.exponentialRampToValueAtTime(0.0001, at + span);
+    node.connect(amp).connect(ctx.destination);
+    node.start(at);
+    node.stop(at + span);
+    sources.push(node);
+  }
+  function whoosh(when) {
+    if (when < t) return;
+    const span = 0.36,
+      at = ctx.currentTime + when - t;
+    const burst = ctx.createBuffer(
+      1,
+      Math.ceil(span * ctx.sampleRate),
+      ctx.sampleRate,
+    );
+    const s = burst.getChannelData(0);
+    let seed = 491;
+    for (let i = 0; i < s.length; i++) {
+      seed = (seed * 16807) % 2147483647;
+      s[i] =
+        (seed / 1073741824 - 1) *
+        Math.sin((Math.PI * i) / s.length) ** 2 *
+        0.18;
+    }
+    const node = ctx.createBufferSource(),
+      filter = ctx.createBiquadFilter();
+    node.buffer = burst;
+    filter.type = "bandpass";
+    filter.Q.value = 0.9;
+    filter.frequency.setValueAtTime(380, at);
+    filter.frequency.exponentialRampToValueAtTime(3800, at + span);
+    node.connect(filter).connect(ctx.destination);
+    node.start(at);
+    sources.push(node);
+  }
+  for (const c of p.clips) {
+    if (p.ding && c.ding) {
+      tone(Math.max(0, c.start - 0.44), 904, 904, 0.18, 0.12);
+      tone(Math.max(0, c.start - 0.3), 1356, 1356, 0.31, 0.11);
+    }
+    if (p.sfx && c.hookBoundary) {
+      whoosh(Math.max(0, c.hookBoundary - 0.31));
+      tone(c.hookBoundary, 135, 39, 0.48, 0.17);
+    }
+    if (p.sfx && (c.logoReveal || c.soloLogo))
+      tone(c.start, 440, 880, 0.38, 0.08);
+  }
+}

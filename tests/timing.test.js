@@ -234,3 +234,40 @@ test("separate narration stays on either side of a precise hook boundary, regard
     null,
   );
 });
+
+test("after hook is the exact boundary even with delayed speech, more inserts and pins", () => {
+  const p = {
+    ...empty(),
+    hook: "h",
+    voice: "v",
+    assets: [
+      { id: "h", type: "video", duration: 16 },
+      { id: "v", duration: 70 },
+      { id: "a" },
+      { id: "b" },
+      { id: "c" },
+    ],
+    script: "[0] Opening\n[18] First\n[35] Second\n[55] Last",
+    inserts: [
+      { id: "a", line: "" },
+      { id: "b", line: "" },
+      { id: "c", line: 4 },
+    ],
+  };
+  assert.deepEqual(
+    plan(p)
+      .clips.filter((c) => c.insert)
+      .map((c) => [c.start, c.end]),
+    [
+      [16, 35],
+      [35, 55],
+      [55, 70],
+    ],
+  );
+  assert.equal(
+    plan({ ...p, inserts: [{ id: "a", line: "spread" }] }).clips.find(
+      (c) => c.insert,
+    ).start,
+    35,
+  );
+});

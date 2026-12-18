@@ -32,6 +32,9 @@ export const fonts = [
 export const animations = [
   "Typewriter",
   "Word pop",
+  "Phrase",
+  "Phrases",
+  "Karaoke",
   "Slide up",
   "Impact",
   "Fade",
@@ -106,6 +109,8 @@ export const empty = () => ({
   voice: "",
   inserts: [],
   bar: false,
+  barPosition: "top",
+  preset: "Classic",
   mode: "Titles",
   music: "",
 });
@@ -194,7 +199,7 @@ function stripDirections(line) {
     .replace(/\s+([,.;?!।])/g, "$1")
     .trim();
 }
-export function parseScript(raw, tags = true) {
+export function parseScript(raw, tags = true, styled = false) {
   const text = raw
     .replace(/\r\n?|[\u2028\u2029]/g, "\n")
     .replace(/\\+[ \t]*$/gm, "")
@@ -227,18 +232,47 @@ export function parseScript(raw, tags = true) {
     return cues.filter((c) => c.text);
   }
   const cues = [];
+  let pending = {},
+    block = 0;
   for (const rawLine of text.split("\n")) {
     const line = rawLine.trim();
-    if (!line) continue;
+    if (!line) {
+      block++;
+      continue;
+    }
+    if (styled && tags) {
+      for (const m of line.matchAll(direction)) {
+        const cmd = m[1].trim().toLowerCase();
+        if (
+          /^(boy|girl|man|woman|speaker|voiceover|narrator|clear|app reveal|logo|outro|phone notification)/.test(
+            cmd,
+          )
+        )
+          block++;
+        if (cmd.startsWith("phone notification")) {
+          pending.ding = true;
+          pending.stamp = m[1]
+            .match(/\d{1,2}:\d\d\s*(?:am|pm)?/i)?.[0]
+            ?.toUpperCase();
+        }
+        if (cmd === "logo" || cmd === "app reveal") pending.logoReveal = true;
+        if (cmd === "outro") pending.slate = true;
+        if (cmd === "underline") pending.underline = true;
+      }
+    }
     // Only a physical newline starts a new plain-text cue.
     const clean = tags && tagCount(line) ? stripDirections(line) : line;
     const anchored = clean.match(/^\[([\d:.,]+)\]\s*(.*)$/);
-    if (anchored) {
-      if (anchored[2])
-        cues.push({ text: anchored[2], start: timeValue(anchored[1]) });
-      continue;
+    const body = anchored ? anchored[2] : clean;
+    if (body) {
+      cues.push({
+        text: body,
+        ...(anchored ? { start: timeValue(anchored[1]) } : {}),
+        ...(styled ? { ...pending, block } : {}),
+      });
+      pending = {};
     }
-    if (clean) cues.push({ text: clean });
+    if (anchored) continue;
     const cue = cues.at(-1);
     if (tags && cue) {
       for (const match of line.matchAll(direction)) {
@@ -250,14 +284,23 @@ export function parseScript(raw, tags = true) {
   return cues;
 }
 export function scriptCues(p) {
-  const cues = parseScript(p.script, p.tags);
+  const cues = parseScript(
+    p.script,
+    p.tags,
+    p.richTags ?? p.preset === "TYP Signature",
+  );
+  for (const [i, value] of Object.entries(p.anchors || {}))
+    if (cues[i]) cues[i].start = value;
   const sync = p.tagSync;
   if (
     sync &&
     sync.tags === (p.tags !== false) &&
     sync.marks.length === cues.length
   ) {
-    return cues.map(({ text }, i) => ({ text, start: sync.marks[i] }));
+    return cues.map((c, i) => ({
+      ...c,
+      start: p.anchors?.[i] ?? sync.marks[i],
+    }));
   }
   return cues;
 }
@@ -430,6 +473,10 @@ export function analyzeTiming(p, levels) {
   const result = timeSection(cues, span, voice && windows, { ...p, offset });
   if (pinned) result.timed[0].source = "Pinned";
   const intro = offset ? parseScript(p.hookScript || "", p.tags) : [];
+  intro.forEach((cue, i) => {
+    const anchor = p.anchors?.[i - intro.length];
+    if (anchor != null) cue.start = anchor;
+  });
   const prelude = intro.length
     ? timeSection(
         intro,
@@ -486,45 +533,100 @@ export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
       isHook: true,
       volume: voice ? 0 : 1,
     });
-  const inserts = p.inserts.filter((s) => find(s.id)),
-    pinned = new Set(
-      inserts.filter((s) => s.line).map((s) => Number(s.line) - 1),
-    ),
-    free = timed.filter((c, i) => c.start >= until - 0.001 && !pinned.has(i));
-  let slot = 0;
-  const unpinned = inserts.filter((s) => !s.line).length;
-  inserts.forEach((s) => {
-    const asset = find(s.id);
-    const index = s.line
-      ? Number(s.line) - 1
-      : timed.indexOf(
-          free[Math.floor(((slot++ + 0.5) * free.length) / unpinned)],
-        );
-    const cue = timed[index];
-    if (!cue && !s.line)
-      throw Error(
-        "Not enough cues after the hook. Shorten the hook or add more script lines.",
-      );
-    if (!cue || cue.start < until - 0.001)
+  // A blank slot means the actual hook boundary. Even if narration is late,
+  // don't move this visual to the middle of the voice track.
+  const inserts = p.inserts.filter((s) => find(s.id));
+  const pinned = new Set(
+    inserts.filter((s) => Number(s.line) > 0).map((s) => Number(s.line) - 1),
+  );
+  const free = timed.filter(
+    (c, i) => c.start >= until - 0.001 && !pinned.has(i),
+  );
+  const spreadCount = inserts.filter((s) => s.line === "spread").length;
+  let seq = 0,
+    spread = 0;
+  const jobs = inserts.map((s) => {
+    const direct = !s.line;
+    const slot = direct ? seq++ : 0;
+    const cue = direct
+      ? free[slot]
+      : s.line === "spread"
+        ? null
+        : timed[Number(s.line) - 1];
+    if (!direct && s.line !== "spread" && (!cue || cue.start < until - 0.001))
       throw Error("Choose an insert line after the hook ends.");
-    if (
-      clips.some(
-        (c) => c.track === "visual" && Math.abs(c.start - cue.start) < 0.001,
-      )
-    )
-      throw Error("Choose separate lines for each insert.");
+    if (direct && slot && !cue)
+      throw Error("Add a line for each extra image or pin it manually.");
+    const start = direct && !slot ? until : cue?.start;
+    return { s, cue, start };
+  });
+  const remaining = free.filter(
+    (c) =>
+      c.start >= until && !jobs.some((j) => j.start === c.start || j.cue === c),
+  );
+  for (const job of jobs) {
+    if (job.s.line === "spread") {
+      job.cue =
+        remaining[
+          Math.floor(((spread++ + 0.5) * remaining.length) / spreadCount)
+        ];
+      job.start = job.cue?.start;
+    }
+    if (job.start == null || job.start >= length)
+      throw Error(
+        "Not enough time for inserts. Shorten the hook or add lines.",
+      );
+  }
+  jobs.sort((a, b) => a.start - b.start);
+  jobs.forEach(({ s, cue, start }, i) => {
+    const end = Math.min(
+      jobs[i + 1]?.start ?? length,
+      cue?.end ?? timed.find((c) => c.start > start)?.start ?? length,
+    );
+    if (end - start < 0.001)
+      throw Error("Two inserts share the same time. Choose a different line.");
     clips.push({
-      ...mediaClip(asset, cue.start, cue.end),
+      ...mediaClip(find(s.id), start, end),
       dark: s.clean ? 0 : 28,
+      insert: true,
     });
   });
-  for (const cue of [...hookTimed, ...timed]) {
+  const signature = p.preset === "TYP Signature";
+  let group = 0,
+    previous,
+    lines = 0;
+  for (const [num, original] of [...hookTimed, ...timed].entries()) {
+    const cue = { ...original };
     const insert = clips.find(
-      (c) => c.track === "visual" && c.start === cue.start && c.start >= until,
+      (c) =>
+        c.insert &&
+        !c.dark &&
+        c.start <= cue.start + 0.0001 &&
+        c.end > cue.start,
     );
-    if (insert && !insert.dark) continue;
+    if (insert) continue;
     if (cue.start < until && p.hookCaptions === false) continue;
     const caption = p.mode === "Captions" || cue.start < until;
+    const intro = cue.start < until;
+    const grouped = signature && !intro && p.stack !== false;
+    if (
+      !grouped ||
+      !previous ||
+      previous.block !== cue.block ||
+      previous.end < cue.start - 0.05 ||
+      previous.start < until ||
+      lines >= 5 ||
+      cue.slate ||
+      cue.logoReveal ||
+      previous.slate ||
+      previous.logoReveal ||
+      /[.!?।]["”’]?$/u.test(previous.text)
+    ) {
+      group++;
+      lines = 0;
+    }
+    previous = cue;
+    lines++;
     const words = cue.text.trim().split(/\s+/);
     const span = cue.end - cue.start;
     // Store relative offsets so trimming a cue scales the reveal with it.
@@ -539,6 +641,8 @@ export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
     clips.push(
       textClip(cue.text, cue.start, cue.end, {
         wordStarts,
+        scriptIndex: num - hookTimed.length,
+        group: grouped ? group : undefined,
         ...p.style,
         ...(caption
           ? {
@@ -553,8 +657,134 @@ export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
               upper: false,
             }
           : {}),
+        ...(signature && !intro
+          ? {
+              size: 102,
+              font: "Anton",
+              spacing: 1.28,
+              align: "left",
+              x: 8,
+              y: 24,
+              topAnchor: true,
+              anim: "Phrase",
+              upper: true,
+              highlight: false,
+              accent: p.brandColor || "#e00000",
+              punch: true,
+              underline: true,
+            }
+          : {}),
+        ...(intro
+          ? {
+              hookText: true,
+              ...(signature
+                ? {
+                    size: 53,
+                    y: 76.5,
+                    anim: "Phrases",
+                    outline: 7,
+                    shadow: false,
+                  }
+                : {}),
+              ...p.hookStyle,
+            }
+          : {}),
+        ...(cue.stamp ? { stamp: cue.stamp } : {}),
+        ding: cue.ding,
+        logoReveal: cue.logoReveal,
+        slate: cue.slate,
+        ...(cue.underline ? { underline: true, underlineAll: true } : {}),
       }),
     );
+  }
+  let finish = length;
+  const captions = clips.filter((c) => c.track === "text");
+  const last = captions.at(-1);
+  const tailSlate = p.tags !== false && /\[outro\]\s*$/i.test(p.script);
+  if (last && (p.ending || last.slate || tailSlate)) {
+    if (last.slate || /\b(ios|android)\b/i.test(last.text)) {
+      last.slate = true;
+      last.underline = true;
+      last.group = undefined;
+      last.end = finish = Math.max(
+        length,
+        last.start + (p.slateDuration || 3.4),
+      );
+    } else {
+      finish = length + (p.slateDuration || 3.4);
+      clips.push(
+        textClip("NOW AVAILABLE ON\nIOS +\nANDROID.", length, finish, {
+          slate: true,
+          underline: true,
+          synthetic: true,
+          accent: p.brandColor || "#e00000",
+        }),
+      );
+    }
+    if (p.tagline?.trim() && !last.slate) {
+      const card = clips.at(-1),
+        tagStart = card.start;
+      card.start += 1.7;
+      card.end += 1.7;
+      finish += 1.7;
+      clips.push(
+        textClip(p.tagline.trim(), tagStart, card.start, {
+          size: 130,
+          font: "Anton",
+          spacing: 1.26,
+          highlight: true,
+          underline: true,
+          accent: p.brandColor || "#e00000",
+          anim: "Phrase",
+          synthetic: true,
+        }),
+      );
+    }
+    if (p.slateStyle)
+      Object.assign(
+        clips.findLast((c) => c.slate),
+        p.slateStyle,
+      );
+    const musicClip = clips.find((c) => c.track === "music");
+    if (musicClip) musicClip.end = finish;
+  }
+  if (signature && p.logo) {
+    for (const c of captions) {
+      if (/^t\.?\s*y\.?\s*p\.?$/i.test(c.text)) {
+        c.soloLogo = true;
+        c.group = undefined;
+      }
+      if (/^typ\b/i.test(c.text)) c.logoReveal = true;
+    }
+  }
+  if (signature) {
+    // Preserve the voice take and make room for the notification beat.
+    for (let i = 1; i < captions.length; i++) {
+      const c = captions[i],
+        prev = captions[i - 1];
+      if (c.ding && p.ding && prev.end >= c.start - 0.01)
+        prev.end = Math.min(
+          prev.end,
+          Math.max(prev.start + 0.08, c.start - 0.44),
+        );
+    }
+  }
+  if (signature) {
+    for (const c of captions) {
+      if (!c.group || c.slate) continue;
+      const group = captions.filter((x) => x.group === c.group);
+      if (group.at(-1) !== c && !/\p{Lu}{2}/u.test(c.text) && !c.underlineAll) {
+        c.punch = false;
+        c.underline = false;
+      }
+      if (
+        group.length === 1 &&
+        c.punch &&
+        !/\p{Lu}{2}/u.test(c.text) &&
+        c.text.split(/\s+/).length < 4
+      )
+        c.highlight = true;
+    }
   }
   const built = { ...p, clips, mute: {} };
   return p.gapAsset ? fillHookGap(built, p.gapAsset) : built;

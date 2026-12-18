@@ -71,6 +71,9 @@ import {
   download,
 } from "./media";
 import { draw, renderMP4 } from "./render";
+import { DragFrame } from "./Studio";
+import { Scenes, Checks } from "./Scenes";
+import { audioLevels } from "./audioTools";
 import SyncPreview from "./SyncPreview";
 import Timeline from "./Timeline";
 import {
@@ -88,6 +91,7 @@ const tools = [
   ["Text", Type],
   ["Audio", Music2],
   ["Styles", Palette],
+  ["Scenes", Clapperboard],
 ];
 const demoTime = 11.74;
 const getInitial = (p) =>
@@ -95,6 +99,7 @@ const getInitial = (p) =>
 const cueAt = (p, t) =>
   active(p, "text", t) || active(p, "visual", t) || p.clips[0];
 function App({ initial, problem }) {
+  const [moving, move] = useState(null);
   const [analysis, setAnalysis] = useState(null);
   const [saved, setSaved] = useState([]);
   useEffect(() => {
@@ -185,6 +190,18 @@ function App({ initial, problem }) {
     setTime((t) => Math.min(t, duration(next)));
   }
   function update(fields) {
+    if (
+      [
+        "script",
+        "hookScript",
+        "tags",
+        "scriptRange",
+        "voice",
+        "hook",
+        "tagSync",
+      ].some((k) => k in fields)
+    )
+      fields = { ...fields, anchors: {}, ignoredResumes: [], smartIgnored: [] };
     edit({ ...p, ...fields }, Object.keys(fields).join());
   }
   function undo(redo = false) {
@@ -209,9 +226,36 @@ function App({ initial, problem }) {
               ? {
                   ...a,
                   ...v,
-                  ...("text" in v ? { wordStarts: undefined } : {}),
+                  ...("text" in v
+                    ? {
+                        wordStarts: undefined,
+                        redWords: undefined,
+                        lineWords: undefined,
+                      }
+                    : {}),
                 }
-              : a,
+              : c.group != null && a.group === c.group
+                ? {
+                    ...a,
+                    ...Object.fromEntries(
+                      Object.entries(v).filter(([key]) =>
+                        [
+                          "x",
+                          "y",
+                          "dx",
+                          "dy",
+                          "band",
+                          "bandFull",
+                          "blur",
+                          "bandHeight",
+                          "bandColor",
+                          "bandOpacity",
+                          "align",
+                        ].includes(key),
+                      ),
+                    ),
+                  }
+                : a,
           ),
         },
         c.id + Object.keys(v).join(),
@@ -295,6 +339,7 @@ function App({ initial, problem }) {
     }
 
     edit(project);
+    move(null);
     setLocked({});
     setMobile("");
     setTab("Media");
@@ -346,7 +391,9 @@ function App({ initial, problem }) {
     edit({
       ...project,
       ...(track === "visual" ? {} : { [track]: a.id }),
-      ...(track === "voice" ? { ignoredResumes: [] } : {}),
+      ...(track === "voice"
+        ? { ignoredResumes: [], smartIgnored: [], anchors: {} }
+        : {}),
       clips: [...others, clip],
     });
     select(clip.id);
@@ -382,14 +429,21 @@ function App({ initial, problem }) {
   }
   function upload(role) {
     kind.current = role;
-    file.current.accept =
-      role === "background"
-        ? "image/png,image/jpeg,image/webp"
-        : role === "voice" || role === "music"
-          ? "audio/*,video/*"
-          : role === "insert" || role === "hook" || role === "gap"
-            ? "video/*,image/*"
-            : "image/*,video/*,audio/*";
+    file.current.multiple = ![
+      "logo",
+      "hook",
+      "voice",
+      "music",
+      "background",
+      "gap",
+    ].includes(role);
+    file.current.accept = ["background", "logo"].includes(role)
+      ? "image/png,image/jpeg,image/webp"
+      : role === "voice" || role === "music"
+        ? "audio/*,video/*"
+        : role === "insert" || role === "hook" || role === "gap"
+          ? "video/*,image/*"
+          : "image/*,video/*,audio/*";
     file.current.click();
   }
   async function ingest(files, role) {
@@ -402,7 +456,7 @@ function App({ initial, problem }) {
       for (const f of files) {
         try {
           if (
-            role === "background" &&
+            ["background", "logo"].includes(role) &&
             !["image/jpeg", "image/png", "image/webp"].includes(f.type)
           )
             throw Error("Choose a JPG, PNG or WebP background.");
@@ -419,6 +473,7 @@ function App({ initial, problem }) {
         const latest = current.current;
         const next = { ...latest, assets: [...items, ...latest.assets] };
         if (role === "gap") return fillGap(items[0].id, next);
+        if (role === "logo") next.logo = items[0].id;
         if (role === "background") next.background = items[0].id;
         if (role === "hook") {
           Object.assign(next, hookSettings(items[0]));
@@ -444,7 +499,10 @@ function App({ initial, problem }) {
     }
   }
   function reviewSync(draft) {
-    const timing = analyzeTiming(draft, cache.get(draft.voice)?.levels);
+    const timing = analyzeTiming(
+      draft,
+      audioLevels(cache.get(draft.voice), draft),
+    );
     setAnalysis({ ...timing, draft });
     modal("sync");
   }
@@ -460,7 +518,10 @@ function App({ initial, problem }) {
   }
   function generate() {
     try {
-      const levels = cache.get(p.voice)?.levels;
+      const levels = audioLevels(
+        cache.get(p.voice),
+        dialog === "sync" ? analysis.draft : p,
+      );
       const timing = dialog === "sync" ? analysis : analyzeTiming(p, levels);
       if (timing.missing) return reviewSync(p);
       const next = plan(timing.draft ?? p, levels, timing);
@@ -576,7 +637,8 @@ function App({ initial, problem }) {
     if (!playing) {
       let stale = false;
       const repaint = () => {
-        if (!stale && canvas.current) draw(canvas.current, p, time);
+        if (!stale && canvas.current)
+          draw(canvas.current, p, time, c?.id === moving ? moving : null);
       };
       repaint();
       videoAt(p, Math.min(time, total - 0.0001), false, true)
@@ -617,7 +679,16 @@ function App({ initial, problem }) {
       player.current = null;
       pauseVideo();
     };
-  }, [p, playing, quiet, loop, exporting, playing ? 0 : time]);
+  }, [
+    p,
+    playing,
+    quiet,
+    loop,
+    exporting,
+    moving,
+    selection,
+    playing ? 0 : time,
+  ]);
   useEffect(() => {
     const key = (e) => {
       if (exporting || busy) return;
@@ -625,6 +696,7 @@ function App({ initial, problem }) {
         modal("");
         setMobile("");
         setFull(false);
+        move(null);
         return;
       }
       if (e.target.closest("input,textarea,select,[contenteditable]")) return;
@@ -777,6 +849,10 @@ function App({ initial, problem }) {
         <aside className="left">
           {tab === "Media" ? (
             <Media p={p} upload={upload} place={place} details={modal} />
+          ) : tab === "Scenes" ? (
+            <Scenes
+              {...{ p, edit, select, seek, time, locked, notify, playing }}
+            />
           ) : tab === "Script" ? (
             <Script
               p={p}
@@ -786,6 +862,9 @@ function App({ initial, problem }) {
               tap={startTap}
               time={time}
               autoSync={autoSync}
+              seek={seek}
+              select={select}
+              playing={playing}
               notify={notify}
             />
           ) : tab === "Audio" ? (
@@ -822,6 +901,20 @@ function App({ initial, problem }) {
                 onClick={() => (playing ? stop() : start())}
                 aria-label="Reel preview"
               />
+              {moving &&
+                c?.id === moving &&
+                c.track === "text" &&
+                !locked.text &&
+                !playing &&
+                active(p, "text", time)?.id === c.id && (
+                  <DragFrame
+                    canvas={canvas}
+                    p={p}
+                    c={c}
+                    time={time}
+                    edit={edit}
+                  />
+                )}
               {!p.clips.length && (
                 <button className="begin" onClick={() => open("Script")}>
                   <Clapperboard size={28} />
@@ -895,6 +988,17 @@ function App({ initial, problem }) {
         </section>
         <aside className="right">
           <Inspector
+            moving={!!c && moving === c.id}
+            move={() => {
+              if (moving === c.id) return move(null);
+              seek(
+                c.hookText
+                  ? c.start + (c.end - c.start) * 0.4
+                  : Math.max(c.start, c.end - 0.05),
+              );
+              move(c.id);
+              setMobile("");
+            }}
             p={p}
             clip={c}
             lock={locked[c?.track]}
@@ -1074,6 +1178,7 @@ function App({ initial, problem }) {
                   </>
                 ) : (
                   <>
+                    <Checks p={p} />
                     <h4>Resolution</h4>
                     <Select
                       label="Resolution"
@@ -1250,7 +1355,14 @@ function App({ initial, problem }) {
                       clips: p.clips.filter((c) => c.asset !== details.id),
                       inserts: p.inserts.filter((s) => s.id !== details.id),
                       ...Object.fromEntries(
-                        ["music", "voice", "hook", "background", "gapAsset"]
+                        [
+                          "music",
+                          "voice",
+                          "hook",
+                          "background",
+                          "gapAsset",
+                          "logo",
+                        ]
                           .filter((k) => p[k] === details.id)
                           .map((k) => [k, ""]),
                       ),

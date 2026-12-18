@@ -48,7 +48,7 @@ function weight(cue) {
 
 // Match the entire sequence in order, so two neighboring lines can't both
 // claim the same pause. Unmatched lines get a cut based on active audio time.
-function matchSection(cues, start, end, scan) {
+function matchSection(cues, start, end, scan, levels) {
   const n = cues.length;
   const lo = Math.max(start, scan.first),
     hi = Math.min(end, scan.last);
@@ -89,14 +89,39 @@ function matchSection(cues, start, end, scan) {
       skipped += breaks[gap].to - breaks[gap].from;
       gap++;
     }
-    const options = [
-      { time: lo + target + skipped, cost: 1, source: "Estimate" },
-    ];
+    let estimate = lo + target + skipped;
+    if (levels) {
+      const center = Math.round(estimate * hz);
+      const radius = Math.min(18, Math.floor((active / n) * hz * 0.22));
+      let best = Infinity;
+      for (let frame = center - radius; frame <= center + radius; frame++) {
+        if (
+          frame / hz <= lo ||
+          frame / hz >= hi ||
+          !levels[frame] ||
+          gaps.some((g) => g.from < frame / hz && g.to >= frame / hz)
+        )
+          continue;
+        const cost =
+          levels[frame] + (Math.abs(frame - center) / (radius + 1)) * 0.022;
+        if (cost < best) {
+          estimate = frame / hz;
+          best = cost;
+        }
+      }
+    }
+    const options = [{ time: estimate, cost: 1, source: "Estimate" }];
     const expected = cues[i - 1].pause;
     for (const b of breaks) {
       const dist = Math.abs(b.position - target);
       if (dist > tolerance) continue;
       const duration = b.to - b.from;
+      if (
+        levels &&
+        gaps.length > n - 1 &&
+        b.position < target - ((active * weights[i - 1]) / total) * 0.6
+      )
+        continue;
       const cost =
         (dist / tolerance) ** 2 +
         (expected
@@ -185,7 +210,7 @@ export function syncVoice(cues, seconds, levels, baseline, options = {}) {
   const scan = scanVoice(
     firstFrame ? levels.slice(firstFrame) : levels,
     seconds - shift,
-    options.pauseOnly ? (options.pauseMs ?? 180) : 140,
+    options.pauseOnly || options.enhanced ? (options.pauseMs ?? 180) : 140,
   );
   if (firstFrame) {
     const absolute = (t) => Math.round((t + shift) * 1000) / 1000;
@@ -196,13 +221,28 @@ export function syncVoice(cues, seconds, levels, baseline, options = {}) {
       gap.to = absolute(gap.to);
     }
   }
-  if (options.pauseOnly) {
-    const ignored = new Set(options.ignoredResumes);
+  if (options.enhanced) {
+    let last = scan.first;
+    scan.pauses = scan.pauses.filter((g) => {
+      if (g.to - last < 0.25) return false;
+      last = g.to;
+      return true;
+    });
+  }
+  scan.masked =
+    !scan.silent &&
+    scan.pauses.reduce((sum, g) => sum + g.to - g.from, 0) <
+      0.035 * (seconds - shift) &&
+    seconds - shift >= 3;
+  {
+    const ignored = new Set(
+      options.pauseOnly ? options.ignoredResumes : options.smartIgnored,
+    );
     for (const gap of scan.pauses) {
       gap.key = Math.round((gap.to + (options.offset || 0)) * 1000);
       gap.ignored = ignored.has(gap.key);
     }
-    return followPauses(cues, seconds, scan);
+    if (options.pauseOnly) return followPauses(cues, seconds, scan);
   }
   const timed = baseline.map((c, i) => ({
     ...c,
@@ -222,7 +262,13 @@ export function syncVoice(cues, seconds, levels, baseline, options = {}) {
         timed[0].start = scan.first;
         timed[0].source = "Onset";
       }
-      matchSection(timed.slice(i, j), timed[i].start, end, scan);
+      matchSection(
+        timed.slice(i, j),
+        timed[i].start,
+        end,
+        { ...scan, pauses: scan.pauses.filter((g) => !g.ignored) },
+        options.enhanced ? levels : null,
+      );
       i = j;
     }
   }
