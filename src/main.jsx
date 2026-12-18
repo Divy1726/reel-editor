@@ -50,7 +50,8 @@ import {
   mediaClip,
   textClip,
   plan,
-  parseScript,
+  scriptCues,
+  tagCount,
   subtitleFile,
   duration,
 } from "./model";
@@ -426,7 +427,7 @@ function App({ initial, problem }) {
     modal("tap");
   }
   function mark() {
-    const cues = parseScript(p.script);
+    const cues = scriptCues(p);
     if (marks.length === cues.length) return;
     if (!marks.length) {
       audio.resume();
@@ -454,10 +455,14 @@ function App({ initial, problem }) {
     }
   }
   function doneTap() {
-    const script = parseScript(p.script)
-      .map((c, i) => "[" + marks[i] + "] " + c.text.replaceAll("\n", " "))
-      .join("\n");
-    update({ script });
+    if (tagCount(p.script)) {
+      update({ tagSync: { tags: p.tags !== false, marks } });
+    } else {
+      const script = scriptCues(p)
+        .map((c, i) => "[" + marks[i] + "] " + c.text.replaceAll("\n", " "))
+        .join("\n");
+      update({ script });
+    }
     modal("");
     notify("Timestamps added. Build reel to use them.");
   }
@@ -607,7 +612,7 @@ function App({ initial, problem }) {
     select(cueAt(p, t)?.id);
   };
   const details = dialog?.id ? dialog : null;
-  const tapCues = dialog === "tap" ? parseScript(p.script) : [];
+  const tapCues = dialog === "tap" ? scriptCues(p) : [];
   return (
     <main
       className={

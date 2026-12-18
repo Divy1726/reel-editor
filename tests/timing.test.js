@@ -69,3 +69,49 @@ test("WebVTT timing and stacked title with word offsets", () => {
   assert.ok(scene.text.includes("\n"));
   assert.ok(scene.wordStarts.every((t, i, a) => !i || t > a[i - 1]));
 });
+import { scriptCues, tagCount } from "../src/model.js";
+test("direction tags and pasted line breaks are reversible", () => {
+  const script =
+    "[dry] Hello [short pause] there.\\\n\\\n[phone notification — 11:47 PM]\\\n[guest, casual] “Hi!” [beat]\nT. Y. P. [long pause]";
+  assert.equal(tagCount(script), 6);
+  const p = { ...empty(), script };
+  const cues = scriptCues(p);
+  assert.deepEqual(
+    cues.map((c) => c.text),
+    ["Hello", "there.", "“Hi!”", "T. Y. P."],
+  );
+  assert.equal(cues[0].pause, 0.35);
+  assert.equal(cues[2].pause, 0.25);
+  assert.equal(cues[3].pause, 0.9);
+  assert.doesNotMatch(subtitleFile(plan(p)), /[\[\]\\]/);
+  assert.match(subtitleFile(plan({ ...p, tags: false })), /\[dry\]/);
+  assert.equal(p.script, script);
+  assert.deepEqual(parseScript("[dry]\n[beat]"), []);
+});
+test("tag processing respects numeric anchors, tap marks and timed subtitles", () => {
+  const script = "[00:01.50] [calm] First\n[3] Second [short pause]";
+  assert.equal(tagCount(script), 2);
+  assert.deepEqual(parseScript(script), [
+    { text: "First", start: 1.5 },
+    { text: "Second", start: 3 },
+  ]);
+  assert.deepEqual(parseScript(script, false)[0], {
+    text: "[calm] First",
+    start: 1.5,
+  });
+  const sync = { script, tagSync: { tags: true, marks: [0, 1.4] } };
+  assert.equal(scriptCues(sync)[1].start, 1.4);
+  assert.equal(scriptCues({ ...sync, tags: false })[1].start, 3);
+  const vtt =
+    "WEBVTT\n\n00:00.100 --> 00:01.000\n[ringing]\n\n00:01.500 --> 00:04.000\n[calm] Hello\nthere";
+  assert.deepEqual(parseScript(vtt), [
+    { text: "Hello\nthere", start: 1.5, end: 4 },
+  ]);
+  assert.equal(parseScript(vtt, false)[0].text, "[ringing]");
+});
+test("plain script pauses affect pacing within fixed narration length", () => {
+  const short = align(parseScript("Hello [short pause] world"), 4);
+  const long = align(parseScript("Hello [long pause] world"), 4);
+  assert.ok(short[1].start < long[1].start);
+  assert.equal(long[1].end, 4);
+});

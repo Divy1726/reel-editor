@@ -16,6 +16,12 @@ Use Node.js 22.12+ or 24 and desktop Chrome. In this folder run `npm ci` once an
 6. Select a clip in the timeline. Drag its body to move it and either edge to trim it. Use **Timing** for precise times. Drag a thumbnail onto the timeline for a manual overlay. The most recently added visual or title takes priority during overlaps.
 7. Set the ratio from the top bar. Choose **Export** for a local 720p or 1080p MP4 at 30 or 60 fps. Check the preview after changing ratio.
 
+## Tagged scripts
+
+Under **Script → Voiceover text**, leave **Process tags** on to hide square-bracketed directions in captions. For example, “[calm] Hello [short pause] there” creates two spoken cues. Short pauses, long pauses, pauses and beats guide estimated pacing without modifying the audio. Speaker names and sound directions are hidden. No sound effects are generated.
+
+Turn processing off to keep bracketed text visible. Numeric time anchors still control timing. Use **Caption preview** to check the result before selecting **Build reel**. Recheck manually selected insert lines if the number of cues changes. Tap timings for tagged scripts are stored separately for the selected mode and reset when you edit the source.
+
 ## Timing
 
 The voiceover sets the generated reel length. The planner estimates speech distribution using 20 ms audio windows, line and word lengths, and pauses. It cannot recognize speech or understand image content. For precise cues, use non-overlapping SRT/VTT, type start times like these, or choose **Tap to sync** and press Space at each new cue.

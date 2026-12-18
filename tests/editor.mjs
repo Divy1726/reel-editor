@@ -93,6 +93,29 @@ try {
   await click("New project");
   await click("Script");
   await upload("Import Voiceover", tone());
+  const tags = page.getByRole("switch", { name: "Process tags" });
+  const source =
+    "[calm] First [short pause] Second.\n[notification — 11:47 PM]\n[guest, casual] Third.";
+  await page.locator(".scriptbox").fill(source);
+  assert.equal(await tags.getAttribute("aria-checked"), "true");
+  await page.locator(".tag-control summary").click();
+  const preview = page.locator(".tag-control details > div");
+  assert.doesNotMatch(await preview.innerText(), /\[/);
+  await tags.click();
+  assert.match(await preview.innerText(), /\[calm\]/);
+  await tags.click();
+  await click("Tap to sync");
+  await click("Start voiceover");
+  await page.waitForTimeout(350);
+  await click("Mark line • Space");
+  await page.waitForTimeout(350);
+  await click("Mark line • Space");
+  await click("Use timestamps");
+  assert.equal(await page.locator(".scriptbox").inputValue(), source);
+  await click("Build reel");
+  assert.equal(await page.locator(".text .clip").count(), 3);
+  assert.doesNotMatch(await page.locator(".lane.text").innerText(), /\[/);
+  await page.locator(".tag-control summary").click();
   await page
     .locator(".scriptbox")
     .fill("Take the long way home.\nStay here.\nRemember this.");

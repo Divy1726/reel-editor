@@ -22,7 +22,15 @@ import {
   Video,
 } from "lucide-react";
 import { cache } from "./media";
-import { fonts, animations, clock, parseScript, round, base } from "./model";
+import {
+  fonts,
+  animations,
+  clock,
+  scriptCues,
+  tagCount,
+  round,
+  base,
+} from "./model";
 export function Button({
   icon: Icon,
   label,
@@ -257,10 +265,13 @@ export function Script({ p, update, upload, generate, tap }) {
   let cues = [],
     error = "";
   try {
-    cues = parseScript(p.script);
+    cues = scriptCues(p);
   } catch (e) {
     error = e.message;
   }
+  const tags = p.tags !== false,
+    count = tagCount(p.script);
+  const setScript = (script) => update({ script, tagSync: undefined });
   let visuals = p.assets.filter((a) => a.type !== "audio"),
     sounds = p.assets.filter(
       (a) => a.type === "audio" || cache.get(a.id)?.buffer,
@@ -328,22 +339,60 @@ export function Script({ p, update, upload, generate, tap }) {
           ref={ref}
           onChange={async (e) => {
             const f = e.target.files[0];
-            if (f) update({ script: await f.text() });
+            if (f) setScript(await f.text());
             e.target.value = "";
           }}
         />
         <textarea
           className="scriptbox"
+          aria-label="Voiceover text"
           placeholder={
             "Paste your script, one scene per line.\nOr add [00:05.25] before a line."
           }
           value={p.script}
-          onChange={(e) => update({ script: e.target.value })}
+          onChange={(e) => setScript(e.target.value)}
         />
+        <div className="tag-control">
+          <button
+            className="switch"
+            role="switch"
+            aria-label="Process tags"
+            aria-checked={tags}
+            onClick={() => update({ tags: !tags })}
+          >
+            <strong>Process tags</strong>
+            <span>{tags ? "ON" : "OFF"}</span>
+            <i />
+          </button>
+          <small>
+            {tags
+              ? "Hide [directions] and use pauses for pacing."
+              : "Show [directions] as caption text."}
+          </small>
+          {count > 0 && (
+            <details>
+              <summary>
+                Caption preview · {count} {count === 1 ? "tag" : "tags"}
+              </summary>
+              <div>
+                {cues.length
+                  ? cues.map((cue, i) => (
+                      <div key={i}>
+                        <span>{i + 1}</span>
+                        {cue.text}
+                      </div>
+                    ))
+                  : "No spoken lines"}
+              </div>
+            </details>
+          )}
+        </div>
         <p>
           {error ||
-            cues.length +
-              " cues · Plain text uses estimated timing. Use timestamps, SRT or VTT for exact cues."}
+            (p.tagSync?.tags === tags && p.tagSync.marks.length === cues.length
+              ? "Tap timings saved · Build reel to apply."
+              : cues.length +
+                " cues · Plain text uses estimated timing. Use timestamps, SRT or VTT for exact cues.")}
         </p>
         <button
           className="secondary wide"

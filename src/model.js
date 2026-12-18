@@ -91,6 +91,7 @@ export const empty = () => ({
   assets: [],
   mute: {},
   script: "",
+  tags: true,
   style: { ...base },
   hook: "",
   voice: "",
@@ -166,8 +167,41 @@ export function timeValue(s) {
     throw Error("Check the timestamp " + s);
   return round(bits.reduce((t, x) => t * 60 + Number(x), 0));
 }
-export function parseScript(raw) {
-  const text = raw.replace(/\r/g, "").trim();
+// Tag processing never changes the source text. Numeric anchors remain timing data.
+const direction = /\[(?![\d:.,]+\])([^\[\]\r\n]+)\]/g;
+const pauseSeconds = new Map([
+  ["short pause", 0.35],
+  ["pause", 0.5],
+  ["long pause", 0.9],
+  ["beat", 0.25],
+]);
+export function tagCount(raw) {
+  return raw.match(direction)?.length || 0;
+}
+function stripDirections(line) {
+  return line
+    .replace(direction, " ")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\s+([,.;?!।])/g, "$1")
+    .trim();
+}
+function phrases(line) {
+  // Keep initials like T. Y. P. together.
+  return line.split(/(?<=[.!?।])(?<!\b[A-Z]\.)\s+/).flatMap((phrase) => {
+    const words = phrase.split(/\s+/),
+      result = [];
+    while (words.length)
+      result.push({
+        text: words.splice(0, words.length > 10 ? 8 : 10).join(" "),
+      });
+    return result;
+  });
+}
+export function parseScript(raw, tags = true) {
+  const text = raw
+    .replace(/\r/g, "")
+    .replace(/\\+[ \t]*$/gm, "")
+    .trim();
   if (!text) return [];
   if (text.includes("-->")) {
     const cues = text.split(/\n\s*\n/).flatMap((block) => {
@@ -175,41 +209,69 @@ export function parseScript(raw) {
         i = lines.findIndex((x) => x.includes("-->"));
       if (i < 0) return [];
       const [s, e] = lines[i].trim().split(/\s*-->\s*/);
+      const body = lines
+        .slice(i + 1)
+        .join("\n")
+        .replace(/<[^>]*>/g, "")
+        .trim();
+      if (!body) throw Error("Invalid subtitle file");
+      const caption = tags
+        ? body.split("\n").map(stripDirections).filter(Boolean).join("\n")
+        : body;
       return [
         {
           start: timeValue(s),
           end: timeValue(e.split(/\s/)[0]),
-          text: lines
-            .slice(i + 1)
-            .join("\n")
-            .replace(/<[^>]*>/g, "")
-            .trim(),
+          text: caption,
         },
       ];
     });
-    if (!cues.length || cues.some((x) => !x.text))
-      throw Error("Invalid subtitle file");
-    return cues;
+    if (!cues.length) throw Error("Invalid subtitle file");
+    return cues.filter((c) => c.text);
   }
-  return text
-    .split(/\n+/)
-    .filter((s) => s.trim())
-    .flatMap((line) => {
-      let m = line.trim().match(/^\[([\d:.,]+)\]\s*(.+)$/);
-      if (m) return [{ text: m[2], start: timeValue(m[1]) }];
-      return line
-        .trim()
-        .split(/(?<=[.!?।])\s+/)
-        .flatMap((phrase) => {
-          const words = phrase.trim().split(/\s+/),
-            result = [];
-          while (words.length)
-            result.push({
-              text: words.splice(0, words.length > 10 ? 8 : 10).join(" "),
-            });
-          return result;
-        });
-    });
+  const cues = [];
+  for (const rawLine of text.split("\n")) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const clean = tags ? stripDirections(line) : line;
+    const anchored = clean.match(/^\[([\d:.,]+)\]\s*(.*)$/);
+    if (anchored) {
+      if (anchored[2])
+        cues.push({ text: anchored[2], start: timeValue(anchored[1]) });
+      continue;
+    }
+    if (!tags) {
+      cues.push(...phrases(line));
+      continue;
+    }
+    let from = 0;
+    const append = (part) => {
+      const caption = stripDirections(part);
+      if (caption) cues.push(...phrases(caption));
+    };
+    for (const tag of line.matchAll(direction)) {
+      const pause = pauseSeconds.get(tag[1].trim().toLowerCase());
+      if (!pause) continue;
+      append(line.slice(from, tag.index));
+      const prev = cues.at(-1);
+      if (prev) prev.pause = (prev.pause || 0) + pause;
+      from = tag.index + tag[0].length;
+    }
+    append(line.slice(from));
+  }
+  return cues;
+}
+export function scriptCues(p) {
+  const cues = parseScript(p.script, p.tags);
+  const sync = p.tagSync;
+  if (
+    sync &&
+    sync.tags === (p.tags !== false) &&
+    sync.marks.length === cues.length
+  ) {
+    return cues.map(({ text }, i) => ({ text, start: sync.marks[i] }));
+  }
+  return cues;
 }
 // Energy in 20ms windows, keeping quiet breaths from dominating time estimates.
 export function envelope(pcm, rate) {
@@ -243,8 +305,12 @@ export function align(cues, seconds, levels = []) {
       const gap = Math.min(0.24, ((end - start) / (r - l)) * 0.42);
       const weights = cues
         .slice(l, r)
-        .map((c) =>
-          c.text.split(/\s+/).reduce((w, s) => w + Math.pow(s.length, 0.62), 0),
+        .map(
+          (c) =>
+            c.text
+              .split(/\s+/)
+              .reduce((w, s) => w + Math.pow(s.length, 0.62), 0) +
+            (c.pause || 0) * 6,
         );
       let total = weights.reduce((a, b) => a + b, 0),
         used = 0;
@@ -285,7 +351,7 @@ export function plan(p, levels) {
     voice = find(p.voice),
     hook = find(p.hook),
     music = find(p.music);
-  const cues = parseScript(p.script);
+  const cues = scriptCues(p);
   if (!cues.length) throw Error("Enter your voiceover script first.");
   const length =
     voice?.duration ||
@@ -293,7 +359,8 @@ export function plan(p, levels) {
     Math.max(
       (cues.at(-1).start || 0) + 2,
       cues.reduce(
-        (s, c) => s + Math.max(1.3, c.text.split(/\s+/).length * 0.39),
+        (s, c) =>
+          s + Math.max(1.3, c.text.split(/\s+/).length * 0.39) + (c.pause || 0),
         0,
       ),
       hook ? p.hookEnd || hook.duration || 3 : 0,

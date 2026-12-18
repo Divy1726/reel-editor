@@ -1392,3 +1392,54 @@ progress {
     grid-template-rows: 28px minmax(0, 1fr) 41px;
   }
 }
+.tag-control {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #202023;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.tag-control .switch {
+  margin: 0 0 3px;
+}
+.tag-control strong {
+  color: #eeeef2;
+  font-weight: 560;
+}
+.tag-control .switch span {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 650;
+}
+.tag-control [aria-checked="true"] span {
+  color: #ff7063;
+}
+.tag-control small {
+  display: block;
+  line-height: 1.5;
+}
+.tag-control summary {
+  cursor: pointer;
+  color: #d4d4dc;
+  margin-top: 9px;
+  font-size: 11px;
+}
+.tag-control details > div {
+  margin-top: 8px;
+  max-height: 170px;
+  overflow: auto;
+  font-size: 12px;
+}
+.tag-control details > div > div {
+  display: flex;
+  padding: 6px 0;
+  gap: 7px;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.tag-control details span {
+  flex: none;
+  color: var(--dim);
+  min-width: 16px;
+}
