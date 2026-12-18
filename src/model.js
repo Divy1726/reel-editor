@@ -96,6 +96,9 @@ export const empty = () => ({
   style: { ...base },
   hook: "",
   hookScript: "",
+  pauseOnly: false,
+  pauseMs: 180,
+  textStart: null,
   gapAsset: "",
   hookCaptions: true,
   blackBackground: false,
@@ -375,10 +378,10 @@ export function fillHookGap(project, assetId) {
   };
   return { ...project, gapAsset: asset.id, clips: [...project.clips, filler] };
 }
-function timeSection(cues, span, windows) {
+function timeSection(cues, span, windows, options) {
   const baseline = align(cues, span);
-  return windows?.length
-    ? syncVoice(cues, span, windows, baseline)
+  return windows?.length || options.pauseOnly
+    ? syncVoice(cues, span, windows || [], baseline, options)
     : { timed: baseline };
 }
 
@@ -387,6 +390,19 @@ export function analyzeTiming(p, levels) {
   const cues = scriptCues(p);
   if (!cues.length) throw Error("Enter your voiceover script first.");
   const offset = scriptOffset(p);
+  if (p.pauseOnly && (!voice || !levels?.length))
+    throw Error("Import a voiceover to use Pause only.");
+  const pinned = p.textStart != null && cues[0].start == null;
+  if (pinned) {
+    const min = p.hookCaptions === false ? hookLength(p) : offset;
+    if (p.textStart < min || p.textStart >= voice?.duration)
+      throw Error(
+        "Set text start at or after " +
+          round(min) +
+          "s and before the voiceover ends.",
+      );
+    cues[0].start = round(p.textStart - offset);
+  }
   const length =
     voice?.duration ||
     offset +
@@ -411,28 +427,33 @@ export function analyzeTiming(p, levels) {
   // Post-hook scripts use their own time origin. Never move the narration itself.
   const windows = offset ? levels?.slice(Math.round(offset * 50)) : levels;
   const span = length - offset;
-  const result = timeSection(cues, span, voice && windows);
+  const result = timeSection(cues, span, voice && windows, { ...p, offset });
+  if (pinned) result.timed[0].source = "Pinned";
   const intro = offset ? parseScript(p.hookScript || "", p.tags) : [];
   const prelude = intro.length
     ? timeSection(
         intro,
         until,
         voice && levels?.slice(0, Math.round(until * 50)),
+        { ...p, offset: 0, pauseOnly: p.pauseOnly && p.hookCaptions !== false },
       )
     : null;
   const hookTimed = prelude?.timed ?? [];
   const scan = result.scan;
-  if (prelude?.scan && scan) {
+  if (scan) {
+    const introScan = p.hookCaptions !== false && prelude?.scan;
     scan.pauses = [
-      ...prelude.scan.pauses,
-      ...scan.pauses.map((g) => ({ from: g.from + offset, to: g.to + offset })),
+      ...(introScan?.pauses ?? []),
+      ...scan.pauses
+        .filter((g) => !pinned || g.from >= cues[0].start)
+        .map((g) => ({ ...g, from: g.from + offset, to: g.to + offset })),
     ];
-    scan.silent = scan.silent && prelude.scan.silent;
+    if (introScan) scan.silent = scan.silent && introScan.silent;
   }
   const timed = result.timed.map((c) => ({
     ...c,
-    start: offset + c.start,
-    end: offset + c.end,
+    start: c.start == null ? null : round(offset + c.start),
+    end: c.end == null ? null : round(offset + c.end),
   }));
   if (p.hookCaptions === false) {
     // Keep the original indices for pinned inserts when a full script includes the intro.
@@ -440,13 +461,20 @@ export function analyzeTiming(p, levels) {
       if (cue.start < until && cue.end > until) cue.start = until;
     }
   }
-  return { timed, hookTimed, length, until, offset, scan };
+  const missing = [...hookTimed, ...timed].filter(
+    (c) => c.start == null,
+  ).length;
+  return { timed, hookTimed, length, until, offset, scan, missing };
 }
 export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
   const find = (k) => p.assets.find((a) => a.id === k);
   const voice = find(p.voice),
     hook = find(p.hook),
     music = find(p.music);
+  if (analysis.missing)
+    throw Error(
+      analysis.missing + " lines need timing. Open Auto Sync to review pauses.",
+    );
   const { timed, hookTimed = [], length, until } = analysis;
   const clips = [];
   if (voice) clips.push(mediaClip(voice, 0, length, "voice"));

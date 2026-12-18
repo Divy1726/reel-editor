@@ -32,6 +32,10 @@ Turn processing off to keep bracketed text visible. Numeric time anchors still c
 
 ## Timing
 
+In **Script → Auto voice sync**, choose **Pause only** to hold a caption through a pause and advance one line when the voice resumes. Leave **Text starts at (s)** blank to follow the first audible speech, enter an absolute video time, or select **Use playhead**. With separate hook text, this setting pins the first main line. A timestamp or tap mark on that line takes priority.
+
+In **Auto Sync**, adjust **Minimum pause** (80–1000 ms, default 180 ms) and listen to the cue previews. Under **Review restarts**, click a time to skip an unwanted breath or restore it. Extra restarts after the final line are ignored. If any line still needs timing, lower the threshold, add a timestamp, or select **Smart timing** to estimate missing cuts. Build to save the reviewed settings. Use a clean voice track because background music can mask pauses.
+
 Choose **Auto Sync** to review estimated start times on the voiceover waveform. Click any row to hear that section. **Build synced reel** uses the reviewed timings. **Build reel** runs the same analysis without the preview. Fixed timestamps and existing tap marks take priority. Use untimed text for a fresh automatic estimate.
 
 The voiceover sets the generated reel length. The planner estimates speech distribution using 20 ms audio windows, line and word lengths, and pauses. It cannot recognize speech or understand image content. For precise cues, use non-overlapping SRT/VTT, type start times like these, or choose **Tap to sync** and press Space at each new cue.

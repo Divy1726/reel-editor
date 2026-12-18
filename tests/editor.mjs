@@ -125,6 +125,27 @@ try {
     await page.locator(".text .clip").nth(1).getAttribute("title"),
     /• 1 – 2 s/,
   );
+  await click("Pause only");
+  await page.getByLabel("Text starts at (s)").fill("0.125");
+  await click("Auto Sync");
+  const sync = page.locator(".sync-dialog");
+  const slider = sync.getByLabel("Minimum pause");
+  await slider.press("End");
+  assert.equal(await button("Build synced reel").isDisabled(), true);
+  assert.match(await sync.innerText(), /2 lines need timing/);
+  await slider.press("Home");
+  await sync.locator(".pause-picker summary").click();
+  await sync.locator(".pause-picker button").first().click();
+  assert.equal(await button("Build synced reel").isDisabled(), true);
+  await sync.locator(".pause-picker button").first().click();
+  await click("Build synced reel");
+  assert.match(
+    await page.locator(".text .clip").first().getAttribute("title"),
+    /• 0\.125 – 1 s/,
+  );
+  assert.equal(await page.locator(".text .clip").count(), 3);
+  await page.locator(".start-actions button").last().click();
+  await click("Smart timing");
   await click("Tap to sync");
   assert.match(
     await page.locator(".tapline").innerText(),

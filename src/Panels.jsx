@@ -280,7 +280,25 @@ function ScriptSwitch({ name, value, change, children }) {
     </div>
   );
 }
-export function Script({ p, update, upload, generate, tap, autoSync }) {
+export function VoiceMode({ project, change }) {
+  return (
+    <div className="voice-modes" role="group" aria-label="Auto Sync mode">
+      <button
+        aria-pressed={!project.pauseOnly}
+        onClick={() => change({ pauseOnly: false })}
+      >
+        Smart timing
+      </button>
+      <button
+        aria-pressed={!!project.pauseOnly}
+        onClick={() => change({ pauseOnly: true })}
+      >
+        Pause only
+      </button>
+    </div>
+  );
+}
+export function Script({ p, update, upload, generate, tap, autoSync, time }) {
   const ref = useRef();
   let cues = [],
     error = "";
@@ -317,6 +335,7 @@ export function Script({ p, update, upload, generate, tap, autoSync }) {
         change={(v) =>
           update({
             [key]: v,
+            ...(key === "voice" ? { ignoredResumes: [] } : {}),
             ...(key === "hook"
               ? {
                   hookEnd: undefined,
@@ -469,7 +488,7 @@ export function Script({ p, update, upload, generate, tap, autoSync }) {
         />
         {separate && (
           <small>
-            Line 1 starts after {round(hookLength(p))}s. Timestamps and tap
+            Main audio starts at {round(hookLength(p))}s. Timestamps and tap
             marks are relative to this point.
           </small>
         )}
@@ -509,21 +528,67 @@ export function Script({ p, update, upload, generate, tap, autoSync }) {
               ? "Tap timings saved · Build reel to apply."
               : "One spoken line = one caption. Press Enter to start a new caption.")}
         </p>
-        <div className="sync-options">
-          <button
-            className="secondary"
-            disabled={!p.voice || !cues.length}
-            onClick={autoSync}
-          >
-            <AudioLines size={16} /> Auto Sync
-          </button>
-          <button
-            className="secondary"
-            disabled={!p.voice || !cues.length}
-            onClick={tap}
-          >
-            <Timer size={15} /> Tap to sync
-          </button>
+        <div className="tag-control voice-controls">
+          <strong>
+            <AudioLines size={14} /> Auto voice sync
+          </strong>
+          <VoiceMode project={p} change={update} />
+          <small>
+            {p.pauseOnly
+              ? "Hold each line through silence. Advance when the voice resumes."
+              : "Follow pauses and estimate missing cuts from line length."}
+          </small>
+          {cues[0]?.start != null ? (
+            <small className="time-fixed">
+              First line uses its saved timestamp.
+            </small>
+          ) : (
+            <>
+              <label className="numbox">
+                {separate ? "Main text starts at (s)" : "Text starts at (s)"}
+                <input
+                  key={p.hook || "start"}
+                  type="number"
+                  min="0"
+                  step="0.001"
+                  placeholder="Auto · first speech"
+                  value={p.textStart ?? ""}
+                  onChange={(e) =>
+                    update({
+                      textStart:
+                        e.target.value === "" ? null : Number(e.target.value),
+                    })
+                  }
+                />
+              </label>
+              <div className="start-actions">
+                <button onClick={() => update({ textStart: round(time) })}>
+                  Use playhead · {round(time)}s
+                </button>
+                {p.textStart != null && (
+                  <button onClick={() => update({ textStart: null })}>
+                    Reset
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+          <div className="sync-options">
+            <button
+              className="secondary"
+              disabled={!p.voice || !cues.length}
+              onClick={autoSync}
+            >
+              <AudioLines size={16} /> Auto Sync
+            </button>
+            <button
+              className="secondary"
+              disabled={!p.voice || !cues.length}
+              onClick={tap}
+            >
+              <Timer size={15} /> Tap to sync
+            </button>
+          </div>
         </div>
         <h4>Text layout</h4>
         <Select

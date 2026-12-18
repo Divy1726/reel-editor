@@ -1,9 +1,11 @@
 // 20 ms RMS windows. A quiet gap is a cue boundary candidate, not a transcript.
 const hz = 50;
-export function scanVoice(levels, seconds) {
+export function scanVoice(levels, seconds, pauseMs = 140) {
+  const minFrames = Math.max(1, Math.ceil((pauseMs * hz) / 1000));
   const sorted = Array.from(levels).sort((a, b) => a - b);
   const peak = sorted.at(-1) || 0;
-  if (peak < 1e-6) return { pauses: [], first: 0, last: seconds, silent: true };
+  if (peak < 0.001)
+    return { pauses: [], first: 0, last: seconds, silent: true };
   const high = sorted[Math.floor(sorted.length * 0.9)] || peak;
   const low = sorted[Math.floor(sorted.length * 0.1)];
   const threshold = Math.max(high * 0.042, Math.min(high * 0.24, low * 2.4));
@@ -14,8 +16,10 @@ export function scanVoice(levels, seconds) {
       if (begin < 0) begin = i;
     } else if (begin >= 0) {
       const prev = spans.at(-1);
-      if (prev && begin - prev.end < 7) prev.end = i;
-      else if (i - begin >= 3) spans.push({ start: begin, end: i });
+      if (i - begin >= 3) {
+        if (prev && begin - prev.end < minFrames) prev.end = i;
+        else spans.push({ start: begin, end: i });
+      }
       begin = -1;
     }
   }
@@ -124,8 +128,82 @@ function matchSection(cues, start, end, scan) {
   }
 }
 
-export function syncVoice(cues, seconds, levels, baseline) {
-  const scan = scanVoice(levels, seconds);
+// In strict mode only a detected restart (or a user's timestamp) can advance
+// the caption. Never guess a cut or discard a line if the recording runs out.
+function followPauses(cues, seconds, scan) {
+  const timed = [];
+  let cursor = 0;
+  for (let i = 0; i < cues.length;) {
+    let j = i + 1;
+    while (j < cues.length && cues[j].start == null) j++;
+    const stop = cues[j]?.start ?? seconds;
+    const first =
+      cues[i].start ?? (!scan.silent && scan.first < stop ? scan.first : null);
+    const section = [
+      {
+        ...cues[i],
+        start: first,
+        source:
+          cues[i].start != null
+            ? "Fixed"
+            : first != null
+              ? "Onset"
+              : "Unmatched",
+      },
+    ];
+    while (cursor < scan.pauses.length && scan.pauses[cursor].from < first)
+      cursor++;
+    for (let k = i + 1; k < j; k++) {
+      while (scan.pauses[cursor]?.ignored) cursor++;
+      const gap = scan.pauses[cursor];
+      const start = first != null && gap && gap.to < stop ? gap.to : null;
+      if (start != null) cursor++;
+      section.push({
+        ...cues[k],
+        start,
+        source: start == null ? "Unmatched" : "Pause",
+      });
+    }
+    for (let k = 0; k < section.length; k++) {
+      const cue = section[k];
+      cue.end =
+        cue.start == null
+          ? null
+          : Math.min(stop, cue.end ?? section[k + 1]?.start ?? stop);
+      timed.push(cue);
+    }
+    i = j;
+  }
+  return { scan, timed };
+}
+
+export function syncVoice(cues, seconds, levels, baseline, options = {}) {
+  // Measure the noise floor after a pinned start, so a loud intro cannot
+  // drown out a quieter narration. Keep restarts on the original 20 ms grid.
+  const firstFrame = Math.floor((cues[0]?.start ?? 0) * hz);
+  const shift = firstFrame / hz;
+  const scan = scanVoice(
+    firstFrame ? levels.slice(firstFrame) : levels,
+    seconds - shift,
+    options.pauseOnly ? (options.pauseMs ?? 180) : 140,
+  );
+  if (firstFrame) {
+    const absolute = (t) => Math.round((t + shift) * 1000) / 1000;
+    scan.first = absolute(scan.first);
+    scan.last = absolute(scan.last);
+    for (const gap of scan.pauses) {
+      gap.from = absolute(gap.from);
+      gap.to = absolute(gap.to);
+    }
+  }
+  if (options.pauseOnly) {
+    const ignored = new Set(options.ignoredResumes);
+    for (const gap of scan.pauses) {
+      gap.key = Math.round((gap.to + (options.offset || 0)) * 1000);
+      gap.ignored = ignored.has(gap.key);
+    }
+    return followPauses(cues, seconds, scan);
+  }
   const timed = baseline.map((c, i) => ({
     ...c,
     source: cues[i].start != null ? "Fixed" : "Estimate",

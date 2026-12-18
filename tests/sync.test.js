@@ -177,3 +177,102 @@ test("inline pauses cannot create clips or change insert and tap line numbers", 
     ],
   );
 });
+
+test("Pause only advances at restarts, keeps each pasted line and holds through silence", () => {
+  const p = {
+    ...project("A very long sentence. Same line!\nB\nC"),
+    pauseOnly: true,
+  };
+  const levels = windows([
+    [0.3, 0.52],
+    [0.62, 0.92],
+    [1.2, 1.8],
+    [2, 3.5],
+    [4, 6],
+  ]);
+  const timing = analyzeTiming(p, levels);
+  assert.deepEqual(
+    timing.timed.map((c) => [c.text, c.start, c.end]),
+    [
+      ["A very long sentence. Same line!", 0.3, 1.2],
+      ["B", 1.2, 2],
+      ["C", 2, 6],
+    ],
+  );
+  const skipped = plan({ ...p, ignoredResumes: [1200] }, levels);
+  assert.deepEqual(
+    skipped.clips.filter((c) => c.track === "text").map((c) => c.start),
+    [0.3, 2, 4],
+  );
+  const longer = analyzeTiming({ ...p, pauseMs: 260 }, levels);
+  assert.deepEqual(
+    longer.timed.map((c) => c.start),
+    [0.3, 1.2, 4],
+  );
+});
+test("Pause only surfaces unmatched lines without guessing or moving manual anchors", () => {
+  const p = { ...project("One\nTwo\nThree\n[4] Four\nLast"), pauseOnly: true };
+  const levels = windows([
+    [0, 1],
+    [1.4, 4.6],
+    [5, 6],
+  ]);
+  const t = analyzeTiming(p, levels);
+  assert.equal(t.missing, 1);
+  assert.deepEqual(
+    t.timed.map((c) => c.start),
+    [0, 1.4, null, 4, 5],
+  );
+  assert.throws(() => plan(p, levels), /need timing/);
+  assert.equal(analyzeTiming(p, windows([])).missing, 4);
+  assert.equal(analyzeTiming({ ...p, pauseOnly: false }, levels).missing, 0);
+});
+test("pinning first text ignores earlier pauses, respects hook and keeps all audio", () => {
+  const p = {
+    ...project("First\nNext\nLast"),
+    pauseOnly: true,
+    textStart: 2.375,
+    hook: "h",
+    hookEnd: 1.2,
+    scriptRange: "after",
+    hookCaptions: false,
+    hookScript: "Hidden\nHook",
+  };
+  p.assets.push({ id: "h", duration: 1.2 });
+  const levels = windows([
+    [0, 0.5],
+    [1.2, 1.6],
+    [2, 2.8],
+    [3.2, 4.4],
+    [5, 6],
+  ]);
+  const t = analyzeTiming(p, levels);
+  assert.equal(t.missing, 0);
+  assert.deepEqual(
+    t.scan.pauses.map((g) => g.key),
+    [3200, 5000],
+  );
+  const cut = plan(p, levels);
+  assert.deepEqual(
+    cut.clips.filter((c) => c.track === "text").map((c) => c.start),
+    [2.375, 3.2, 5],
+  );
+  assert.equal(cut.clips.find((c) => c.track === "voice").start, 0);
+  assert.throws(() => plan({ ...p, textStart: 1 }, levels), /text start/);
+  assert.throws(() => plan({ ...p, textStart: 6 }, levels), /text start/);
+  assert.equal(
+    analyzeTiming({ ...p, script: "[0] Fixed\nSecond" }, levels).timed[0].start,
+    1.2,
+  );
+});
+
+test("a loud intro does not set the threshold for quiet speech after a pin", () => {
+  const p = { ...project("First\nNext"), pauseOnly: true, textStart: 2.125 };
+  const levels = Array.from({ length: 300 }, (_, i) =>
+    i < 100 ? 0.9 : i < 110 || (i >= 175 && i < 200) ? 0.0005 : 0.02,
+  );
+  assert.deepEqual(
+    analyzeTiming(p, levels).timed.map((c) => c.start),
+    [2.125, 4],
+  );
+});

@@ -346,6 +346,7 @@ function App({ initial, problem }) {
     edit({
       ...project,
       ...(track === "visual" ? {} : { [track]: a.id }),
+      ...(track === "voice" ? { ignoredResumes: [] } : {}),
       clips: [...others, clip],
     });
     select(clip.id);
@@ -414,7 +415,9 @@ function App({ initial, problem }) {
         }
       }
       if (items.length) {
-        const next = { ...p, assets: [...items, ...p.assets] };
+        // Keep script edits made while the browser was decoding the file.
+        const latest = current.current;
+        const next = { ...latest, assets: [...items, ...latest.assets] };
         if (role === "gap") return fillGap(items[0].id, next);
         if (role === "background") next.background = items[0].id;
         if (role === "hook") {
@@ -422,7 +425,7 @@ function App({ initial, problem }) {
         }
         if (role === "insert")
           next.inserts = [
-            ...p.inserts,
+            ...latest.inserts,
             ...items.map((a) => ({ id: a.id, line: "", clean: false })),
           ];
         if (role === "voice" || role === "music")
@@ -440,24 +443,27 @@ function App({ initial, problem }) {
       setBusy(false);
     }
   }
+  function reviewSync(draft) {
+    const timing = analyzeTiming(draft, cache.get(draft.voice)?.levels);
+    setAnalysis({ ...timing, draft });
+    modal("sync");
+  }
   function autoSync() {
     const media = cache.get(p.voice);
     if (!media?.levels?.length)
       return notify("Import a voiceover before syncing.");
     try {
-      setAnalysis(analyzeTiming(p, media.levels));
-      modal("sync");
+      reviewSync(p);
     } catch (e) {
       notify(e.message);
     }
   }
   function generate() {
     try {
-      const next = plan(
-        p,
-        cache.get(p.voice)?.levels,
-        dialog === "sync" ? analysis : undefined,
-      );
+      const levels = cache.get(p.voice)?.levels;
+      const timing = dialog === "sync" ? analysis : analyzeTiming(p, levels);
+      if (timing.missing) return reviewSync(p);
+      const next = plan(timing.draft ?? p, levels, timing);
       const missing = timelineGap(next);
       show(missing ? "gap" : "");
       edit(next);
@@ -778,6 +784,7 @@ function App({ initial, problem }) {
               upload={upload}
               generate={generate}
               tap={startTap}
+              time={time}
               autoSync={autoSync}
               notify={notify}
             />
@@ -1111,7 +1118,18 @@ function App({ initial, problem }) {
               </>
             )}
             {dialog === "sync" && analysis && (
-              <SyncPreview project={p} analysis={analysis} build={generate} />
+              <SyncPreview
+                project={analysis.draft}
+                analysis={analysis}
+                build={generate}
+                adjust={(fields) => {
+                  try {
+                    reviewSync({ ...analysis.draft, ...fields });
+                  } catch (error) {
+                    notify(error.message);
+                  }
+                }}
+              />
             )}
             {dialog === "tap" && (
               <>
