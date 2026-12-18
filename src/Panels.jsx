@@ -1,0 +1,884 @@
+import React, { useState, useRef } from "react";
+import {
+  Plus,
+  Search,
+  LayoutGrid,
+  List,
+  CloudUpload,
+  Image as ImageIcon,
+  Clapperboard,
+  AudioLines,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  AlignLeft,
+  AlignRight,
+  AlignCenter,
+  Trash2,
+  Type,
+  Music2,
+  Mic,
+  Film,
+  FileText,
+  Play,
+  Timer,
+  Settings2,
+  SlidersHorizontal,
+  MousePointer2,
+  ArrowRight,
+  FolderOpen,
+  WandSparkles,
+  Palette,
+  X,
+  Video,
+  Volume2,
+} from "lucide-react";
+import { cache } from "./media";
+import { fonts, animations, clock, parseScript, round, base } from "./model";
+export function Button({
+  icon: Icon,
+  label,
+  onClick,
+  active = false,
+  disabled = false,
+}) {
+  return (
+    <button
+      className={"icon " + (active ? "on" : "")}
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+    >
+      <Icon size={17} />
+    </button>
+  );
+}
+export function Select({ value, options, change, label }) {
+  return (
+    <div className="dropdown">
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(e) => change(e.target.value)}
+      >
+        {options.map((v) =>
+          Array.isArray(v) ? (
+            <option value={v[0]} key={v[0]}>
+              {v[1]}
+            </option>
+          ) : (
+            <option key={v}>{v}</option>
+          ),
+        )}
+      </select>
+      <ChevronDown size={14} />
+    </div>
+  );
+}
+function Range({ label, v, min, max, step = 1, change, unit = "" }) {
+  return (
+    <label className="range">
+      <span>{label}</span>
+      <input
+        type="range"
+        aria-label={label}
+        min={min}
+        max={max}
+        step={step}
+        value={v}
+        onChange={(e) => change(+e.target.value)}
+      />
+      <output>
+        {round(v)}
+        {unit}
+      </output>
+    </label>
+  );
+}
+function Toggle({ name, value, change }) {
+  return (
+    <button
+      role="switch"
+      aria-checked={value}
+      className="switch"
+      onClick={() => change(!value)}
+    >
+      {name}
+      <i />
+    </button>
+  );
+}
+function NumberBox({
+  label,
+  value,
+  change,
+  min = 0,
+  max = 36000,
+  step = 0.01,
+}) {
+  return (
+    <label className="numbox">
+      {label}
+      <input
+        type="number"
+        min={min}
+        max={max}
+        step={step}
+        value={round(value)}
+        onChange={(e) => {
+          if (
+            e.target.value !== "" &&
+            e.target.validity.rangeOverflow === false &&
+            e.target.validity.rangeUnderflow === false
+          )
+            change(+e.target.value);
+        }}
+      />
+    </label>
+  );
+}
+export function Media({ p, upload, place, details }) {
+  const [filter, setFilter] = useState("All"),
+    [query, setQuery] = useState(""),
+    [search, setSearch] = useState(false),
+    [list, setList] = useState(false);
+  const items = p.assets.filter(
+    (a) =>
+      a.name.toLowerCase().includes(query.toLowerCase()) &&
+      (filter === "All" ||
+        (filter === "Images"
+          ? ["image", "gif"].includes(a.type)
+          : a.type === filter.toLowerCase())),
+  );
+  return (
+    <>
+      <div className="paneltitle">
+        <h2>Media</h2>
+        <div className="grow" />
+        <Button
+          label="Search library"
+          icon={Search}
+          active={search}
+          onClick={() => {
+            setSearch(!search);
+            setQuery("");
+          }}
+        />
+        <Button
+          label={list ? "Grid view" : "List view"}
+          icon={list ? LayoutGrid : List}
+          onClick={() => setList(!list)}
+        />
+      </div>
+      {search ? (
+        <input
+          className="search"
+          autoFocus
+          placeholder="Search media"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      ) : (
+        <button className="upload" onClick={() => upload("media")}>
+          <CloudUpload size={24} />
+          <strong>Import media</strong>
+          <small>Drop files here or click to browse</small>
+        </button>
+      )}
+      <div className="filters">
+        {["All", "Video", "Images", "Audio"].map((v) => (
+          <button
+            key={v}
+            className={filter === v ? "active" : ""}
+            onClick={() => setFilter(v)}
+          >
+            {v}
+          </button>
+        ))}
+      </div>
+      <div className={"assets scroll " + (list ? "list" : "")}>
+        {items.map((a) => {
+          const url = cache.get(a.id)?.url,
+            Icon =
+              a.type === "audio"
+                ? AudioLines
+                : a.type === "video"
+                  ? Video
+                  : ImageIcon;
+          return (
+            <div
+              className="asset"
+              key={a.id}
+              draggable
+              onDragStart={(e) => e.dataTransfer.setData("asset", a.id)}
+            >
+              <button
+                className="thumb"
+                title={a.name + " • Choose role"}
+                onClick={() => details(a)}
+              >
+                {a.type === "audio" ? (
+                  <AudioLines size={32} />
+                ) : a.type === "video" ? (
+                  <video src={url + "#t=0.1"} muted />
+                ) : (
+                  <img src={url} alt="" />
+                )}
+                <span>
+                  <Icon size={12} />
+                  {a.duration
+                    ? clock(a.duration)
+                    : a.type === "gif"
+                      ? "GIF"
+                      : ""}
+                </span>
+              </button>
+              <button
+                className="addasset"
+                title="Add at playhead"
+                onClick={() => place(a.id)}
+              >
+                <Plus size={15} />
+              </button>
+              <button className="filename" onClick={() => details(a)}>
+                {a.name}
+              </button>
+            </div>
+          );
+        })}
+        {!items.length && (
+          <p>
+            {p.assets.length
+              ? "No matching media."
+              : "Import a hook, images or memes to start."}
+          </p>
+        )}
+      </div>
+    </>
+  );
+}
+export function Script({ p, update, upload, generate, tap, notify }) {
+  const ref = useRef();
+  let cues = [],
+    error = "";
+  try {
+    cues = parseScript(p.script);
+  } catch (e) {
+    error = e.message;
+  }
+  let visuals = p.assets.filter((a) => a.type !== "audio"),
+    sounds = p.assets.filter(
+      (a) => a.type === "audio" || cache.get(a.id)?.buffer,
+    );
+  const field = (key, label, assets, icon) => (
+    <>
+      <h4>
+        {label}
+        <Button
+          icon={Plus}
+          label={"Import " + label}
+          onClick={() => upload(key)}
+        />
+      </h4>
+      <Select
+        label={label}
+        value={p[key]}
+        options={[["", "None"], ...assets.map((a) => [a.id, a.name])]}
+        change={(v) =>
+          update({
+            [key]: v,
+            ...(key === "hook" ? { hookEnd: undefined } : {}),
+          })
+        }
+      />
+    </>
+  );
+  return (
+    <>
+      <div className="paneltitle">
+        <h2>Script & sync</h2>
+      </div>
+      <div className="scroll pad">
+        {field("voice", "Voiceover", sounds)}
+        {field("hook", "Opening hook", visuals)}
+        {p.hook && (
+          <NumberBox
+            label="Hook length (s)"
+            min={0.05}
+            value={
+              p.hookEnd || visuals.find((a) => a.id === p.hook)?.duration || 3
+            }
+            change={(hookEnd) => update({ hookEnd })}
+          />
+        )}
+        <h4>
+          Voiceover text{" "}
+          <Button
+            icon={FolderOpen}
+            label="Import TXT / SRT / VTT"
+            onClick={() => ref.current.click()}
+          />
+        </h4>
+        <input
+          hidden
+          type="file"
+          accept=".txt,.srt,.vtt"
+          ref={ref}
+          onChange={async (e) => {
+            const f = e.target.files[0];
+            if (f) update({ script: await f.text() });
+            e.target.value = "";
+          }}
+        />
+        <textarea
+          className="scriptbox"
+          placeholder={
+            "Paste your script, one scene per line.\nOr add [00:05.25] before a line."
+          }
+          value={p.script}
+          onChange={(e) => update({ script: e.target.value })}
+        />
+        <p>
+          {error ||
+            cues.length +
+              " cues · Plain text uses estimated timing. Use timestamps, SRT or VTT for exact cues."}
+        </p>
+        <button
+          className="secondary wide"
+          disabled={!p.voice || !cues.length}
+          onClick={tap}
+        >
+          <Timer size={15} /> Tap to sync
+        </button>
+        <h4>Text layout</h4>
+        <Select
+          value={p.mode}
+          label="Text layout"
+          options={["Titles", "Captions"]}
+          change={(mode) => update({ mode })}
+        />
+        <h4>
+          Memes & images{" "}
+          <Button
+            label="Upload inserts"
+            icon={Plus}
+            onClick={() => upload("insert")}
+          />
+        </h4>
+        <Select
+          label="Add insert"
+          value=""
+          options={[
+            ["", "+ Choose media"],
+            ...visuals.map((a) => [a.id, a.name]),
+          ]}
+          change={(id) =>
+            id &&
+            update({ inserts: [...p.inserts, { id, line: "", clean: false }] })
+          }
+        />
+        {p.inserts.map((s, i) => {
+          const set = (part) =>
+            update({
+              inserts: p.inserts.map((x, j) =>
+                i === j ? { ...x, ...part } : x,
+              ),
+            });
+          return (
+            <div className="insert" key={i}>
+              <h4>
+                <span className="truncate">
+                  {visuals.find((a) => a.id === s.id)?.name}
+                </span>
+                <Button
+                  icon={X}
+                  label="Remove insert"
+                  onClick={() =>
+                    update({ inserts: p.inserts.filter((_, j) => i !== j) })
+                  }
+                />
+              </h4>
+              <Select
+                label="Insert at"
+                value={s.line}
+                options={[
+                  ["", "Auto • after hook"],
+                  ...cues.map((c, i) => [i + 1, i + 1 + " · " + c.text]),
+                ]}
+                change={(line) => set({ line })}
+              />
+              <Toggle
+                name="Hide text on insert"
+                value={s.clean}
+                change={(clean) => set({ clean })}
+              />
+            </div>
+          );
+        })}
+        {field("music", "Backing music", sounds)}
+        <p>
+          Build replaces the timeline. Your media stays in the library. Undo
+          restores the previous cut.
+        </p>
+      </div>
+      <div className="foot">
+        <button className="primary wide" onClick={generate}>
+          <Clapperboard size={16} /> Build reel
+        </button>
+      </div>
+    </>
+  );
+}
+export function AudioPanel({ p, update, upload, place }) {
+  return (
+    <>
+      <div className="paneltitle">
+        <h2>Audio</h2>
+      </div>
+      <div className="scroll pad">
+        {["voice", "music"].map((k, i) => (
+          <div key={k}>
+            <h4>{i ? "Background music" : "Voiceover"}</h4>
+            <button className="secondary wide" onClick={() => upload(k)}>
+              <CloudUpload size={16} /> Import {i ? "music" : "voiceover"}
+            </button>
+            <p>
+              {i
+                ? "Loops to fill the project."
+                : "Use Script to time your text and media."}
+            </p>
+            {p.assets
+              .filter((a) => cache.get(a.id)?.buffer)
+              .map((a) => (
+                <button
+                  className="sound"
+                  key={a.id}
+                  onClick={() => place(a.id, 0, k)}
+                >
+                  <AudioLines size={18} />
+                  <span className="truncate">{a.name}</span>
+                  {p[k] === a.id ? <Check size={15} /> : <Plus size={15} />}
+                </button>
+              ))}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+export const looks = [
+  ["Signature", {}],
+  [
+    "Bold cut",
+    {
+      font: "Anton",
+      anim: "Impact",
+      size: 155,
+      align: "center",
+      accent: "#ffd250",
+    },
+  ],
+  [
+    "Subtitles",
+    {
+      font: "Inter Variable",
+      size: 68,
+      y: 75,
+      align: "center",
+      shadow: true,
+      upper: false,
+      anim: "Word pop",
+      highlight: false,
+    },
+  ],
+  [
+    "Editorial",
+    {
+      font: "Georgia",
+      size: 130,
+      anim: "Fade",
+      upper: false,
+      accent: "#ebc48e",
+    },
+  ],
+  ["Mono", { font: "Courier New", size: 100, anim: "Wipe", accent: "#7cf1d7" }],
+  ["Glitch", { font: "Oswald", size: 165, anim: "Glitch", accent: "#c5a4ff" }],
+];
+export function Styles({ p, add, apply, styles }) {
+  return (
+    <>
+      <div className="paneltitle">
+        <h2>{styles ? "Styles" : "Text"}</h2>
+      </div>
+      <div className="scroll pad">
+        {!styles && (
+          <button className="primary wide" onClick={() => add(base)}>
+            <Plus size={16} /> Add text
+          </button>
+        )}
+        <h4>{styles ? "Apply to all titles" : "Add a preset"}</h4>
+        {looks.map(([name, v]) => (
+          <button
+            key={name}
+            className="look"
+            onClick={() =>
+              styles ? apply({ ...base, ...v }) : add({ ...base, ...v })
+            }
+          >
+            <span
+              style={{
+                fontFamily: v.font || base.font,
+                color: v.accent || base.accent,
+              }}
+            >
+              {name}
+            </span>
+            <ArrowRight size={15} />
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+export function Inspector({
+  clip,
+  patch,
+  p,
+  apply,
+  update,
+  lock,
+  preview,
+  remove,
+}) {
+  const [tab, choose] = useState(0);
+  const c = clip,
+    isText = c?.track === "text",
+    visual = c?.track === "visual",
+    asset = p.assets.find((a) => a.id === c?.asset);
+  if (!c)
+    return (
+      <>
+        <div className="paneltitle">
+          <h2>Project</h2>
+        </div>
+        <div className="pad">
+          <p>Select a timeline clip to edit it.</p>
+          <Toggle
+            name="Top progress bar"
+            value={p.bar}
+            change={(bar) => update({ bar })}
+          />
+        </div>
+      </>
+    );
+  const set = (k) => (v) => patch({ [k]: v });
+  const time = (
+    <>
+      <h4>Timing</h4>
+      <div className="pair">
+        <NumberBox
+          label="Start (s)"
+          value={c.start}
+          max={c.end - 0.03}
+          change={set("start")}
+        />
+        <NumberBox
+          label="End (s)"
+          value={c.end}
+          min={c.start + 0.03}
+          change={set("end")}
+        />
+      </div>
+      {!isText && asset?.duration && (
+        <NumberBox
+          label="Source offset (s)"
+          value={c.offset}
+          max={asset.duration - 0.01}
+          change={set("offset")}
+        />
+      )}
+    </>
+  );
+  return (
+    <>
+      <div className="paneltitle">
+        <h2>
+          {isText
+            ? "Text"
+            : visual
+              ? "Media"
+              : c.track === "voice"
+                ? "Voiceover"
+                : "Music"}
+        </h2>
+        <span className="grow" />
+        <Button
+          icon={Trash2}
+          label="Delete clip"
+          onClick={remove}
+          disabled={lock}
+        />
+      </div>
+      {lock ? (
+        <p className="pad">Unlock this track in the timeline to edit it.</p>
+      ) : (
+        <>
+          {isText && (
+            <div className="tabs">
+              {["Style", "Animation", "Timing"].map((name, i) => (
+                <button
+                  className={i === tab ? "active" : ""}
+                  key={name}
+                  onClick={() => choose(i)}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="scroll pad inspector">
+            {isText ? (
+              tab === 0 ? (
+                <>
+                  <textarea
+                    aria-label="Text content"
+                    className="content"
+                    value={c.text}
+                    onChange={(e) => patch({ text: e.target.value })}
+                  />
+                  <h4>Typography</h4>
+                  <div className="fontline">
+                    <Select
+                      label="Font"
+                      options={fonts}
+                      value={c.font}
+                      change={set("font")}
+                    />
+                    <input
+                      type="number"
+                      aria-label="Font size"
+                      min="12"
+                      max="480"
+                      value={c.size}
+                      onChange={(e) =>
+                        patch({
+                          size: Math.min(
+                            480,
+                            Math.max(1, Number(e.target.value)),
+                          ),
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="format">
+                    <div>
+                      {[AlignLeft, AlignCenter, AlignRight].map((Icon, i) => (
+                        <Button
+                          key={i}
+                          icon={Icon}
+                          label={["Left", "Center", "Right"][i]}
+                          active={["left", "center", "right"][i] === c.align}
+                          onClick={() =>
+                            patch({ align: ["left", "center", "right"][i] })
+                          }
+                        />
+                      ))}
+                    </div>
+                    <button
+                      className={c.upper ? "on" : ""}
+                      onClick={() => patch({ upper: !c.upper })}
+                      title="Uppercase"
+                    >
+                      AA
+                    </button>
+                    <button
+                      className={c.shadow ? "on" : ""}
+                      onClick={() => patch({ shadow: !c.shadow })}
+                      title="Text shadow"
+                    >
+                      <span className="shadowT">T</span>
+                    </button>
+                  </div>
+                  <hr />
+                  <h4>Colors</h4>
+                  {["color", "accent"].map((k, i) => (
+                    <label key={k} className="color">
+                      {i ? "Highlight" : "Text"}
+                      <span>
+                        <input
+                          aria-label={k}
+                          type="color"
+                          value={c[k]}
+                          onChange={(e) => patch({ [k]: e.target.value })}
+                        />
+                        {c[k].toUpperCase()}
+                      </span>
+                    </label>
+                  ))}
+                  <Toggle
+                    name="Highlight last line"
+                    value={c.highlight}
+                    change={set("highlight")}
+                  />
+                  <hr />
+                  <h4>Layout</h4>
+                  <Range
+                    label="Position Y"
+                    v={c.y}
+                    min={4}
+                    max={96}
+                    unit="%"
+                    change={set("y")}
+                  />
+                  <Range
+                    label="Margin"
+                    v={c.x}
+                    min={0}
+                    max={40}
+                    unit="%"
+                    change={set("x")}
+                  />
+                  <Range
+                    label="Spacing"
+                    v={c.spacing}
+                    min={0.75}
+                    max={1.8}
+                    step={0.01}
+                    change={set("spacing")}
+                  />
+                  <Toggle
+                    name="Reel progress bar"
+                    value={p.bar}
+                    change={(bar) => update({ bar })}
+                  />
+                  <button
+                    className="secondary wide"
+                    onClick={() =>
+                      apply(
+                        Object.fromEntries(
+                          Object.keys(base).map((k) => [k, c[k]]),
+                        ),
+                      )
+                    }
+                  >
+                    Apply style to all
+                  </button>
+                </>
+              ) : tab === 1 ? (
+                <>
+                  <h4>
+                    Entrance{" "}
+                    <Button
+                      icon={Play}
+                      label="Preview clip"
+                      onClick={preview}
+                    />
+                  </h4>
+                  <div className="anims">
+                    {animations.map((v, i) => (
+                      <button
+                        className={c.anim === v ? "chosen" : ""}
+                        key={v}
+                        onClick={() => {
+                          patch({ anim: v });
+                          preview();
+                        }}
+                      >
+                        <b style={{ color: c.accent }}>Aa</b>
+                        {v}
+                      </button>
+                    ))}
+                  </div>
+                  <Range
+                    label="Speed"
+                    v={c.speed}
+                    min={0.5}
+                    max={3}
+                    step={0.1}
+                    unit="×"
+                    change={set("speed")}
+                  />
+                  <button
+                    className="secondary wide"
+                    onClick={() => apply({ anim: c.anim, speed: c.speed })}
+                  >
+                    Apply animation to all
+                  </button>
+                </>
+              ) : (
+                time
+              )
+            ) : (
+              <>
+                <h4 className="truncate">{asset?.name}</h4>
+                {visual && (
+                  <>
+                    <h4>Fit</h4>
+                    <Select
+                      label="Fit"
+                      value={c.fit}
+                      options={["Cover", "Contain"]}
+                      change={set("fit")}
+                    />
+                    <h4>Motion</h4>
+                    <Select
+                      label="Motion"
+                      value={c.motion}
+                      options={["Still", "Zoom in", "Zoom out", "Pan"]}
+                      change={set("motion")}
+                    />
+                    <h4>Transition</h4>
+                    <Select
+                      label="Transition"
+                      value={c.transition}
+                      options={["Cut", "Fade", "Slide", "Flash"]}
+                      change={set("transition")}
+                    />
+                    <Range
+                      label="Darken"
+                      v={c.dark}
+                      min={0}
+                      max={95}
+                      unit="%"
+                      change={set("dark")}
+                    />
+                    <Range
+                      label="Scale"
+                      v={c.scale}
+                      min={0.2}
+                      max={4}
+                      step={0.05}
+                      change={set("scale")}
+                    />
+                    {["panX", "panY"].map((k) => (
+                      <Range
+                        key={k}
+                        label={k.slice(-1) + " focus"}
+                        v={c[k]}
+                        min={0}
+                        max={100}
+                        change={set(k)}
+                      />
+                    ))}
+                  </>
+                )}
+                {cache.get(c.asset)?.buffer && (
+                  <Range
+                    label="Volume"
+                    v={Math.round(c.volume * 100)}
+                    min={0}
+                    max={150}
+                    unit="%"
+                    change={(v) => patch({ volume: v / 100 })}
+                  />
+                )}
+                {time}
+              </>
+            )}
+          </div>
+        </>
+      )}
+    </>
+  );
+}

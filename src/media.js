@@ -1,0 +1,213 @@
+import { id, envelope, active, clamp } from "./model";
+import { parseGIF, decompressFrames } from "gifuct-js";
+export const cache = new Map();
+export const audio = new AudioContext({ sampleRate: 48000 });
+const database = new Promise((resolve, reject) => {
+  const req = indexedDB.open("reelforge-studio", 1);
+  req.onupgradeneeded = () => req.result.createObjectStore("studio");
+  req.onsuccess = () => resolve(req.result);
+  req.onerror = () => reject(req.error);
+});
+export async function store(key, value) {
+  const db = await database;
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(
+        "studio",
+        value === undefined ? "readonly" : "readwrite",
+      ),
+      s = tx.objectStore("studio");
+    const req =
+      value === undefined
+        ? s.get(key)
+        : value === null
+          ? s.delete(key)
+          : s.put(value, key);
+    tx.oncomplete = () => resolve(req.result);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+export const waitFor = (el, event) =>
+  new Promise((ok, bad) => {
+    const clean = () => {
+      clearTimeout(timer);
+      el.removeEventListener(event, done);
+      el.removeEventListener("error", fail);
+    };
+    function done() {
+      clean();
+      ok();
+    }
+    function fail() {
+      clean();
+      bad(Error("Cannot decode this media. Try H.264 MP4, WAV or JPG."));
+    }
+    const timer = setTimeout(fail, 15000);
+    el.addEventListener(event, done);
+    el.addEventListener("error", fail);
+  });
+// Original four-chord demo loop, synthesized locally.
+function drift() {
+  const sr = 24000,
+    b = audio.createBuffer(1, 30 * sr, sr),
+    s = b.getChannelData(0);
+  for (let n = 0; n < 60; n++) {
+    let notes = [
+      [146.83, 220, 293.66, 349.23],
+      [116.54, 174.61, 233.08, 293.66],
+      [174.61, 261.63, 349.23, 440],
+      [130.81, 196, 261.63, 329.63],
+    ][Math.floor(n / 8) % 4];
+    let freq = notes[[0, 2, 1, 3, 2, 3, 1, 2][n % 8]];
+    for (let i = 0; i < sr * 2.8 && n * 0.5 * sr + i < s.length; i++) {
+      let t = i / sr,
+        a = t * freq * 2 * Math.PI,
+        k = n * 0.5 * sr + i;
+      s[k] +=
+        (0.16 * Math.sin(a) +
+          0.055 * Math.sin(2.005 * a) +
+          0.03 * Math.sin(3 * a)) *
+        Math.min(1, t * 40) *
+        Math.exp(-t * 2.4) *
+        Math.min(1, (s.length - k) / sr);
+    }
+  }
+  return b;
+}
+function gifReader(data) {
+  const gif = parseGIF(data),
+    w = gif.lsd.width,
+    h = gif.lsd.height;
+  if (w * h * gif.frames.length > 55000000)
+    throw Error("Large GIF. Convert to a short MP4 first.");
+  const frames = decompressFrames(gif, true);
+  let end = 0;
+  const surface = document.createElement("canvas");
+  surface.width = w;
+  surface.height = h;
+  const ctx = surface.getContext("2d"),
+    patch = document.createElement("canvas");
+  const pictures = frames.map((f) => {
+    const d = f.dims;
+    patch.width = d.width;
+    patch.height = d.height;
+    const before = f.disposalType === 3 ? ctx.getImageData(0, 0, w, h) : null;
+    patch
+      .getContext("2d")
+      .putImageData(new ImageData(f.patch, d.width, d.height), 0, 0);
+    ctx.drawImage(patch, d.left, d.top);
+    const copy = surface.cloneNode();
+    copy.getContext("2d").drawImage(surface, 0, 0);
+    if (before) ctx.putImageData(before, 0, 0);
+    else if (f.disposalType === 2)
+      ctx.clearRect(d.left, d.top, d.width, d.height);
+    end += (f.delay || 100) / 1000;
+    return { image: copy, end };
+  });
+  return {
+    duration: end,
+    frame: (t) =>
+      pictures.find((f) => f.end > t % end)?.image || pictures[0].image,
+  };
+}
+export async function prepare(a, blob) {
+  if (cache.has(a.id)) return cache.get(a.id);
+  if (!a.builtin && !blob) blob = await store(a.id);
+  if (!a.builtin && !blob) throw Error("Missing media: " + a.name);
+  let r = { url: a.url || (blob && URL.createObjectURL(blob)) };
+  if (a.type === "audio" || a.type === "video") {
+    if (a.type === "video") {
+      const v = document.createElement("video");
+      v.playsInline = true;
+      v.muted = true;
+      v.preload = "auto";
+      const ready = waitFor(v, "loadeddata");
+      v.src = r.url;
+      await ready;
+      if (!v.videoWidth || !Number.isFinite(v.duration))
+        throw Error("Invalid video");
+      r.el = v;
+      r.duration = v.duration;
+    }
+    try {
+      r.buffer =
+        a.id === "drift"
+          ? drift()
+          : await audio.decodeAudioData(await blob.arrayBuffer());
+    } catch {
+      if (a.type === "audio") throw Error("Audio format not supported");
+    }
+    if (r.buffer) {
+      r.duration ??= r.buffer.duration;
+      r.levels = envelope(r.buffer.getChannelData(0), r.buffer.sampleRate);
+    }
+  } else if (a.type === "gif")
+    Object.assign(r, gifReader(await blob.arrayBuffer()));
+  else {
+    const im = new Image();
+    im.src = r.url;
+    await im.decode();
+    r.el = im;
+  }
+  cache.set(a.id, r);
+  return r;
+}
+export async function importFile(file) {
+  const type = file.type.includes("gif") ? "gif" : file.type.split("/")[0];
+  if (!["audio", "image", "video", "gif"].includes(type))
+    throw Error("Unsupported format: " + file.name);
+  const a = { id: id(), type, name: file.name };
+  const r = await prepare(a, file);
+  await store(a.id, file);
+  return { ...a, duration: r.duration };
+}
+export function schedule(p, context, t = 0) {
+  const sources = [];
+  for (let c of p.clips) {
+    const b = cache.get(c.asset)?.buffer;
+    if (!b || !c.volume || c.end <= t || p.mute[c.track]) continue;
+    const node = context.createBufferSource(),
+      gain = context.createGain();
+    node.buffer = b;
+    node.loop = c.track === "music";
+    gain.gain.value = c.volume;
+    node.connect(gain).connect(context.destination);
+    const pos = (c.offset || 0) + Math.max(0, t - c.start);
+    if (!node.loop && pos >= b.duration) continue;
+    node.start(
+      context.currentTime + Math.max(0, c.start - t),
+      pos % b.duration,
+      c.end - Math.max(c.start, t),
+    );
+    sources.push(node);
+  }
+  return () =>
+    sources.forEach((s) => {
+      s.stop();
+      s.disconnect();
+    });
+}
+let current = null;
+export function pauseVideo() {
+  current?.pause();
+  current = null;
+}
+export async function videoAt(p, t, playing, exact = false) {
+  const c = active(p, "visual", t),
+    v = cache.get(c?.asset)?.el;
+  if (v !== current) pauseVideo();
+  if (!(v instanceof HTMLVideoElement) || p.mute.visual) return;
+  current = v;
+  const pos = clamp(c.offset + t - c.start, 0, Math.max(0, v.duration - 0.04));
+  if (!playing || pos >= v.duration - 0.04) v.pause();
+  if (Math.abs(v.currentTime - pos) > (playing ? 0.075 : 0.0005))
+    v.currentTime = pos;
+  if (playing && v.paused && pos < v.duration - 0.04) v.play().catch(() => {});
+  if (exact && v.seeking) await waitFor(v, "seeked");
+}
+export function download(blob, name) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
