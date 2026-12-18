@@ -51,6 +51,8 @@ import {
   textClip,
   plan,
   analyzeTiming,
+  timelineGap,
+  fillHookGap,
   scriptCues,
   scriptOffset,
   tagCount,
@@ -217,7 +219,11 @@ function App({ initial, problem }) {
   }
   function remove() {
     if (c && !locked[c.track]) {
-      edit({ ...p, clips: p.clips.filter((a) => a !== c) });
+      edit({
+        ...p,
+        ...(c.isGapFill ? { gapAsset: "" } : {}),
+        clips: p.clips.filter((a) => a !== c),
+      });
       select(null);
     }
   }
@@ -346,8 +352,27 @@ function App({ initial, problem }) {
     setTime(at);
     show("");
   }
+  function hookSettings(asset) {
+    return {
+      hook: asset.id,
+      hookEnd: undefined,
+      gapAsset: "",
+      scriptRange: p.scriptRange ?? (p.script.trim() ? "full" : "after"),
+    };
+  }
+  function fillGap(id, project = p) {
+    if (locked.visual) return notify("Unlock the visual track to add media.");
+    const available = timelineGap(project),
+      next = fillHookGap(project, id);
+    if (next === project) return notify("Choose an image, GIF or video.");
+    edit(next);
+    select(next.clips.at(-1).id);
+    setTime((available.start + available.end) / 2);
+    show("");
+    notify("Gap filled • Voiceover timing unchanged");
+  }
   function role(a, role) {
-    if (role === "hook") update({ hook: a.id, hookEnd: undefined });
+    if (role === "hook") update(hookSettings(a));
     if (role === "insert")
       update({ inserts: [...p.inserts, { id: a.id, line: "", clean: false }] });
     if (role === "voice" || role === "music") place(a.id, 0, role);
@@ -361,7 +386,7 @@ function App({ initial, problem }) {
         ? "image/png,image/jpeg,image/webp"
         : role === "voice" || role === "music"
           ? "audio/*,video/*"
-          : role === "insert" || role === "hook"
+          : role === "insert" || role === "hook" || role === "gap"
             ? "video/*,image/*"
             : "image/*,video/*,audio/*";
     file.current.click();
@@ -390,10 +415,10 @@ function App({ initial, problem }) {
       }
       if (items.length) {
         const next = { ...p, assets: [...items, ...p.assets] };
+        if (role === "gap") return fillGap(items[0].id, next);
         if (role === "background") next.background = items[0].id;
         if (role === "hook") {
-          next.hook = items[0].id;
-          next.hookEnd = undefined;
+          Object.assign(next, hookSettings(items[0]));
         }
         if (role === "insert")
           next.inserts = [
@@ -433,12 +458,14 @@ function App({ initial, problem }) {
         cache.get(p.voice)?.levels,
         dialog === "sync" ? analysis : undefined,
       );
-      show("");
+      const missing = timelineGap(next);
+      show(missing ? "gap" : "");
       edit(next);
       setLocked({});
       setTime(0);
       select(cueAt(next, 0)?.id);
       setMobile("");
+      if (missing) return;
       notify(
         "Reel built • " +
           next.clips.filter((c) => c.track === "text").length +
@@ -642,6 +669,7 @@ function App({ initial, problem }) {
     seek(t);
     select(cueAt(p, t)?.id);
   };
+  const gap = timelineGap(p);
   const details = dialog?.id ? dialog : null;
   const tapCues = dialog === "tap" ? scriptCues(p) : [];
   return (
@@ -872,6 +900,8 @@ function App({ initial, problem }) {
         </aside>
       </div>
       <Timeline
+        gap={gap}
+        openGap={() => modal("gap")}
         {...{
           p,
           edit,
@@ -909,6 +939,7 @@ function App({ initial, problem }) {
                   help: "Editor guide",
                   export: "Export video",
                   ratio: "Aspect ratio",
+                  gap: "Fill hook gap",
                   sync: "Auto Sync",
                   tap: "Tap to sync",
                 }[dialog] || "Media details"}
@@ -918,6 +949,32 @@ function App({ initial, problem }) {
                 <Button icon={X} label="Close" onClick={() => modal("")} />
               )}
             </div>
+            {dialog === "gap" && gap && (
+              <>
+                <p>
+                  Hook footage ends at {round(gap.start)}s. Add media for the
+                  next {round(gap.end - gap.start)}s, up to {round(gap.end)}s.
+                  Audio and captions stay in place.
+                </p>
+                <button className="primary wide" onClick={() => upload("gap")}>
+                  Add image or meme
+                </button>
+                <Select
+                  label="Choose gap media"
+                  value=""
+                  options={[
+                    ["", "Choose from library"],
+                    ...p.assets
+                      .filter((a) => a.type !== "audio")
+                      .map((a) => [a.id, a.name]),
+                  ]}
+                  change={(id) => id && fillGap(id)}
+                />
+                <button className="secondary wide" onClick={() => modal("")}>
+                  Keep gap empty
+                </button>
+              </>
+            )}
             {dialog === "projects" && (
               <>
                 <h4>Project name</h4>
@@ -1093,7 +1150,7 @@ function App({ initial, problem }) {
                   a voiceover and hook, then paste text or load TXT, SRT or VTT.
                 </p>
                 <p>
-                  Use one short phrase per line. Auto Sync analyzes the
+                  Each spoken line becomes one caption. Auto Sync analyzes the
                   voiceover locally. Listen to the preview or use Build reel to
                   apply automatic timing directly. Add [00:04.25] before a line
                   or tap along for precise timing. Choose a line for each insert
@@ -1175,7 +1232,7 @@ function App({ initial, problem }) {
                       clips: p.clips.filter((c) => c.asset !== details.id),
                       inserts: p.inserts.filter((s) => s.id !== details.id),
                       ...Object.fromEntries(
-                        ["music", "voice", "hook", "background"]
+                        ["music", "voice", "hook", "background", "gapAsset"]
                           .filter((k) => p[k] === details.id)
                           .map((k) => [k, ""]),
                       ),

@@ -27,6 +27,8 @@ import {
   animations,
   clock,
   scriptCues,
+  hookGap,
+  hookLength,
   tagCount,
   round,
   base,
@@ -287,6 +289,8 @@ export function Script({ p, update, upload, generate, tap, autoSync }) {
   } catch (e) {
     error = e.message;
   }
+  const separate = !!p.hook && p.scriptRange === "after",
+    gap = hookGap(p);
   const afterHook = p.hookCaptions === false,
     black = !!p.blackBackground;
   const tags = p.tags !== false,
@@ -313,7 +317,14 @@ export function Script({ p, update, upload, generate, tap, autoSync }) {
         change={(v) =>
           update({
             [key]: v,
-            ...(key === "hook" ? { hookEnd: undefined } : {}),
+            ...(key === "hook"
+              ? {
+                  hookEnd: undefined,
+                  gapAsset: "",
+                  scriptRange:
+                    p.scriptRange ?? (p.script.trim() ? "full" : "after"),
+                }
+              : {}),
           })
         }
       />
@@ -328,50 +339,73 @@ export function Script({ p, update, upload, generate, tap, autoSync }) {
         {field("voice", "Voiceover", sounds)}
         {field("hook", "Opening hook", visuals)}
         {p.hook && (
-          <NumberBox
-            label="Hook length (s)"
-            min={0.05}
-            value={
-              p.hookEnd || visuals.find((a) => a.id === p.hook)?.duration || 3
-            }
-            change={(hookEnd) => update({ hookEnd })}
-          />
-        )}
-        <ScriptSwitch
-          name="Text after hook"
-          value={afterHook}
-          change={(on) =>
-            update({
-              hookCaptions: !on,
-              scriptRange:
-                p.scriptRange ??
-                (p.hookCaptions === false || cues.some((c) => c.start != null)
-                  ? "full"
-                  : "after"),
-            })
-          }
-        >
-          {afterHook && (
+          <>
+            <NumberBox
+              key={p.hook}
+              label="Hook voiceover ends (s)"
+              min={0.05}
+              step={0.001}
+              value={hookLength(p)}
+              change={(hookEnd) => update({ hookEnd })}
+            />
+            {gap && (
+              <div className="tag-control gap-hint">
+                <strong>{round(gap.end - gap.start)}s between clips</strong>
+                <small>
+                  Hook video ends at {round(gap.start)}s. Add an image or meme
+                  until {round(gap.end)}s.
+                </small>
+                <Select
+                  label="Fill hook gap"
+                  value={p.gapAsset || ""}
+                  options={[
+                    ["", "Choose on build"],
+                    ...visuals.map((a) => [a.id, a.name]),
+                  ]}
+                  change={(gapAsset) => update({ gapAsset })}
+                />
+              </div>
+            )}
+            <h4>Script coverage</h4>
             <Select
               label="Script coverage"
               value={p.scriptRange ?? "full"}
               options={[
-                ["after", "Post-hook lines only"],
+                ["after", "Separate hook & main text"],
                 ["full", "Full voiceover script"],
               ]}
               change={(scriptRange) => update({ scriptRange })}
             />
-          )}
+          </>
+        )}
+        <ScriptSwitch
+          name="Text after hook"
+          value={afterHook}
+          change={(on) => update({ hookCaptions: !on })}
+        >
           <small>
-            {!afterHook
-              ? "Include captions during the hook."
-              : !p.hook
-                ? "Choose a hook to delay the text."
-                : p.scriptRange === "after"
-                  ? "First line and timestamps start from the end of the hook."
-                  : "Hide opening captions. Keep the original voiceover timing."}
+            {afterHook
+              ? "Keep the hook free of captions."
+              : "Show captions during the hook."}
           </small>
         </ScriptSwitch>
+        {separate && (
+          <>
+            <h4>Hook voiceover text</h4>
+            <textarea
+              className="hook-script"
+              aria-label="Hook voiceover text"
+              placeholder="Optional · narration during the hook"
+              value={p.hookScript || ""}
+              onChange={(e) => update({ hookScript: e.target.value })}
+            />
+            <small>
+              {afterHook
+                ? "Used for timing review only."
+                : "Each line stays within the hook."}
+            </small>
+          </>
+        )}
         <ScriptSwitch
           name="Black background"
           value={black}
@@ -406,7 +440,7 @@ export function Script({ p, update, upload, generate, tap, autoSync }) {
           )}
         </ScriptSwitch>
         <h4>
-          Voiceover text{" "}
+          {separate ? "After-hook text" : "Voiceover text"}{" "}
           <Button
             icon={FolderOpen}
             label="Import TXT / SRT / VTT"
@@ -426,13 +460,19 @@ export function Script({ p, update, upload, generate, tap, autoSync }) {
         />
         <textarea
           className="scriptbox"
-          aria-label="Voiceover text"
+          aria-label={separate ? "After-hook text" : "Voiceover text"}
           placeholder={
             "Paste your script, one scene per line.\nOr add [00:05.25] before a line."
           }
           value={p.script}
           onChange={(e) => setScript(e.target.value)}
         />
+        {separate && (
+          <small>
+            Line 1 starts after {round(hookLength(p))}s. Timestamps and tap
+            marks are relative to this point.
+          </small>
+        )}
         <ScriptSwitch
           name="Process tags"
           value={tags}
@@ -443,10 +483,12 @@ export function Script({ p, update, upload, generate, tap, autoSync }) {
               ? "Hide [directions] and use pauses for pacing."
               : "Show [directions] as caption text."}
           </small>
-          {count > 0 && (
+          {cues.length > 0 && (
             <details>
               <summary>
-                Caption preview · {count} {count === 1 ? "tag" : "tags"}
+                Caption preview · {cues.length}{" "}
+                {cues.length === 1 ? "line" : "lines"}
+                {count > 0 && " · " + count + (count === 1 ? " tag" : " tags")}
               </summary>
               <div>
                 {cues.length
@@ -465,8 +507,7 @@ export function Script({ p, update, upload, generate, tap, autoSync }) {
           {error ||
             (p.tagSync?.tags === tags && p.tagSync.marks.length === cues.length
               ? "Tap timings saved · Build reel to apply."
-              : cues.length +
-                " cues · Plain text uses estimated timing. Use timestamps, SRT or VTT for exact cues.")}
+              : "One spoken line = one caption. Press Enter to start a new caption.")}
         </p>
         <div className="sync-options">
           <button

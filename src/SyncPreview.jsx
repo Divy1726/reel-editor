@@ -13,7 +13,11 @@ function stamp(t) {
 }
 
 export default function SyncPreview({ project, analysis, build }) {
-  const { timed, scan, until, offset, length } = analysis;
+  const { scan, until, offset, length, hookTimed } = analysis;
+  const timed = React.useMemo(
+    () => [...analysis.hookTimed, ...analysis.timed],
+    [analysis],
+  );
   const [playing, setPlaying] = useState(null);
   const sound = useRef(null);
   const { buffer, levels } = cache.get(project.voice);
@@ -103,7 +107,9 @@ export default function SyncPreview({ project, analysis, build }) {
             : !scan.pauses.length
               ? "No clear pauses detected. Check estimated timings below."
               : "Timing is estimated from pauses and line length. Listen to each cue to check the match."}{" "}
-        {offset > 0 &&
+        {hookTimed.length > 0 && "Hook ends at " + stamp(until) + "."}
+        {!hookTimed.length &&
+          offset > 0 &&
           "Analysis starts after the hook at " + stamp(offset) + "."}
       </p>
       <div className="sync-list">
@@ -124,7 +130,13 @@ export default function SyncPreview({ project, analysis, build }) {
                 </small>
                 {cue.text}
               </span>
-              <small>{hidden ? "Hook" : cue.source}</small>
+              <small>
+                {hidden
+                  ? "Hidden intro"
+                  : i < hookTimed.length
+                    ? "Hook"
+                    : cue.source}
+              </small>
             </button>
           );
         })}

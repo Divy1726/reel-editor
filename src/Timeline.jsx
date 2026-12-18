@@ -78,6 +78,8 @@ export default function Timeline({
   open,
   locked,
   setLocked,
+  gap,
+  openGap,
 }) {
   const [zoom, setZoom] = useState(1),
     [snap, setSnap] = useState(true),
@@ -343,6 +345,23 @@ export default function Timeline({
                 key={k}
                 className={"lane " + k + (p.mute[k] ? " muted" : "")}
               >
+                {k === "visual" && gap && (
+                  <button
+                    className="hook-gap"
+                    style={{
+                      left: gap.start * px + 10,
+                      width: Math.max(3, (gap.end - gap.start) * px - 2),
+                    }}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={openGap}
+                    title={"Fill " + round(gap.end - gap.start) + "s gap"}
+                    aria-label="Fill hook gap"
+                    disabled={locked.visual}
+                  >
+                    <Plus size={13} />
+                    {(gap.end - gap.start) * px > 75 ? " Add media" : ""}
+                  </button>
+                )}
                 {p.clips
                   .filter((c) => c.track === k)
                   .map((c) => {

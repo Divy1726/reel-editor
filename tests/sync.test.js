@@ -115,3 +115,65 @@ test("fewer or extra pauses preserve cue order and never reuse a pause", () => {
     assert.equal(timed.at(-1).end, 6);
   }
 });
+test("plain script boundaries survive punctuation, repeated lines, long sentences and extra audio pauses", () => {
+  const lines = [
+    "Wait... what? It worked!",
+    "This is a deliberately long line with more than ten words and it must never split into separate scenes.",
+    "Same.",
+    "Same.",
+    "You --> me.",
+  ];
+  const p = project(lines.join("\r\n\r\n"), 12);
+  const levels = windows(
+    [
+      [0, 1],
+      [1.2, 2],
+      [2.3, 4],
+      [5, 6],
+      [6.3, 8],
+      [8.7, 10],
+      [11, 12],
+    ],
+    12,
+  );
+  for (const tags of [true, false]) {
+    const result = plan({ ...p, tags }, levels);
+    assert.deepEqual(
+      result.clips.filter((c) => c.track === "text").map((c) => c.text),
+      lines,
+    );
+    assert.deepEqual(
+      parseScript(subtitleFile(result), tags).map((c) => c.text),
+      lines,
+    );
+  }
+});
+test("inline pauses cannot create clips or change insert and tap line numbers", () => {
+  const p = project(
+    "[calm] Wait [short pause] for it. Really?\\\n[beat]\n[guest] Here we go.\nDone.",
+  );
+  p.assets.push({ id: "photo" });
+  p.inserts = [{ id: "photo", line: 2 }];
+  p.tagSync = { tags: true, marks: [0, 2, 4] };
+  const result = plan(p);
+  assert.deepEqual(
+    result.clips
+      .filter((c) => c.track === "text")
+      .map((c) => [c.start, c.text]),
+    [
+      [0, "Wait for it. Really?"],
+      [2, "Here we go."],
+      [4, "Done."],
+    ],
+  );
+  assert.equal(result.clips.find((c) => c.asset === "photo").start, 2);
+  assert.deepEqual(
+    parseScript(p.script, false).map((c) => c.text),
+    [
+      "[calm] Wait [short pause] for it. Really?",
+      "[beat]",
+      "[guest] Here we go.",
+      "Done.",
+    ],
+  );
+});

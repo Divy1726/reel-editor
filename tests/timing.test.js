@@ -1,6 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { align, parseScript, plan, empty, dimensions } from "../src/model.js";
+import {
+  align,
+  parseScript,
+  plan,
+  empty,
+  dimensions,
+  timelineGap,
+  fillHookGap,
+  analyzeTiming,
+} from "../src/model.js";
 test("supports bracket anchors and verbatim subtitle timing", () => {
   const cues = parseScript("Hello\n[00:01.25] Aage\nNext");
   assert.equal(align(cues, 5)[1].start, 1.25);
@@ -61,12 +70,12 @@ test("hook caption toggle and mixed automatic and pinned images", () => {
   assert.equal(clips.find((c) => c.asset === "one").start, 4);
   assert.equal(clips.find((c) => c.track === "text").start, 2);
 });
-test("WebVTT timing and stacked title with word offsets", () => {
+test("WebVTT timing and original title text with word offsets", () => {
   const script = "WEBVTT\n\n00:00.000 --> 00:02.000\nTake the long way home";
   const scene = plan({ ...empty(), script }).clips[0];
   assert.equal(scene.end, 2);
   assert.equal(scene.wordStarts.length, 5);
-  assert.ok(scene.text.includes("\n"));
+  assert.equal(scene.text, "Take the long way home");
   assert.ok(scene.wordStarts.every((t, i, a) => !i || t > a[i - 1]));
 });
 import { scriptCues, tagCount } from "../src/model.js";
@@ -78,11 +87,11 @@ test("direction tags and pasted line breaks are reversible", () => {
   const cues = scriptCues(p);
   assert.deepEqual(
     cues.map((c) => c.text),
-    ["Hello", "there.", "“Hi!”", "T. Y. P."],
+    ["Hello there.", "“Hi!”", "T. Y. P."],
   );
   assert.equal(cues[0].pause, 0.35);
-  assert.equal(cues[2].pause, 0.25);
-  assert.equal(cues[3].pause, 0.9);
+  assert.equal(cues[1].pause, 0.25);
+  assert.equal(cues[2].pause, 0.9);
   assert.doesNotMatch(subtitleFile(plan(p)), /[\[\]\\]/);
   assert.match(subtitleFile(plan({ ...p, tags: false })), /\[dry\]/);
   assert.equal(p.script, script);
@@ -110,8 +119,8 @@ test("tag processing respects numeric anchors, tap marks and timed subtitles", (
   assert.equal(parseScript(vtt, false)[0].text, "[ringing]");
 });
 test("plain script pauses affect pacing within fixed narration length", () => {
-  const short = align(parseScript("Hello [short pause] world"), 4);
-  const long = align(parseScript("Hello [long pause] world"), 4);
+  const short = align(parseScript("Hello [short pause] world\nNext line"), 4);
+  const long = align(parseScript("Hello [long pause] world\nNext line"), 4);
   assert.ok(short[1].start < long[1].start);
   assert.equal(long[1].end, 4);
 });
@@ -156,7 +165,7 @@ test("full-script mode trims a crossing caption and preserves anchor timing", ()
       ["Third", 5],
     ],
   );
-  const original = plan({ ...intro, hookCaptions: true, scriptRange: "after" });
+  const original = plan({ ...intro, hookCaptions: true, scriptRange: "full" });
   assert.equal(original.clips.find((c) => c.track === "text").start, 0);
 });
 test("no voice track still leaves time for all post-hook lines", () => {
@@ -169,4 +178,59 @@ test("no voice track still leaves time for all post-hook lines", () => {
   });
   assert.equal(p.clips.find((c) => c.track === "text").start, 8);
   assert.ok(p.clips.at(-1).end > 10);
+});
+
+test("separate narration stays on either side of a precise hook boundary, regardless of caption visibility", () => {
+  const p = {
+    ...intro,
+    assets: [
+      { id: "h", type: "video", duration: 2.5 },
+      { id: "v", type: "audio", duration: 8 },
+      { id: "m", type: "image" },
+    ],
+    hookEnd: 4.253,
+    scriptRange: "after",
+    hookCaptions: true,
+    hookScript: "[calm] One. Still here!\n[2.5] Two",
+    script: "[0] Three [short pause] still three.\n[1.5] Four",
+  };
+  const levels = Array(400).fill(0.2);
+  const analysis = analyzeTiming(p, levels);
+  assert.equal(analysis.hookTimed.length, 2);
+  assert.equal(analysis.timed.length, 2);
+  const built = plan(p, levels, analysis);
+  const captions = (project) =>
+    project.clips
+      .filter((c) => c.track === "text")
+      .map((c) => [c.text, c.start, c.end]);
+  assert.deepEqual(captions(built), [
+    ["One. Still here!", 0, 2.5],
+    ["Two", 2.5, 4.253],
+    ["Three still three.", 4.253, 5.753],
+    ["Four", 5.753, 8],
+  ]);
+  assert.deepEqual(
+    captions(plan({ ...p, hookCaptions: false }, levels)),
+    captions(built).slice(2),
+  );
+  assert.deepEqual(timelineGap(built), { start: 2.5, end: 4.253 });
+  assert.equal(fillHookGap(built, "v"), built);
+  const filled = fillHookGap(built, "m");
+  assert.equal(timelineGap(filled), null);
+  assert.deepEqual(filled.clips.slice(0, -1), built.clips);
+  const { start, end, volume } = filled.clips.at(-1);
+  assert.deepEqual([start, end, volume], [2.5, 4.253, 0]);
+  assert.equal(timelineGap(plan(filled, levels)), null);
+  assert.equal(
+    timelineGap(
+      plan(
+        {
+          ...p,
+          assets: [{ ...p.assets[0], duration: 5 }, ...p.assets.slice(1)],
+        },
+        levels,
+      ),
+    ),
+    null,
+  );
 });

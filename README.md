@@ -9,8 +9,8 @@ Use Node.js 22.12+ or 24 and desktop Chrome. In this folder run `npm ci` once an
 ## Make your first cut
 
 1. Click the project name and choose **New project**. Rename the cut in the same menu.
-2. Open **Script**. Use the plus buttons for the full voiceover and opening hook. Choose the hook length and enable **Text after hook** to keep the opening clear.
-3. Paste your script. Select **Full voiceover script** if it includes the hook, or **Post-hook lines only** if the first line should start when the hook ends. Use one short phrase per line. Import TXT, SRT or VTT via the folder button.
+2. Open **Script**. Use the plus buttons for the full voiceover and opening hook. Set **Hook voiceover ends (s)** to the exact end of the opening narration and enable **Text after hook** to keep the opening clear.
+3. Paste your script. Select **Full voiceover script** if it includes the hook, or **Separate hook & main text** to enter **Hook voiceover text** and **After-hook text** separately. Each non-empty spoken line produces one caption in source order. Only a line break starts another caption. Long lines can wrap visually within that same clip. Imported SRT and VTT retain their timed blocks. Import TXT, SRT or VTT via the folder button.
 4. Add images, GIFs or video memes in **Memes & images**. Pick a cue or leave placement on auto. **Hide text on insert** lets the meme fill that cue. Select music if needed.
 5. Click **Build reel**. This replaces timeline edits, keeping the library. Undo restores the previous cut. Save a copy first if you want to keep both versions.
 6. Select a clip in the timeline. Drag its body to move it and either edge to trim it. Use **Timing** for precise times. Drag a thumbnail onto the timeline for a manual overlay. The most recently added visual or title takes priority during overlaps.
@@ -18,13 +18,15 @@ Use Node.js 22.12+ or 24 and desktop Chrome. In this folder run `npm ci` once an
 
 ## Text placement
 
-**Text after hook** applies on Build reel. Full voiceover mode uses the original timeline and clips any caption that crosses the hook boundary. Post-hook mode measures timestamps and tap marks from the end of the hook. The voice track always starts at zero.
+**Text after hook** applies on Build reel. Full voiceover mode uses the original timeline and clips any caption that crosses the hook boundary. Separate mode times each section independently. The main text field uses timestamps and tap marks relative to the end of the hook. Turn **Text after hook** off to include the hook captions. The voice track always starts at zero.
+
+When the video is shorter than its narration, choose a filler in Script or use **Add image or meme** after building. **Keep gap empty** leaves a dashed timeline button for later. Filling the gap keeps other clips in place.
 
 **Black background** applies to preview and export. Turn it on for solid black behind text after the hook. Inserts set to **Hide text on insert** still show their media. Turn it off for text over the current image or video. The optional background image fills text scenes without timeline media. Without an image or video the canvas stays dark.
 
 ## Tagged scripts
 
-Under **Script → Voiceover text**, leave **Process tags** on to hide square-bracketed directions in captions. For example, “[calm] Hello [short pause] there” creates two spoken cues. Short pauses, long pauses, pauses and beats guide estimated pacing without modifying the audio. Speaker names and sound directions are hidden. No sound effects are generated.
+Under **Script → Voiceover text**, leave **Process tags** on to hide square-bracketed directions in captions. For example, “[calm] Hello [short pause] there” creates one caption reading “Hello there”. Short pauses, long pauses, pauses and beats guide estimated pacing without modifying the audio. Speaker names and sound directions are hidden. No sound effects are generated.
 
 Turn processing off to keep bracketed text visible. Numeric time anchors still control timing. Use **Caption preview** to check the result before selecting **Build reel**. Recheck manually selected insert lines if the number of cues changes. Tap timings for tagged scripts are stored separately for the selected mode and reset when you edit the source.
 

@@ -95,12 +95,14 @@ try {
   await upload("Import Voiceover", tone());
   const tags = page.getByRole("switch", { name: "Process tags" });
   const source =
-    "[calm] First [short pause] Second.\n[notification — 11:47 PM]\n[guest, casual] Third.";
+    "[calm] First [short pause] part. Still here!\n[notification — 11:47 PM]\nSecond.\n[guest, casual] Third.";
   await page.locator(".scriptbox").fill(source);
   assert.equal(await tags.getAttribute("aria-checked"), "true");
   await page.locator(".tag-control summary").click();
   const preview = page.locator(".tag-control details > div");
   assert.doesNotMatch(await preview.innerText(), /\[/);
+  assert.equal(await preview.locator(":scope > div").count(), 3);
+  assert.match(await preview.innerText(), /First part\. Still here!/);
   await tags.click();
   assert.match(await preview.innerText(), /\[calm\]/);
   await tags.click();
@@ -111,6 +113,10 @@ try {
   );
   assert.equal(await page.locator(".sync-list button").count(), 3);
   assert.match(await button("Play cue 2").innerText(), /00:01.00/);
+  assert.match(
+    await button("Play cue 1").innerText(),
+    /First part\. Still here!/,
+  );
   await click("Play cue 2");
   await click("Stop cue 2");
   await click("Build synced reel");
@@ -120,6 +126,10 @@ try {
     /• 1 – 2 s/,
   );
   await click("Tap to sync");
+  assert.match(
+    await page.locator(".tapline").innerText(),
+    /First part\. Still here!/,
+  );
   await click("Start voiceover");
   await page.waitForTimeout(350);
   await click("Mark line • Space");
@@ -165,6 +175,9 @@ try {
   const coverage = page.getByLabel("Script coverage");
   assert.equal(await coverage.inputValue(), "full");
   await coverage.selectOption("after");
+  await page
+    .getByLabel("Hook voiceover text")
+    .fill("Hook. Still the same line.");
   await page.locator(".scriptbox").fill("First line\nSecond line");
   await click("Build reel");
   assert.equal(await page.locator(".text .clip").count(), 2);
@@ -172,6 +185,16 @@ try {
     await page.locator(".text .clip").first().getAttribute("title"),
     /• 1 –/,
   );
+  await afterHook.click();
+  await click("Auto Sync");
+  assert.equal(await page.locator(".sync-list button").count(), 3);
+  assert.match(
+    await button("Play cue 1").innerText(),
+    /Hook\. Still the same line\./,
+  );
+  await click("Build synced reel");
+  assert.equal(await page.locator(".text .clip").count(), 3);
+  await afterHook.click();
   await coverage.selectOption("full");
   await page
     .locator(".scriptbox")
@@ -226,6 +249,27 @@ try {
   await click("Script");
   assert.equal(await black.getAttribute("aria-checked"), "true");
   assert.equal(await afterHook.getAttribute("aria-checked"), "true");
+  await page.locator(".project").click();
+  await click("New project");
+  await click("Script");
+  await upload("Import Opening hook", movie);
+  await page.getByLabel("Hook voiceover ends (s)").fill("4.25");
+  await page.getByLabel("Hook voiceover text").fill("One. Two.");
+  await page.getByLabel("After-hook text").fill("Third. Fourth.");
+  await click("Build reel");
+  await click("Keep gap empty");
+  await click("Fill hook gap");
+  await upload(
+    "Add image or meme",
+    "public/demo/1519681393784-d120267933ba.jpg",
+  );
+  await page.locator(".hook-gap").waitFor({ state: "hidden" });
+  assert.equal(await page.locator(".visual .clip").count(), 2);
+  assert.equal(await page.locator(".text .clip").count(), 2);
+  assert.match(
+    await page.locator(".text .clip").last().getAttribute("title"),
+    /Third\. Fourth\. • 4\.25 –/,
+  );
   await page.locator(".project").click();
   await click("Load demo");
   await page.locator(".thumb img").first().waitFor();

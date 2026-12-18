@@ -95,6 +95,8 @@ export const empty = () => ({
   tags: true,
   style: { ...base },
   hook: "",
+  hookScript: "",
+  gapAsset: "",
   hookCaptions: true,
   blackBackground: false,
   background: "",
@@ -189,25 +191,13 @@ function stripDirections(line) {
     .replace(/\s+([,.;?!।])/g, "$1")
     .trim();
 }
-function phrases(line) {
-  // Keep initials like T. Y. P. together.
-  return line.split(/(?<=[.!?।])(?<!\b[A-Z]\.)\s+/).flatMap((phrase) => {
-    const words = phrase.split(/\s+/),
-      result = [];
-    while (words.length)
-      result.push({
-        text: words.splice(0, words.length > 10 ? 8 : 10).join(" "),
-      });
-    return result;
-  });
-}
 export function parseScript(raw, tags = true) {
   const text = raw
-    .replace(/\r/g, "")
+    .replace(/\r\n?|[\u2028\u2029]/g, "\n")
     .replace(/\\+[ \t]*$/gm, "")
     .trim();
   if (!text) return [];
-  if (text.includes("-->")) {
+  if (/^\s*\d+(?::\d+){1,2}(?:[.,]\d+)?\s*-->/m.test(text)) {
     const cues = text.split(/\n\s*\n/).flatMap((block) => {
       const lines = block.split("\n"),
         i = lines.findIndex((x) => x.includes("-->"));
@@ -237,31 +227,22 @@ export function parseScript(raw, tags = true) {
   for (const rawLine of text.split("\n")) {
     const line = rawLine.trim();
     if (!line) continue;
-    const clean = tags ? stripDirections(line) : line;
+    // Only a physical newline starts a new plain-text cue.
+    const clean = tags && tagCount(line) ? stripDirections(line) : line;
     const anchored = clean.match(/^\[([\d:.,]+)\]\s*(.*)$/);
     if (anchored) {
       if (anchored[2])
         cues.push({ text: anchored[2], start: timeValue(anchored[1]) });
       continue;
     }
-    if (!tags) {
-      cues.push(...phrases(line));
-      continue;
+    if (clean) cues.push({ text: clean });
+    const cue = cues.at(-1);
+    if (tags && cue) {
+      for (const match of line.matchAll(direction)) {
+        const duration = pauseSeconds.get(match[1].trim().toLowerCase());
+        if (duration) cue.pause = (cue.pause || 0) + duration;
+      }
     }
-    let from = 0;
-    const append = (part) => {
-      const caption = stripDirections(part);
-      if (caption) cues.push(...phrases(caption));
-    };
-    for (const tag of line.matchAll(direction)) {
-      const pause = pauseSeconds.get(tag[1].trim().toLowerCase());
-      if (!pause) continue;
-      append(line.slice(from, tag.index));
-      const prev = cues.at(-1);
-      if (prev) prev.pause = (prev.pause || 0) + pause;
-      from = tag.index + tag[0].length;
-    }
-    append(line.slice(from));
   }
   return cues;
 }
@@ -355,9 +336,50 @@ export function hookLength(p) {
   return asset ? p.hookEnd || asset.duration || 3 : 0;
 }
 export function scriptOffset(p) {
-  return p.hookCaptions === false && p.scriptRange === "after"
-    ? hookLength(p)
-    : 0;
+  return p.scriptRange === "after" ? hookLength(p) : 0;
+}
+
+// A hook's audio boundary may extend past its actual source footage.
+export function hookGap(p) {
+  const hook = p.assets.find((a) => a.id === p.hook);
+  const end = hookLength(p);
+  if (hook?.type !== "video" || !hook.duration || end - hook.duration < 0.001)
+    return null;
+  return { start: hook.duration, end };
+}
+export function timelineGap(p) {
+  const hook = p.clips.find((c) => c.isHook && c.hookBoundary);
+  if (!hook) return null;
+  const end = hook.hookBoundary;
+  let start = hook.end;
+  for (const clip of p.clips
+    .filter((c) => c.track === "visual" && c !== hook)
+    .sort((a, b) => a.start - b.start)) {
+    if (clip.end <= start) continue;
+    if (clip.start > start) break;
+    start = Math.max(start, clip.end);
+  }
+  const next = p.clips
+    .filter((c) => c.track === "visual" && c.start > start)
+    .reduce((limit, c) => Math.min(limit, c.start), end);
+  return next - start >= 0.001 ? { start, end: next } : null;
+}
+export function fillHookGap(project, assetId) {
+  const gap = timelineGap(project),
+    asset = project.assets.find((a) => a.id === assetId);
+  if (!gap || !asset || asset.type === "audio") return project;
+  const filler = {
+    ...mediaClip(asset, gap.start, gap.end),
+    isHook: true,
+    isGapFill: true,
+  };
+  return { ...project, gapAsset: asset.id, clips: [...project.clips, filler] };
+}
+function timeSection(cues, span, windows) {
+  const baseline = align(cues, span);
+  return windows?.length
+    ? syncVoice(cues, span, windows, baseline)
+    : { timed: baseline };
 }
 
 export function analyzeTiming(p, levels) {
@@ -381,7 +403,7 @@ export function analyzeTiming(p, levels) {
           hookLength(p) - offset,
         ));
   const until = Math.min(length, hookLength(p));
-  if (p.hookCaptions === false && until >= length) {
+  if ((offset || p.hookCaptions === false) && until >= length) {
     throw Error(
       "No time for text after the hook. Shorten the hook or use a longer voiceover.",
     );
@@ -389,11 +411,24 @@ export function analyzeTiming(p, levels) {
   // Post-hook scripts use their own time origin. Never move the narration itself.
   const windows = offset ? levels?.slice(Math.round(offset * 50)) : levels;
   const span = length - offset;
-  const baseline = align(cues, span);
-  const result =
-    voice && windows?.length
-      ? syncVoice(cues, span, windows, baseline)
-      : { timed: baseline };
+  const result = timeSection(cues, span, voice && windows);
+  const intro = offset ? parseScript(p.hookScript || "", p.tags) : [];
+  const prelude = intro.length
+    ? timeSection(
+        intro,
+        until,
+        voice && levels?.slice(0, Math.round(until * 50)),
+      )
+    : null;
+  const hookTimed = prelude?.timed ?? [];
+  const scan = result.scan;
+  if (prelude?.scan && scan) {
+    scan.pauses = [
+      ...prelude.scan.pauses,
+      ...scan.pauses.map((g) => ({ from: g.from + offset, to: g.to + offset })),
+    ];
+    scan.silent = scan.silent && prelude.scan.silent;
+  }
   const timed = result.timed.map((c) => ({
     ...c,
     start: offset + c.start,
@@ -405,20 +440,21 @@ export function analyzeTiming(p, levels) {
       if (cue.start < until && cue.end > until) cue.start = until;
     }
   }
-  return { timed, length, until, offset, scan: result.scan };
+  return { timed, hookTimed, length, until, offset, scan };
 }
 export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
   const find = (k) => p.assets.find((a) => a.id === k);
   const voice = find(p.voice),
     hook = find(p.hook),
     music = find(p.music);
-  const { timed, length, until } = analysis;
+  const { timed, hookTimed = [], length, until } = analysis;
   const clips = [];
   if (voice) clips.push(mediaClip(voice, 0, length, "voice"));
   if (music) clips.push(mediaClip(music, 0, length, "music"));
   if (hook)
     clips.push({
-      ...mediaClip(hook, 0, until),
+      ...mediaClip(hook, 0, Math.min(until, hookGap(p)?.start ?? until)),
+      hookBoundary: until,
       isHook: true,
       volume: voice ? 0 : 1,
     });
@@ -454,7 +490,7 @@ export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
       dark: s.clean ? 0 : 28,
     });
   });
-  for (const cue of timed) {
+  for (const cue of [...hookTimed, ...timed]) {
     const insert = clips.find(
       (c) => c.track === "visual" && c.start === cue.start && c.start >= until,
     );
@@ -472,27 +508,8 @@ export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
             span,
             levels?.slice(Math.floor(cue.start * 50), Math.ceil(cue.end * 50)),
           ).map((w) => w.start / span);
-    let title = cue.text;
-    if (
-      !caption &&
-      !title.includes("\n") &&
-      words.length > 1 &&
-      p.style.highlight
-    ) {
-      const tail =
-        words.length > 3 && words.at(-1).length <= 6 && words.at(-2).length <= 3
-          ? 2
-          : 1;
-      const lines = [];
-      for (const word of words.slice(0, -tail)) {
-        if (!lines.length || lines.at(-1).length + word.length >= 12)
-          lines.push(word);
-        else lines[lines.length - 1] += " " + word;
-      }
-      title = [...lines, words.slice(-tail).join(" ")].join("\n");
-    }
     clips.push(
-      textClip(title, cue.start, cue.end, {
+      textClip(cue.text, cue.start, cue.end, {
         wordStarts,
         ...p.style,
         ...(caption
@@ -511,7 +528,8 @@ export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
       }),
     );
   }
-  return { ...p, clips, mute: {} };
+  const built = { ...p, clips, mute: {} };
+  return p.gapAsset ? fillHookGap(built, p.gapAsset) : built;
 }
 
 export function subtitleFile(p) {
