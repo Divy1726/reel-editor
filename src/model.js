@@ -94,6 +94,9 @@ export const empty = () => ({
   tags: true,
   style: { ...base },
   hook: "",
+  hookCaptions: true,
+  blackBackground: false,
+  background: "",
   voice: "",
   inserts: [],
   bar: false,
@@ -346,6 +349,16 @@ export function align(cues, seconds, levels = []) {
     return { ...c, start: times[i], end: Math.min(seconds, end) };
   });
 }
+export function hookLength(p) {
+  const asset = p.assets.find((a) => a.id === p.hook);
+  return asset ? p.hookEnd || asset.duration || 3 : 0;
+}
+export function scriptOffset(p) {
+  return p.hookCaptions === false && p.scriptRange === "after"
+    ? hookLength(p)
+    : 0;
+}
+
 export function plan(p, levels) {
   const find = (k) => p.assets.find((a) => a.id === k),
     voice = find(p.voice),
@@ -353,24 +366,49 @@ export function plan(p, levels) {
     music = find(p.music);
   const cues = scriptCues(p);
   if (!cues.length) throw Error("Enter your voiceover script first.");
+  const offset = scriptOffset(p);
   const length =
     voice?.duration ||
-    cues.at(-1).end ||
-    Math.max(
-      (cues.at(-1).start || 0) + 2,
-      cues.reduce(
-        (s, c) =>
-          s + Math.max(1.3, c.text.split(/\s+/).length * 0.39) + (c.pause || 0),
-        0,
-      ),
-      hook ? p.hookEnd || hook.duration || 3 : 0,
+    offset +
+      (cues.at(-1).end ||
+        Math.max(
+          (cues.at(-1).start || 0) + 2,
+          cues.reduce(
+            (s, c) =>
+              s +
+              Math.max(1.3, c.text.split(/\s+/).length * 0.39) +
+              (c.pause || 0),
+            0,
+          ),
+          hookLength(p) - offset,
+        ));
+  const until = Math.min(length, hookLength(p));
+  if (p.hookCaptions === false && until >= length) {
+    throw Error(
+      "No time for text after the hook. Shorten the hook or use a longer voiceover.",
     );
-  const timed = align(cues, length, levels),
-    clips = [];
-  const until = hook ? Math.min(length, p.hookEnd || hook.duration || 3) : 0;
+  }
+  // Post-hook scripts use their own time origin. Never move the narration itself.
+  const timed = align(
+    cues,
+    length - offset,
+    offset ? levels?.slice(Math.round(offset * 50)) : levels,
+  ).map((c) => ({ ...c, start: offset + c.start, end: offset + c.end }));
+  if (p.hookCaptions === false) {
+    // Keep the original indices for pinned inserts when a full script includes the intro.
+    for (const cue of timed) {
+      if (cue.start < until && cue.end > until) cue.start = until;
+    }
+  }
+  const clips = [];
   if (voice) clips.push(mediaClip(voice, 0, length, "voice"));
   if (music) clips.push(mediaClip(music, 0, length, "music"));
-  if (hook) clips.push({ ...mediaClip(hook, 0, until), volume: voice ? 0 : 1 });
+  if (hook)
+    clips.push({
+      ...mediaClip(hook, 0, until),
+      isHook: true,
+      volume: voice ? 0 : 1,
+    });
   const inserts = p.inserts.filter((s) => find(s.id)),
     pinned = new Set(
       inserts.filter((s) => s.line).map((s) => Number(s.line) - 1),

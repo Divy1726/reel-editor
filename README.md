@@ -9,12 +9,18 @@ Use Node.js 22.12+ or 24 and desktop Chrome. In this folder run `npm ci` once an
 ## Make your first cut
 
 1. Click the project name and choose **New project**. Rename the cut in the same menu.
-2. Open **Script**. Use the plus buttons for the full voiceover and opening hook. Choose the hook length and turn off hook captions if your video already includes them.
-3. Paste the voiceover text, including narration during the hook. Use one short phrase per line. Import TXT, SRT or VTT via the folder button.
+2. Open **Script**. Use the plus buttons for the full voiceover and opening hook. Choose the hook length and enable **Text after hook** to keep the opening clear.
+3. Paste your script. Select **Full voiceover script** if it includes the hook, or **Post-hook lines only** if the first line should start when the hook ends. Use one short phrase per line. Import TXT, SRT or VTT via the folder button.
 4. Add images, GIFs or video memes in **Memes & images**. Pick a cue or leave placement on auto. **Hide text on insert** lets the meme fill that cue. Select music if needed.
 5. Click **Build reel**. This replaces timeline edits, keeping the library. Undo restores the previous cut. Save a copy first if you want to keep both versions.
 6. Select a clip in the timeline. Drag its body to move it and either edge to trim it. Use **Timing** for precise times. Drag a thumbnail onto the timeline for a manual overlay. The most recently added visual or title takes priority during overlaps.
 7. Set the ratio from the top bar. Choose **Export** for a local 720p or 1080p MP4 at 30 or 60 fps. Check the preview after changing ratio.
+
+## Text placement
+
+**Text after hook** applies on Build reel. Full voiceover mode uses the original timeline and clips any caption that crosses the hook boundary. Post-hook mode measures timestamps and tap marks from the end of the hook. The voice track always starts at zero.
+
+**Black background** applies to preview and export. Turn it on for solid black behind text after the hook. Inserts set to **Hide text on insert** still show their media. Turn it off for text over the current image or video. The optional background image fills text scenes without timeline media. Without an image or video the canvas stays dark.
 
 ## Tagged scripts
 

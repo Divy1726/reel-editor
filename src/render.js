@@ -183,12 +183,35 @@ export function draw(canvas, p, seconds) {
     [w, h] = dimensions(p.ratio);
   const t = clamp(seconds, 0, duration(p) - 0.0001);
   ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
-  ctx.fillStyle = "#060607";
+  const image = active(p, "visual", t);
+  const text = !p.mute.text && active(p, "text", t);
+  const isHook =
+    image?.isHook ?? (image && image.asset === p.hook && image.start === 0);
+  const blank = p.blackBackground && text && !isHook;
+  ctx.fillStyle = blank ? "#000000" : "#060607";
   ctx.fillRect(0, 0, w, h);
-  const image = active(p, "visual", t),
-    text = active(p, "text", t);
-  if (image && !p.mute.visual) picture(ctx, image, w, h, t);
-  if (text && !p.mute.text) title(ctx, text, w, h, t);
+  if (!p.mute.visual && !blank) {
+    if (image) picture(ctx, image, w, h, t);
+    else if (text && p.background)
+      picture(
+        ctx,
+        {
+          asset: p.background,
+          start: text.start,
+          end: text.end,
+          offset: 0,
+          fit: "Cover",
+          scale: 1,
+          panX: 50,
+          panY: 50,
+          dark: 28,
+        },
+        w,
+        h,
+        t,
+      );
+  }
+  if (text) title(ctx, text, w, h, t);
   if (p.bar) {
     ctx.fillStyle = text?.accent || p.style.accent;
     ctx.fillRect(0, 0, (w * t) / duration(p), 7);

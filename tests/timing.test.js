@@ -115,3 +115,58 @@ test("plain script pauses affect pacing within fixed narration length", () => {
   assert.ok(short[1].start < long[1].start);
   assert.equal(long[1].end, 4);
 });
+const intro = {
+  ...empty(),
+  hook: "h",
+  hookCaptions: false,
+  voice: "v",
+  assets: [{ id: "h", duration: 2.5 }, { id: "v", duration: 8 }, { id: "m" }],
+  script: "[0] First\n[2] Second\n[5] Third",
+};
+test("post-hook text keeps every line, shifts inserts and leaves audio at zero", () => {
+  const p = plan({
+    ...intro,
+    scriptRange: "after",
+    inserts: [{ id: "m", line: 1 }],
+  });
+  assert.deepEqual(
+    p.clips
+      .filter((c) => c.track === "text")
+      .map((c) => [c.text, c.start, c.end]),
+    [
+      ["First", 2.5, 4.5],
+      ["Second", 4.5, 7.5],
+      ["Third", 7.5, 8],
+    ],
+  );
+  assert.equal(p.clips.find((c) => c.track === "voice").start, 0);
+  assert.equal(p.clips.find((c) => c.asset === "m").start, 2.5);
+  assert.equal(parseScript(subtitleFile(p))[0].start, 2.5);
+  assert.throws(
+    () => plan({ ...intro, hookEnd: 8, scriptRange: "after" }),
+    /Shorten/,
+  );
+});
+test("full-script mode trims a crossing caption and preserves anchor timing", () => {
+  const p = plan({ ...intro, scriptRange: "full" });
+  assert.deepEqual(
+    p.clips.filter((c) => c.track === "text").map((c) => [c.text, c.start]),
+    [
+      ["Second", 2.5],
+      ["Third", 5],
+    ],
+  );
+  const original = plan({ ...intro, hookCaptions: true, scriptRange: "after" });
+  assert.equal(original.clips.find((c) => c.track === "text").start, 0);
+});
+test("no voice track still leaves time for all post-hook lines", () => {
+  const p = plan({
+    ...intro,
+    voice: "",
+    scriptRange: "after",
+    script: "First\nSecond",
+    hookEnd: 8,
+  });
+  assert.equal(p.clips.find((c) => c.track === "text").start, 8);
+  assert.ok(p.clips.at(-1).end > 10);
+});

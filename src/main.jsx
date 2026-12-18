@@ -51,6 +51,7 @@ import {
   textClip,
   plan,
   scriptCues,
+  scriptOffset,
   tagCount,
   subtitleFile,
   duration,
@@ -353,11 +354,13 @@ function App({ initial, problem }) {
   function upload(role) {
     kind.current = role;
     file.current.accept =
-      role === "voice" || role === "music"
-        ? "audio/*,video/*"
-        : role === "insert" || role === "hook"
-          ? "video/*,image/*"
-          : "image/*,video/*,audio/*";
+      role === "background"
+        ? "image/png,image/jpeg,image/webp"
+        : role === "voice" || role === "music"
+          ? "audio/*,video/*"
+          : role === "insert" || role === "hook"
+            ? "video/*,image/*"
+            : "image/*,video/*,audio/*";
     file.current.click();
   }
   async function ingest(files, role) {
@@ -369,6 +372,11 @@ function App({ initial, problem }) {
     try {
       for (const f of files) {
         try {
+          if (
+            role === "background" &&
+            !["image/jpeg", "image/png", "image/webp"].includes(f.type)
+          )
+            throw Error("Choose a JPG, PNG or WebP background.");
           let a = await importFile(f);
           if (["voice", "music"].includes(role) && !cache.get(a.id)?.buffer)
             throw Error("No supported audio track.");
@@ -379,6 +387,7 @@ function App({ initial, problem }) {
       }
       if (items.length) {
         const next = { ...p, assets: [...items, ...p.assets] };
+        if (role === "background") next.background = items[0].id;
         if (role === "hook") {
           next.hook = items[0].id;
           next.hookEnd = undefined;
@@ -423,6 +432,8 @@ function App({ initial, problem }) {
   function startTap() {
     if (!cache.get(p.voice)?.buffer)
       return notify("Choose a voiceover with audio first.");
+    if (scriptOffset(p) >= cache.get(p.voice).duration)
+      return notify("Shorten the hook to leave room for text.");
     setMarks([]);
     modal("tap");
   }
@@ -445,11 +456,12 @@ function App({ initial, problem }) {
           mute: {},
         },
         audio,
+        scriptOffset(p),
       );
       setMarks([0]);
     } else {
       const t = round(audio.currentTime - tapStart.current);
-      if (t >= cache.get(p.voice).duration)
+      if (t + scriptOffset(p) >= cache.get(p.voice).duration)
         return notify("Reached the end. Restart to try again.");
       if (t > marks.at(-1) + 0.05) setMarks([...marks, t]);
     }
@@ -1019,8 +1031,11 @@ function App({ initial, problem }) {
             {dialog === "tap" && (
               <>
                 <p>
-                  Start on the first line. Press Space or tap as each next line
-                  begins. The last cue runs to the end of the voiceover.
+                  {scriptOffset(p) > 0
+                    ? "Playback starts after the hook. "
+                    : "Start on the first line. "}
+                  Press Space or tap as each next line begins. The last cue runs
+                  to the end of the voiceover.
                 </p>
                 <h4>
                   {marks.length} of {tapCues.length} cues
@@ -1130,7 +1145,7 @@ function App({ initial, problem }) {
                       clips: p.clips.filter((c) => c.asset !== details.id),
                       inserts: p.inserts.filter((s) => s.id !== details.id),
                       ...Object.fromEntries(
-                        ["music", "voice", "hook"]
+                        ["music", "voice", "hook", "background"]
                           .filter((k) => p[k] === details.id)
                           .map((k) => [k, ""]),
                       ),

@@ -144,12 +144,49 @@ try {
   const movie = await render(1080, 1920);
   await upload("Import Opening hook", movie);
   await page.locator(".numbox input").first().fill("1");
-  await page.getByRole("switch", { name: "Captions on hook" }).click();
+  const afterHook = page.getByRole("switch", { name: "Text after hook" });
+  const black = page.getByRole("switch", { name: "Black background" });
+  await afterHook.click();
+  const coverage = page.getByLabel("Script coverage");
+  assert.equal(await coverage.inputValue(), "full");
+  await coverage.selectOption("after");
+  await page.locator(".scriptbox").fill("First line\nSecond line");
+  await click("Build reel");
+  assert.equal(await page.locator(".text .clip").count(), 2);
+  assert.match(
+    await page.locator(".text .clip").first().getAttribute("title"),
+    /• 1 –/,
+  );
+  await coverage.selectOption("full");
+  await page
+    .locator(".scriptbox")
+    .fill("[00:00] Intro\n[00:01] Stay here\n[00:02] Remember this");
+  await upload(
+    "Import background image",
+    "public/demo/1500534623283-312aade485b7.jpg",
+  );
   await upload("Upload inserts", "public/demo/1519681393784-d120267933ba.jpg");
   await page.locator(".insert select").selectOption("3");
   await click("Build reel");
   assert.equal(await page.locator(".visual .clip").count(), 2);
   assert.equal(await page.locator(".text .clip").count(), 2);
+  const pixel = () =>
+    page
+      .locator(".canvasframe canvas")
+      .evaluate((canvas) =>
+        Array.from(
+          canvas.getContext("2d").getImageData(25, 25, 1, 1).data,
+        ).slice(0, 3),
+      );
+  await page.locator(".text .clip").first().click();
+  assert.ok((await pixel()).some((n) => n > 10));
+  await black.click();
+  assert.deepEqual(await pixel(), [0, 0, 0]);
+  await page.locator(".text .clip").last().click();
+  assert.deepEqual(await pixel(), [0, 0, 0]);
+  await black.click();
+  assert.ok((await pixel()).some((n) => n > 10));
+  await black.click();
   await page.locator(".aspect").click();
   await page.locator(".ratioGrid button").nth(1).click();
   await render(720, 900, 60);
@@ -166,6 +203,9 @@ try {
   await page.reload();
   await page.locator(".visual .clip").first().waitFor();
   assert.equal(await page.locator(".text .clip").count(), 2);
+  await click("Script");
+  assert.equal(await black.getAttribute("aria-checked"), "true");
+  assert.equal(await afterHook.getAttribute("aria-checked"), "true");
   await page.locator(".project").click();
   await click("Load demo");
   await page.locator(".thumb img").first().waitFor();

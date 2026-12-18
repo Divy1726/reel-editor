@@ -1399,6 +1399,14 @@ progress {
   border: 1px solid var(--line);
   border-radius: 8px;
 }
+.backdrop-choice {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tag-control .dropdown {
+  margin: 6px 0 8px;
+}
 .tag-control .switch {
   margin: 0 0 3px;
 }

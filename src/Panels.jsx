@@ -260,6 +260,24 @@ export function Media({ p, upload, place, details }) {
     </>
   );
 }
+function ScriptSwitch({ name, value, change, children }) {
+  return (
+    <div className="tag-control">
+      <button
+        className="switch"
+        role="switch"
+        aria-label={name}
+        aria-checked={value}
+        onClick={() => change(!value)}
+      >
+        <strong>{name}</strong>
+        <span>{value ? "ON" : "OFF"}</span>
+        <i />
+      </button>
+      {children}
+    </div>
+  );
+}
 export function Script({ p, update, upload, generate, tap }) {
   const ref = useRef();
   let cues = [],
@@ -269,6 +287,8 @@ export function Script({ p, update, upload, generate, tap }) {
   } catch (e) {
     error = e.message;
   }
+  const afterHook = p.hookCaptions === false,
+    black = !!p.blackBackground;
   const tags = p.tags !== false,
     count = tagCount(p.script);
   const setScript = (script) => update({ script, tagSync: undefined });
@@ -317,13 +337,74 @@ export function Script({ p, update, upload, generate, tap }) {
             change={(hookEnd) => update({ hookEnd })}
           />
         )}
-        {p.hook && (
-          <Toggle
-            name="Captions on hook"
-            value={p.hookCaptions !== false}
-            change={(hookCaptions) => update({ hookCaptions })}
-          />
-        )}
+        <ScriptSwitch
+          name="Text after hook"
+          value={afterHook}
+          change={(on) =>
+            update({
+              hookCaptions: !on,
+              scriptRange:
+                p.scriptRange ??
+                (p.hookCaptions === false || cues.some((c) => c.start != null)
+                  ? "full"
+                  : "after"),
+            })
+          }
+        >
+          {afterHook && (
+            <Select
+              label="Script coverage"
+              value={p.scriptRange ?? "full"}
+              options={[
+                ["after", "Post-hook lines only"],
+                ["full", "Full voiceover script"],
+              ]}
+              change={(scriptRange) => update({ scriptRange })}
+            />
+          )}
+          <small>
+            {!afterHook
+              ? "Include captions during the hook."
+              : !p.hook
+                ? "Choose a hook to delay the text."
+                : p.scriptRange === "after"
+                  ? "First line and timestamps start from the end of the hook."
+                  : "Hide opening captions. Keep the original voiceover timing."}
+          </small>
+        </ScriptSwitch>
+        <ScriptSwitch
+          name="Black background"
+          value={black}
+          change={(blackBackground) => update({ blackBackground })}
+        >
+          {black ? (
+            <small>
+              Text on black after the hook. Inserts without text stay visible.
+            </small>
+          ) : (
+            <>
+              <div className="backdrop-choice">
+                <Select
+                  label="Background image"
+                  value={p.background || ""}
+                  options={[
+                    ["", "Timeline media"],
+                    ...visuals
+                      .filter((a) => a.type === "image")
+                      .map((a) => [a.id, a.name]),
+                  ]}
+                  change={(background) => update({ background })}
+                />
+                <Button
+                  icon={Plus}
+                  label="Import background image"
+                  onClick={() => upload("background")}
+                />
+              </div>
+              <small>Overlay text on media. Choose an image for gaps.</small>
+            </>
+          )}
+        </ScriptSwitch>
         <h4>
           Voiceover text{" "}
           <Button
@@ -352,18 +433,11 @@ export function Script({ p, update, upload, generate, tap }) {
           value={p.script}
           onChange={(e) => setScript(e.target.value)}
         />
-        <div className="tag-control">
-          <button
-            className="switch"
-            role="switch"
-            aria-label="Process tags"
-            aria-checked={tags}
-            onClick={() => update({ tags: !tags })}
-          >
-            <strong>Process tags</strong>
-            <span>{tags ? "ON" : "OFF"}</span>
-            <i />
-          </button>
+        <ScriptSwitch
+          name="Process tags"
+          value={tags}
+          change={(tags) => update({ tags })}
+        >
           <small>
             {tags
               ? "Hide [directions] and use pauses for pacing."
@@ -386,7 +460,7 @@ export function Script({ p, update, upload, generate, tap }) {
               </div>
             </details>
           )}
-        </div>
+        </ScriptSwitch>
         <p>
           {error ||
             (p.tagSync?.tags === tags && p.tagSync.marks.length === cues.length
