@@ -104,6 +104,21 @@ try {
   await tags.click();
   assert.match(await preview.innerText(), /\[calm\]/);
   await tags.click();
+  await click("Auto Sync");
+  assert.match(
+    await page.locator(".sync-stats").innerText(),
+    /2 pauses detected/,
+  );
+  assert.equal(await page.locator(".sync-list button").count(), 3);
+  assert.match(await button("Play cue 2").innerText(), /00:01.00/);
+  await click("Play cue 2");
+  await click("Stop cue 2");
+  await click("Build synced reel");
+  assert.equal(await page.locator(".scriptbox").inputValue(), source);
+  assert.match(
+    await page.locator(".text .clip").nth(1).getAttribute("title"),
+    /• 1 – 2 s/,
+  );
   await click("Tap to sync");
   await click("Start voiceover");
   await page.waitForTimeout(350);
@@ -167,7 +182,12 @@ try {
   );
   await upload("Upload inserts", "public/demo/1519681393784-d120267933ba.jpg");
   await page.locator(".insert select").selectOption("3");
-  await click("Build reel");
+  await click("Auto Sync");
+  assert.match(
+    await page.locator(".sync-dialog").innerText(),
+    /already have timestamps/,
+  );
+  await click("Build synced reel");
   assert.equal(await page.locator(".visual .clip").count(), 2);
   assert.equal(await page.locator(".text .clip").count(), 2);
   const pixel = () =>

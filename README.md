@@ -30,6 +30,8 @@ Turn processing off to keep bracketed text visible. Numeric time anchors still c
 
 ## Timing
 
+Choose **Auto Sync** to review estimated start times on the voiceover waveform. Click any row to hear that section. **Build synced reel** uses the reviewed timings. **Build reel** runs the same analysis without the preview. Fixed timestamps and existing tap marks take priority. Use untimed text for a fresh automatic estimate.
+
 The voiceover sets the generated reel length. The planner estimates speech distribution using 20 ms audio windows, line and word lengths, and pauses. It cannot recognize speech or understand image content. For precise cues, use non-overlapping SRT/VTT, type start times like these, or choose **Tap to sync** and press Space at each new cue.
 
 ```text

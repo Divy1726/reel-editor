@@ -278,7 +278,7 @@ function ScriptSwitch({ name, value, change, children }) {
     </div>
   );
 }
-export function Script({ p, update, upload, generate, tap }) {
+export function Script({ p, update, upload, generate, tap, autoSync }) {
   const ref = useRef();
   let cues = [],
     error = "";
@@ -468,13 +468,22 @@ export function Script({ p, update, upload, generate, tap }) {
               : cues.length +
                 " cues · Plain text uses estimated timing. Use timestamps, SRT or VTT for exact cues.")}
         </p>
-        <button
-          className="secondary wide"
-          disabled={!p.voice || !cues.length}
-          onClick={tap}
-        >
-          <Timer size={15} /> Tap to sync
-        </button>
+        <div className="sync-options">
+          <button
+            className="secondary"
+            disabled={!p.voice || !cues.length}
+            onClick={autoSync}
+          >
+            <AudioLines size={16} /> Auto Sync
+          </button>
+          <button
+            className="secondary"
+            disabled={!p.voice || !cues.length}
+            onClick={tap}
+          >
+            <Timer size={15} /> Tap to sync
+          </button>
+        </div>
         <h4>Text layout</h4>
         <Select
           value={p.mode}

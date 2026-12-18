@@ -149,7 +149,16 @@ export async function prepare(a, blob) {
     }
     if (r.buffer) {
       r.duration ??= r.buffer.duration;
+      // Include speech recorded on either stereo channel, without phase cancellation.
       r.levels = envelope(r.buffer.getChannelData(0), r.buffer.sampleRate);
+      for (let channel = 1; channel < r.buffer.numberOfChannels; channel++) {
+        const other = envelope(
+          r.buffer.getChannelData(channel),
+          r.buffer.sampleRate,
+        );
+        for (let i = 0; i < r.levels.length; i++)
+          r.levels[i] = Math.max(r.levels[i], other[i]);
+      }
     }
   } else if (a.type === "gif")
     Object.assign(r, gifReader(await blob.arrayBuffer()));

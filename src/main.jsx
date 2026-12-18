@@ -50,6 +50,7 @@ import {
   mediaClip,
   textClip,
   plan,
+  analyzeTiming,
   scriptCues,
   scriptOffset,
   tagCount,
@@ -68,6 +69,7 @@ import {
   download,
 } from "./media";
 import { draw, renderMP4 } from "./render";
+import SyncPreview from "./SyncPreview";
 import Timeline from "./Timeline";
 import {
   Button,
@@ -91,6 +93,7 @@ const getInitial = (p) =>
 const cueAt = (p, t) =>
   active(p, "text", t) || active(p, "visual", t) || p.clips[0];
 function App({ initial, problem }) {
+  const [analysis, setAnalysis] = useState(null);
   const [saved, setSaved] = useState([]);
   useEffect(() => {
     store("versions")
@@ -412,9 +415,25 @@ function App({ initial, problem }) {
       setBusy(false);
     }
   }
+  function autoSync() {
+    const media = cache.get(p.voice);
+    if (!media?.levels?.length)
+      return notify("Import a voiceover before syncing.");
+    try {
+      setAnalysis(analyzeTiming(p, media.levels));
+      modal("sync");
+    } catch (e) {
+      notify(e.message);
+    }
+  }
   function generate() {
     try {
-      let next = plan(p, cache.get(p.voice)?.levels);
+      const next = plan(
+        p,
+        cache.get(p.voice)?.levels,
+        dialog === "sync" ? analysis : undefined,
+      );
+      show("");
       edit(next);
       setLocked({});
       setTime(0);
@@ -731,6 +750,7 @@ function App({ initial, problem }) {
               upload={upload}
               generate={generate}
               tap={startTap}
+              autoSync={autoSync}
               notify={notify}
             />
           ) : tab === "Audio" ? (
@@ -877,7 +897,11 @@ function App({ initial, problem }) {
             if (e.target === e.currentTarget && !exporting) modal("");
           }}
         >
-          <div className="dialog" role="dialog" aria-modal="true">
+          <div
+            className={dialog === "sync" ? "dialog sync-dialog" : "dialog"}
+            role="dialog"
+            aria-modal="true"
+          >
             <div className="modalhead">
               <h2>
                 {{
@@ -885,6 +909,7 @@ function App({ initial, problem }) {
                   help: "Editor guide",
                   export: "Export video",
                   ratio: "Aspect ratio",
+                  sync: "Auto Sync",
                   tap: "Tap to sync",
                 }[dialog] || "Media details"}
               </h2>
@@ -1028,6 +1053,9 @@ function App({ initial, problem }) {
                 )}
               </>
             )}
+            {dialog === "sync" && analysis && (
+              <SyncPreview project={p} analysis={analysis} build={generate} />
+            )}
             {dialog === "tap" && (
               <>
                 <p>
@@ -1065,8 +1093,10 @@ function App({ initial, problem }) {
                   a voiceover and hook, then paste text or load TXT, SRT or VTT.
                 </p>
                 <p>
-                  Use one short phrase per line. Add [00:04.25] before a line or
-                  tap along for precise timing. Choose a line for each insert
+                  Use one short phrase per line. Auto Sync analyzes the
+                  voiceover locally. Listen to the preview or use Build reel to
+                  apply automatic timing directly. Add [00:04.25] before a line
+                  or tap along for precise timing. Choose a line for each insert
                   and click Build reel.
                 </p>
                 <p>

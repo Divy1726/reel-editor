@@ -1,3 +1,4 @@
+import { syncVoice } from "./sync.js";
 export const id = () => crypto.randomUUID();
 export const clamp = (v, l, h) => Math.max(l, Math.min(h, v));
 export const round = (t) => Math.round(t * 1000) / 1000;
@@ -359,11 +360,8 @@ export function scriptOffset(p) {
     : 0;
 }
 
-export function plan(p, levels) {
-  const find = (k) => p.assets.find((a) => a.id === k),
-    voice = find(p.voice),
-    hook = find(p.hook),
-    music = find(p.music);
+export function analyzeTiming(p, levels) {
+  const voice = p.assets.find((a) => a.id === p.voice);
   const cues = scriptCues(p);
   if (!cues.length) throw Error("Enter your voiceover script first.");
   const offset = scriptOffset(p);
@@ -389,17 +387,32 @@ export function plan(p, levels) {
     );
   }
   // Post-hook scripts use their own time origin. Never move the narration itself.
-  const timed = align(
-    cues,
-    length - offset,
-    offset ? levels?.slice(Math.round(offset * 50)) : levels,
-  ).map((c) => ({ ...c, start: offset + c.start, end: offset + c.end }));
+  const windows = offset ? levels?.slice(Math.round(offset * 50)) : levels;
+  const span = length - offset;
+  const baseline = align(cues, span);
+  const result =
+    voice && windows?.length
+      ? syncVoice(cues, span, windows, baseline)
+      : { timed: baseline };
+  const timed = result.timed.map((c) => ({
+    ...c,
+    start: offset + c.start,
+    end: offset + c.end,
+  }));
   if (p.hookCaptions === false) {
     // Keep the original indices for pinned inserts when a full script includes the intro.
     for (const cue of timed) {
       if (cue.start < until && cue.end > until) cue.start = until;
     }
   }
+  return { timed, length, until, offset, scan: result.scan };
+}
+export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
+  const find = (k) => p.assets.find((a) => a.id === k);
+  const voice = find(p.voice),
+    hook = find(p.hook),
+    music = find(p.music);
+  const { timed, length, until } = analysis;
   const clips = [];
   if (voice) clips.push(mediaClip(voice, 0, length, "voice"));
   if (music) clips.push(mediaClip(music, 0, length, "music"));

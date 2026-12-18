@@ -1,0 +1,139 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Play, Square, Clapperboard } from "lucide-react";
+import { audio, cache } from "./media";
+import { clock } from "./model";
+
+function stamp(t) {
+  const hundredths = Math.round(t * 100);
+  return (
+    clock(Math.floor(hundredths / 100)) +
+    "." +
+    String(hundredths % 100).padStart(2, "0")
+  );
+}
+
+export default function SyncPreview({ project, analysis, build }) {
+  const { timed, scan, until, offset, length } = analysis;
+  const [playing, setPlaying] = useState(null);
+  const sound = useRef(null);
+  const { buffer, levels } = cache.get(project.voice);
+  const waveform = useRef();
+  useEffect(
+    () => () => {
+      sound.current?.stop();
+      sound.current = null;
+    },
+    [],
+  );
+  useEffect(() => {
+    const el = waveform.current,
+      ctx = el.getContext("2d");
+    const { width: w, height: h } = el;
+    ctx.clearRect(0, 0, w, h);
+    const peak = levels.reduce((a, v) => Math.max(a, v), 0) || 1;
+    for (let x = 0; x < w; x += 4) {
+      const from = Math.floor((x / w) * levels.length),
+        to = Math.ceil(((x + 4) / w) * levels.length);
+      let v = 0;
+      for (let i = from; i < Math.min(to, levels.length); i++)
+        v = Math.max(v, levels[i]);
+      const size = Math.max(2, Math.sqrt(v / peak) * (h - 14));
+      ctx.fillStyle = (x / w) * length < offset ? "#585861" : "#55c6b0";
+      ctx.fillRect(x, (h - size) / 2, 2.5, size);
+    }
+    if (playing != null) {
+      const line = timed[playing];
+      ctx.fillStyle = "#ffffff20";
+      ctx.fillRect(
+        (line.start / length) * w,
+        0,
+        ((line.end - line.start) / length) * w,
+        h,
+      );
+    }
+    for (const line of timed) {
+      ctx.fillStyle = line.source === "Fixed" ? "#f0f0f1" : "#ff695a";
+      ctx.fillRect((line.start / length) * w, 0, 2, h);
+    }
+  }, [analysis, playing, levels, timed, length, offset]);
+  function listen(i) {
+    sound.current?.stop();
+    sound.current = null;
+    if (playing === i) {
+      setPlaying(null);
+      return;
+    }
+    audio.resume();
+    const cue = timed[i];
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audio.destination);
+    sound.current = source;
+    source.onended = () => {
+      source.disconnect();
+      if (sound.current === source) {
+        sound.current = null;
+        setPlaying(null);
+      }
+    };
+    source.start(0, cue.start, cue.end - cue.start);
+    setPlaying(i);
+  }
+  const fixed = timed.filter((c) => c.source === "Fixed").length;
+  return (
+    <>
+      <div className="sync-stats">
+        <span>
+          {stamp(length)} · {timed.length} cues
+        </span>
+        <span>{scan.pauses.length} pauses detected</span>
+      </div>
+      <canvas
+        className="sync-wave"
+        aria-label="Voiceover and cue starts"
+        ref={waveform}
+        width="900"
+        height="96"
+      />
+      <p>
+        {fixed === timed.length
+          ? "All lines already have timestamps. Their timing is preserved."
+          : scan.silent
+            ? "No clear audio detected. Untimed lines use text length."
+            : !scan.pauses.length
+              ? "No clear pauses detected. Check estimated timings below."
+              : "Timing is estimated from pauses and line length. Listen to each cue to check the match."}{" "}
+        {offset > 0 &&
+          "Analysis starts after the hook at " + stamp(offset) + "."}
+      </p>
+      <div className="sync-list">
+        {timed.map((cue, i) => {
+          const hidden = project.hookCaptions === false && cue.end <= until;
+          const Icon = playing === i ? Square : Play;
+          return (
+            <button
+              key={i}
+              aria-label={(playing === i ? "Stop" : "Play") + " cue " + (i + 1)}
+              aria-pressed={playing === i}
+              onClick={() => listen(i)}
+            >
+              <Icon size={13} fill="currentColor" />
+              <span>
+                <small>
+                  {stamp(cue.start)} – {stamp(cue.end)}
+                </small>
+                {cue.text}
+              </span>
+              <small>{hidden ? "Hook" : cue.source}</small>
+            </button>
+          );
+        })}
+      </div>
+      <p>Building replaces the current timeline. Undo restores it.</p>
+      <button className="primary wide" onClick={build}>
+        <Clapperboard size={16} />
+        Build synced reel
+      </button>
+    </>
+  );
+}

@@ -1451,3 +1451,86 @@ progress {
   color: var(--dim);
   min-width: 16px;
 }
+.sync-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.sync-options .secondary {
+  padding: 0 4px;
+  font-size: 11.5px;
+  gap: 5px;
+}
+.sync-options .secondary:first-child {
+  color: #ff8178;
+  border-color: #82463e;
+  background: #382423;
+}
+.sync-options .secondary:first-child:enabled:hover {
+  background: #4d2926;
+}
+.sync-dialog {
+  width: min(470px, 94vw);
+}
+.sync-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: #cccbd0;
+}
+.sync-wave {
+  width: 100%;
+  display: block;
+  margin-top: 11px;
+  border-radius: 6px;
+  background: #102521;
+}
+.sync-list {
+  max-height: 38dvh;
+  overflow: auto;
+}
+.sync-list button {
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 450;
+  padding: 10px;
+  gap: 14px;
+  justify-content: flex-start;
+  border-bottom: 1px solid var(--line);
+  border-radius: 6px;
+}
+.sync-list button span {
+  flex: 1;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.sync-list button span small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.2px;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+}
+.sync-list button[aria-pressed="true"] {
+  background: var(--soft);
+  color: #ff8f85;
+}
+.sync-list button svg {
+  color: #ff8178;
+}
+.sync-dialog .primary {
+  margin-bottom: 0;
+}
+@media (max-width: 400px) {
+  .sync-dialog {
+    padding: 16px;
+  }
+  .sync-list button {
+    padding: 9px 4px;
+    gap: 8px;
+  }
+}
