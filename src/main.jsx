@@ -72,6 +72,7 @@ import {
 } from "./media";
 import { draw, renderMP4 } from "./render";
 import SyncPreview from "./SyncPreview";
+import SimplePanel from "./SimplePanel";
 import Timeline from "./Timeline";
 import {
   Button,
@@ -94,14 +95,26 @@ const getInitial = (p) =>
   p.name === "The Long Way Home" ? Math.min(demoTime, duration(p)) : 0;
 const cueAt = (p, t) =>
   active(p, "text", t) || active(p, "visual", t) || p.clips[0];
-function App({ initial, problem }) {
+const projectKey = (simple) => (simple ? "simpleProject" : "project");
+const versionsKey = (simple) => (simple ? "simpleVersions" : "versions");
+function App({ initial, problem, initialSimple }) {
+  const [simple, setSimple] = useState(initialSimple);
+  const drafts = useRef({});
+  const [showPreview, setShowPreview] = useState(false);
   const [analysis, setAnalysis] = useState(null);
   const [saved, setSaved] = useState([]);
   useEffect(() => {
-    store("versions")
-      .then((items) => setSaved(items || []))
+    let currentMode = true;
+    setSaved([]);
+    store(versionsKey(simple))
+      .then((items) => {
+        if (currentMode) setSaved(items || []);
+      })
       .catch(() => {});
-  }, []);
+    return () => {
+      currentMode = false;
+    };
+  }, [simple]);
   const [p, setP] = useState(initial),
     [time, setTime] = useState(getInitial(initial)),
     [selection, select] = useState(cueAt(initial, time)?.id);
@@ -273,10 +286,61 @@ function App({ initial, problem }) {
     show(v);
   }
 
+  async function switchMode() {
+    stop();
+    setBusy(true);
+    try {
+      const target = !simple;
+      drafts.current[simple] = {
+        project: p,
+        history: history.current,
+        time,
+        selection,
+        locked,
+        tab,
+      };
+      // Flush pending edits before switching autosave slots.
+      await store(projectKey(simple), p);
+      const prior = drafts.current[target];
+      const project =
+        prior?.project ??
+        (await store(projectKey(target))) ??
+        (target ? empty() : demo());
+      await Promise.all(project.assets.map((a) => prepare(a)));
+      await store("simpleMode", target);
+      const pos = prior?.time ?? getInitial(project);
+      history.current = prior?.history ?? { back: [], next: [] };
+      last.current = null;
+      setSimple(target);
+      setP(project);
+      setLocked(prior?.locked ?? {});
+      setTab(prior?.tab ?? "Media");
+      select(prior?.selection ?? cueAt(project, pos)?.id);
+      setTime(pos);
+      setMobile("");
+      setShowPreview(false);
+      tell("");
+    } catch (error) {
+      notify("Could not switch modes. " + error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  function simpleEdit(fields) {
+    // Exports always correspond to the last completed build.
+    const next = { ...current.current, ...fields, clips: [] };
+    next.assets = next.assets.filter(
+      (a) => a.id === next.voice || next.inserts.some((row) => row.id === a.id),
+    );
+    edit(next, Object.keys(fields).join());
+    setTime(0);
+    select(null);
+    setShowPreview(false);
+  }
   async function saveVersion() {
     try {
       const next = [{ key: id(), date: Date.now(), project: p }, ...saved];
-      await store("versions", next);
+      await store(versionsKey(simple), next);
       setSaved(next);
       notify("Saved a local copy");
     } catch (e) {
@@ -295,6 +359,7 @@ function App({ initial, problem }) {
     }
 
     edit(project);
+    setShowPreview(false);
     setLocked({});
     setMobile("");
     setTab("Media");
@@ -382,6 +447,7 @@ function App({ initial, problem }) {
   }
   function upload(role) {
     kind.current = role;
+    file.current.multiple = !(simple && role === "voice");
     file.current.accept =
       role === "background"
         ? "image/png,image/jpeg,image/webp"
@@ -418,6 +484,22 @@ function App({ initial, problem }) {
         // Keep script edits made while the browser was decoding the file.
         const latest = current.current;
         const next = { ...latest, assets: [...items, ...latest.assets] };
+        if (simple) {
+          const voice =
+            role === "voice" ? items[0] : items.find((a) => a.type === "audio");
+          const visuals =
+            role === "voice" ? [] : items.filter((a) => a.type !== "audio");
+          simpleEdit({
+            assets: next.assets,
+            voice: voice?.id ?? latest.voice,
+            inserts: [
+              ...latest.inserts,
+              ...visuals.map((a) => ({ id: a.id, line: "", clean: false })),
+            ],
+          });
+          if (errors.length) notify(errors[0]);
+          return;
+        }
         if (role === "gap") return fillGap(items[0].id, next);
         if (role === "background") next.background = items[0].id;
         if (role === "hook") {
@@ -460,6 +542,8 @@ function App({ initial, problem }) {
   }
   function generate() {
     try {
+      if (simple && p.inserts.length > scriptCues(p).length)
+        return notify("Use up to one image or meme per spoken line.");
       const levels = cache.get(p.voice)?.levels;
       const timing = dialog === "sync" ? analysis : analyzeTiming(p, levels);
       if (timing.missing) return reviewSync(p);
@@ -471,6 +555,10 @@ function App({ initial, problem }) {
       setTime(0);
       select(cueAt(next, 0)?.id);
       setMobile("");
+      if (simple) {
+        setShowPreview(true);
+        return;
+      }
       if (missing) return;
       notify(
         "Reel built • " +
@@ -555,13 +643,13 @@ function App({ initial, problem }) {
     setStatus("Saving…");
     const save = setTimeout(
       () =>
-        store("project", p)
+        store(projectKey(simple), p)
           .then(() => setStatus("Saved locally"))
           .catch(() => setStatus("Save failed")),
       240,
     );
     return () => clearTimeout(save);
-  }, [p]);
+  }, [p, simple]);
   useLayoutEffect(() => {
     const el = space.current;
     const ro = new ResizeObserver(() => {
@@ -648,12 +736,14 @@ function App({ initial, problem }) {
         e.preventDefault();
         undo(true);
       }
-      if (ctrl && e.key.toLowerCase() === "d") {
-        e.preventDefault();
-        duplicate();
+      if (!simple) {
+        if (ctrl && e.key.toLowerCase() === "d") {
+          e.preventDefault();
+          duplicate();
+        }
+        if (!ctrl && e.key === "s") split();
+        if (e.key === "Delete" || e.key === "Backspace") remove();
       }
-      if (!ctrl && e.key === "s") split();
-      if (e.key === "Delete" || e.key === "Backspace") remove();
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         e.preventDefault();
         seek(
@@ -681,7 +771,10 @@ function App({ initial, problem }) {
   return (
     <main
       className={
-        "app " + (full ? "focus " : "") + (mobile ? "show-" + mobile : "")
+        "app " +
+        (simple ? "simple " + (showPreview ? "see-preview " : "") : "") +
+        (full ? "focus " : "") +
+        (mobile ? "show-" + mobile : "")
       }
       onDragOver={(e) => {
         e.preventDefault();
@@ -721,6 +814,18 @@ function App({ initial, problem }) {
           <CloudCheck size={16} />
           {status}
         </div>
+        <button
+          className="mode-toggle"
+          role="switch"
+          aria-label="Simple mode"
+          aria-checked={simple}
+          title="Switch between two separately saved drafts"
+          disabled={busy}
+          onClick={switchMode}
+        >
+          <i />
+          Simple mode
+        </button>
         <span className="grow" />
         <Button
           icon={Undo2}
@@ -749,58 +854,90 @@ function App({ initial, problem }) {
         </button>
       </header>
       <div className="workspace">
-        <nav>
-          {tools.map(([name, Icon]) => (
-            <button
-              key={name}
-              className={tab === name ? "current" : ""}
-              onClick={() => open(name)}
-            >
-              <Icon size={21} strokeWidth={1.7} />
-              {name}
-            </button>
-          ))}
-          <div className="grow" />
-          <Button
-            icon={HelpCircle}
-            label="Help & shortcuts"
-            onClick={() => modal("help")}
+        {simple ? (
+          <SimplePanel
+            p={p}
+            change={simpleEdit}
+            upload={upload}
+            build={generate}
+            preview={() => setShowPreview(true)}
           />
-        </nav>
-        {mobile && (
-          <button
-            className="panelback"
-            aria-label="Close panel"
-            onClick={() => setMobile("")}
-          />
+        ) : (
+          <>
+            <nav>
+              {tools.map(([name, Icon]) => (
+                <button
+                  key={name}
+                  className={tab === name ? "current" : ""}
+                  onClick={() => open(name)}
+                >
+                  <Icon size={21} strokeWidth={1.7} />
+                  {name}
+                </button>
+              ))}
+              <div className="grow" />
+              <Button
+                icon={HelpCircle}
+                label="Help & shortcuts"
+                onClick={() => modal("help")}
+              />
+            </nav>
+            {mobile && (
+              <button
+                className="panelback"
+                aria-label="Close panel"
+                onClick={() => setMobile("")}
+              />
+            )}
+            <aside className="left">
+              {tab === "Media" ? (
+                <Media p={p} upload={upload} place={place} details={modal} />
+              ) : tab === "Script" ? (
+                <Script
+                  p={p}
+                  update={update}
+                  upload={upload}
+                  generate={generate}
+                  tap={startTap}
+                  time={time}
+                  autoSync={autoSync}
+                  notify={notify}
+                />
+              ) : tab === "Audio" ? (
+                <AudioPanel
+                  p={p}
+                  update={update}
+                  upload={upload}
+                  place={place}
+                />
+              ) : (
+                <Styles
+                  styles={tab === "Styles"}
+                  p={p}
+                  add={add}
+                  apply={apply}
+                />
+              )}
+            </aside>
+          </>
         )}
-        <aside className="left">
-          {tab === "Media" ? (
-            <Media p={p} upload={upload} place={place} details={modal} />
-          ) : tab === "Script" ? (
-            <Script
-              p={p}
-              update={update}
-              upload={upload}
-              generate={generate}
-              tap={startTap}
-              time={time}
-              autoSync={autoSync}
-              notify={notify}
-            />
-          ) : tab === "Audio" ? (
-            <AudioPanel p={p} update={update} upload={upload} place={place} />
-          ) : (
-            <Styles styles={tab === "Styles"} p={p} add={add} apply={apply} />
-          )}
-        </aside>
         <section className="player">
           <div className="playerbar">
             <span>Preview</span>
             <span className="grow" />
-            <button className="editmobile" onClick={() => setMobile("right")}>
-              <SlidersHorizontal size={14} /> Inspector
-            </button>
+            {simple ? (
+              <button
+                className="quick-edit"
+                onClick={() => setShowPreview(false)}
+              >
+                <FileText size={14} />
+                Edit script
+              </button>
+            ) : (
+              <button className="editmobile" onClick={() => setMobile("right")}>
+                <SlidersHorizontal size={14} /> Inspector
+              </button>
+            )}
             <button
               className="fit"
               title="Preview size"
@@ -822,7 +959,13 @@ function App({ initial, problem }) {
                 onClick={() => (playing ? stop() : start())}
                 aria-label="Reel preview"
               />
-              {!p.clips.length && (
+              {simple && !p.clips.length && (
+                <div className="begin quick-empty">
+                  <Clapperboard size={28} />
+                  Your reel will appear here
+                </div>
+              )}
+              {!simple && !p.clips.length && (
                 <button className="begin" onClick={() => open("Script")}>
                   <Clapperboard size={28} />
                   Build from script
@@ -881,8 +1024,9 @@ function App({ initial, problem }) {
               />
             </div>
           </div>
-          {full && (
+          {(full || simple) && (
             <input
+              aria-label="Seek preview"
               className="fullseek"
               type="range"
               min={0}
@@ -893,40 +1037,44 @@ function App({ initial, problem }) {
             />
           )}
         </section>
-        <aside className="right">
-          <Inspector
-            p={p}
-            clip={c}
-            lock={locked[c?.track]}
-            patch={patch}
-            apply={apply}
-            update={update}
-            remove={remove}
-            preview={() => start(c.start)}
-          />
-        </aside>
+        {!simple && (
+          <aside className="right">
+            <Inspector
+              p={p}
+              clip={c}
+              lock={locked[c?.track]}
+              patch={patch}
+              apply={apply}
+              update={update}
+              remove={remove}
+              preview={() => start(c.start)}
+            />
+          </aside>
+        )}
       </div>
-      <Timeline
-        gap={gap}
-        openGap={() => modal("gap")}
-        {...{
-          p,
-          edit,
-          time,
-          seek,
-          select,
-          remove,
-          duplicate,
-          split,
-          place,
-          locked,
-          setLocked,
-        }}
-        selected={c}
-        open={(k) =>
-          k === "text" ? add(base) : open(k === "visual" ? "Media" : "Audio")
-        }
-      />
+      {!simple && (
+        <Timeline
+          gap={gap}
+          openGap={() => modal("gap")}
+          {...{
+            p,
+            edit,
+            time,
+            seek,
+            select,
+            remove,
+            duplicate,
+            split,
+            place,
+            locked,
+            setLocked,
+          }}
+          selected={c}
+          open={(k) =>
+            k === "text" ? add(base) : open(k === "visual" ? "Media" : "Audio")
+          }
+        />
+      )}
       {dialog && (
         <div
           className="veil"
@@ -1000,18 +1148,22 @@ function App({ initial, problem }) {
                 <button className="primary wide" onClick={() => reset(empty())}>
                   <FilePlus size={16} /> New project
                 </button>
-                <button
-                  className="secondary wide"
-                  onClick={() => reset(demo())}
-                >
-                  <RefreshCw size={16} /> Load demo
-                </button>
-                <button
-                  className="secondary wide"
-                  onClick={() => modal("help")}
-                >
-                  <HelpCircle size={16} /> Editor guide
-                </button>
+                {!simple && (
+                  <>
+                    <button
+                      className="secondary wide"
+                      onClick={() => reset(demo())}
+                    >
+                      <RefreshCw size={16} /> Load demo
+                    </button>
+                    <button
+                      className="secondary wide"
+                      onClick={() => modal("help")}
+                    >
+                      <HelpCircle size={16} /> Editor guide
+                    </button>
+                  </>
+                )}
                 {saved.length > 0 && <h4>Saved projects</h4>}
                 {saved.map((item) => (
                   <button
@@ -1287,13 +1439,15 @@ function App({ initial, problem }) {
 const root = createRoot(document.querySelector("#root"));
 async function boot() {
   let initial,
+    initialSimple = false,
     problem = "";
   try {
-    initial = await store("project");
+    initialSimple = !!(await store("simpleMode"));
+    initial = await store(projectKey(initialSimple));
   } catch {
     problem = "Browser storage unavailable";
   }
-  initial ??= demo();
+  initial ??= initialSimple ? empty() : demo();
   await Promise.all(
     initial.assets.map((a) =>
       prepare(a).catch((e) => {
@@ -1309,6 +1463,8 @@ async function boot() {
       '800 80px "Inter Variable"',
     ].map((f) => document.fonts.load(f).catch(() => {})),
   );
-  root.render(<App initial={initial} problem={problem} />);
+  root.render(
+    <App initial={initial} problem={problem} initialSimple={initialSimple} />,
+  );
 }
 boot();

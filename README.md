@@ -6,6 +6,12 @@ A local, browser-based video editor for a pre-edited hook, full voiceover, anima
 
 Use Node.js 22.12+ or 24 and desktop Chrome. In this folder run `npm ci` once and `npm run dev`, then open [the local editor](http://127.0.0.1:5173/). On Windows, double-click **Start ReelForge.cmd**. Keep the server running while editing. Once dependencies are installed the editor works offline.
 
+## Simple mode
+
+Use **Simple mode** beside the save status for a standalone segment. Upload just the voiceover you want in the export, paste one spoken line per caption, and optionally add images or memes. **Build reel** syncs the lines to pauses and estimates missing timings. You can also build from text alone. Preview and export the clip in the selected aspect ratio. Rebuild after changing the inputs.
+
+The two modes keep separate local drafts and saved copies. Switch back to continue the full edit. Simple mode starts with an empty draft and uses the supplied audio from the beginning.
+
 ## Make your first cut
 
 1. Click the project name and choose **New project**. Rename the cut in the same menu.

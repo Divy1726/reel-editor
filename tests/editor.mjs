@@ -291,6 +291,46 @@ try {
     await page.locator(".text .clip").last().getAttribute("title"),
     /Third\. Fourth\. • 4\.25 –/,
   );
+  const toggle = page.getByRole("switch", { name: "Simple mode" });
+  await toggle.click();
+  await page.locator("#simple-script").waitFor();
+  assert.equal(await page.locator(".timeline,nav,.right").count(), 0);
+  assert.doesNotMatch(await page.locator(".workspace").innerText(), /hook/i);
+  assert.equal(await button("Export").isDisabled(), true);
+  await upload("Add voiceover", tone());
+  const quickText = "Hello. Still here!\nSecond line\nThird line.";
+  await page.locator("#simple-script").fill(quickText);
+  await upload(
+    "Add images or memes",
+    "public/demo/1519681393784-d120267933ba.jpg",
+  );
+  await click("Build reel");
+  await click("Next cue");
+  assert.match(await page.locator(".time strong").innerText(), /00:01\.00/);
+  await render(1080, 1920);
+  await toggle.click();
+  await page.locator(".text .clip").first().waitFor();
+  assert.equal(await page.locator(".visual .clip").count(), 2);
+  assert.equal(
+    await page.getByLabel("Hook voiceover ends (s)").inputValue(),
+    "4.25",
+  );
+  await toggle.click();
+  await page.locator("#simple-script").waitFor();
+  await page.reload();
+  await page.locator("#simple-script").waitFor();
+  assert.equal(await page.locator("#simple-script").inputValue(), quickText);
+  assert.equal(await button("Export").isEnabled(), true);
+  await page.setViewportSize({ width: 375, height: 800 });
+  await click("Preview reel");
+  await click("Edit script");
+  await click("Remove voiceover");
+  assert.equal(await button("Export").isDisabled(), true);
+  await click("Build reel");
+  await page.locator(".player canvas").waitFor();
+  await toggle.click();
+  await page.setViewportSize({ width: 1366, height: 800 });
+  await page.locator(".text .clip").first().waitFor();
   await page.locator(".project").click();
   await click("Load demo");
   await page.locator(".thumb img").first().waitFor();
