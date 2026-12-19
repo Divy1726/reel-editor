@@ -14,6 +14,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { localRequest, sourceNames } from "./director";
+import { ProfileSelect } from "./ProfileSelect";
 import { cache } from "./media";
 import { parseScript, round } from "./model";
 import "./create.css";
@@ -24,6 +25,9 @@ export function Create({
   upload,
   ingest,
   ai,
+  studio,
+  onProfile,
+  onNewProfile,
   run,
   waiting,
   error,
@@ -55,6 +59,9 @@ export function Create({
   try {
     lines = parseScript(p.script, p.tags).length;
   } catch {}
+  const generatedProfile =
+    p.run?.profileName ||
+    (p.generated?.endsWith("· Local AI") ? "Default" : null);
   const reviewLines = p.clips.filter((c) => c.review);
   const tile = (role, label, Icon, hint) => {
     const item = asset(p[role]);
@@ -112,24 +119,46 @@ export function Create({
       <div className="create-inner">
         <div className="create-heading">
           <h1>Create reel</h1>
-          <span
-            className={"engine-status " + (ai && ready === false ? "warn" : "")}
-          >
-            <i />
-            {ai
-              ? ready === false
+          {ai ? (
+            <label className="reel-profile">
+              <span>Profile</span>
+              <ProfileSelect
+                studio={studio}
+                label="AI profile"
+                onSelect={onProfile}
+                onNew={onNewProfile}
+                disabled={busy || waiting}
+              />
+              <ChevronDown size={14} aria-hidden="true" />
+            </label>
+          ) : (
+            <span className="engine-status">
+              <i />
+              Pause sync
+            </span>
+          )}
+        </div>
+        {ai ? (
+          <p className="create-status">
+            <span
+              className={"engine-status " + (ready === false ? "warn" : "")}
+            >
+              <i />
+              {ready === false
                 ? "Setup needed"
                 : ready
                   ? "Local AI ready"
-                  : "Checking AI…"
-              : "Pause sync"}
-          </span>
-        </div>
-        <p>
-          {ai
-            ? "Whisper matches your voice. Qwen styles each line."
-            : "Build with local pause detection and the TYP preset."}
-        </p>
+                  : "Checking AI…"}
+            </span>
+            <span>
+              {p.generated
+                ? "Regenerate to apply profile changes."
+                : "Profile applies when you generate."}
+            </span>
+          </p>
+        ) : (
+          <p>Build with local pause detection and the TYP preset.</p>
+        )}
         <div className="sources">
           {tile("voice", "Voiceover", Mic, "Drop audio or browse")}
           {tile("hook", "Opening hook", Film, "Drop video or image")}
@@ -303,7 +332,24 @@ export function Create({
         {p.generated && (
           <div className="quick-result">
             <Check size={15} />
-            {p.generated}
+            <span
+              className="truncate"
+              title={
+                generatedProfile
+                  ? "Generated with " + generatedProfile
+                  : undefined
+              }
+            >
+              {p.generated}
+            </span>
+            {generatedProfile && (
+              <span
+                className="result-profile truncate"
+                title={"Generated with " + generatedProfile}
+              >
+                Used {generatedProfile}
+              </span>
+            )}
             {reviewLines.length > 0 && (
               <button onClick={() => review(reviewLines[0])}>
                 <TriangleAlert size={13} />

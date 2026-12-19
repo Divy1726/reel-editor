@@ -37,6 +37,7 @@ import {
   review,
   traits,
 } from "./learning";
+import { ProfileSelect } from "./ProfileSelect";
 import { draw } from "./render";
 import { dimensions } from "./model";
 import { layout } from "./typography";
@@ -158,6 +159,7 @@ function CutPreview({ p, cut }) {
 }
 
 export function AIStudio({
+  startCreating = false,
   s,
   set,
   p,
@@ -173,7 +175,7 @@ export function AIStudio({
     locked = a === original,
     one = reelRules(p, a),
     library = s.library;
-  const [creating, setCreating] = useState(false),
+  const [creating, setCreating] = useState(startCreating),
     [newName, setNewName] = useState("");
   const [page, go] = useState(0),
     [ref, open] = useState(null),
@@ -240,7 +242,7 @@ export function AIStudio({
     }
   };
   useEffect(() => {
-    back.current.focus();
+    if (!startCreating) back.current.focus();
     localRequest("status")
       .then(models)
       .catch(() => models({ voice: false }));
@@ -489,26 +491,16 @@ export function AIStudio({
                 title
               )}
             </h1>
-            <select
-              aria-label="Active profile"
-              value={a.id}
-              onChange={(e) => {
-                if (e.target.value === "new") {
-                  setCreating(true);
-                  setNewName("");
-                  tell("");
-                  return;
-                }
-                activate(profiles.find((x) => x.id === e.target.value));
+            <ProfileSelect
+              studio={s}
+              label="Active profile"
+              onSelect={activate}
+              onNew={() => {
+                setCreating(true);
+                setNewName("");
+                tell("");
               }}
-            >
-              {profiles.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name}
-                </option>
-              ))}
-              <option value="new">+ New profile</option>
-            </select>
+            />
           </div>
           {creating && (
             <form

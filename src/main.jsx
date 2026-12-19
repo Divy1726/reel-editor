@@ -173,6 +173,11 @@ function App({ initial, problem, memory }) {
       localStorage.setItem("forgeAI", next ? "on" : "off");
     } catch {}
   }
+  function showStudio(view = "director") {
+    stop();
+    modal("");
+    openStudio(view);
+  }
   function switchView(simple, tab = "Script") {
     stop();
     setQuick(simple);
@@ -940,7 +945,7 @@ function App({ initial, problem, memory }) {
   const tapCues = dialog === "tap" ? scriptCues(p) : [];
   const editor = (
     <main
-      inert={studioOpen}
+      inert={!!studioOpen}
       className={
         "app " +
         (quick ? "quick " : "") +
@@ -1018,11 +1023,7 @@ function App({ initial, problem, memory }) {
           title="AI Studio"
           aria-label="AI Studio"
           disabled={!!busy || !!stage || !!exporting}
-          onClick={() => {
-            stop();
-            modal("");
-            openStudio(true);
-          }}
+          onClick={() => showStudio()}
         >
           <WandSparkles size={15} />
           <span>AI Studio</span>
@@ -1066,7 +1067,11 @@ function App({ initial, problem, memory }) {
       <div className="workspace">
         {quick ? (
           <Create
-            {...{ p, update, upload, ingest, ai, busy }}
+            {...{ p, update, upload, ingest, ai, busy, studio }}
+            onProfile={(profile) =>
+              setStudio((previous) => ({ ...previous, active: profile.id }))
+            }
+            onNewProfile={() => showStudio("new")}
             waiting={!!stage}
             run={buildQuick}
             error={buildError}
@@ -1763,6 +1768,7 @@ function App({ initial, problem, memory }) {
       {editor}
       {studioOpen && (
         <AIStudio
+          startCreating={studioOpen === "new"}
           s={studio}
           set={setStudio}
           error={studioError}

@@ -60,7 +60,16 @@ try {
     await route.fulfill({ json: { voice: true, director: true } });
   });
   await page.goto(url);
+  const profile = page.getByLabel("AI profile", { exact: true });
+  assert.equal(await profile.inputValue(), "default");
+  await profile.selectOption("typ");
+  await click("AI Studio");
+  assert.equal(await page.getByLabel("Active profile").inputValue(), "typ");
+  await page.getByLabel("Active profile").selectOption("default");
+  await page.keyboard.press("Escape");
+  assert.equal(await profile.inputValue(), "default");
   await mode.click();
+  assert.equal(await profile.count(), 0);
   assert.equal(await mode.getAttribute("aria-checked"), "false");
   await upload("Choose Voiceover", tone());
   await upload(
@@ -105,6 +114,7 @@ try {
   );
   await click("Balanced");
   await click("Done");
+  assert.equal(await profile.inputValue(), style);
   await click("Regenerate reel");
   await page.getByText("Game · Local AI", { exact: false }).first().waitFor();
   assert.deepEqual(requests, ["voice", "director"]);
@@ -158,9 +168,11 @@ try {
   );
   await click("Done");
   assert.equal(await mode.getAttribute("aria-checked"), "true");
-  await click("AI Studio");
-  await picker.selectOption("default");
-  await click("Done");
+  await profile.selectOption("default");
+  assert.equal(
+    await page.locator(".result-profile").textContent(),
+    "Used My style 1",
+  );
   classic = true;
   await click("Regenerate reel");
   await page.waitForFunction(async () => {
@@ -168,10 +180,20 @@ try {
     return !project.run && project.generated?.includes("Local AI");
   });
   assert.equal(requests.at(-1), "director");
+  assert.equal(
+    await page.locator(".result-profile").textContent(),
+    "Used Default",
+  );
   await page.reload();
   await click("AI Studio");
   assert.equal(await picker.inputValue(), "default");
   await click("Done");
+  await profile.selectOption("new");
+  const name = "A long name for a custom reel style";
+  await page.getByLabel("New profile name").fill(name);
+  await click("Create and use");
+  await click("Done");
+  assert.equal(await profile.locator("option:checked").innerText(), name);
   for (const width of [1366, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });
     assert.equal(await page.evaluate(() => document.body.scrollWidth), width);
