@@ -1,17 +1,17 @@
-import { startVision } from "./ai/visual.mjs";
-import { spawn } from "node:child_process";
+import { createEngine } from "./ai/engine.mjs";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { defineConfig } from "vite";
 
 const dir = path.resolve(".local/ai");
-const python = path.join(dir, "runtime/python.exe");
+
 function present(file, size) {
   const s = statSync(path.join(dir, file), { throwIfNoEntry: false });
   return !!s && (size ? s.size === size : s.isFile());
 }
 function status() {
   return {
+    performance: true,
     visualReasoning:
       present("review/llama-mtmd-cli.exe") &&
       present("review/mmproj.gguf", 844757728) &&
@@ -37,8 +37,8 @@ function status() {
   };
 }
 function configure(server) {
-  let running;
-  server.httpServer?.once("close", () => running?.kill());
+  const engine = createEngine(dir);
+  server.httpServer?.once("close", engine.close);
   server.middlewares.use("/__forge", async (req, res) => {
     res.setHeader("Content-Type", "application/json");
     res.setHeader("Cache-Control", "no-store");
@@ -73,6 +73,22 @@ function configure(server) {
           : send(500, { error: "Cannot read the reference library." });
       }
     }
+    const mode = req.headers["x-forge-mode"];
+    const controller = new AbortController();
+    const signal = controller.signal;
+    const cancel = () => controller.abort();
+    res.once("close", () => {
+      if (!res.writableEnded) cancel();
+    });
+    req.once("aborted", cancel);
+    if (req.url === "/performance" && req.method === "GET") {
+      try {
+        return send(200, await engine.report(mode));
+      } catch {
+        return send(503, { error: "Performance counters unavailable." });
+      }
+    }
+    const benchmark = req.url === "/benchmark";
     const audit = req.url === "/audit";
     const picture = req.url === "/visual";
     const study = req.url === "/study";
@@ -80,7 +96,12 @@ function configure(server) {
     const voice = req.url === "/voice" || refine;
     if (
       req.method !== "POST" ||
-      (!voice && !study && !picture && !audit && req.url !== "/director")
+      (!benchmark &&
+        !voice &&
+        !study &&
+        !picture &&
+        !audit &&
+        req.url !== "/director")
     )
       return send(404, {});
     const size = Number(req.headers["content-length"]);
@@ -119,81 +140,40 @@ function configure(server) {
           "Local models incomplete. Run Install Local AI.cmd or switch AI Powered off.",
       });
     const setting = (key, max) =>
-      String(
-        Math.min(
-          max,
-          Math.max(1, parseInt(req.headers["x-forge-" + key], 10) || 4),
-        ),
+      Math.min(
+        max,
+        Math.max(1, parseInt(req.headers["x-forge-" + key], 10) || 4),
       );
-    if (res.destroyed) return;
-    if (running)
-      return send(409, {
-        error: "Another local job is running. Try again after it finishes.",
-      });
-    if (picture) {
-      running = startVision(req, res, send, dir, setting("threads", 8), () => {
-        running = null;
-      });
-      return;
-    }
-    const child = spawn(
-      study || audit || voice ? python : process.execPath,
-      audit
-        ? ["ai/audit.py"]
-        : study
-          ? ["ai/study.py"]
-          : voice
-            ? ["ai/voice.py", ...(refine ? ["--align"] : [])]
-            : ["ai/director.mjs"],
-      {
-        windowsHide: true,
-        env: {
-          ...process.env,
-          HF_HUB_OFFLINE: "1",
-          HF_HUB_DISABLE_TELEMETRY: "1",
-          OMP_NUM_THREADS: setting("threads", 8),
-          FORGE_THREADS: setting("threads", 8),
-          FORGE_BEAM: setting("beam", 6),
-        },
-      },
-    );
-    running = child;
-    let result = "",
-      errors = "";
-    const timeout = setTimeout(() => child.kill(), 20 * 60 * 1000);
-    res.once("close", () => {
-      if (!res.writableEnded) child.kill();
-    });
-    child.stdin.on("error", () => {});
-    child.stdout.setEncoding("utf8").on("data", (chunk) => {
-      result += chunk;
-    });
-    child.stderr.on("data", (chunk) => {
-      errors = (errors + chunk).slice(-2000);
-    });
-    child.on("error", () =>
-      send(500, {
-        error: "Could not start the local runtime. Run Install Local AI.cmd.",
-      }),
-    );
-    child.once("close", (code) => {
-      clearTimeout(timeout);
-      running = undefined;
-      if (res.destroyed) return;
-      if (code === 0) {
-        try {
-          return send(200, JSON.parse(result.trim().split("\n").at(-1)));
-        } catch {}
+    const task = req.url.slice(1);
+    try {
+      let body = req;
+      if (!study && !voice && !audit) {
+        const chunks = [];
+        for await (const part of req) chunks.push(part);
+        body = Buffer.concat(chunks);
+        if (picture && (body[0] !== 255 || body[1] !== 216))
+          return send(400, { error: "Expected JPEG" });
       }
-      console.error("Local inference failed", errors);
-      send(500, {
-        error:
-          (study || audit ? "Video analysis" : voice ? "Whisper" : "Qwen") +
-          " could not finish locally. Check the launcher window or switch AI Powered off.",
+      const result = await engine.queue(task, body, {
+        mode,
+        threads: setting("threads", 8),
+        beam: setting("beam", 6),
+        signal,
+        prepare:
+          task === "voice" &&
+          req.headers["x-forge-prepare"] === "director" &&
+          status().director,
       });
-    });
-    req.once("aborted", () => child.kill());
-    req.pipe(child.stdin);
+      send(200, result);
+    } catch (e) {
+      if (signal.aborted) return;
+      if (!req.complete) req.resume();
+      send(503, {
+        error: benchmark
+          ? e.message
+          : "Local " + task + " could not finish. Check AI Studio settings.",
+      });
+    }
   });
 }
 export default defineConfig({

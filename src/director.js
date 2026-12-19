@@ -80,11 +80,14 @@ export function starter(p, preset) {
     brandColor: p.brandColor || "#ed161f",
   };
 }
+import { performanceMode } from "./performance.js";
 export async function localRequest(stage, body, signal, settings = {}) {
   const r = await fetch("/__forge/" + stage, {
     method: body ? "POST" : "GET",
     headers: {
       "X-ReelForge": "local",
+      "X-Forge-Mode": performanceMode(),
+      ...(settings?.preload ? { "X-Forge-Prepare": "director" } : {}),
       "X-Forge-Threads": String(settings.threads || 4),
       "X-Forge-Beam": String(settings.beam || 4),
       "Content-Type": "application/octet-stream",
@@ -183,7 +186,7 @@ export async function autoBuild(
         "voice",
         (samples = await mono(buffer)),
         signal,
-        settings,
+        { ...settings, preload: true },
       );
       if (!transcript.words.length)
         throw Error(

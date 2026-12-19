@@ -61,6 +61,7 @@ function displayNote(reference) {
     : reference.note || "";
 }
 
+import { Performance } from "./Performance.jsx";
 import { ReviewSettings } from "./ReviewStudio";
 const pages = [
   ["Director", WandSparkles],
@@ -1347,6 +1348,7 @@ export function AIStudio({
           )}
           {page === 5 && (
             <>
+              <Performance />
               <div className="rs-card">
                 <h2>Learning · {a.name}</h2>
                 {locked && (
@@ -1434,10 +1436,11 @@ export function AIStudio({
                   </label>
                 ))}
                 <p>
-                  Default uses the original four threads and beam size of four
-                  for generation. Custom profiles use the settings above. Higher
-                  beam sizes can improve recognition but take longer. Changing
-                  the beam size runs a fresh voice match.
+                  Default requests four threads and a beam size of four.
+                  Performance settings can limit thread usage. Custom profiles
+                  use the settings above. Higher beam sizes can improve
+                  recognition but take longer. Changing the beam size runs a
+                  fresh voice match.
                 </p>
               </div>
               <div className="rs-card">

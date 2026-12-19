@@ -1,3 +1,4 @@
+import { ActiveTasks } from "./Performance.jsx";
 import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
@@ -1374,6 +1375,7 @@ function App({ initial, problem, memory }) {
           <div className="dialog building" role="dialog" aria-modal="true">
             <LoaderCircle size={26} />
             <h2>{stage}</h2>
+            <ActiveTasks />
             <p>Processing on this PC. You can leave this tab open.</p>
             <button
               className="secondary wide"

@@ -1,3 +1,4 @@
+import { ActiveTasks } from "./Performance.jsx";
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import {
   ArrowLeft,
@@ -701,6 +702,7 @@ export function ReviewStudio({
               <div className="rv-load" role="status">
                 <LoaderCircle size={26} />
                 <b>{stage}</b>
+                <ActiveTasks />
                 <p>Your original timeline stays unchanged.</p>
                 <button onClick={() => task.current?.abort()}>
                   Cancel review

@@ -1,0 +1,94 @@
+.rf-perf .rf-head,
+.rf-perf .rf-bench,
+.rf-perf h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rf-perf .rf-head h2 {
+  margin: 0;
+}
+.rf-perf small,
+.rf-perf span {
+  display: block;
+  color: #aaa9b3;
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 1.5;
+}
+.rf-perf b,
+.rf-perf strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.rf-perf .rf-head {
+  margin: 6px 0 14px;
+}
+.rf-meters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+  margin: 22px 0 10px;
+}
+.rf-meters div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.rf-meters i,
+.rf-meters em {
+  display: block;
+  width: 100%;
+  height: 5px;
+  background: #37373d;
+  border-radius: 6px;
+}
+.rf-meters em {
+  background: #ff604f;
+  transition: width 0.4s;
+}
+.rf-perf .rf-bench {
+  margin: 14px 0 4px;
+  padding: 14px;
+  border: 1px solid #39393f;
+  border-radius: 10px;
+  background: #17171a;
+}
+.rf-perf summary {
+  margin-top: 16px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.rf-perf .rf-bench button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+}
+.rf-perf [role="alert"] {
+  color: #ff9789;
+}
+@media (max-width: 500px) {
+  .rf-perf .rs-line {
+    flex-wrap: wrap;
+  }
+  .rf-meters {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rf-running {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px auto 15px;
+  font-variant-numeric: tabular-nums;
+}
+.rf-running small {
+  font-size: 12px;
+  color: #e0dfeb;
+}

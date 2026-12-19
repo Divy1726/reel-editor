@@ -10,7 +10,22 @@ Use Node.js 24 and desktop Chrome. Double-click **Start ReelForge.cmd** and keep
 
 On Windows x64 with Python 3.11+ and pip, run **Install Local AI.cmd** once before using AI Powered. The installer downloads a portable Python 3.12 runtime, [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Whisper Small](https://huggingface.co/Systran/faster-whisper-small), [node-llama-cpp](https://github.com/withcatai/node-llama-cpp) and [Qwen3 4B Q4_K_M](https://huggingface.co/Qwen/Qwen3-4B-GGUF). The installer also sets up OpenCV, CLIP and RapidOCR for AI Studio. Rerun it when upgrading an earlier installation. Allow about 7 GB free for setup. Reopen the installer to resume an interrupted download. Weights are checked against the pinned releases. Restart the local server if it was running before this upgrade.
 
-Inference runs on CPU, one job at a time, without CUDA. After installation it works offline. Only the local Vite launcher or Vite preview hosts the local inference workers. Serving static dist files alone supports the non-AI workflow. The model files and private reference media stay outside Git. Keep the server bound to loopback.
+After installation local inference works offline. Only the local Vite launcher or Vite preview hosts the local inference workers. Serving static dist files alone supports the non-AI workflow. The model files and private reference media stay outside Git. Keep the server bound to loopback.
+
+### Optional GPU acceleration on Windows
+
+Run **Install GPU Acceleration.cmd** after installing Local AI. For the visual reviewer also install Review Vision. The GPU installer verifies pinned Vulkan runtimes for node-llama-cpp 3.22.4 and llama.cpp b8400. It reuses all existing GGUF models. The two runtimes add about 162 MB on disk. Allow 500 MB during installation. No CUDA toolkit or system driver changes are required. Restart ReelForge after setup.
+
+Use **AI Studio → Settings → Performance**. This browser preference applies across profiles and to new requests. Hardware counters describe the whole computer. Recent tasks lists actual local jobs and resets when the launcher restarts.
+
+- **Smart Auto** is the default. On AC power with sufficient free resources, the first eligible voice generation or Director job runs a short fixed benchmark. Retest from Settings when the machine is idle. Inference times exclude loading and warmup. Results in `.local/ai/performance.json` are specific to the adapter and driver. The benchmark decides the Director preference. Vision uses its own memory budget.
+- **CPU Only** runs models sequentially and requests software encoding.
+- **GPU Preferred** favors the detected NVIDIA Vulkan adapter for Director and Vision, even if CPU won the benchmark.
+- **Maximum Performance** allows more CPU threads and a larger GPU memory budget. All modes retain battery, temperature and memory checks.
+
+Whisper, CLIP, OCR and audio analysis stay on CPU. Director can preload during speech matching. In Deep and Maximum reviews the visual reviewer can run alongside the voice check after frames are ready. The scheduler allows one GPU job and one independent CPU job, subject to available resources. The two Qwen models take turns. On battery, new tasks run sequentially with reduced CPU threads. Without compatible hardware or runtime files ReelForge uses CPU.
+
+A GPU job that fails or hits the resource guard restarts once from the same input on CPU. The scheduler pauses further GPU attempts for one minute. Cancellation does not trigger a retry. The browser selects the actual video encoder and may use integrated graphics or software. Encoding retries without the acceleration preference on encoder failure.
 
 ## Motion and sound
 

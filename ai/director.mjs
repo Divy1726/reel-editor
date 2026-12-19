@@ -130,7 +130,7 @@ export function instructions({
     "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
   return { prompt, grammar, words };
 }
-const data = JSON.parse(readFileSync(0, "utf8"));
+
 function reviewPrompt({ boards, lines, direction }) {
   if (
     !Array.isArray(boards) ||
@@ -197,6 +197,56 @@ function feedbackPrompt({ task, lines, vision = "" }) {
     "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
   return { prompt, grammar, words: lines };
 }
+const layers = Number(process.env.FORGE_LAYERS || 0);
+const llama = await getLlama({
+  gpu: layers ? "vulkan" : false,
+  build: "never",
+  progressLogs: false,
+});
+if (layers) {
+  const devices = await llama.getGpuDeviceNames();
+  if (
+    llama.gpu !== "vulkan" ||
+    devices.length !== 1 ||
+    !devices[0].includes(process.env.FORGE_ADAPTER)
+  )
+    throw Error("GPU adapter unavailable");
+}
+const model = process.argv.includes("--check")
+  ? null
+  : await llama.loadModel({
+      modelPath: resolve(".local/ai/director.gguf"),
+      gpuLayers: layers
+        ? { min: 1, max: layers, fitContext: { contextSize: 2048 } }
+        : 0,
+    });
+if (layers && !model.gpuLayers) throw Error("GPU layers unavailable");
+if (model) console.error("FORGE_READY", model.gpuLayers);
+if (process.argv.includes("--bench")) {
+  const ctx = await model.createContext({
+    contextSize: 2048,
+    threads: 4,
+    ...(layers ? { batchSize: 32, flashAttention: false } : {}),
+  });
+  const s = new LlamaCompletion({ contextSequence: ctx.getSequence() });
+  const probe =
+    "Choose one emphasis word in each caption. Keep each phrase intact. ";
+  await s.generateCompletion(probe, { maxTokens: 2, temperature: 0 });
+  const start = performance.now();
+  const result = await s.generateCompletion(probe.repeat(9), {
+    maxTokens: 16,
+    temperature: 0,
+  });
+  if (!result.trim()) throw Error("Empty benchmark");
+  const stats = {
+    ms: Math.round(performance.now() - start),
+    layers: model.gpuLayers,
+  };
+  await llama.dispose();
+  console.log(JSON.stringify(stats));
+  process.exit(0);
+}
+const data = JSON.parse(readFileSync(0, "utf8"));
 const feedback = data.task === "critic" || data.task === "feedback";
 
 const reviewing = data.task === "review";
@@ -205,20 +255,11 @@ const { prompt, grammar, words } = feedback
   : reviewing
     ? reviewPrompt(data)
     : instructions(data);
-const llama = await getLlama({
-  gpu: false,
-  build: "never",
-  progressLogs: false,
-});
 const rules = await llama.createGrammar({ grammar });
 if (process.argv.includes("--check")) {
   console.log("CPU and grammar ready");
   process.exit(0);
 }
-const model = await llama.loadModel({
-  modelPath: resolve(".local/ai/director.gguf"),
-  gpuLayers: 0,
-});
 const tokens = model.tokenize(prompt, true);
 const maxTokens = reviewing ? words.length * 3 + 10 : words.length * 25 + 200;
 if (tokens.length + maxTokens > 8192)
@@ -226,6 +267,7 @@ if (tokens.length + maxTokens > 8192)
 const context = await model.createContext({
   contextSize: Math.max(2048, tokens.length + maxTokens + 16),
   threads: Number(process.env.FORGE_THREADS || 4),
+  ...(layers ? { batchSize: 32, flashAttention: false } : {}),
 });
 const session = new LlamaCompletion({ contextSequence: context.getSequence() });
 const answer = await session.generateCompletion(tokens, {

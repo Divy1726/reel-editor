@@ -210,7 +210,7 @@ async function checkSpeech(blob, rows, signal, stage, settings) {
   }
   return spoken;
 }
-async function scan(p, deep, signal, stage, settings, voice) {
+async function scan(p, deep, signal, stage, settings, voice, onFrames) {
   const rows = p.mute.text
     ? []
     : p.clips
@@ -235,6 +235,7 @@ async function scan(p, deep, signal, stage, settings, voice) {
     settings,
   );
   const findings = suggestions(p, a, rows);
+  onFrames?.(sample(a.samples, 6));
   if (
     deep &&
     a.audio &&
@@ -286,27 +287,45 @@ export async function analyzeReel(p, mode, ai, settings, signal, stage) {
   if (!status.vision)
     throw Error("Run Install Local AI.cmd to set up the local video checker.");
   const deep = ai && mode !== "Quick";
-  const original = await scan(p, deep, signal, stage, settings, status.voice);
-  const { a, rows } = original;
-  let findings = original.findings,
-    passes = 1,
-    vision = "",
-    warning = a.warning || "",
-    rechecked;
-  const selected = sample(a.samples, 6);
-  if (deep && status.visualReasoning && selected.length) {
-    stage("Qwen2.5-VL is inspecting selected frames");
-    try {
-      vision = await sheet(
-        selected.map((x) => x.image),
+  let vision = "",
+    visionTask,
+    visionWarning = "";
+  // The decoded frames are ready. Whisper and visual analysis have no dependency on each other.
+  const startVision = (frames) => {
+    if (deep && status.visualReasoning && frames.length) {
+      stage("Qwen2.5-VL · inspecting selected frames");
+      visionTask = sheet(
+        frames.map((x) => x.image),
         signal,
         settings,
+      ).then(
+        (note) => {
+          vision = note;
+        },
+        () => {
+          visionWarning = "Vision sheet unavailable. Used CLIP and OCR.";
+        },
       );
-    } catch (e) {
-      signal.throwIfAborted();
-      warning += "Vision sheet unavailable. Used CLIP and OCR.";
     }
-  }
+  };
+  const original = await scan(
+    p,
+    deep,
+    signal,
+    stage,
+    settings,
+    status.voice,
+    startVision,
+  );
+  const { a, rows } = original;
+  if (visionTask && !vision) stage("Qwen2.5-VL · inspecting selected frames");
+  await visionTask;
+  signal.throwIfAborted();
+  let findings = original.findings,
+    passes = 1,
+    warning = (a.warning || "") + visionWarning,
+    rechecked;
+  const selected = sample(a.samples, 6);
   if (deep && status.director && rows.length) {
     stage("Creative critic · reviewing pace, type and visual evidence");
     const subset = sample(

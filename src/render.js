@@ -167,7 +167,19 @@ export function draw(canvas, p, seconds, editing) {
     );
   }
 }
+import { performanceMode } from "./performance.js";
 export async function renderMP4(p, short, fps, progress, signal) {
+  const preference =
+    performanceMode() === "cpu" ? "prefer-software" : "prefer-hardware";
+  try {
+    return await encodeMP4(p, short, fps, progress, signal, preference);
+  } catch (e) {
+    if (signal?.aborted || !e.encoderFailure) throw e;
+    progress(0);
+    return encodeMP4(p, short, fps, progress, signal, "no-preference");
+  }
+}
+async function encodeMP4(p, short, fps, progress, signal, preference) {
   const [width, height] = dimensions(p.ratio, short),
     seconds = duration(p);
   const canvas = document.createElement("canvas");
@@ -187,6 +199,13 @@ export async function renderMP4(p, short, fps, progress, signal) {
     throw Error(
       "Use desktop Chrome or Edge with H.264 support, or try 720p / 30 fps.",
     );
+  if (preference !== "no-preference") {
+    try {
+      const candidate = { ...settings, hardwareAcceleration: preference };
+      if ((await VideoEncoder.isConfigSupported(candidate)).supported)
+        settings.hardwareAcceleration = preference;
+    } catch {}
+  }
   const sound =
     ((!p.mute.music || p.autoSfx) &&
       (p.sfx || p.ding) &&
@@ -271,9 +290,16 @@ export async function renderMP4(p, short, fps, progress, signal) {
     }
     ve = new VideoEncoder({
       output: (data, meta) => mux.addVideoChunk(data, meta),
-      error: (e) => (error = e),
+      error: (e) => (error = videoError(e)),
     });
-    ve.configure(settings);
+    function videoError(e) {
+      return Object.assign(new Error(e.message), { encoderFailure: true });
+    }
+    try {
+      ve.configure(settings);
+    } catch (e) {
+      throw videoError(e);
+    }
     await document.fonts.ready;
     const count = Math.ceil(seconds * fps);
     for (let i = 0; i < count; i++) {
@@ -285,15 +311,24 @@ export async function renderMP4(p, short, fps, progress, signal) {
         timestamp: stamp(i),
         duration: stamp(i + 1) - stamp(i),
       });
-      ve.encode(frame, { keyFrame: i % (fps * 2) === 0 });
-      frame.close();
+      try {
+        ve.encode(frame, { keyFrame: i % (fps * 2) === 0 });
+      } catch (e) {
+        throw videoError(e);
+      } finally {
+        frame.close();
+      }
       if (i % 5 === 0) progress((i + 1) / count);
       while (ve.encodeQueueSize > 6) {
         check();
         await new Promise((ok) => setTimeout(ok, 6));
       }
     }
-    await ve.flush();
+    try {
+      await ve.flush();
+    } catch (e) {
+      throw videoError(e);
+    }
     check();
     mux.finalize();
     return new Blob([target.buffer], { type: "video/mp4" });
