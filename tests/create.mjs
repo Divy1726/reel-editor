@@ -18,6 +18,7 @@ try {
   const url = "http://127.0.0.1:5173";
   await page.route("**/__forge/**", async (route) => {
     const key = route.request().url().split("/").at(-1);
+    if (key === "references") return route.fulfill({ json: [] });
     if (key !== "status") requests.push(key);
     if (key === "voice") {
       assert.equal(route.request().postDataBuffer().length, 96000);
@@ -35,6 +36,7 @@ try {
     }
     if (key === "director") {
       const input = JSON.parse(route.request().postData());
+      assert.match(input.direction, /No underline/);
       assert.deepEqual(
         input.lines.map((l) => l.text),
         ["Hello.", "Think twice.", "WRONG."],
@@ -79,6 +81,10 @@ try {
     "public/demo/1500534623283-312aade485b7.jpg",
   );
   await page.getByLabel("Insert 1 placement").selectOption("");
+  await click("AI Studio");
+  await page.getByLabel("Creative brief").fill("No underline");
+  await click("Balanced");
+  await click("Done");
   await click("Regenerate reel");
   await page.getByText("Game · Local AI", { exact: false }).first().waitFor();
   assert.deepEqual(requests, ["voice", "director"]);
@@ -92,10 +98,45 @@ try {
     0.5,
   );
   assert.ok(p.clips.find((c) => c.text === "WRONG.").stampBox);
+  assert.equal(p.run.choices.length, 3);
+  assert.equal(p.clips.find((c) => c.text === "Think twice.").underline, false);
+  await click("AI Studio");
+  await click("Cut review");
+  await page.getByRole("button", { name: "Use this cut" }).first().click();
   await render(1080, 1920);
   await click("Open editor");
   assert.equal(await page.locator(".text .clip").count(), 3);
+  await page.locator(".text .clip").nth(1).click();
+  await page.getByLabel("Font size", { exact: true }).fill("67");
+  await page.locator(".project").click();
+  await click("Save a copy");
+  await page.locator(".saved-row").waitFor();
+  await page.keyboard.press("Escape");
+  await click("AI Studio");
+  await click("Learning history");
+  await page
+    .getByText(/size .*→ 67/)
+    .first()
+    .waitFor();
+  await click("Done");
   await click("Back to Create");
+  await click("Regenerate reel");
+  await page.waitForFunction(async () => {
+    const m = await import("/src/media.js");
+    const p = await m.store("project");
+    return (
+      p.run.selected === 0 &&
+      p.clips.find((c) => c.text === "Think twice.")?.size === 67
+    );
+  });
+  await click("AI Studio");
+  await click("Learning history");
+  await click("Undo learning");
+  assert.equal(
+    await page.getByRole("button", { name: "Undo learning" }).count(),
+    0,
+  );
+  await click("Done");
   assert.equal(await mode.getAttribute("aria-checked"), "true");
   for (const width of [1366, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });

@@ -239,8 +239,10 @@ export function automateMusic(ctx, gain, c, b, project, voice, t) {
     const idx = Math.floor((sec - (vo?.start || 0) + (vo?.offset || 0)) * 50);
     const duck = vo && !project.mute.voice && sec < vo.end && speech[idx] > 0;
     const swell = logos.some((x) => sec >= x.start && sec < x.start + 0.6);
+    const accent = c.accents?.some((at) => sec >= at && sec < at + 0.16);
     const value =
       base *
+      (accent && !swell ? 1.16 : 1) *
       (duck ? 10 ** (-(project.duckDb || 8) / 20) : 1) *
       (swell ? 1.35 : 1);
     if (prev !== value) {

@@ -34,7 +34,12 @@ Story
 3|dialogue|-
 4|punch|glasses
 For each optional asset choose the best matching eligible line number by filename, in file order. Use reaction/punch for memes, product for UI. Output asset rows last.`;
-export function instructions({ lines, assets = [], direction="", format = "Auto" }) {
+export function instructions({
+  lines,
+  assets = [],
+  direction = "",
+  format = "Auto",
+}) {
   if (
     !Array.isArray(lines) ||
     !lines.length ||
@@ -65,7 +70,18 @@ export function instructions({ lines, assets = [], direction="", format = "Auto"
     "root ::= " +
     [
       options(formats.includes(format) ? [format] : formats),
-      ...(direction ? [JSON.stringify("\nstyle|"), options(["natural","left","center","right"]), '"|"',options(["regular","large","small"]), '"|"', options(["natural","minimal","bold"]), '"|"',options(["natural","calm","snappy"])] : []),
+      ...(direction
+        ? [
+            JSON.stringify("\nstyle|"),
+            options(["natural", "left", "center", "right"]),
+            '"|"',
+            options(["regular", "large", "small"]),
+            '"|"',
+            options(["natural", "minimal", "bold"]),
+            '"|"',
+            options(["natural", "calm", "snappy"]),
+          ]
+        : []),
       ...rows,
       ...images,
     ].join(" ") +
@@ -83,7 +99,11 @@ export function instructions({ lines, assets = [], direction="", format = "Auto"
   });
   const prompt =
     "<|im_start|>system\n" +
-    system + (direction ? "\nApply these style preferences to the edit. Last request takes priority. After the format and before row 1 add one row style|alignment|scale|emphasis|motion e.g. style|natural|regular|natural|natural. Keep natural/regular unless requested or creatively motivated. Never change ordering or wording.\n"+safe(direction).slice(0,1600) : "") +
+    system +
+    (direction
+      ? "\nApply these style preferences to the edit. Last request takes priority. After the format and before row 1 add one row style|alignment|scale|emphasis|motion e.g. style|natural|regular|natural|natural. Keep natural/regular unless requested or creatively motivated. Never change ordering or wording.\n" +
+        safe(direction).slice(-1800)
+      : "") +
     "<|im_end|>\n<|im_start|>user\n" +
     user +
     "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
@@ -117,11 +137,11 @@ const session = new LlamaCompletion({ contextSequence: context.getSequence() });
 const answer = await session.generateCompletion(tokens, {
   grammar: rules,
   maxTokens,
-  temperature: Math.min(0.85,Math.max(0,Number(data.temperature)||0)), 
+  temperature: Math.min(0.85, Math.max(0, Number(data.temperature) || 0)),
   disableContextShift: true,
 });
 const [format, ...rows] = answer.trim().split("\n");
-const style=data.direction?rows.shift()?.split("|").slice(1):undefined;
+const style = data.direction ? rows.shift()?.split("|").slice(1) : undefined;
 if (
   !formats.includes(format) ||
   rows.length !== data.lines.length + data.assets.length

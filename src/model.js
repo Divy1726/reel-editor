@@ -806,7 +806,7 @@ export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
         c.highlight = true;
     }
   }
-  const built = { ...p, clips, mute: {} };
+  const built = { ...p, clips, mute: {}, run: undefined };
   return p.gapAsset ? fillHookGap(built, p.gapAsset) : built;
 }
 

@@ -1,3 +1,4 @@
+import { direction, drafts, placeInserts } from "./learning.js";
 import { scriptCues, plan, hookLength } from "./model.js";
 import { syncWords, alignmentWindows, refine } from "./alignVoice.js";
 
@@ -62,11 +63,13 @@ export function starter(p, preset) {
     brandColor: p.brandColor || "#ed161f",
   };
 }
-export async function localRequest(stage, body, signal) {
+export async function localRequest(stage, body, signal, settings = {}) {
   const r = await fetch("/__forge/" + stage, {
     method: body ? "POST" : "GET",
     headers: {
       "X-ReelForge": "local",
+      "X-Forge-Threads": String(settings.threads || 4),
+      "X-Forge-Beam": String(settings.beam || 4),
       "Content-Type": "application/octet-stream",
     },
     body,
@@ -96,7 +99,16 @@ async function mono(buffer) {
   );
 }
 const transcripts = new WeakMap();
-export async function autoBuild(p, buffer, levels, ai, stage, signal) {
+export async function autoBuild(
+  p,
+  buffer,
+  levels,
+  ai,
+  stage,
+  signal,
+  studio,
+  layout,
+) {
   if (!buffer) throw Error("Choose a voice recording with sound.");
   if (!p.script.trim()) throw Error("Paste the full voiceover script.");
   if (p.hook && hookLength(p) >= buffer.duration)
@@ -114,7 +126,7 @@ export async function autoBuild(p, buffer, levels, ai, stage, signal) {
       levels,
     );
     built.inserts = p.inserts;
-    return { ...built, generated: "Pause sync" };
+    return { ...built, run: undefined, generated: "Pause sync" };
   }
   const cues = scriptCues(p);
   if (
@@ -133,17 +145,22 @@ export async function autoBuild(p, buffer, levels, ai, stage, signal) {
     throw Error(
       "Local AI needs both models. Run Install Local AI.cmd or switch AI Powered off.",
     );
-  let transcript = transcripts.get(buffer),
+  const settings = studio?.settings;
+  let transcript = transcripts.get(buffer)?.[settings?.beam || 4],
     samples;
   if (!transcript) {
     transcript = await localRequest(
       "voice",
       (samples = await mono(buffer)),
       signal,
+      settings,
     );
     if (!transcript.words.length)
       throw Error("No speech detected. Check the voiceover or use pause sync.");
-    transcripts.set(buffer, transcript);
+    transcripts.set(buffer, {
+      ...transcripts.get(buffer),
+      [settings?.beam || 4]: transcript,
+    });
   }
   if (p.textStart != null && cues[0].start == null) cues[0].start = p.textStart;
   let timed = syncWords(cues, transcript.words, buffer.duration, levels);
@@ -156,7 +173,7 @@ export async function autoBuild(p, buffer, levels, ai, stage, signal) {
     const length = new DataView(new ArrayBuffer(4));
     length.setUint32(0, header.length, true);
     const packet = new Blob([length, header, samples ?? (await mono(buffer))]);
-    const corrected = await localRequest("align", packet, signal);
+    const corrected = await localRequest("align", packet, signal, settings);
     timed = refine(timed, corrected);
   }
   const until = hookLength(p);
@@ -165,18 +182,28 @@ export async function autoBuild(p, buffer, levels, ai, stage, signal) {
     (s) => p.assets.find((a) => a.id === s.id)?.name || "",
   );
   stage("Choosing emphasis, pacing and visuals");
+  const context = studio ? direction(studio, p) : null;
   const decisions = await localRequest(
     "director",
-    JSON.stringify({ lines, assets, format: p.directorFormat || "Auto" }),
+    JSON.stringify({
+      lines,
+      assets,
+      direction: context?.prompt,
+      temperature: context?.temperature,
+      format: p.directorFormat || "Auto",
+    }),
     signal,
+    settings,
   );
-  stage("Building the timeline");
-  return directedPlan(
+  stage("Checking timing, typography and alternate cuts");
+  const timing = { timed, until, length: buffer.duration };
+  const cut = directedPlan(
     p,
     levels,
-    { timed, until, length: buffer.duration },
-    decisions,
+    timing,
+    context ? placeInserts(timing, decisions, context) : decisions,
   );
+  return context ? drafts(cut, context, decisions, layout) : cut;
 }
 
 function scheduleAssets(p, timing, decisions) {

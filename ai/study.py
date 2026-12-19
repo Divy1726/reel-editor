@@ -178,13 +178,13 @@ def study(file, reader):
         if not source.streams.video:
             raise ValueError("Reference requires a video track.")
         video = source.streams.video[0]
-        if video.width*video.height > 4096*2304:
+        if video.codec_context.width*video.codec_context.height > 4096*2304:
             raise ValueError("Use 4K or smaller video.")
         fps = float(video.average_rate or 30)
         duration = (source.duration or 0)/av.time_base
         if duration > 300.1:
             raise ValueError("Select a reference of up to five minutes.")
-        video.thread_count = 3
+        video.codec_context.thread_count = 3
         # Inspect every decoded frame for cuts. Use denser samples around cuts
         # and a separate schedule for the two more expensive neural models.
         prev = None
@@ -202,7 +202,7 @@ def study(file, reader):
                 origin = frame.time or 0
             t = max(0, frame.time-origin if frame.time is not None else count/fps)
             count += 1
-            if t > 300 or count > 36000:
+            if t > 300 or count > 36000 or frame.width*frame.height>4096*2304:
                 raise ValueError("Use up to five minutes of video.")
             tiny = frame.reformat(width=64, height=96, format="gray").to_ndarray()
             diff = float(cv.absdiff(prev, tiny).mean()) if prev is not None else 0.
@@ -328,5 +328,7 @@ if __name__ == "__main__":
                 shutil.copyfileobj(sys.stdin.buffer, file)
                 file.seek(0)
                 print(json.dumps(study(file,reader),allow_nan=False))
+        except av.FFmpegError:
+            print(json.dumps({"error":"Cannot read the audio or video track. Try an MP4 with H.264 and AAC."}))
         except ValueError as exc:
             print(json.dumps({"error":str(exc)}))
