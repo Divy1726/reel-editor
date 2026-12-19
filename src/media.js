@@ -27,6 +27,23 @@ export async function store(key, value) {
     tx.onabort = () => reject(tx.error);
   });
 }
+// Saved cuts share media records. Only update snapshot metadata, atomically,
+// so a second open tab cannot restore a deleted copy by saving another one.
+export async function editVersions(transform) {
+  const db = await database;
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("studio", "readwrite");
+    const bucket = tx.objectStore("studio");
+    const get = bucket.get("versions");
+    let next;
+    get.onsuccess = () => {
+      next = transform(get.result || []);
+      bucket.put(next, "versions");
+    };
+    tx.oncomplete = () => resolve(next);
+    tx.onabort = () => reject(tx.error);
+  });
+}
 export const waitFor = (el, event) =>
   new Promise((ok, bad) => {
     const clean = () => {

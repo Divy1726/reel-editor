@@ -13,6 +13,7 @@ try {
   await page.goto("http://127.0.0.1:5173");
   await page.locator(".project").click();
   await click("New project");
+  await click("Open editor");
   await click("Script");
   await upload("Import Voiceover", tone());
 

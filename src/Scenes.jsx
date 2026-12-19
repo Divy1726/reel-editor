@@ -70,7 +70,7 @@ export function Scenes({
       anchors,
       clips: p.clips.map((x) =>
         x === c
-          ? { ...x, start: at }
+          ? { ...x, start: at, review: false }
           : x === prev &&
               !!x.hookText === !!c.hookText &&
               (Math.abs(x.end - c.start) < 0.002 || x.end > at)
@@ -111,7 +111,10 @@ export function Scenes({
                 >
                   <small>
                     {round(c.start)} – {round(c.end)}s ·{" "}
-                    {c.slate ? "Ending" : c.isHook ? "Hook" : c.track}
+                    {c.review && (
+                      <b style={{ color: "var(--red)" }}>Review · </b>
+                    )}{" "}
+                    {c.slate ? "Ending" : c.isHook ? "Hook" : c.role || c.track}
                   </small>
                   {c.text || p.assets.find((a) => a.id === c.asset)?.name}
                 </button>
@@ -191,6 +194,8 @@ export function Checks({ p }) {
   const captions = p.clips
     .filter((c) => c.track === "text")
     .sort((a, b) => a.start - b.start);
+  if (captions.some((c) => c.review))
+    issues.add("Review uncertain voice matches in Editor → Scenes.");
   let end = 0,
     filled = 0;
   for (const c of captions) {

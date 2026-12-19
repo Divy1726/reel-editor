@@ -62,6 +62,7 @@ import {
 import {
   cache,
   store,
+  editVersions,
   prepare,
   importFile,
   audio,
@@ -76,6 +77,16 @@ import { Scenes, Checks } from "./Scenes";
 import { audioLevels } from "./audioTools";
 import SyncPreview from "./SyncPreview";
 import Timeline from "./Timeline";
+import { Create } from "./Create";
+import { starter, autoBuild, logo, music } from "./director";
+import { presetFields } from "./Studio";
+import {
+  Sparkles,
+  SlidersHorizontal as EditIcon,
+  ArrowLeft,
+  Trash2,
+  LoaderCircle,
+} from "lucide-react";
 import {
   Button,
   Select,
@@ -99,9 +110,97 @@ const getInitial = (p) =>
 const cueAt = (p, t) =>
   active(p, "text", t) || active(p, "visual", t) || p.clips[0];
 function App({ initial, problem }) {
+  const [quick, setQuick] = useState(() => {
+    try {
+      return sessionStorage.getItem("forgeView") !== "editor";
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("forgeView", quick ? "create" : "editor");
+    } catch {}
+  }, [quick]);
+  const [ai, setAI] = useState(() => {
+    try {
+      return localStorage.getItem("forgeAI") !== "off";
+    } catch {
+      return false;
+    }
+  });
+  const [stage, setStage] = useState("");
+  const [buildError, setBuildError] = useState("");
+  const task = useRef();
+  function toggleAI() {
+    const next = !ai;
+    setAI(next);
+    setBuildError("");
+    try {
+      localStorage.setItem("forgeAI", next ? "on" : "off");
+    } catch {}
+  }
+  function switchView(simple, tab = "Script") {
+    stop();
+    setQuick(simple);
+    setFull(false);
+    setMobile("");
+    move(null);
+    setTab(tab);
+  }
+  async function buildQuick() {
+    if (busy || stage) return;
+    stop();
+    setStage("Preparing your project");
+    setBuildError("");
+    task.current = new AbortController();
+    const signal = task.current.signal;
+    try {
+      if (p.scriptRange === "after" && p.hookScript?.trim())
+        throw Error(
+          "This cut has separate scripts. Paste your complete narration here or use the editor.",
+        );
+      const project = starter(p, presetFields("TYP Signature"));
+      const input = cache.get(p.voice);
+      const hook = p.assets.find((a) => a.id === p.hook);
+      if (
+        p.hookEnd != null &&
+        (p.hookEnd <= 0 ||
+          (hook?.duration && p.hookEnd > hook.duration + 0.001))
+      )
+        throw Error("Set the cut inside the opening clip.");
+      if (project.assets.some((a) => a.id === logo.id)) await prepare(logo);
+      if (project.assets.some((a) => a.id === music.id)) await prepare(music);
+      const next = await autoBuild(
+        project,
+        input?.buffer,
+        audioLevels(input, project),
+        ai,
+        setStage,
+        signal,
+      );
+      if (signal.aborted) return;
+      edit(next);
+      setLocked({});
+      move(null);
+      setTime(0);
+      select(cueAt(next, 0)?.id);
+      if (innerWidth <= 740)
+        requestAnimationFrame(() =>
+          space.current?.parentElement.scrollIntoView({ behavior: "smooth" }),
+        );
+      notify("Reel ready • Play it back or open the timeline");
+    } catch (e) {
+      if (!signal.aborted) setBuildError(e.message);
+    } finally {
+      setStage("");
+      task.current = null;
+    }
+  }
   const [moving, move] = useState(null);
   const [analysis, setAnalysis] = useState(null);
   const [saved, setSaved] = useState([]);
+  const [deleting, confirmDelete] = useState(null);
   useEffect(() => {
     store("versions")
       .then((items) => setSaved(items || []))
@@ -190,6 +289,7 @@ function App({ initial, problem }) {
     setTime((t) => Math.min(t, duration(next)));
   }
   function update(fields) {
+    if (quick) setBuildError("");
     if (
       [
         "script",
@@ -229,6 +329,10 @@ function App({ initial, problem }) {
                   ...("text" in v
                     ? {
                         wordStarts: undefined,
+                        beforeCut: undefined,
+                        bodyIndex: undefined,
+                        focusBoost: undefined,
+                        review: false,
                         redWords: undefined,
                         lineWords: undefined,
                       }
@@ -312,15 +416,35 @@ function App({ initial, problem }) {
     select(key);
     if (window.innerWidth < 1040) setMobile("right");
   }
+  async function deleteVersion(key) {
+    try {
+      const next = await editVersions((items) =>
+        items.filter((item) => item.key !== key),
+      );
+      setSaved(next);
+      confirmDelete(null);
+      notify("Saved copy deleted. Current timeline unchanged.");
+    } catch (e) {
+      notify(e.message);
+    }
+  }
   function modal(v) {
+    confirmDelete(null);
+    if (v === "projects")
+      store("versions")
+        .then((items) => setSaved(items || []))
+        .catch((e) => notify(e.message));
     stop();
     show(v);
   }
 
   async function saveVersion() {
     try {
-      const next = [{ key: id(), date: Date.now(), project: p }, ...saved];
-      await store("versions", next);
+      const next = await editVersions((items) => [
+        { key: id(), date: Date.now(), project: p },
+        ...items,
+      ]);
+      confirmDelete(null);
       setSaved(next);
       notify("Saved a local copy");
     } catch (e) {
@@ -339,6 +463,8 @@ function App({ initial, problem }) {
     }
 
     edit(project);
+    setBuildError("");
+    if (project.name === "The Long Way Home") setQuick(false);
     move(null);
     setLocked({});
     setMobile("");
@@ -405,7 +531,9 @@ function App({ initial, problem }) {
       hook: asset.id,
       hookEnd: undefined,
       gapAsset: "",
-      scriptRange: p.scriptRange ?? (p.script.trim() ? "full" : "after"),
+      scriptRange: quick
+        ? "full"
+        : (p.scriptRange ?? (p.script.trim() ? "full" : "after")),
     };
   }
   function fillGap(id, project = p) {
@@ -460,6 +588,8 @@ function App({ initial, problem }) {
             !["image/jpeg", "image/png", "image/webp"].includes(f.type)
           )
             throw Error("Choose a JPG, PNG or WebP background.");
+          if (role === "hook" && !/^(video|image)\//.test(f.type))
+            throw Error("Choose a video or image for the hook.");
           let a = await importFile(f);
           if (["voice", "music"].includes(role) && !cache.get(a.id)?.buffer)
             throw Error("No supported audio track.");
@@ -473,20 +603,39 @@ function App({ initial, problem }) {
         const latest = current.current;
         const next = { ...latest, assets: [...items, ...latest.assets] };
         if (role === "gap") return fillGap(items[0].id, next);
-        if (role === "logo") next.logo = items[0].id;
+        if (role === "logo") {
+          next.logo = items[0].id;
+          next.removeBlack = false;
+        }
         if (role === "background") next.background = items[0].id;
         if (role === "hook") {
+          Object.assign(next, { anchors: {} });
           Object.assign(next, hookSettings(items[0]));
         }
         if (role === "insert")
           next.inserts = [
             ...latest.inserts,
-            ...items.map((a) => ({ id: a.id, line: "", clean: false })),
+            ...items.map((a) => ({
+              id: a.id,
+              line: quick ? "auto" : "",
+              clean: false,
+            })),
           ];
-        if (role === "voice" || role === "music")
+        if (quick && role === "voice") {
+          setBuildError("");
+          edit({
+            ...next,
+            voice: items[0].id,
+            anchors: {},
+            ignoredResumes: [],
+            smartIgnored: [],
+            tagSync: null,
+          });
+        } else if (role === "voice" || role === "music")
           place(items[0].id, 0, role, next);
         else edit(next);
         if (role === "media") {
+          setQuick(false);
           open("Media");
           notify(
             "Imported • Click a thumbnail to assign a role, or drag it to the timeline.",
@@ -691,7 +840,7 @@ function App({ initial, problem }) {
   ]);
   useEffect(() => {
     const key = (e) => {
-      if (exporting || busy) return;
+      if (exporting || busy || stage) return;
       if (e.key === "Escape") {
         modal("");
         setMobile("");
@@ -720,6 +869,7 @@ function App({ initial, problem }) {
         e.preventDefault();
         undo(true);
       }
+      if (quick) return;
       if (ctrl && e.key.toLowerCase() === "d") {
         e.preventDefault();
         duplicate();
@@ -753,16 +903,33 @@ function App({ initial, problem }) {
   return (
     <main
       className={
-        "app " + (full ? "focus " : "") + (mobile ? "show-" + mobile : "")
+        "app " +
+        (quick ? "quick " : "") +
+        (full ? "focus " : "") +
+        (mobile ? "show-" + mobile : "")
       }
       onDragOver={(e) => {
         e.preventDefault();
-        if (e.dataTransfer.types.includes("Files") && !dialog) setDrag(true);
+        if (
+          !stage &&
+          !quick &&
+          e.dataTransfer.types.includes("Files") &&
+          !dialog
+        )
+          setDrag(true);
       }}
       onDrop={(e) => {
         e.preventDefault();
         setDrag(false);
-        if (!dialog) ingest(Array.from(e.dataTransfer.files), "media");
+        if (!dialog && !stage)
+          ingest(
+            Array.from(e.dataTransfer.files),
+            quick
+              ? e.dataTransfer.files[0]?.type.startsWith("audio")
+                ? "voice"
+                : "hook"
+              : "media",
+          );
       }}
     >
       <input
@@ -793,7 +960,29 @@ function App({ initial, problem }) {
           <CloudCheck size={16} />
           {status}
         </div>
+        <button
+          className={"ai-power " + (ai ? "enabled" : "")}
+          role="switch"
+          aria-label="AI Powered"
+          aria-checked={ai}
+          title={ai ? "Local Whisper + Qwen" : "Use pause detection only"}
+          disabled={busy || !!stage}
+          onClick={() => {
+            toggleAI();
+            if (!quick) switchView(true);
+          }}
+        >
+          <Sparkles size={14} /> AI Powered <i />
+        </button>
         <span className="grow" />
+        <button
+          className="view-mode secondary"
+          aria-label={quick ? "Open editor" : "Back to Create"}
+          onClick={() => switchView(!quick)}
+        >
+          {quick ? <EditIcon size={15} /> : <ArrowLeft size={15} />}
+          <span>{quick ? "Editor" : "Create"}</span>
+        </button>
         <Button
           icon={Undo2}
           label="Undo (Ctrl+Z)"
@@ -821,58 +1010,86 @@ function App({ initial, problem }) {
         </button>
       </header>
       <div className="workspace">
-        <nav>
-          {tools.map(([name, Icon]) => (
-            <button
-              key={name}
-              className={tab === name ? "current" : ""}
-              onClick={() => open(name)}
-            >
-              <Icon size={21} strokeWidth={1.7} />
-              {name}
-            </button>
-          ))}
-          <div className="grow" />
-          <Button
-            icon={HelpCircle}
-            label="Help & shortcuts"
-            onClick={() => modal("help")}
+        {quick ? (
+          <Create
+            {...{ p, update, upload, ingest, ai, busy }}
+            waiting={!!stage}
+            run={buildQuick}
+            error={buildError}
+            editor={() => switchView(false, "Scenes")}
+            review={(clip) => {
+              switchView(false, "Scenes");
+              seek(clip.start);
+              select(clip.id);
+              setMobile("left");
+            }}
           />
-        </nav>
-        {mobile && (
-          <button
-            className="panelback"
-            aria-label="Close panel"
-            onClick={() => setMobile("")}
-          />
+        ) : (
+          <>
+            <nav>
+              {tools.map(([name, Icon]) => (
+                <button
+                  key={name}
+                  className={tab === name ? "current" : ""}
+                  onClick={() => open(name)}
+                >
+                  <Icon size={21} strokeWidth={1.7} />
+                  {name}
+                </button>
+              ))}
+              <div className="grow" />
+              <Button
+                icon={HelpCircle}
+                label="Help & shortcuts"
+                onClick={() => modal("help")}
+              />
+            </nav>
+            {mobile && (
+              <button
+                className="panelback"
+                aria-label="Close panel"
+                onClick={() => setMobile("")}
+              />
+            )}
+            <aside className="left">
+              {tab === "Media" ? (
+                <Media p={p} upload={upload} place={place} details={modal} />
+              ) : tab === "Scenes" ? (
+                <Scenes
+                  {...{ p, edit, select, seek, time, locked, notify, playing }}
+                />
+              ) : tab === "Script" ? (
+                <Script
+                  p={p}
+                  update={update}
+                  upload={upload}
+                  generate={generate}
+                  tap={startTap}
+                  time={time}
+                  autoSync={autoSync}
+                  seek={seek}
+                  select={select}
+                  playing={playing}
+                  notify={notify}
+                />
+              ) : tab === "Audio" ? (
+                <AudioPanel
+                  p={p}
+                  update={update}
+                  upload={upload}
+                  place={place}
+                />
+              ) : (
+                <Styles
+                  styles={tab === "Styles"}
+                  p={p}
+                  add={add}
+                  apply={apply}
+                />
+              )}
+            </aside>
+          </>
         )}
-        <aside className="left">
-          {tab === "Media" ? (
-            <Media p={p} upload={upload} place={place} details={modal} />
-          ) : tab === "Scenes" ? (
-            <Scenes
-              {...{ p, edit, select, seek, time, locked, notify, playing }}
-            />
-          ) : tab === "Script" ? (
-            <Script
-              p={p}
-              update={update}
-              upload={upload}
-              generate={generate}
-              tap={startTap}
-              time={time}
-              autoSync={autoSync}
-              seek={seek}
-              select={select}
-              playing={playing}
-              notify={notify}
-            />
-          ) : tab === "Audio" ? (
-            <AudioPanel p={p} update={update} upload={upload} place={place} />
-          ) : (
-            <Styles styles={tab === "Styles"} p={p} add={add} apply={apply} />
-          )}
-        </aside>
         <section className="player">
           <div className="playerbar">
             <span>Preview</span>
@@ -915,7 +1132,29 @@ function App({ initial, problem }) {
                     edit={edit}
                   />
                 )}
-              {!p.clips.length && (
+              {!p.clips.length && quick && (
+                <div className="first-frame">
+                  {p.hook && cache.get(p.hook)?.url ? (
+                    p.assets.find((a) => a.id === p.hook)?.type === "video" ? (
+                      <video muted playsInline src={cache.get(p.hook).url} />
+                    ) : (
+                      <img className="poster" src={cache.get(p.hook).url} />
+                    )
+                  ) : (
+                    <>
+                      <div className="demo-copy">
+                        DISCOVER
+                        <br />
+                        WHAT YOU
+                        <br />
+                        <em>MISS.</em>
+                      </div>
+                      <img src="/typ-logo.png" alt="TYP" />
+                    </>
+                  )}
+                </div>
+              )}
+              {!p.clips.length && !quick && (
                 <button className="begin" onClick={() => open("Script")}>
                   <Clapperboard size={28} />
                   Build from script
@@ -940,6 +1179,7 @@ function App({ initial, problem }) {
               />
               <button
                 className="play"
+                disabled={!p.clips.length}
                 aria-label={playing ? "Pause" : "Play"}
                 onClick={() => (playing ? stop() : start())}
               >
@@ -974,7 +1214,7 @@ function App({ initial, problem }) {
               />
             </div>
           </div>
-          {full && (
+          {(full || (quick && p.clips.length > 0)) && (
             <input
               className="fullseek"
               type="range"
@@ -986,51 +1226,70 @@ function App({ initial, problem }) {
             />
           )}
         </section>
-        <aside className="right">
-          <Inspector
-            moving={!!c && moving === c.id}
-            move={() => {
-              if (moving === c.id) return move(null);
-              seek(
-                c.hookText
-                  ? c.start + (c.end - c.start) * 0.4
-                  : Math.max(c.start, c.end - 0.05),
-              );
-              move(c.id);
-              setMobile("");
-            }}
-            p={p}
-            clip={c}
-            lock={locked[c?.track]}
-            patch={patch}
-            apply={apply}
-            update={update}
-            remove={remove}
-            preview={() => start(c.start)}
-          />
-        </aside>
+        {!quick && (
+          <aside className="right">
+            <Inspector
+              moving={!!c && moving === c.id}
+              move={() => {
+                if (moving === c.id) return move(null);
+                seek(
+                  c.hookText
+                    ? c.start + (c.end - c.start) * 0.4
+                    : Math.max(c.start, c.end - 0.05),
+                );
+                move(c.id);
+                setMobile("");
+              }}
+              p={p}
+              clip={c}
+              lock={locked[c?.track]}
+              patch={patch}
+              apply={apply}
+              update={update}
+              remove={remove}
+              preview={() => start(c.start)}
+            />
+          </aside>
+        )}
       </div>
-      <Timeline
-        gap={gap}
-        openGap={() => modal("gap")}
-        {...{
-          p,
-          edit,
-          time,
-          seek,
-          select,
-          remove,
-          duplicate,
-          split,
-          place,
-          locked,
-          setLocked,
-        }}
-        selected={c}
-        open={(k) =>
-          k === "text" ? add(base) : open(k === "visual" ? "Media" : "Audio")
-        }
-      />
+      {!quick && (
+        <Timeline
+          gap={gap}
+          openGap={() => modal("gap")}
+          {...{
+            p,
+            edit,
+            time,
+            seek,
+            select,
+            remove,
+            duplicate,
+            split,
+            place,
+            locked,
+            setLocked,
+          }}
+          selected={c}
+          open={(k) =>
+            k === "text" ? add(base) : open(k === "visual" ? "Media" : "Audio")
+          }
+        />
+      )}
+      {stage && (
+        <div className="veil">
+          <div className="dialog building" role="dialog" aria-modal="true">
+            <LoaderCircle size={26} />
+            <h2>{stage}</h2>
+            <p>Processing on this PC. You can leave this tab open.</p>
+            <button
+              className="secondary wide"
+              onClick={() => task.current?.abort()}
+            >
+              Cancel generation
+            </button>
+          </div>
+        </div>
+      )}
       {dialog && (
         <div
           className="veil"
@@ -1118,17 +1377,56 @@ function App({ initial, problem }) {
                 </button>
                 {saved.length > 0 && <h4>Saved projects</h4>}
                 {saved.map((item) => (
-                  <button
-                    className="sound"
-                    key={item.key}
-                    onClick={() => reset(item.project)}
-                  >
-                    <Folder size={15} />
-                    <span className="truncate">
-                      {item.project.name || "Untitled reel"}
-                    </span>
-                    <small>{new Date(item.date).toLocaleString()}</small>
-                  </button>
+                  <div className="saved-row" key={item.key}>
+                    {deleting === item.key ? (
+                      <div className="delete-check">
+                        <p>
+                          Delete the saved copy of{" "}
+                          <strong>
+                            {item.project.name || "Untitled reel"}
+                          </strong>
+                          ? Your open timeline and media will stay on this PC.
+                        </p>
+                        <button
+                          className="secondary"
+                          autoFocus
+                          onClick={() => confirmDelete(null)}
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          className="primary"
+                          onClick={() => deleteVersion(item.key)}
+                        >
+                          Delete copy
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <button
+                          className="sound"
+                          onClick={() => reset(item.project)}
+                        >
+                          <Folder size={15} />
+                          <span className="truncate">
+                            {item.project.name || "Untitled reel"}
+                          </span>
+                          <small>{new Date(item.date).toLocaleString()}</small>
+                        </button>
+                        <button
+                          className="delete-saved"
+                          title="Delete saved copy"
+                          aria-label={
+                            "Delete saved copy of " +
+                            (item.project.name || "Untitled reel")
+                          }
+                          onClick={() => confirmDelete(item.key)}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </>
+                    )}
+                  </div>
                 ))}
               </>
             )}
@@ -1269,8 +1567,10 @@ function App({ initial, problem }) {
             {dialog === "help" && (
               <>
                 <p>
-                  Start a new project from the project name. Open Script, import
-                  a voiceover and hook, then paste text or load TXT, SRT or VTT.
+                  Use Create for automatic reels. AI Powered uses local voice
+                  and script models. Switch it off for pause sync. For manual
+                  control, open Editor → Script, import a voiceover and hook,
+                  then paste text or load TXT, SRT or VTT.
                 </p>
                 <p>
                   Each spoken line becomes one caption. Auto Sync analyzes the
@@ -1405,7 +1705,7 @@ async function boot() {
   } catch {
     problem = "Browser storage unavailable";
   }
-  initial ??= demo();
+  initial ??= empty();
   await Promise.all(
     initial.assets.map((a) =>
       prepare(a).catch((e) => {

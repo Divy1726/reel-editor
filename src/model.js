@@ -32,6 +32,7 @@ export const fonts = [
 export const animations = [
   "Typewriter",
   "Word pop",
+  "Voice build",
   "Phrase",
   "Phrases",
   "Karaoke",
@@ -535,7 +536,9 @@ export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
     });
   // A blank slot means the actual hook boundary. Even if narration is late,
   // don't move this visual to the middle of the voice track.
-  const inserts = p.inserts.filter((s) => find(s.id));
+  const inserts = p.inserts
+    .filter((s) => find(s.id))
+    .map((s) => (s.line === "auto" ? { ...s, line: "spread" } : s));
   const pinned = new Set(
     inserts.filter((s) => Number(s.line) > 0).map((s) => Number(s.line) - 1),
   );

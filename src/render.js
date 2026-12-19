@@ -59,6 +59,22 @@ export function draw(canvas, p, seconds, editing) {
       ? "#000000"
       : "#060607";
   ctx.fillRect(0, 0, w, h);
+  if (
+    text?.role &&
+    !image &&
+    !blank &&
+    !text.slate &&
+    !text.hookText &&
+    t >= until
+  ) {
+    const x = w * 0.31,
+      y = h * 0.39;
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, w * 0.9);
+    glow.addColorStop(0, "rgba(115,0,8,0.19)");
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+  }
   if (!p.mute.visual && !blank && !text?.slate && !text?.soloLogo) {
     if (image)
       picture(
@@ -92,6 +108,7 @@ export function draw(canvas, p, seconds, editing) {
   if (
     text &&
     (!sweep ||
+      text.role ||
       t < until ||
       t >= Math.min(until + 0.2, text.start + (text.end - text.start) * 0.48))
   )
@@ -102,7 +119,7 @@ export function draw(canvas, p, seconds, editing) {
       ctx.globalAlpha = outro;
       ctx.fillStyle = "black";
       ctx.fillRect(0, 0, w, h);
-    } else {
+    } else if (!text?.role || t < text.start) {
       ctx.globalAlpha = unit((until + 0.37 - t) / 0.18);
       ctx.fillStyle = p.brandColor || "#e00000";
       ctx.fillRect(0, h / 2 - 3, w * unit((t - until + 0.04) / 0.22), 6);

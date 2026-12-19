@@ -1,12 +1,35 @@
 # ReelForge
 
-A local, browser-based video editor for a pre-edited hook, full voiceover, animated text, memes and stills. No accounts, API keys, AI models or upload server. Fonts, animation presets, a travel demo and its synthesized instrumental are bundled locally.
+Make an editable reel from a full narration, its script and an opening clip. Create and the timeline editor share the same local storage, preview and MP4 renderer. No account, paid inference API or cloud upload is required.
 
-## Run
+## Start on Windows
 
-Use Node.js 22.12+ or 24 and desktop Chrome. In this folder run `npm ci` once and `npm run dev`, then open [the local editor](http://127.0.0.1:5173/). On Windows, double-click **Start ReelForge.cmd**. Keep the server running while editing. Once dependencies are installed the editor works offline.
+Use Node.js 24 and desktop Chrome. Double-click **Start ReelForge.cmd** and keep the window open. The first run installs project dependencies. The equivalent commands are `npm ci` and `npm run dev`. Use [127.0.0.1:5173](http://127.0.0.1:5173/) so your browser finds the same autosave.
 
-## Make your first cut
+### Optional local AI installation
+
+On Windows x64 with Python 3.11+ and pip, run **Install Local AI.cmd** once before using AI Powered. The installer downloads a portable Python 3.12 runtime, [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Whisper Small](https://huggingface.co/Systran/faster-whisper-small), [node-llama-cpp](https://github.com/withcatai/node-llama-cpp) and [Qwen3 4B Q4_K_M](https://huggingface.co/Qwen/Qwen3-4B-GGUF). Allow about 7 GB free for setup. Reopen the installer to resume an interrupted download. Weights are checked against the pinned releases. Restart the local server if it was running before this upgrade.
+
+Inference runs on CPU, one job at a time, without CUDA. After installation it works offline. Only the local Vite launcher or Vite preview hosts the two inference workers. Serving static dist files alone supports the non-AI workflow. The model files and private reference media stay outside Git. Keep the server bound to loopback.
+
+## Create a reel
+
+1. Use **AI Powered** next to the save status. On uses local models. Off uses the existing pause detector and the TYP preset. A missing model shows a setup message. Changing mode leaves the last edit intact until generation.
+2. Drop your clean full voiceover and opening hook into the two slots. The hook is muted and defaults to its original duration. Shorten it in **Options** if you loaded a longer clip. An image defaults to three seconds. Leave it empty for a type-only opening.
+3. Paste the full spoken script, including the hook. Put each caption on its own line. Directions in brackets are processed without printing them. **Options** also controls hook captions, music, ending and AI style.
+4. Optionally add images or memes. AI placement uses filenames and story context. Use descriptive names, for example `wine-glasses-reaction.gif`. No visual recognition is performed. Choose **After hook** to put the first insert at the actual cut.
+5. Click **Generate reel**. After review, use **Export** for an MP4. **Editor → Scenes** lets you correct lines. Click a review warning to open the first uncertain line. Every caption remains editable. Regeneration replaces timeline adjustments. Undo or save a project copy before rebuilding.
+
+### How it works
+
+- The recording is downmixed to mono 16 kHz for transcription. Playback and export keep the original continuous voice. The multilingual speech model runs on CPU INT8 and the aligner matches words in order without rewriting your script. Repeated words, compound words, silent directions and manual time anchors are handled separately. Uncertain lines receive a second script-guided alignment when a suitable audio window is available. Unclear timing stays marked for review. Clean English narration generally matches better than mixed music or a transcript in a different writing system.
+- The local director chooses Story, Meme, Game or Product and a role and focus word for each line. Its output is constrained to valid choices from the supplied script and media. The renderer applies timed white and red emphasis, varying sizes, caption bands, transitions, sound effects and the original bundled TYP logo. There is no training step. It uses the supplied hook and assets and does not synthesize new video.
+- The default store ending uses the final availability cue or appends one card. Disable it in Options. Upload another logo in Options or customize placement in the editor.
+- Limits for AI generation are 80 spoken lines, 10,000 characters, 25 inserts and 10 minutes. A very dense script can exceed the 8,192-token context. Preview before exporting. Word timing and creative choices can be imperfect.
+
+## Manual editing
+
+Click **Editor** for the original timeline and **Create** to return. Script in the editor always uses manual controls and signal-based timing. The AI Powered switch controls the Create workflow.
 
 1. Click the project name and choose **New project**. Rename the cut in the same menu.
 2. Open **Script**. Use the plus buttons for the full voiceover and opening hook. Set **Hook voiceover ends (s)** to the exact end of the opening narration and enable **Text after hook** to keep the opening clear.
@@ -57,7 +80,7 @@ Turn processing off to keep bracketed text visible. Numeric time anchors still c
 
 ## Audio and review
 
-**Voice activity detection** analyzes 20 ms frames locally using energy, zero crossings and spectrum. **Auto-tune pauses** tests thresholds against the script. Listen to restarts and disable false matches independently in each timing mode. Tonal effects and mixed music can still trigger the detector. The editor never transcribes speech.
+**Voice activity detection** analyzes 20 ms frames locally using energy, zero crossings and spectrum. **Auto-tune pauses** tests thresholds against the script. Listen to restarts and disable false matches independently in each timing mode. Tonal effects and mixed music can still trigger the detector. The manual sync tool does not transcribe speech.
 
 **Audio** includes a synthesized music bed, voice ducking, a phone ding and transition sounds. Music mute also silences generated effects. Normalization targets −15 LUFS using 48 kHz K-weighting and gated energy based on [ITU-R BS.1770](https://www.itu.int/rec/R-REC-BS.1770/en). The export limiter uses a 4× interpolated peak estimate before encoding. Very dynamic material and codec changes can produce different measured results. Export checks are advisory.
 
@@ -69,7 +92,7 @@ In **Auto Sync**, adjust **Minimum pause** (80–1000 ms, default 180 ms) and li
 
 Choose **Auto Sync** to review estimated start times on the voiceover waveform. Click any row to hear that section. **Build synced reel** uses the reviewed timings. **Build reel** runs the same analysis without the preview. Fixed timestamps and existing tap marks take priority. Use untimed text for a fresh automatic estimate.
 
-The voiceover sets the generated reel length. The planner estimates speech distribution using 20 ms audio windows, line and word lengths, and pauses. It cannot recognize speech or understand image content. For precise cues, use non-overlapping SRT/VTT, type start times like these, or choose **Tap to sync** and press Space at each new cue.
+The voiceover sets the generated reel length. The planner estimates speech distribution using 20 ms audio windows, line and word lengths, and pauses. Manual timing does not recognize speech or image content. For precise cues, use non-overlapping SRT/VTT, type start times like these, or choose **Tap to sync** and press Space at each new cue.
 
 ```text
 [00:00.00] Every day looks the same.
@@ -83,7 +106,7 @@ The last bracketed line runs to the end of the narration. Plain lines between an
 
 Space toggles playback. Left/right step by 1/30 second. Shift plus an arrow skips one second. S splits, Delete removes, Ctrl+D duplicates and Ctrl+Z / Ctrl+Shift+Z undo or redo.
 
-The current cut autosaves in IndexedDB. **Save a copy** creates a separate snapshot. Projects and imported media stay in this browser profile at this exact local address. Removing a clip or opening a new cut does not erase stored media. Clearing site data erases all local projects. Keep original files separately. Use short clips to limit browser memory consumption.
+The current cut autosaves in IndexedDB. **Save a copy** creates a separate snapshot. The trash button in **Project → Saved projects** deletes only the chosen snapshot after confirmation. Your current timeline and shared media remain available. Projects and imported media stay in this browser profile at this exact local address. Removing a clip or opening a new cut does not erase stored media. Clearing site data erases all local projects. Keep original files separately. Use short clips to limit browser memory consumption.
 
 MP4 export uses WebCodecs for H.264 and AAC, with Opus as the audio fallback where needed. Support depends on installed browser codecs. Use H.264 MP4, WAV/MP3, JPG/PNG and small GIFs for best results. A large project may exceed available memory.
 
@@ -91,7 +114,7 @@ MP4 export uses WebCodecs for H.264 and AAC, with Opus as the audio fallback whe
 
 - `npm test` runs the deterministic timing tests.
 - `npm run build` creates the local static build in `dist`.
-- With the dev server running, `npm run test:browser` uses disposable Chrome profiles to check editor controls, snapping, the TYP preset, saved projects and four decoded MP4 exports.
+- With the dev server running, `npm run test:browser` uses disposable Chrome profiles to check editor controls, snapping, the TYP preset, saved projects Create in both modes, deletion and decoded MP4 exports. The AI interface test supplies fixed responses so it also works without weights.
 
 ## Media credits
 

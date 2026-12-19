@@ -29,7 +29,7 @@ function onset(c, i, n) {
 }
 function rowsFor(ctx, c, w, t) {
   const words = wordsOf(c);
-  let lo = 0,
+  let lo = c.bodyIndex || 0,
     hi = words.length;
   if (c.anim === "Phrases") {
     const maxWords = c.phraseWords || 5;
@@ -57,11 +57,19 @@ function rowsFor(ctx, c, w, t) {
       if (index < lo || index >= hi) continue;
       const raw = word;
       if (c.upper) word = word.toUpperCase();
-      if (!row || ctx.measureText(row.text + " " + word).width > max) {
+      const boosted = c.focusBoost > 1 && c.redWords?.includes(index);
+      const size = boosted ? c.size * c.focusBoost : c.size;
+      const renderClip = boosted ? { ...c, size } : c;
+      ctx.font = face(renderClip);
+      if (
+        !row ||
+        row.clip.size !== size ||
+        ctx.measureText(row.text + " " + word).width > max
+      ) {
         row = {
           text: "",
           words: [],
-          clip: c,
+          clip: renderClip,
           at: onset(c, index, words.length),
         };
         rows.push(row);
@@ -84,8 +92,10 @@ function rowsFor(ctx, c, w, t) {
     (word) => /\p{Lu}{2}/u.test(word) && word === word.toUpperCase(),
   );
   for (const row of rows) {
+    ctx.font = face(row.clip);
     row.cap = ctx.measureText("H").actualBoundingBoxAscent || c.size * 0.75;
-    row.step = c.size * c.spacing * (c.font === "Bebas Neue" ? 0.86 : 1.12);
+    row.step =
+      row.clip.size * c.spacing * (c.font === "Bebas Neue" ? 0.86 : 1.12);
     const last = row === rows.at(-1);
     for (const token of row.words) {
       token.accent =
@@ -296,15 +306,24 @@ function imageFor(p) {
 function logo(ctx, p, x, y, width, height, u, center = false) {
   const im = imageFor(p);
   if (!im) return;
-  const s = Math.min(width / im.width, height / im.height) * (0.91 + 0.09 * u);
+  // The supplied square icon includes a black margin. Fit the visible logotype.
+  const [sx, sy, sw, sh] =
+    p.logo === "typ-brand" ? [0.17, 0.207, 0.655, 0.57] : [0, 0, 1, 1];
+  const iw = im.width * sw,
+    ih = im.height * sh;
+  const s = Math.min(width / iw, height / ih) * (0.91 + 0.09 * u);
   ctx.save();
   ctx.globalAlpha = u;
   ctx.drawImage(
     im,
-    x - (center ? (im.width * s) / 2 : 0),
-    y - (center ? (im.height * s) / 2 : 0),
-    im.width * s,
-    im.height * s,
+    im.width * sx,
+    im.height * sy,
+    iw,
+    ih,
+    x - (center ? (iw * s) / 2 : 0),
+    y - (center ? (ih * s) / 2 : 0),
+    iw * s,
+    ih * s,
   );
   ctx.restore();
 }
@@ -336,6 +355,12 @@ export function partBox(c, w, h, key = c.part || "android") {
 }
 function slate(ctx, p, c, w, h, t) {
   const u = (t - c.start) / Math.min(c.end - c.start, 3.4);
+  const cue = (i, def) =>
+    c.storeAt?.[i] != null
+      ? Math.min(0.78, c.storeAt[i] * Math.max(1, (c.end - c.start) / 3.4))
+      : def;
+  const ios = cue(0, 0.11),
+    android = cue(1, 0.24);
   const red = c.slateColor || p.brandColor || "#e00000";
   function piece(key, at, draw) {
     const b = partBox(c, w, h, key);
@@ -358,16 +383,16 @@ function slate(ctx, p, c, w, h, t) {
           0,
           y + 22,
           Math.min(width, ctx.measureText(c.labels?.[key] ?? text).width) *
-            unit((u - 0.3) * 10),
+            unit((u - android - 0.04) * 10),
           7,
         );
       }
     });
   }
   label("heading", "N O W   A V A I L A B L E   O N", 37, 40, red, 0);
-  label("ios", "IOS +", 182, 162, "white", 0.11);
-  label("android", "ANDROID.", 191, 169, red, 0.24);
-  piece("stores", 0.39, () => {
+  label("ios", "IOS +", 182, 162, "white", ios);
+  label("android", "ANDROID.", 191, 169, red, android);
+  piece("stores", Math.max(0.39, android + 0.05), () => {
     ctx.strokeStyle = "white";
     ctx.lineWidth = 3;
     ctx.fillStyle = "white";
@@ -378,7 +403,9 @@ function slate(ctx, p, c, w, h, t) {
       ctx.fillText(name, x + (302 - ctx.measureText(name).width) / 2, 64);
     }
   });
-  piece("logo", 0.48, (opacity) => logo(ctx, p, 0, 0, 300, 342, opacity));
+  piece("logo", Math.max(0.48, android + 0.1), (opacity) =>
+    logo(ctx, p, 0, 0, 300, 342, opacity),
+  );
 }
 function paintRow(ctx, row, t, editing) {
   if (editing) t = row.clip.end + 1;
@@ -430,14 +457,32 @@ function paintRow(ctx, row, t, editing) {
     ctx.fillText(row.text, Math.sin(age * 170) * 28 * (1 - u), 4);
     ctx.translate(Math.cos(age * 120) * 20 * (1 - u), 0);
   }
+  if (c.stampBox) {
+    ctx.strokeStyle = c.accent;
+    ctx.lineWidth = 7;
+    ctx.strokeRect(-17, -row.cap - 17, row.width + 34, row.cap + 38);
+  }
   let start = null;
   for (const [i, q] of row.words.entries()) {
     ctx.save();
-    const pop =
-      anim === "Word pop"
+    const build = anim === "Voice build";
+    // Phrase groups never reveal an emphasized word ahead of its voice cue.
+    const trigger =
+      build && c.reveal === "phrases" && !q.accent
+        ? row.words[Math.floor(i / 3) * 3].at
+        : q.at;
+    const pop = build
+      ? unit((t - trigger + 0.018) / Math.min(0.115, (c.end - trigger) * 0.65))
+      : anim === "Word pop"
         ? unit((t - q.at + 0.012) / Math.min(0.105, (c.end - c.start) * 0.055))
         : 1;
     ctx.globalAlpha *= pop;
+    if (build && q.accent && pop < 1) {
+      const cx = (q.x + q.right) / 2;
+      ctx.translate(cx, -row.cap * 0.5);
+      ctx.scale(1 + (1 - pop) * 0.12, 1 + (1 - pop) * 0.12);
+      ctx.translate(-cx, row.cap * 0.5);
+    }
     ctx.fillStyle = (
       anim === "Karaoke"
         ? t >= q.at && t < (row.words[i + 1]?.at ?? c.end)
@@ -464,7 +509,13 @@ function paintRow(ctx, row, t, editing) {
           start.x,
           Math.max(22, ctx.measureText(row.text).actualBoundingBoxDescent + 5),
           (q.right - start.x) *
-            unit((t - (anim === "Word pop" ? start.at : row.at)) / 0.25),
+            unit(
+              (t -
+                (["Word pop", "Voice build"].includes(anim)
+                  ? q.at
+                  : row.at)) /
+                0.25,
+            ),
           6,
         );
         ctx.restore();
@@ -475,6 +526,16 @@ function paintRow(ctx, row, t, editing) {
   ctx.restore();
 }
 export function title(ctx, p, c, w, h, t, editing) {
+  if (c.beforeCut && t < c.cutAt) {
+    if (p.hookCaptions === false) return;
+    c = {
+      ...c.beforeCut,
+      text: c.text,
+      wordStarts: c.wordStarts,
+      start: c.start,
+      end: c.end,
+    };
+  }
   if (c.slate) return slate(ctx, p, c, w, h, t);
   if (c.soloLogo && p.logo) {
     const b = partBox(c, w, h);
@@ -496,7 +557,7 @@ export function title(ctx, p, c, w, h, t, editing) {
   ctx.translate(b.x, b.y);
   ctx.scale(b.fit, b.fit);
   if (b.first.stamp) {
-    ctx.fillStyle = c.accent;
+    ctx.fillStyle = "white";
     ctx.font = "600 " + Math.min(w, h) * 0.043 + 'px "Oswald"';
     ctx.fillText(b.first.stamp, 0, Math.min(w, h) * 0.045);
   }

@@ -302,6 +302,16 @@ export function effects(p, ctx, t, sources) {
       tone(Math.max(0, c.start - 0.44), 904, 904, 0.18, 0.12);
       tone(Math.max(0, c.start - 0.3), 1356, 1356, 0.31, 0.11);
     }
+    if (p.sfx && c.soundHit && !c.hookText) {
+      const onset = c.wordStarts?.[c.hitWord ?? c.redWords?.[0]] || 0;
+      tone(
+        c.start + onset * (c.end - c.start),
+        c.stampBox ? 220 : 128,
+        47,
+        0.26,
+        0.1,
+      );
+    }
     if (p.sfx && c.hookBoundary) {
       whoosh(Math.max(0, c.hookBoundary - 0.31));
       tone(c.hookBoundary, 135, 39, 0.48, 0.17);

@@ -365,7 +365,7 @@ export function Script({
   return (
     <>
       <div className="paneltitle">
-        <h2>Script & sync</h2>
+        <h2>Manual script & sync</h2>
       </div>
       <div className="scroll pad">
         <Kit {...{ p, update, upload, notify }} />
@@ -681,6 +681,9 @@ export function Script({
                 value={s.line}
                 options={[
                   ["", "Immediately after hook"],
+                  ...(s.line === "auto"
+                    ? [["auto", "Auto · spread in manual build"]]
+                    : []),
                   ["spread", "Spread across narration"],
                   ...cues.map((c, i) => [i + 1, i + 1 + " · " + c.text]),
                 ]}
