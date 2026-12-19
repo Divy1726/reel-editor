@@ -43,6 +43,19 @@ import { layout } from "./typography";
 import { localRequest } from "./director";
 import "./ai-studio.css";
 
+// The optional English copy belongs to the local reference library.
+// Match only the original note so personal edits always display verbatim.
+const translations = import.meta.glob("./referenceNotes.local.json", {
+  eager: true,
+  import: "default",
+})["./referenceNotes.local.json"];
+function displayNote(reference) {
+  const entry = translations?.[reference.id];
+  return entry && reference.note === entry.original
+    ? entry.english
+    : reference.note || "";
+}
+
 const pages = [
   ["Director", WandSparkles],
   ["Reference library", Film],
@@ -392,7 +405,7 @@ export function AIStudio({
   const run = p.run;
   const now = page === 4 && review(p, layout);
   const filtered = library.filter((x) =>
-    [x.title, x.name, x.note, x.transcript, x.format]
+    [x.title, x.name, displayNote(x), x.transcript, x.format]
       .join(" ")
       .toLowerCase()
       .includes(query.toLowerCase()),
@@ -642,7 +655,7 @@ export function AIStudio({
                   maxLength={425}
                   value={rules.brief || ""}
                   aria-label="Creative brief"
-                  placeholder="Try “Slow build, red kam, punchline bada. Keep the ending clean.”"
+                  placeholder="Try “Build slowly, use less red, and make the punchline bigger. Keep the ending clean.”"
                   onChange={(e) => setRules({ brief: e.target.value })}
                 />
                 {once && a.brief && <p>Profile · {a.brief}</p>}
@@ -900,7 +913,7 @@ export function AIStudio({
                   aria-label="Reference notes"
                   maxLength={180}
                   placeholder="E.g. Match the quiet buildup and quick red reveals."
-                  value={r.note || ""}
+                  value={displayNote(r)}
                   onChange={(e) => {
                     const note = e.target.value;
                     set((s) => ({
