@@ -1,3 +1,4 @@
+import { startVision } from "./ai/visual.mjs";
 import { spawn } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -11,6 +12,10 @@ function present(file, size) {
 }
 function status() {
   return {
+    visualReasoning:
+      present("review/llama-mtmd-cli.exe") &&
+      present("review/mmproj.gguf", 844757728) &&
+      present("review/vision.gguf", 1929901056),
     vision:
       present("runtime/python.exe") &&
       present("vision/tokenizer.json", 2224119) &&
@@ -68,14 +73,29 @@ function configure(server) {
           : send(500, { error: "Cannot read the reference library." });
       }
     }
+    const audit = req.url === "/audit";
+    const picture = req.url === "/visual";
     const study = req.url === "/study";
     const refine = req.url === "/align";
     const voice = req.url === "/voice" || refine;
-    if (req.method !== "POST" || (!voice && !study && req.url !== "/director"))
+    if (
+      req.method !== "POST" ||
+      (!voice && !study && !picture && !audit && req.url !== "/director")
+    )
       return send(404, {});
     const size = Number(req.headers["content-length"]);
     if (
-      !(size > 0 && size <= (study ? 536870912 : voice ? 19260000 : 60000)) ||
+      !(
+        size > 0 &&
+        size <=
+          (picture
+            ? 1500000
+            : study || audit
+              ? 536870912
+              : voice
+                ? 19260000
+                : 60000)
+      ) ||
       (voice && !refine && size % 2)
     )
       return send(413, {
@@ -83,7 +103,17 @@ function configure(server) {
           ? "Choose a video under 512 MB."
           : "Use up to 10 minutes of voice and a shorter script.",
       });
-    if (!status()[study ? "vision" : voice ? "voice" : "director"])
+    if (
+      !status()[
+        picture
+          ? "visualReasoning"
+          : study || audit
+            ? "vision"
+            : voice
+              ? "voice"
+              : "director"
+      ]
+    )
       return send(503, {
         error:
           "Local models incomplete. Run Install Local AI.cmd or switch AI Powered off.",
@@ -100,13 +130,21 @@ function configure(server) {
       return send(409, {
         error: "Another local job is running. Try again after it finishes.",
       });
+    if (picture) {
+      running = startVision(req, res, send, dir, setting("threads", 8), () => {
+        running = null;
+      });
+      return;
+    }
     const child = spawn(
-      study || voice ? python : process.execPath,
-      study
-        ? ["ai/study.py"]
-        : voice
-          ? ["ai/voice.py", ...(refine ? ["--align"] : [])]
-          : ["ai/director.mjs"],
+      study || audit || voice ? python : process.execPath,
+      audit
+        ? ["ai/audit.py"]
+        : study
+          ? ["ai/study.py"]
+          : voice
+            ? ["ai/voice.py", ...(refine ? ["--align"] : [])]
+            : ["ai/director.mjs"],
       {
         windowsHide: true,
         env: {
@@ -150,7 +188,7 @@ function configure(server) {
       console.error("Local inference failed", errors);
       send(500, {
         error:
-          (study ? "Video analysis" : voice ? "Whisper" : "Qwen") +
+          (study || audit ? "Video analysis" : voice ? "Whisper" : "Qwen") +
           " could not finish locally. Check the launcher window or switch AI Powered off.",
       });
     });

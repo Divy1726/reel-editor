@@ -80,6 +80,9 @@ import SyncPreview from "./SyncPreview";
 import Timeline from "./Timeline";
 import { WandSparkles } from "lucide-react";
 import { layout as measureStudioText } from "./typography";
+import { ReviewStudio } from "./ReviewStudio";
+import { remembered, modes as reviewModes } from "./reviewEdits.js";
+import { activeProfile } from "./learning.js";
 import { AIStudio } from "./AIStudio";
 import { localRequest } from "./director";
 import {
@@ -124,6 +127,13 @@ const cueAt = (p, t) =>
   active(p, "text", t) || active(p, "visual", t) || p.clips[0];
 function App({ initial, problem, memory }) {
   const [studio, setStudio] = useState(memory);
+  const [reviewWindow, openReview] = useState(null);
+  function showReview(tab = "Ask AI") {
+    stop();
+    openStudio(false);
+    move(null);
+    openReview({ time: tick.current, tab });
+  }
   const [studioOpen, openStudio] = useState(false);
   const [studioError, setStudioError] = useState("");
   useEffect(() => {
@@ -210,7 +220,7 @@ function App({ initial, problem, memory }) {
         throw Error("Set the cut inside the opening clip.");
       if (project.assets.some((a) => a.id === logo.id)) await prepare(logo);
       if (project.assets.some((a) => a.id === music.id)) await prepare(music);
-      const next = await autoBuild(
+      const generated = await autoBuild(
         project,
         input?.buffer,
         audioLevels(input, project),
@@ -221,7 +231,13 @@ function App({ initial, problem, memory }) {
         measureStudioText,
       );
       if (signal.aborted) return;
+      const next = ai
+        ? remembered(generated, activeProfile(studio).reviewRules)
+        : generated;
       edit(next);
+      const reviewMode = studio.settings.reviewMode;
+      if (reviewModes.includes(reviewMode) && reviewMode !== "Off")
+        openReview({ time: 0, auto: ai ? reviewMode : "Quick" });
       setLocked({});
       move(null);
       setTime(0);
@@ -826,7 +842,7 @@ function App({ initial, problem, memory }) {
     return () => ro.disconnect();
   }, [w, h]);
   useEffect(() => {
-    if (exporting) return;
+    if (exporting || reviewWindow) return;
     if (!playing) {
       let stale = false;
       const repaint = () => {
@@ -878,13 +894,14 @@ function App({ initial, problem, memory }) {
     quiet,
     loop,
     exporting,
+    reviewWindow,
     moving,
     selection,
     playing ? 0 : time,
   ]);
   useEffect(() => {
     const key = (e) => {
-      if (studioOpen || exporting || busy || stage) return;
+      if (reviewWindow || studioOpen || exporting || busy || stage) return;
       if (e.key === "Escape") {
         modal("");
         setMobile("");
@@ -946,7 +963,7 @@ function App({ initial, problem, memory }) {
   const tapCues = dialog === "tap" ? scriptCues(p) : [];
   const editor = (
     <main
-      inert={!!studioOpen}
+      inert={!!studioOpen || !!reviewWindow}
       className={
         "app " +
         (quick ? "quick " : "") +
@@ -1162,6 +1179,14 @@ function App({ initial, problem, memory }) {
         <section className="player">
           <div className="playerbar">
             <span>Preview</span>
+            <button
+              className="rv-open"
+              disabled={!p.clips.length || busy || exporting || !!stage}
+              onClick={() => showReview()}
+            >
+              <Sparkles size={14} />
+              Ask AI
+            </button>
             <span className="grow" />
             <button className="editmobile" onClick={() => setMobile("right")}>
               <SlidersHorizontal size={14} /> Inspector
@@ -1767,8 +1792,45 @@ function App({ initial, problem, memory }) {
   return (
     <>
       {editor}
+      {reviewWindow && (
+        <ReviewStudio
+          p={p}
+          start={reviewWindow.time}
+          initialTab={reviewWindow.tab}
+          auto={reviewWindow.auto}
+          studio={studio}
+          ai={ai}
+          close={(at) => {
+            openReview(null);
+            seek(at);
+          }}
+          commit={(next, rules, at) => {
+            edit(next);
+            openReview(null);
+            seek(at);
+            select(cueAt(next, at)?.id);
+            if (rules.length)
+              setStudio((prev) => ({
+                ...prev,
+                profiles: prev.profiles.map((a) => {
+                  if (a.id !== studio.active) return a;
+                  const stored = [...(a.reviewRules || [])];
+                  for (const r of rules) {
+                    const i = stored.findIndex(
+                      (s) => s.role === r.role && s.ops.join() === r.ops.join(),
+                    );
+                    if (i < 0) stored.push(r);
+                  }
+                  return { ...a, reviewRules: stored.slice(-32) };
+                }),
+              }));
+            notify("Review edits applied · Undo to restore the timeline");
+          }}
+        />
+      )}
       {studioOpen && (
         <AIStudio
+          launchReview={() => showReview("Review")}
           startCreating={studioOpen === "new"}
           s={studio}
           set={setStudio}

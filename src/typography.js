@@ -403,7 +403,9 @@ function slate(ctx, p, c, w, h, t) {
     ctx.save();
     const opacity = unit((u - at) * 16);
     ctx.translate(b.x, b.y + (1 - opacity) * 12 * b.s);
-    ctx.scale(b.s, b.s);
+    const zoom = key === "logo" ? c.logoScale || 1 : 1;
+    ctx.translate((b.bw * (1 - zoom)) / 2, (b.bh * (1 - zoom)) / 2);
+    ctx.scale(b.s * zoom, b.s * zoom);
     ctx.globalAlpha = opacity;
     draw(opacity);
     ctx.restore();
@@ -578,8 +580,8 @@ export function title(ctx, p, c, w, h, t, editing) {
       p,
       b.x + b.bw / 2,
       b.y + b.bh / 2,
-      b.bw,
-      b.bh,
+      b.bw * (c.logoScale || 1),
+      b.bh * (c.logoScale || 1),
       unit((t - c.start) / 0.22),
       true,
     );
@@ -596,7 +598,15 @@ export function title(ctx, p, c, w, h, t, editing) {
     ctx.fillText(b.first.stamp, 0, Math.min(w, h) * 0.045);
   }
   if (b.logoH)
-    logo(ctx, p, 0, 0, w * 0.5, b.logoH, unit((t - b.first.start) / 0.19));
+    logo(
+      ctx,
+      p,
+      0,
+      0,
+      w * 0.5 * (c.logoScale || 1),
+      b.logoH * (c.logoScale || 1),
+      unit((t - b.first.start) / 0.19),
+    );
   for (const row of b.rows)
     if (row.clip.start <= t) paintRow(ctx, row, t, editing);
   ctx.restore();

@@ -52,6 +52,23 @@ Open **AI Studio** next to **AI Powered**. Enable AI Powered for generation and 
 
 Studio uses IndexedDB on the current browser origin. A private optional `.local/studio-seed.json` array of reference summaries initializes the TYP catalog. The one-time catalog upgrade repairs missing starter references and maps reviewed alternate export IDs in each entry’s optional `variants` array to the retained edit. Re-uploading a known export reuses that analysis. Removing an example in the browser leaves the original file and any local seed on disk. Other machines start with an empty reference library unless you transfer a backup. The local endpoint accepts video bytes, uses temporary storage during analysis and discards the temporary video afterward. AI Powered off keeps Create on pause sync. Reference analysis is a separate explicit local action.
 
+## Review studio
+
+Open **Ask AI** beside Preview. The player pauses at the current time. Step through frames, choose a timestamp or set an end time. Use **Box**, **Crop**, **Pen** or **Text** to point at a detail. Crop attaches a region to the note and leaves the actual video framing intact.
+
+1. Write one concrete request per note. Try “Overlay WRONG here”, “SFX kam karo”, “Move this caption up” or “Underline the last word”.
+2. Choose the scope and press **Add to chat**. Queue up to 12 notes. A range targets intersecting clips on the same track. Similar scenes use the same clip role.
+3. **Apply all changes** prepares a draft. Compare **Before** and **After**, uncheck or reject edits, then accept the ones you want. A batch is one timeline undo step. Unsaved notes are temporary. Commands are limited to supported edits. Review suggestions before accepting.
+4. **Remember in profile** stores reusable operations for matching roles in future generations on an editable AI profile. Timing, region-specific stamps and placement resets stay local to the edit. Remove remembered rules under **AI Studio → Review studio**. Undoing the timeline edit leaves saved rules intact.
+
+Choose **Review → Run review** for a manual scan. To run it after generation, set **AI Studio → Review studio → Review after generation**. The default is **Off**. Scans require the local runtime from **Install Local AI.cmd** and use a temporary 720p, 30 fps MP4 of the active timeline. The final export remains a separate action.
+
+- **Quick** checks every decoded frame for blank runs and abrupt flashes, checks caption layout and timing, and measures audio levels, length and possible missed cues. With AI Powered off, only this mode and local edit commands are available.
+- **Deep** adds local Whisper matching on the rendered narration, CLIP and OCR on up to 80 caption samples, and Qwen3 creative suggestions for up to 16 scenes. Optional Qwen2.5-VL reviews a sheet of up to six samples or selected crops. Warnings are estimates. Music can mask voice and effects, and intentional flashes can be flagged.
+- **Maximum** also renders one more preview if there are actionable technical repairs. Rechecked means the issue cleared and the total technical issue count dropped in the combined preview. Inspect individual changes when accepting only part of a batch.
+
+For optional visual reasoning on Windows x64 run **Install Review Vision.cmd** after the base installation. Allow about 5 GB of temporary disk space. The installer verifies the pinned Qwen2.5-VL 3B weights, projection and llama.cpp CPU runtime in `.local/ai/review`. All review inference runs locally. Raw video, model weights and review crops stay out of git.
+
 ## Create a reel
 
 1. Use **AI Powered** next to the save status. On uses local models. Off uses the existing pause detector and the TYP preset. A missing model shows a setup message. Changing mode leaves the last edit intact until generation.

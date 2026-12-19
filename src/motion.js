@@ -199,6 +199,10 @@ export const beats = {
   scan: 0.72,
   choice: 0.62,
 };
+export const rateLock = (c) =>
+  Math.max(0.44, Math.min(0.92, beats.lock / (c.reviewPace || 1)));
+export const quizStart = (c) =>
+  Math.max(0.2, Math.min(0.65, 1 - 0.57 / (c.reviewPace || 1)));
 export function soundEvents(c) {
   const type = sceneType(c),
     span = c.end - c.start;
@@ -207,11 +211,12 @@ export function soundEvents(c) {
   const hit = (kind, f = 0) => events.push({ kind, at: c.start + f * span });
   switch (type) {
     case "rate":
-      for (let i = 0; i < 9; i++) hit("tick", beats.lock * (i / 9) ** 1.48);
-      hit("lock", beats.lock);
+      for (let i = 0; i < 9; i++) hit("tick", rateLock(c) * (i / 9) ** 1.48);
+      hit("lock", rateLock(c));
       break;
     case "quiz":
-      for (let i = 0; i < 3; i++) hit("tick", 0.43 + i * 0.19);
+      for (let i = 0; i < 3; i++)
+        hit("tick", quizStart(c) + (i * (1 - quizStart(c))) / 3);
       break;
     case "strike":
       hit("scratch");
@@ -323,4 +328,29 @@ export function sfxGain(p) {
     1,
     Math.max(0, (p.sfxVolume ?? (p.textOnly ? 100 : 55)) / 100),
   );
+}
+
+// The checker and renderer must agree on the cues present in this edit.
+export function sceneCues(p, c) {
+  if (
+    !p.sfx ||
+    p.mute?.text ||
+    c.track !== "text" ||
+    c.fxMuted ||
+    p.sfxVolume === 0 ||
+    (p.mute?.music && !p.autoSfx)
+  )
+    return [];
+  const events = c.scene ? soundEvents(c) : p.autoSfx ? captionEvents(c) : [];
+  if (c.extraHit)
+    events.push({
+      kind: c.extraHit,
+      at: c.start + (c.extraAt || 0) * (c.end - c.start),
+    });
+  if (c.verdict)
+    events.push({
+      kind: "stamp",
+      at: c.start + c.verdict.at * (c.end - c.start),
+    });
+  return events;
 }

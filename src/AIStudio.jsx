@@ -61,6 +61,7 @@ function displayNote(reference) {
     : reference.note || "";
 }
 
+import { ReviewSettings } from "./ReviewStudio";
 const pages = [
   ["Director", WandSparkles],
   ["Reference library", Film],
@@ -68,6 +69,7 @@ const pages = [
   ["Learning history", History],
   ["Cut review", Clapperboard],
   ["Settings", Settings2],
+  ["Review studio", BrainCircuit],
 ];
 const pct = (v) => Math.round(v * 100) + "%";
 const scopes = ["This reel only", "Remember in profile", "New profile"];
@@ -164,6 +166,7 @@ function CutPreview({ p, cut }) {
 }
 
 export function AIStudio({
+  launchReview,
   startCreating = false,
   s,
   set,
@@ -1331,6 +1334,16 @@ export function AIStudio({
                 </>
               )}
             </>
+          )}
+          {page === 6 && (
+            <ReviewSettings
+              studio={s}
+              setStudio={set}
+              ai={ai}
+              ready={status.visualReasoning}
+              available={!!p.clips.length && !task}
+              launch={launchReview}
+            />
           )}
           {page === 5 && (
             <>

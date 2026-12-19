@@ -1,4 +1,12 @@
-import { beats, unit, percent, sceneType, previousLines } from "./motion.js";
+import {
+  rateLock,
+  quizStart,
+  beats,
+  unit,
+  percent,
+  sceneType,
+  previousLines,
+} from "./motion.js";
 
 const ease = (x) => 1 - (1 - unit(x)) ** 3;
 const font = (size, kind) =>
@@ -38,7 +46,9 @@ export function kinetic(
     wordsCount = text.trim().split(/\s+/).length;
   const variant = c.framing ?? 0;
   const intensity = [1, 0.94, 1.09, 1.02, 0.88][variant] ?? 1;
-  const scale = Math.max(0.84, Math.min(1.16, (c.size || 110) / 110));
+  const scale =
+    (c.motionScale || 1) *
+    Math.max(0.84, Math.min(1.16, (c.size || 110) / 110));
   const history = previousLines(p, c, 4),
     last = history.at(-1);
   let smallest = Infinity;
@@ -269,11 +279,11 @@ export function kinetic(
       break;
     }
     case "quiz": {
-      block(text, 0.31, 0.31, 0.135, f < 0.43 ? white : "#a4a1a3", {
+      block(text, 0.31, 0.31, 0.135, f < quizStart(c) ? white : "#a4a1a3", {
         zoom: 0.96 + 0.04 * pop,
       });
-      if (f >= 0.43) {
-        const q = unit((f - 0.43) / 0.57);
+      if (f >= quizStart(c)) {
+        const q = unit((f - quizStart(c)) / (1 - quizStart(c)));
         circle(0.5, 0.685, 0.186, "#ffffff36", 1, 0.006);
         circle(0.5, 0.685, 0.186, red, 1 - q, 0.009);
         block(String(Math.max(1, 3 - Math.floor(q * 3))), 0.685, 0.19, 0.18);
@@ -283,21 +293,21 @@ export function kinetic(
     case "rate": {
       const m = percent(text),
         v = parseFloat(m[0]),
-        u = ease(f / beats.lock);
+        u = ease(f / rateLock(c));
       const label =
         text.replace(m[0], "").trim() ||
         (/^MATCH RATE[.: ]*$/i.test(prev) ? prev : "");
       if (label) block(label, 0.251, 0.15, 0.065, white, { kind: "mono" });
       const digits =
-        f >= beats.lock ? m[0] : Math.round(v + (100 - v) * (1 - u)) + "%";
-      block(digits, 0.48, 0.31, 0.38, f >= beats.lock ? red : white);
+        f >= rateLock(c) ? m[0] : Math.round(v + (100 - v) * (1 - u)) + "%";
+      block(digits, 0.48, 0.31, 0.38, f >= rateLock(c) ? red : white);
       rect(0.11, 0.7, 0.78, 0.003, "#ffffff24");
       rect(
         0.11,
         0.7,
         0.78 * unit(parseFloat(digits) / 100),
         0.003,
-        f >= beats.lock ? red : white,
+        f >= rateLock(c) ? red : white,
       );
       break;
     }

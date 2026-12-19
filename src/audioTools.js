@@ -253,7 +253,7 @@ export function automateMusic(ctx, gain, c, b, project, voice, t) {
     }
   }
 }
-import { soundEvents, captionEvents, sfxGain } from "./motion.js";
+import { sceneCues, sfxGain } from "./motion.js";
 export function effects(p, ctx, t, sources) {
   if ((p.mute.music && !p.autoSfx) || (!p.sfx && !p.ding)) return;
   const volume = p.autoSfx || p.sfxVolume != null ? sfxGain(p) : 1;
@@ -262,7 +262,9 @@ export function effects(p, ctx, t, sources) {
   bus.gain.value = volume;
   bus.connect(ctx.destination);
   const now = ctx.currentTime;
+  let clipLevel = 1;
   function tone(when, hz, endHz, span, level) {
+    level *= clipLevel;
     if (when < t) return;
     const node = ctx.createOscillator(),
       amp = ctx.createGain(),
@@ -279,6 +281,7 @@ export function effects(p, ctx, t, sources) {
   }
   function whoosh(when, span = 0.36, level = 0.18, from = 380, to = 3800) {
     if (when < t) return;
+    level *= clipLevel;
     const at = now + when - t;
     const burst = ctx.createBuffer(
       1,
@@ -306,13 +309,21 @@ export function effects(p, ctx, t, sources) {
     sources.push(node);
   }
   for (const c of p.clips) {
+    if (c.fxMuted) continue;
+    clipLevel = Math.min(2, Math.max(0.05, c.fxLevel ?? 1));
     if (p.ding && c.ding) {
       tone(Math.max(0, c.start - 0.44), 904, 904, 0.18, 0.12);
       tone(Math.max(0, c.start - 0.3), 1356, 1356, 0.31, 0.11);
     }
-    if (p.sfx && !p.mute.text && c.track === "text" && (c.scene || p.autoSfx)) {
+    if (
+      p.sfx &&
+      !p.mute.text &&
+      c.track === "text" &&
+      (c.scene || c.verdict || c.extraHit || p.autoSfx)
+    ) {
       const weight = c.hookText ? 0.62 : 1;
-      for (const { kind, at } of c.scene ? soundEvents(c) : captionEvents(c)) {
+      const events = sceneCues(p, c);
+      for (const { kind, at } of events) {
         const play = (hz, end, seconds, level, delay = 0) =>
           tone(at + delay, hz, end, seconds, level * weight);
         switch (kind) {

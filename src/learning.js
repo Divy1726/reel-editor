@@ -909,6 +909,19 @@ export function readBackup(raw) {
         list(a.history) &&
         a.refs,
     );
+    if (a.reviewRules != null)
+      check(
+        list(a.reviewRules) &&
+          a.reviewRules.length <= 32 &&
+          a.reviewRules.every(
+            (r) =>
+              r &&
+              text(r.role) &&
+              list(r.ops) &&
+              r.ops.length <= 24 &&
+              r.ops.every(text),
+          ),
+      );
     if (a.uploads != null) check(list(a.uploads) && a.uploads.every(key));
     if (a.notes != null)
       check(Object.entries(a.notes).every(([k, v]) => key(k) && text(v)));

@@ -100,7 +100,7 @@ export async function localRequest(stage, body, signal, settings = {}) {
   if (!r.ok) throw Error(result.error || "Open the editor on 127.0.0.1.");
   return result;
 }
-async function mono(buffer) {
+export async function mono(buffer) {
   const ctx = new OfflineAudioContext(
     1,
     Math.ceil(buffer.duration * 16000),
@@ -356,6 +356,7 @@ export function directedPlan(p, levels, timing, decisions) {
       Math.min(0.97, (f * (src.end - src.start)) / (c.end - c.start)),
     );
     c.review = src.review;
+    c.voiceAt = p.textOnly ? undefined : c.start;
     c.role = choice.role;
     if (/^discover what you miss/i.test(c.text)) c.role = "close";
     if (c.stamp) c.role = "dialogue";

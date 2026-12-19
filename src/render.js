@@ -51,7 +51,7 @@ export function draw(canvas, p, seconds, editing) {
   const text = !p.mute.text && active(p, "text", t);
   const isHook =
     image?.isHook ?? (image && image.asset === p.hook && image.start === 0);
-  const blank = p.blackBackground && text && !isHook;
+  const blank = (p.blackBackground || text?.plain) && text && !isHook;
   const until = p.clips.find((c) => c.hookBoundary)?.hookBoundary;
   const sweep = text?.id !== editing && until && p.transition === "Red sweep";
   const outro = sweep ? unit((t - until + 0.6) / 0.6) : 0;
@@ -115,6 +115,35 @@ export function draw(canvas, p, seconds, editing) {
   )
     if (image || !kinetic(ctx, p, text, w, h, t, text.id === editing))
       title(ctx, p, text, w, h, t, text.id === editing);
+  if (text?.verdict) {
+    const mark = text.verdict;
+    const age = t - text.start - mark.at * (text.end - text.start);
+    if (age >= 0) {
+      ctx.save();
+      const width = Math.min(w * mark.width, h * 0.95, w * 0.79),
+        height = width * 0.31;
+      // Leave room for the tilt and the entry overshoot at canvas edges.
+      const mx = width * 0.625,
+        my = width * 0.285;
+      ctx.translate(
+        clamp(w * mark.x, mx, w - mx),
+        clamp(h * mark.y, my, h - my),
+      );
+      ctx.rotate(-0.145);
+      const zoom = 1 + 0.18 * Math.max(0, 1 - age / 0.11);
+      ctx.scale(zoom, zoom);
+      ctx.fillStyle = "#19000066";
+      ctx.fillRect(-width / 2, -height / 2, width, height);
+      ctx.strokeStyle = ctx.fillStyle = p.brandColor || "#ed161f";
+      ctx.lineWidth = width * 0.013;
+      ctx.strokeRect(-width / 2, -height / 2, width, height);
+      ctx.font = height * 0.81 + "px Anton";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("WRONG", 0, 0, width * 0.9);
+      ctx.restore();
+    }
+  }
   if (sweep && t >= until - 0.6 && t < until + 0.37) {
     ctx.save();
     if (t < until) {
@@ -165,7 +194,11 @@ export async function renderMP4(p, short, fps, progress, signal) {
         (c) =>
           (p.sfx &&
             !p.mute.text &&
-            (c.scene || c.soundHit || (p.autoSfx && c.track === "text"))) ||
+            (c.verdict ||
+              c.extraHit ||
+              c.scene ||
+              c.soundHit ||
+              (p.autoSfx && c.track === "text"))) ||
           c.ding ||
           c.logoReveal ||
           c.hookBoundary ||
