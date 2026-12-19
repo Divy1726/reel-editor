@@ -536,7 +536,7 @@ export function title(ctx, p, c, w, h, t, editing) {
       end: c.end,
     };
   }
-  if (c.slate) return slate(ctx, p, c, w, h, t);
+  if (c.slate && !c.soloLogo) return slate(ctx, p, c, w, h, t);
   if (c.soloLogo && p.logo) {
     const b = partBox(c, w, h);
     return logo(

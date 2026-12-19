@@ -54,6 +54,7 @@ import {
   timelineGap,
   fillHookGap,
   scriptCues,
+  repairOutro,
   scriptOffset,
   tagCount,
   subtitleFile,
@@ -452,6 +453,7 @@ function App({ initial, problem }) {
     }
   }
   async function reset(project) {
+    project = repairOutro(project);
     setBusy(true);
     try {
       await Promise.all(project.assets.map((a) => prepare(a)));
@@ -1705,7 +1707,7 @@ async function boot() {
   } catch {
     problem = "Browser storage unavailable";
   }
-  initial ??= empty();
+  initial = repairOutro(initial ?? empty());
   await Promise.all(
     initial.assets.map((a) =>
       prepare(a).catch((e) => {

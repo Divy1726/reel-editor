@@ -514,6 +514,20 @@ export function analyzeTiming(p, levels) {
   ).length;
   return { timed, hookTimed, length, until, offset, scan, missing };
 }
+const logoLine = (text) => /^t\.?\s*y\.?\s*p\.?$/i.test(text.trim());
+
+// Old projects could put both the store card and the standalone logo on
+// one clip. Repair the conflicting flag only, without rebuilding the cut.
+export function repairOutro(project) {
+  if (!project.clips.some((c) => c.slate && c.soloLogo)) return project;
+  return {
+    ...project,
+    clips: project.clips.map((c) =>
+      c.slate && c.soloLogo ? { ...c, slate: false } : c,
+    ),
+  };
+}
+
 export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
   const find = (k) => p.assets.find((a) => a.id === k);
   const voice = find(p.voice),
@@ -600,6 +614,10 @@ export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
     lines = 0;
   for (const [num, original] of [...hookTimed, ...timed].entries()) {
     const cue = { ...original };
+    // [outro] may introduce several spoken lines. Only a final, non-logo
+    // cue can be the store card. The ending option handles a separate CTA.
+    if (cue.slate && (original !== timed.at(-1) || logoLine(cue.text)))
+      cue.slate = false;
     const insert = clips.find(
       (c) =>
         c.insert &&
@@ -753,11 +771,10 @@ export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
   }
   if (signature && p.logo) {
     for (const c of captions) {
-      if (/^t\.?\s*y\.?\s*p\.?$/i.test(c.text)) {
+      if (logoLine(c.text)) {
         c.soloLogo = true;
         c.group = undefined;
-      }
-      if (/^typ\b/i.test(c.text)) c.logoReveal = true;
+      } else if (/^typ\b/i.test(c.text)) c.logoReveal = true;
     }
   }
   if (signature) {
