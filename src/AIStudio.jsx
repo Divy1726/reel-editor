@@ -14,6 +14,7 @@ import {
   History,
   Layers3,
   LoaderCircle,
+  LockKeyhole,
   Plus,
   Settings2,
   Trash2,
@@ -24,6 +25,9 @@ import {
 } from "lucide-react";
 import {
   activeProfile,
+  original,
+  nextStyle,
+  reelRules,
   corrections,
   dataset,
   learn,
@@ -153,8 +157,11 @@ export function AIStudio({
   error,
 }) {
   const a = activeProfile(s),
-    one = p.direction || {},
+    locked = a === original,
+    one = reelRules(p, a),
     library = s.library;
+  const [creating, setCreating] = useState(false),
+    [newName, setNewName] = useState("");
   const [page, go] = useState(0),
     [ref, open] = useState(null),
     [frame, show] = useState(0),
@@ -170,14 +177,33 @@ export function AIStudio({
     backup = useRef(),
     area = useRef(),
     back = useRef();
-  const change = (fields) =>
-    set((s) => ({
-      ...s,
-      profiles: s.profiles.map((x) =>
-        x.id === a.id ? { ...x, ...fields } : x,
-      ),
-    }));
-  const patch = (fields) => update({ direction: { ...one, ...fields } });
+  const profiles = [original, ...s.profiles];
+  const typ = s.profiles.find((x) => x.id === "typ") || s.profiles[0];
+  const writeReel = (target, value) =>
+    update({ studioDirections: { ...p.studioDirections, [target.id]: value } });
+  // One event creates and activates the copy. Later keystrokes edit that same style.
+  function change(fields, forReel = false) {
+    const target = locked ? nextStyle(s) : a;
+    if (locked) {
+      const fresh = forReel ? target : { ...target, ...fields };
+      set((prev) => ({
+        ...prev,
+        profiles: [...prev.profiles, fresh],
+        active: fresh.id,
+      }));
+      tell("Created " + fresh.name + ". Default stays unchanged.");
+    } else if (!forReel) {
+      set((prev) => ({
+        ...prev,
+        profiles: prev.profiles.map((x) =>
+          x.id === a.id ? { ...x, ...fields } : x,
+        ),
+      }));
+    }
+    if (forReel) writeReel(target, { ...one, ...fields });
+    return target;
+  }
+  const patch = (fields) => change(fields, true);
   const r = library.find((x) => x.id === ref);
   const once = scope === scopes[0];
   const rules = once ? one : a;
@@ -186,6 +212,7 @@ export function AIStudio({
   const inUse = library.filter((x) => one.refs?.[x.id]);
   const examples = inUse.length ? inUse : library.filter((x) => a.refs[x.id]);
   const navigate = (n) => {
+    setCreating(false);
     go(n);
     open(null);
     tell("");
@@ -207,7 +234,11 @@ export function AIStudio({
   }, []);
   useEffect(() => {
     function key(e) {
-      if (e.key === "Escape") r ? navigate(1) : exit();
+      if (e.key === "Escape") {
+        if (creating) setCreating(false);
+        else if (r) navigate(1);
+        else exit();
+      }
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -269,27 +300,42 @@ export function AIStudio({
           : "Analysis complete. Open a reference to apply its style.",
     );
   }
-  function create(refs = {}) {
+  function activate(x) {
+    set((prev) => ({ ...prev, active: x.id }));
+    setCreating(false);
+    tell("");
+    setScope(x.remember ? scopes[1] : scopes[0]);
+    if (r) pick(reelRules(p, x).refs?.[r.id] || x.refs[r.id] || traits);
+  }
+  function create(refs = {}, fromMenu = false) {
+    const label = (fromMenu ? newName : name).trim();
     if (
-      !name.trim() ||
-      s.profiles.some((x) => x.name.toLowerCase() === name.trim().toLowerCase())
+      !label ||
+      profiles.some((x) => x.name.toLowerCase() === label.toLowerCase())
     )
       return tell("Use a unique profile name.");
-    const fresh = { ...profile(name.trim()), refs };
-    set({ ...s, profiles: [...s.profiles, fresh], active: fresh.id });
+    const fresh = { ...profile(label), newStyle: true, refs };
+    set((prev) => ({
+      ...prev,
+      profiles: [...prev.profiles, fresh],
+      active: fresh.id,
+    }));
+    setCreating(false);
     rename("");
-    navigate(0);
-    tell(fresh.name + " is active. This reel’s overrides still apply.");
+    if (!fromMenu) navigate(0);
+    setScope(scopes[0]);
+    tell(fresh.name + " is active.");
   }
   function apply() {
     if (scope === scopes[2]) return create({ [r.id]: parts });
-    setRules({ refs: { ...rules.refs, [r.id]: parts } });
+    const target = setRules({ refs: { ...rules.refs, [r.id]: parts } });
     navigate(0);
     tell(
       "Applied " +
         r.title +
         " to " +
-        (once ? "this reel" : a.name) +
+        (once ? "this reel" : target.name) +
+        (locked && once ? " using " + target.name : "") +
         ". Generate to see changes.",
     );
   }
@@ -301,7 +347,24 @@ export function AIStudio({
       library: library.filter((x) => x.id !== r.id),
       profiles: s.profiles.map((x) => ({ ...x, refs: without(x.refs, r.id) })),
     });
-    if (one.refs?.[r.id]) patch({ refs: without(one.refs, r.id) });
+    const strip = (fields) =>
+      fields?.refs?.[r.id]
+        ? { ...fields, refs: without(fields.refs, r.id) }
+        : fields;
+    if (
+      p.direction?.refs?.[r.id] ||
+      Object.values(p.studioDirections || {}).some((x) => x.refs?.[r.id])
+    ) {
+      update({
+        direction: strip(p.direction),
+        studioDirections: Object.fromEntries(
+          Object.entries(p.studioDirections || {}).map(([key, value]) => [
+            key,
+            strip(value),
+          ]),
+        ),
+      });
+    }
     navigate(1);
   }
   const addButton = (
@@ -413,30 +476,61 @@ export function AIStudio({
                 title
               )}
             </h1>
-            {page === 1 && !r ? (
-              addButton
-            ) : (
-              <select
-                aria-label="Active profile"
-                value={a.id}
-                onChange={(e) => {
-                  set({ ...s, active: e.target.value });
-                  navigate(page);
-                  setScope(
-                    s.profiles.find((x) => x.id === e.target.value).remember
-                      ? scopes[1]
-                      : scopes[0],
-                  );
+            <select
+              aria-label="Active profile"
+              value={a.id}
+              onChange={(e) => {
+                if (e.target.value === "new") {
+                  setCreating(true);
+                  setNewName("");
+                  tell("");
+                  return;
+                }
+                activate(profiles.find((x) => x.id === e.target.value));
+              }}
+            >
+              {profiles.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+              <option value="new">+ New profile</option>
+            </select>
+          </div>
+          {creating && (
+            <form
+              className="rs-line rs-new"
+              onSubmit={(e) => {
+                e.preventDefault();
+                create({}, true);
+              }}
+            >
+              <input
+                autoFocus
+                maxLength={54}
+                placeholder="New profile name"
+                aria-label="New profile name"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+              />
+              <button
+                type="submit"
+                className="rs-main"
+                disabled={!newName.trim()}
+              >
+                Create and use
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCreating(false);
+                  tell("");
                 }}
               >
-                {s.profiles.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
+                Cancel
+              </button>
+            </form>
+          )}
           {!ai && (
             <div className="rs-note">
               AI Powered is off. Generate uses pause sync.
@@ -464,11 +558,25 @@ export function AIStudio({
             <>
               <div className="rs-hero">
                 <div>
-                  <small>ACTIVE PROFILE</small>
+                  <small>
+                    {locked ? (
+                      <>
+                        <LockKeyhole size={12} /> PROTECTED PROFILE
+                      </>
+                    ) : (
+                      "ACTIVE PROFILE"
+                    )}
+                  </small>
                   <h2>{a.name}</h2>
                   <p>
-                    {count(a.refs)} references · {a.history.length} learned
-                    edits · {mode}
+                    {locked ? (
+                      "Original ReelForge AI · One cut · No style learning"
+                    ) : (
+                      <>
+                        {count(a.refs)} references · {a.history.length} learned
+                        edits · {mode}
+                      </>
+                    )}
                   </p>
                   <div className="rs-row">
                     <button onClick={() => navigate(1)}>
@@ -481,10 +589,23 @@ export function AIStudio({
                         {run.choices.length === 1 ? "cut" : "cuts"}
                       </button>
                     )}
-                    {!examples.length && addButton}
+                    {locked ? (
+                      <button onClick={() => activate(typ)}>
+                        Use {typ.name}
+                      </button>
+                    ) : (
+                      !examples.length && addButton
+                    )}
                   </div>
                 </div>
                 <div className="rs-fan">
+                  {locked && (
+                    <LockKeyhole
+                      className="rs-lock"
+                      size={76}
+                      strokeWidth={1.15}
+                    />
+                  )}
                   {examples.slice(0, 3).map((x) => (
                     <button
                       key={x.id}
@@ -506,9 +627,16 @@ export function AIStudio({
                   />
                 </div>
                 <p>
+                  {locked && (
+                    <strong>
+                      Changing a style creates a new profile automatically.{" "}
+                    </strong>
+                  )}
                   {once
-                    ? "Only for " + p.name + ". Overrides profile defaults."
-                    : "Saved for all new AI reels using " + a.name + "."}
+                    ? "Only this project uses these instructions. A new project starts without them."
+                    : "Save these instructions for every reel using " +
+                      (locked ? "the new profile" : a.name) +
+                      "."}
                 </p>
                 <textarea
                   maxLength={425}
@@ -521,76 +649,93 @@ export function AIStudio({
                 <h4>Creative mode</h4>
                 <Options
                   items={modes}
-                  value={rules.mode || a.mode}
+                  value={locked ? null : rules.mode || a.mode}
                   change={(mode) => setRules({ mode })}
                 />
                 <p>
-                  {
-                    [
-                      "Prioritise your saved references and corrections.",
-                      "Keep your look with small variations.",
-                      "Try bolder emphasis and motion.",
-                      "Let the script guide the visual treatment.",
-                      "Follow the closest reference or your chosen mix.",
-                    ][modes.indexOf(rules.mode || a.mode)]
-                  }
+                  {[
+                    "Prioritise your saved references and corrections.",
+                    "Keep your look with small variations.",
+                    "Try bolder emphasis and motion.",
+                    "Let the script guide the visual treatment.",
+                    "Follow the closest reference or your chosen mix.",
+                  ][locked ? -1 : modes.indexOf(rules.mode || a.mode)] ??
+                    "Default uses the original voice and script workflow. Choose a mode to customise it."}
                 </p>
                 <div className="rs-line">
                   <b>Creative freedom</b>
-                  <small>{rules.freedom ?? a.freedom}%</small>
+                  <small>
+                    {locked ? "Original" : (rules.freedom ?? a.freedom) + "%"}
+                  </small>
                 </div>
                 <input
                   aria-label="Creative freedom"
                   type="range"
                   min="0"
                   max="100"
-                  value={rules.freedom ?? a.freedom}
+                  value={locked ? 0 : (rules.freedom ?? a.freedom)}
                   onChange={(e) => setRules({ freedom: +e.target.value })}
                 />
               </div>
-              <div className="rs-card">
+              {locked ? (
                 <div className="rs-line">
-                  <h2>Reel overrides</h2>
-                  <button onClick={() => navigate(1)}>
-                    <Plus size={15} />
-                    Use a reference
-                  </button>
-                </div>
-                <p>
-                  {one.mode || a.mode} · {one.freedom ?? a.freedom}% freedom ·{" "}
-                  {inUse.length
-                    ? "Mixed with profile defaults"
-                    : "Using profile references"}
-                  {one.brief ? " · " + one.brief : ""}
-                </p>
-                {inUse.map((x) => (
-                  <div className="rs-line" key={x.id}>
-                    <button onClick={() => view(x)}>{x.title}</button>
-                    <small>{one.refs[x.id].join(", ")}</small>
-                    <button
-                      aria-label={"Clear " + x.title}
-                      onClick={() => patch({ refs: without(one.refs, x.id) })}
-                    >
-                      <X size={15} />
-                    </button>
-                  </div>
-                ))}
-                <div className="rs-line">
-                  <button
-                    disabled={!count(one)}
-                    onClick={() => update({ direction: {} })}
-                  >
-                    Clear overrides
-                  </button>
+                  <p>
+                    Generate in Create to use Default. Your current timeline
+                    stays intact.
+                  </p>
                   <button className="rs-main" disabled={!!task} onClick={close}>
                     Return to reel <ArrowRight size={15} />
                   </button>
                 </div>
-                <p>
-                  Saved automatically. Generate or regenerate in Create to
-                  apply.
-                </p>
-              </div>
+              ) : (
+                <div className="rs-card">
+                  <div className="rs-line">
+                    <h2>Reel overrides</h2>
+                    <button onClick={() => navigate(1)}>
+                      <Plus size={15} />
+                      Use a reference
+                    </button>
+                  </div>
+                  <p>
+                    {one.mode || a.mode} · {one.freedom ?? a.freedom}% freedom ·{" "}
+                    {inUse.length
+                      ? "Mixed with profile defaults"
+                      : "Using profile references"}
+                    {one.brief ? " · " + one.brief : ""}
+                  </p>
+                  {inUse.map((x) => (
+                    <div className="rs-line" key={x.id}>
+                      <button onClick={() => view(x)}>{x.title}</button>
+                      <small>{one.refs[x.id].join(", ")}</small>
+                      <button
+                        aria-label={"Clear " + x.title}
+                        onClick={() => patch({ refs: without(one.refs, x.id) })}
+                      >
+                        <X size={15} />
+                      </button>
+                    </div>
+                  ))}
+                  <div className="rs-line">
+                    <button
+                      disabled={!count(one)}
+                      onClick={() => writeReel(a, {})}
+                    >
+                      Clear overrides
+                    </button>
+                    <button
+                      className="rs-main"
+                      disabled={!!task}
+                      onClick={close}
+                    >
+                      Return to reel <ArrowRight size={15} />
+                    </button>
+                  </div>
+                  <p>
+                    Saved automatically. Generate or regenerate in Create to
+                    apply.
+                  </p>
+                </div>
+              )}
             </>
           )}
 
@@ -609,6 +754,7 @@ export function AIStudio({
                   onChange={(e) => search(e.target.value)}
                 />
                 <small>{filtered.length} references</small>
+                {addButton}
               </div>
               <div className="rs-grid">
                 {filtered.map((x) => (
@@ -766,6 +912,12 @@ export function AIStudio({
                   }}
                 />
                 <h4>Apply to</h4>
+                {locked && (
+                  <p>
+                    Applying a reference creates a separate style. Default stays
+                    unchanged.
+                  </p>
+                )}
                 <Options
                   items={scopes}
                   value={scope}
@@ -819,45 +971,79 @@ export function AIStudio({
                   </button>
                 </div>
               </div>
-              {s.profiles.map((x) => (
+              {profiles.map((x) => (
                 <div key={x.id} className="rs-card">
                   <div className="rs-line">
                     <h2>{x.name}</h2>
                     <span className="grow" />
-                    <button
-                      aria-pressed={x === a}
-                      onClick={() => {
-                        set({ ...s, active: x.id });
-                        setScope(x.remember ? scopes[1] : scopes[0]);
-                      }}
-                    >
+                    <button aria-pressed={x === a} onClick={() => activate(x)}>
                       {x === a ? "Active" : "Activate"}
                     </button>
-                    {x.id !== "typ" && s.profiles.length > 1 && (
-                      <button
-                        aria-label={"Delete " + x.name}
-                        onClick={() => {
-                          if (confirm("Delete profile and its edit history?")) {
-                            const profiles = s.profiles.filter((y) => y !== x);
-                            set({
-                              ...s,
-                              profiles,
-                              active: x === a ? profiles[0].id : a.id,
-                            });
-                          }
-                        }}
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    )}
+                    {x !== original &&
+                      x.id !== "typ" &&
+                      s.profiles.length > 1 && (
+                        <button
+                          aria-label={"Delete " + x.name}
+                          onClick={() => {
+                            if (
+                              confirm("Delete profile and its edit history?")
+                            ) {
+                              const profiles = s.profiles.filter(
+                                (y) => y !== x,
+                              );
+                              set({
+                                ...s,
+                                profiles,
+                                active: x === a ? profiles[0].id : a.id,
+                              });
+                            }
+                          }}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      )}
                   </div>
                   <p>
-                    {x.mode} · {count(x.refs)} references · {x.history.length}{" "}
-                    accepted projects
+                    {x === original ? (
+                      "Protected · Original ReelForge AI · Single cut"
+                    ) : (
+                      <>
+                        {x.mode} · {count(x.refs)} references ·{" "}
+                        {x.history.length} accepted projects
+                      </>
+                    )}
                   </p>
                   {x.brief && <p>{x.brief}</p>}
-                  {x === a && (
+                  {x === a && !locked && (
                     <div className="rs-row">
+                      {x.id !== "typ" && (
+                        <button
+                          onClick={() => {
+                            const label = prompt(
+                              "Profile name",
+                              x.name,
+                            )?.trim();
+                            if (label == null || label === x.name) return;
+                            if (
+                              !label ||
+                              label.length > 54 ||
+                              profiles.some(
+                                (y) =>
+                                  y !== x &&
+                                  y.name.toLowerCase() === label.toLowerCase(),
+                              )
+                            ) {
+                              tell("Use a unique name of up to 54 characters.");
+                              area.current?.scrollTo(0, 0);
+                              return;
+                            }
+                            change({ name: label });
+                            tell("");
+                          }}
+                        >
+                          Rename
+                        </button>
+                      )}
                       <button
                         onClick={() => {
                           navigate(0);
@@ -875,7 +1061,16 @@ export function AIStudio({
               ))}
             </>
           )}
-          {page === 3 && (
+          {page === 3 && locked && (
+            <div className="rs-card">
+              <h2>Default stays unchanged</h2>
+              <p>
+                Use a custom profile to learn from saved edits and exports.
+                Select it above to review its history.
+              </p>
+            </div>
+          )}
+          {page === 3 && !locked && (
             <>
               <p>
                 Learn from the final changes you keep. Saving another copy of
@@ -959,7 +1154,9 @@ export function AIStudio({
             <>
               {!run ? (
                 <div className="rs-card">
-                  Generate an AI reel to compare alternate cuts.
+                  {locked
+                    ? "Default generates one cut. Choose a custom profile and regenerate to compare alternatives."
+                    : "Generate an AI reel to compare alternate cuts."}
                 </div>
               ) : (
                 <>
@@ -1035,6 +1232,12 @@ export function AIStudio({
             <>
               <div className="rs-card">
                 <h2>Learning · {a.name}</h2>
+                {locked && (
+                  <p>
+                    Default uses one cut and skips learning. Changing these
+                    switches creates a new profile.
+                  </p>
+                )}
                 {Object.entries({
                   learnEdits: "Learn edits on Save a copy",
                   learnExports: "Learn edits after a successful export",
@@ -1055,13 +1258,17 @@ export function AIStudio({
                   retraining model weights.
                 </p>
                 <button
+                  disabled={locked}
                   onClick={() => {
                     if (
                       confirm(
                         "Reset this profile’s instructions, references, history and settings? Your library stays intact.",
                       )
                     )
-                      change(profile(a.name, a.id));
+                      change({
+                        ...profile(a.name, a.id),
+                        newStyle: a.newStyle,
+                      });
                   }}
                 >
                   Reset profile
@@ -1091,7 +1298,8 @@ export function AIStudio({
                   <label key={k} className="rs-line">
                     {label}
                     <select
-                      value={s.settings[k]}
+                      disabled={locked}
+                      value={locked ? 4 : s.settings[k]}
                       onChange={(e) =>
                         set({
                           ...s,
@@ -1109,8 +1317,10 @@ export function AIStudio({
                   </label>
                 ))}
                 <p>
-                  Higher beam sizes can improve recognition but take longer.
-                  Changing the beam size runs a fresh voice match.
+                  Default uses the original four threads and beam size of four
+                  for generation. Custom profiles use the settings above. Higher
+                  beam sizes can improve recognition but take longer. Changing
+                  the beam size runs a fresh voice match.
                 </p>
               </div>
               <div className="rs-card">

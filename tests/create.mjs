@@ -13,7 +13,8 @@ import {
 // A disposable profile and fixture responses keep CI independent of model downloads.
 // Real inference is tested separately against the local runtimes.
 try {
-  let requests = [];
+  let requests = [],
+    classic = false;
   const mode = page.getByRole("switch", { name: "AI Powered" });
   const url = "http://127.0.0.1:5173";
   await page.route("**/__forge/**", async (route) => {
@@ -36,7 +37,11 @@ try {
     }
     if (key === "director") {
       const input = JSON.parse(route.request().postData());
-      assert.match(input.direction, /No underline/);
+      if (classic) {
+        assert.equal("direction" in input, false);
+        assert.equal("temperature" in input, false);
+        assert.equal(route.request().headers()["x-forge-beam"], "4");
+      } else assert.match(input.direction, /No underline/);
       assert.deepEqual(
         input.lines.map((l) => l.text),
         ["Hello.", "Think twice.", "WRONG."],
@@ -82,7 +87,22 @@ try {
   );
   await page.getByLabel("Insert 1 placement").selectOption("");
   await click("AI Studio");
-  await page.getByLabel("Creative brief").fill("No underline");
+  const picker = page.getByLabel("Active profile");
+  assert.equal(await picker.inputValue(), "default");
+  await page.getByLabel("Creative brief").pressSequentially("No underline");
+  assert.equal(
+    await picker.locator("option:checked").innerText(),
+    "My style 1",
+  );
+  assert.equal(await picker.locator("option").count(), 4);
+  const style = await picker.inputValue();
+  await picker.selectOption("default");
+  assert.equal(await page.getByLabel("Creative brief").inputValue(), "");
+  await picker.selectOption(style);
+  assert.equal(
+    await page.getByLabel("Creative brief").inputValue(),
+    "No underline",
+  );
   await click("Balanced");
   await click("Done");
   await click("Regenerate reel");
@@ -138,6 +158,20 @@ try {
   );
   await click("Done");
   assert.equal(await mode.getAttribute("aria-checked"), "true");
+  await click("AI Studio");
+  await picker.selectOption("default");
+  await click("Done");
+  classic = true;
+  await click("Regenerate reel");
+  await page.waitForFunction(async () => {
+    const project = await (await import("/src/media.js")).store("project");
+    return !project.run && project.generated?.includes("Local AI");
+  });
+  assert.equal(requests.at(-1), "director");
+  await page.reload();
+  await click("AI Studio");
+  assert.equal(await picker.inputValue(), "default");
+  await click("Done");
   for (const width of [1366, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });
     assert.equal(await page.evaluate(() => document.body.scrollWidth), width);

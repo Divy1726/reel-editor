@@ -1,4 +1,10 @@
-import { direction, drafts, placeInserts } from "./learning.js";
+import {
+  activeProfile,
+  original,
+  direction,
+  drafts,
+  placeInserts,
+} from "./learning.js";
 import { scriptCues, plan, hookLength } from "./model.js";
 import { syncWords, alignmentWindows, refine } from "./alignVoice.js";
 
@@ -145,7 +151,8 @@ export async function autoBuild(
     throw Error(
       "Local AI needs both models. Run Install Local AI.cmd or switch AI Powered off.",
     );
-  const settings = studio?.settings;
+  const custom = studio && activeProfile(studio) !== original;
+  const settings = custom ? studio.settings : undefined;
   let transcript = transcripts.get(buffer)?.[settings?.beam || 4],
     samples;
   if (!transcript) {
@@ -182,7 +189,7 @@ export async function autoBuild(
     (s) => p.assets.find((a) => a.id === s.id)?.name || "",
   );
   stage("Choosing emphasis, pacing and visuals");
-  const context = studio ? direction(studio, p) : null;
+  const context = custom ? direction(studio, p) : null;
   const decisions = await localRequest(
     "director",
     JSON.stringify({
@@ -195,7 +202,11 @@ export async function autoBuild(
     signal,
     settings,
   );
-  stage("Checking timing, typography and alternate cuts");
+  stage(
+    context
+      ? "Checking timing, typography and alternate cuts"
+      : "Building the timeline",
+  );
   const timing = { timed, until, length: buffer.duration };
   const cut = directedPlan(
     p,

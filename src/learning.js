@@ -28,15 +28,52 @@ export const profile = (name, key = id()) => ({
   experiments: true,
   remember: false,
 });
+// Default is the original director path. It is never stored in the editable
+// profile collection, so imports, resets and automatic learning cannot alter it.
+export const original = Object.freeze({
+  ...profile("Default", "default"),
+  refs: Object.freeze({}),
+  history: Object.freeze([]),
+  learnEdits: false,
+  learnExports: false,
+  experiments: false,
+});
 export const freshStudio = () => ({
   version: 1,
-  active: "typ",
+  active: original.id,
+  hasDefault: true,
   profiles: [profile("TYP Original", "typ")],
   settings: { threads: 4, beam: 4 },
   library: [],
 });
+export function upgradeStudio(s) {
+  if (!s) return freshStudio();
+  if (s.hasDefault) return s;
+  // Keep explicitly selected custom profiles. Preserve the old TYP library.
+  return {
+    ...s,
+    hasDefault: true,
+    active: s.active === "typ" ? original.id : s.active,
+    profiles: s.profiles.map((x) =>
+      x.name.trim().toLowerCase() === "default"
+        ? { ...x, name: x.name + " (custom)" }
+        : x,
+    ),
+  };
+}
 export const activeProfile = (s) =>
-  s.profiles.find((x) => x.id === s.active) || s.profiles[0];
+  s.profiles.find((x) => x.id === s.active) || original;
+export function nextStyle(s) {
+  const taken = new Set(s.profiles.map((x) => x.name.trim().toLowerCase()));
+  let n = 1;
+  while (taken.has("my style " + n)) n++;
+  return { ...profile("My style " + n), newStyle: true };
+}
+export function reelRules(p, a) {
+  if (a === original) return {};
+  return p.studioDirections?.[a.id] ?? (a.newStyle ? {} : p.direction || {});
+}
+
 export const addSeeds = (s, refs) => {
   if (!refs.length || s.seeded === 2) return s;
   if (s.seeded) {
@@ -185,6 +222,7 @@ export function corrections(project) {
   return changes;
 }
 export function learn(s, p, via) {
+  if (activeProfile(s) === original) return s;
   const a = s.profiles.find((a) => a.id === p.run?.profileId);
   if (
     !a ||
@@ -238,8 +276,9 @@ function preferences(a) {
   return result;
 }
 export function direction(s, p) {
-  const a = activeProfile(s),
-    one = p.direction || {};
+  const a = activeProfile(s);
+  if (a === original) return null;
+  const one = reelRules(p, a);
   const mode = one.mode || a.mode;
   const freedom = (one.freedom ?? a.freedom) / 100;
   const strength =
@@ -754,7 +793,7 @@ export function readBackup(raw) {
       list(s.profiles) &&
       s.profiles.length &&
       list(s.library) &&
-      s.profiles.some((a) => a.id === s.active),
+      (s.active === original.id || s.profiles.some((a) => a.id === s.active)),
   );
   check(new Set(s.profiles.map((a) => a.id)).size === s.profiles.length);
   for (const r of s.library) {
@@ -808,6 +847,9 @@ export function readBackup(raw) {
   for (const a of s.profiles) {
     check(
       key(a.id) &&
+        (!s.hasDefault || String(a.name).trim().toLowerCase() !== "default") &&
+        a.id !== original.id &&
+        a.id !== "new" &&
         text(a.name) &&
         text(a.brief) &&
         modes.includes(a.mode) &&
@@ -862,5 +904,5 @@ export function readBackup(raw) {
   check(
     Number.isInteger(s.settings.threads) && Number.isInteger(s.settings.beam),
   );
-  return { ...s, seeded: 2 };
+  return upgradeStudio({ ...s, seeded: 2 });
 }

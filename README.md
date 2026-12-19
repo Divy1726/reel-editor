@@ -14,6 +14,11 @@ Inference runs on CPU, one job at a time, without CUDA. After installation it wo
 
 ## AI Studio
 
+**Default** runs the original AI Powered workflow. It uses Whisper and Qwen for one cut, with no Studio reference mix, creative brief, edit learning or alternate cuts. Select **TYP Original** to use the local TYP reference library. Existing custom profiles are preserved. Switching profiles affects the next generation and leaves the current timeline in place.
+
+The top-right selector on every Studio page includes **+ New profile**. Editing creative direction, applying a reference or changing a learning switch while Default is active creates and selects a separate **My style** profile. Rename it under **Style profiles**. **This reel only** stores overrides with this project for the selected profile. **Remember in profile** saves the profile’s reusable preferences. Switching tabs shows the other set of values and does not transfer text between them.
+
+
 Open **AI Studio** next to **AI Powered**. Enable AI Powered for generation and edit learning. Return to Create and click **Generate reel** or **Regenerate reel** to apply changes. Opening Studio leaves the current cut in place.
 
 - **Director** accepts a free-form brief in English or Hinglish. Try “Slow build, red kam, center align, no underline”. **This reel only** stays with the current project, including saved copies. **Remember in profile** sets a default for future reels. Clear overrides before reusing the same project for another brief. Use **New project** for a clean start.

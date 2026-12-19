@@ -82,7 +82,13 @@ import { WandSparkles } from "lucide-react";
 import { layout as measureStudioText } from "./typography";
 import { AIStudio } from "./AIStudio";
 import { localRequest } from "./director";
-import { freshStudio, addSeeds, learn, selectCut } from "./learning";
+import {
+  freshStudio,
+  upgradeStudio,
+  addSeeds,
+  learn,
+  selectCut,
+} from "./learning";
 import { Create } from "./Create";
 import { starter, autoBuild, logo, music } from "./director";
 import { presetFields } from "./Studio";
@@ -1790,7 +1796,7 @@ async function boot() {
     problem = "";
   try {
     initial = await store("project");
-    memory = (await store("studio-v1")) || memory;
+    memory = upgradeStudio(await store("studio-v1"));
   } catch {
     problem = "Browser storage unavailable";
   }

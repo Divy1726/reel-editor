@@ -2,6 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   freshStudio,
+  original,
+  activeProfile,
+  upgradeStudio,
+  nextStyle,
+  reelRules,
   profile,
   addSeeds,
   direction,
@@ -62,9 +67,10 @@ const reel = {
   ],
   transition: "Red sweep",
 };
+const editableStudio = () => ({ ...freshStudio(), active: "typ" });
 const build = (s) => drafts(reel, direction(s, reel), {});
 test("seeds load once and per-reel overrides are trait specific", () => {
-  const s = addSeeds(freshStudio(), [fixture("a")]);
+  const s = addSeeds(editableStudio(), [fixture("a")]);
   assert.equal(addSeeds(s, [fixture("b")]), s);
   s.library.push(fixture("c", 4));
   const dir = direction(s, {
@@ -78,7 +84,7 @@ test("seeds load once and per-reel overrides are trait specific", () => {
   assert.deepEqual(readBackup(JSON.stringify(s)), s);
 });
 test("alternate cuts preserve voice, word order and baseline", () => {
-  const s = freshStudio();
+  const s = editableStudio();
   const p = build(s);
   assert.equal(p.run.choices.length, 3);
   const t = selectCut(p, 1);
@@ -96,7 +102,7 @@ test("alternate cuts preserve voice, word order and baseline", () => {
   assert.equal(build(s).run.choices.length, 1);
 });
 test("completed save or export learns a scoped correction once and permits undo", () => {
-  const s = freshStudio(),
+  const s = editableStudio(),
     p = build(s);
   assert.equal(learn(s, p, "save"), s);
   Object.assign(p.clips[0], {
@@ -131,7 +137,7 @@ test("completed save or export learns a scoped correction once and permits undo"
   assert.equal(learn(s, p, "export"), s);
 });
 test("voice timing remains fixed when using a single-reel brief", () => {
-  const s = freshStudio();
+  const s = editableStudio();
   const ctx = direction(s, {
     ...reel,
     direction: { brief: "center align, no underline, #ffaa00" },
@@ -144,7 +150,7 @@ test("voice timing remains fixed when using a single-reel brief", () => {
   assert.equal(s.profiles[0].brief, "");
 });
 test("insert placement stays after hook and review reports problems", () => {
-  const ctx = direction(freshStudio(), reel);
+  const ctx = direction(editableStudio(), reel);
   ctx.target.reaction = 0.84;
   ctx.preferPlacement = true;
   const timing = {
@@ -160,25 +166,25 @@ test("insert placement stays after hook and review reports problems", () => {
     ).placements,
     [4],
   );
-  const p = build(freshStudio());
+  const p = build(editableStudio());
   p.clips.push({ ...p.clips[0], id: "z", start: 2, review: true });
   assert.ok(review(p).issues.length >= 2);
 });
 test("invalid backup and unsafe keys cannot become editor settings", () => {
   assert.throws(() => readBackup("{}"));
-  const s = addSeeds(freshStudio(), [fixture("a")]);
+  const s = addSeeds(editableStudio(), [fixture("a")]);
   s.library[0].scenes = [
     { at: 1, kind: "type", text: "", image: "https://example.com/x" },
   ];
   assert.throws(() => readBackup(JSON.stringify(s)));
   const clean = readBackup(
-    JSON.stringify(freshStudio()).replace("{", '{"__proto__":{"test":1},'),
+    JSON.stringify(editableStudio()).replace("{", '{"__proto__":{"test":1},'),
   );
   assert.equal(clean.test, undefined);
 });
 
 test("Hinglish directions stay scoped to role and line, including explicit override", () => {
-  const s = freshStudio();
+  const s = editableStudio();
   s.profiles[0].brief = "left align, no underline";
   const cut = {
     ...reel,
@@ -207,4 +213,42 @@ test("Hinglish directions stay scoped to role and line, including explicit overr
   assert.equal(punch.align, "center");
   assert.equal(setup.underline, false);
   assert.equal(punch.underline, true);
+});
+
+test("Default always bypasses Studio and cannot learn even from an older cut", () => {
+  const s = addSeeds(freshStudio(), [fixture("a")]);
+  const p = build(editableStudio());
+  p.clips[0].size = 177;
+  assert.equal(activeProfile(s), original);
+  assert.equal(direction(s, { ...p, direction: { brief: "red only" } }), null);
+  assert.equal(learn(s, p, "export"), s);
+  assert.equal(learn(s, p, "save"), s);
+  assert.deepEqual(readBackup(JSON.stringify(s)), s);
+  assert.equal(Object.keys(s.profiles[0].refs).length, 1);
+  assert.equal(reelRules(p, original).brief, undefined);
+  const copy = nextStyle(s);
+  assert.notEqual(copy.id, original.id);
+  assert.equal(
+    nextStyle({ ...s, profiles: [...s.profiles, copy] }).name,
+    "My style 2",
+  );
+  assert.deepEqual(reelRules({ direction: { brief: "old" } }, copy), {});
+});
+test("upgrade protects Default without deleting or modifying prior TYP settings", () => {
+  const { hasDefault, ...legacy } = editableStudio();
+  legacy.profiles[0].brief = "keep";
+  const migrated = upgradeStudio(legacy);
+  assert.equal(activeProfile(migrated), original);
+  assert.deepEqual(migrated.profiles, legacy.profiles);
+  const custom = profile("Studio 2");
+  const fromCustom = upgradeStudio({
+    ...legacy,
+    profiles: [...legacy.profiles, custom],
+    active: custom.id,
+  });
+  assert.equal(activeProfile(fromCustom), custom);
+  assert.equal(upgradeStudio({ ...migrated, active: "typ" }).active, "typ");
+  assert.throws(() =>
+    readBackup(JSON.stringify({ ...migrated, profiles: [original] })),
+  );
 });

@@ -66,6 +66,15 @@ try {
   });
   await page.goto("http://127.0.0.1:5173");
   await click("AI Studio");
+  const picker = page.getByLabel("Active profile");
+  for (let i = 0; i < 6; i++) {
+    await menu(i);
+    assert.equal(await picker.inputValue(), "default");
+    await picker.selectOption("new");
+    await page.getByLabel("New profile name").fill("Cancelled");
+    await click("Cancel");
+    assert.equal(await picker.inputValue(), "default");
+  }
   await menu(1);
   await upload("Add reference", {
     name: "Moon.mp4",
@@ -125,6 +134,45 @@ try {
   assert.equal(await page.getByLabel("Creative brief").inputValue(), "");
   await click("Remember in profile");
   assert.equal(await page.getByLabel("Creative brief").inputValue(), "Minimal");
+  await picker.selectOption("default");
+  await menu(5);
+  assert.equal(
+    await page.getByRole("button", { name: "Reset profile" }).isDisabled(),
+    true,
+  );
+  await picker.selectOption("new");
+  await page.getByLabel("New profile name").fill("Another profile");
+  await click("Create and use");
+  assert.equal(
+    await picker.locator("option:checked").innerText(),
+    "Another profile",
+  );
+  await menu(0);
+  await picker.selectOption("default");
+  await click("Remember in profile");
+  await page.getByLabel("Creative brief").fill("Punchline bada");
+  assert.equal(
+    await picker.locator("option:checked").innerText(),
+    "My style 1",
+  );
+  await click("This reel only");
+  assert.equal(await page.getByLabel("Creative brief").inputValue(), "");
+  await picker.selectOption("default");
+  await menu(1);
+  await page.locator(".rs-reel").first().click();
+  await click("Apply style");
+  assert.equal(
+    await picker.locator("option:checked").innerText(),
+    "My style 2",
+  );
+  await menu(2);
+  page.once("dialog", (dialog) => dialog.accept("My custom look"));
+  await click("Rename");
+  assert.equal(
+    await picker.locator("option:checked").innerText(),
+    "My custom look",
+  );
+  await picker.selectOption("default");
   for (const width of [1366, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 830 });
     for (let i = 0; i < 6; i++) {

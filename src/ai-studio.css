@@ -640,3 +640,34 @@
     max-width: calc(25% - 4px);
   }
 }
+
+.rs-lock {
+  color: #ff8a7b;
+  opacity: 0.86;
+  margin-bottom: 54px;
+}
+.rs-hero small svg {
+  vertical-align: -2px;
+  margin-right: 3px;
+}
+.rs-new {
+  border: 1px solid #41302e;
+  background: #1c1819;
+  border-radius: 12px;
+  padding: 12px;
+}
+.rs-new input {
+  min-width: 140px;
+}
+.rs-card strong {
+  color: #f7d4cd;
+  font-weight: 550;
+}
+@media (max-width: 600px) {
+  .rs-new input {
+    flex-basis: 100% !important;
+  }
+  .rs-wrap .rs-line:has(input[type="search"]) input {
+    flex-basis: 100%;
+  }
+}
