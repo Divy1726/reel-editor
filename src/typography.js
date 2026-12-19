@@ -143,7 +143,35 @@ export function layout(ctx, p, c, w, h, t) {
       row.cap + row.clip.size * 0.19 + (row.clip.underline ? 24 : 0),
     );
   }
-  height = Math.max(height, rows.at(-1).y + rows.at(-1).clip.size * 0.23 + 30);
+  const banded = first.band && first.band !== "None" && !header;
+  if (banded) {
+    // Center the visible phrase, including descenders and stroke. Keep the
+    // baseline spacing between rows, but discard the title layout's tail pad.
+    let top = Infinity,
+      bottom = -Infinity;
+    for (const row of rows) {
+      ctx.font = face(row.clip);
+      const metrics = ctx.measureText(row.text);
+      const stroke = (row.clip.outline || 0) / 2;
+      row.ascent = metrics.actualBoundingBoxAscent + stroke;
+      row.descent = metrics.actualBoundingBoxDescent + stroke;
+      if (row.words.some((word) => word.line))
+        row.descent = Math.max(
+          row.descent,
+          28,
+          metrics.actualBoundingBoxDescent + 11,
+        );
+      top = Math.min(top, row.y - row.ascent);
+      bottom = Math.max(bottom, row.y + row.descent);
+    }
+    for (const row of rows) row.y -= top;
+    height = Math.max(1, bottom - top);
+  } else {
+    height = Math.max(
+      height,
+      rows.at(-1).y + rows.at(-1).clip.size * 0.23 + 30,
+    );
+  }
   const width = Math.max(
     ...rows.map((row) => row.width),
     first.stamp ? w * 0.28 : 0,
@@ -162,7 +190,16 @@ export function layout(ctx, p, c, w, h, t) {
   left = clamp(left, 0, w - bw);
   top = clamp(top, 0, h - bh);
   const x = clamp(left + ((first.dx || 0) * w) / 100, 0, w - bw);
-  const y = clamp(top + ((first.dy || 0) * h) / 100, 0, h - bh);
+  // Move the text with the band when it reaches a canvas edge.
+  const bandH =
+    first.band && first.band !== "None"
+      ? Math.min(
+          h,
+          Math.max((h * (first.bandHeight ?? 9)) / 100, bh + w * 0.035 * 0.55),
+        )
+      : bh;
+  const inset = (bandH - bh) / 2;
+  const y = clamp(top + ((first.dy || 0) * h) / 100, inset, h - bh - inset);
   for (const row of rows)
     row.x =
       first.align === "center"
@@ -175,7 +212,7 @@ export function layout(ctx, p, c, w, h, t) {
     const matching = rows.filter((row) => row.clip.id === line.id);
     if (!matching.length) continue;
     const x0 = Math.min(...matching.map((row) => row.x)),
-      y0 = matching[0].y - matching[0].cap;
+      y0 = matching[0].y - (matching[0].ascent ?? matching[0].cap);
     const lineWidth =
       fit * (Math.max(...matching.map((row) => row.x + row.width)) - x0);
     const tail = matching.at(-1);
@@ -183,7 +220,8 @@ export function layout(ctx, p, c, w, h, t) {
       fit *
       (tail.y -
         y0 +
-        Math.max(tail.clip.size * 0.23, tail.clip.underline ? 30 : 0));
+        (tail.descent ??
+          Math.max(tail.clip.size * 0.23, tail.clip.underline ? 30 : 0)));
     const originX = x + x0 * fit,
       originY = y + y0 * fit;
     const finalX = clamp(
@@ -214,6 +252,7 @@ export function layout(ctx, p, c, w, h, t) {
     y,
     bw,
     bh,
+    bandH,
     left,
     top,
     fit,
@@ -231,10 +270,7 @@ function band(ctx, c, w, h, b) {
   if (!mode || mode === "None") return;
   const full = c.bandFull !== false,
     pad = w * 0.035;
-  const bandH = Math.min(
-    h,
-    Math.max((h * (c.bandHeight ?? 9)) / 100, b.bh + pad * 0.55),
-  );
+  const bandH = b.bandH;
   const top = clamp(b.y + (b.bh - bandH) / 2, 0, h - bandH);
   const x = full ? 0 : Math.max(0, b.x - pad),
     width = full ? w : Math.min(w - x, b.bw + 2 * pad);
@@ -511,9 +547,7 @@ function paintRow(ctx, row, t, editing) {
           (q.right - start.x) *
             unit(
               (t -
-                (["Word pop", "Voice build"].includes(anim)
-                  ? q.at
-                  : row.at)) /
+                (["Word pop", "Voice build"].includes(anim) ? q.at : row.at)) /
                 0.25,
             ),
           6,
