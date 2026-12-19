@@ -667,3 +667,66 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+
+.visual-settings {
+  margin: 6px 0 9px;
+  padding: 7px 12px 11px;
+  border: 1px solid #38383e;
+  background: #19191c;
+  border-radius: 8px;
+}
+.visual-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 10px;
+  flex-wrap: wrap;
+}
+.visual-settings button {
+  color: #ff8275;
+  padding: 4px 0;
+  font-size: 12px;
+  gap: 5px;
+  background: none;
+  border: 0;
+  min-height: 28px;
+}
+.visual-heading button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.visual-settings small {
+  display: block;
+  color: #adadb8;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.visual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 8px;
+  border-top: 1px solid #333338;
+  margin: 9px 0 4px;
+  padding-top: 6px;
+}
+.visual-grid label {
+  line-height: 1.25;
+}
+.visual-grid input {
+  flex-shrink: 0;
+}
+
+.visual-actions {
+  display: flex;
+  gap: 15px;
+}
+.visual-settings button:disabled {
+  opacity: 0.45;
+}
+.visual-settings {
+  container-type: inline-size;
+}
+@container (max-width:255px) {
+  .visual-grid {
+    grid-template-columns: 1fr;
+  }
+}

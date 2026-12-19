@@ -19,6 +19,98 @@ import { ProfileSelect } from "./ProfileSelect";
 import { cache } from "./media";
 import { parseScript, round } from "./model";
 import "./create.css";
+import { scenes, visualEnabled } from "./motion.js";
+
+function VisualOptions({ p, update }) {
+  const [open, setOpen] = useState(false);
+  const active = p.autoVisuals !== false;
+  const options = {
+    red: "Red background",
+    paper: "White background",
+    strike: "Red strike",
+    stamp: "Wrong stamp",
+    rate: "Percentage countdown",
+    glitch: "Glitch",
+  };
+  const keys = [...new Set([...Object.keys(options), ...Object.keys(scenes)])];
+  const count = keys.filter((key) => visualEnabled(p, key)).length;
+  return (
+    <div className="visual-settings">
+      <div className="visual-heading">
+        <label className="build-option">
+          <input
+            type="checkbox"
+            checked={active}
+            onChange={(e) => update({ autoVisuals: e.target.checked })}
+          />
+          Automatic visual effects
+        </label>
+        {active && (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="visual-list"
+            onClick={() => setOpen(!open)}
+          >
+            Customize · {count}/{keys.length}
+            <ChevronDown size={13} />
+          </button>
+        )}
+      </div>
+      <small>
+        {active && count
+          ? "These choices also apply to effects requested by script tags."
+          : "Use standard captions. Voice sync and audio settings stay the same."}
+        {p.generated ? " Regenerate to apply." : ""}
+      </small>
+      {active && open && (
+        <div id="visual-list">
+          <div className="visual-grid">
+            {keys.map((key) => (
+              <label key={key} className="build-option">
+                <input
+                  type="checkbox"
+                  checked={visualEnabled(p, key)}
+                  onChange={(e) =>
+                    update({
+                      visualEffects: {
+                        ...p.visualEffects,
+                        [key]: e.target.checked,
+                      },
+                    })
+                  }
+                />
+                {options[key] || scenes[key]}
+              </label>
+            ))}
+          </div>
+          <div className="visual-actions">
+            <button
+              type="button"
+              disabled={count === keys.length}
+              onClick={() => update({ visualEffects: {} })}
+            >
+              Enable all
+            </button>
+            <button
+              type="button"
+              disabled={!count}
+              onClick={() =>
+                update({
+                  visualEffects: Object.fromEntries(
+                    keys.map((k) => [k, false]),
+                  ),
+                })
+              }
+            >
+              Disable all
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function Create({
   p,
@@ -286,6 +378,7 @@ export function Create({
                   />
                 </label>
               )}
+              <VisualOptions p={p} update={update} />
               {check("Show captions on hook", "hookCaptions")}
               {p.textOnly
                 ? check("Background music", "textMusic", false)

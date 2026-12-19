@@ -158,3 +158,90 @@ test("Auto SFX supports plain voice captions without music or AI and follows edi
   assert.equal(sfxGain({ ...result, sfxVolume: 0 }), 0);
   assert.equal(sfxGain({ ...result, sfxVolume: 100 }), 1);
 });
+
+test("Project switches suppress tagged, inferred and legacy visuals without disabling SFX", async () => {
+  const p = project(
+    "[red] Hello.\n[paper] Me.\nYes.\nWrong!\nMatch 60%\n[glitch] Again.",
+  );
+  p.visualEffects = { red: false, stamp: false, rate: false, glitch: false };
+  const cut = await build(p);
+  assert.deepEqual(
+    cut.clips.map((c) => c.scene),
+    [undefined, "paper", "impact", undefined, undefined, undefined],
+  );
+  const plain = await build({ ...p, autoVisuals: false });
+  assert.ok(
+    plain.clips.every((c) => !c.scene && !c.stampBox && c.anim !== "Glitch"),
+  );
+  assert.equal(plain.sfx, true);
+  assert.deepEqual(
+    plain.clips.map((c) => c.text),
+    cut.clips.map((c) => c.text),
+  );
+  const { limitVisuals } = await import("../src/motion.js");
+  const clips = [
+    {
+      track: "text",
+      anim: "Glitch",
+      stampBox: true,
+      beforeCut: { anim: "Glitch" },
+    },
+  ];
+  limitVisuals(p, clips);
+  assert.equal(clips[0].anim, "Fade");
+  assert.equal(clips[0].beforeCut.anim, "Fade");
+  assert.equal(clips[0].stampBox, false);
+});
+test("All five cuts respect exclusions even after the reviewer swaps scenes", async () => {
+  const p = project("[red] Hello\nIs it real?\nTest it.\nTry again.\nWrong!");
+  const studio = freshStudio();
+  studio.active = "typ";
+  const context = { ...direction(studio, p), maximum: true };
+  const cues = scriptCues(p);
+  const decisions = {
+    cues: cues.map(() => ({ role: "setup", scene: "glitch" })),
+  };
+  const blocked = [
+    "red",
+    "paper",
+    "stamp",
+    "strike",
+    "glitch",
+    "file",
+    "impact",
+    "rate",
+  ];
+  for (const autoVisuals of [true, false]) {
+    const result = await build({
+      ...p,
+      autoVisuals,
+      visualEffects: Object.fromEntries(blocked.map((k) => [k, false])),
+    });
+    const draft = drafts(result, context, decisions, null, cues);
+    const req = critiqueInput(draft, context);
+    assert.equal(req.lines.length, 5);
+    assert.ok(
+      req.lines.every(
+        (row) =>
+          row.looks.length === 5 &&
+          row.looks.every((x) => !blocked.includes(x)),
+      ),
+    );
+    const refined = finishReview(
+      draft,
+      { best: 4, picks: [3, 2, 1, 0, 3] },
+      review,
+    );
+    for (const choice of refined.run.choices) {
+      assert.ok(
+        choice.clips.every(
+          (c) => !c.scene || (autoVisuals && !blocked.includes(c.scene)),
+        ),
+      );
+      assert.deepEqual(
+        choice.clips.map((c) => c.text),
+        cues.map((c) => c.text),
+      );
+    }
+  }
+});

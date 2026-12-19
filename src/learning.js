@@ -1,5 +1,6 @@
 import { id, clamp, animations, fonts, dimensions } from "./model.js";
 
+import { limitVisuals } from "./motion.js";
 import { kinetic } from "./kinetic.js";
 import { storyboard, treatments } from "./storyboards.js";
 export const modes = [
@@ -765,7 +766,9 @@ export function drafts(cut, context, decisions, layout, cues = []) {
     .map((v, index) => {
       const clips = structuredClone(cut.clips);
       for (const c of clips) applyLook(c, context, decisions.style, v);
-      if (context.maximum) storyboard(clips, index, cues, decisions, context);
+      if (context.maximum && cut.autoVisuals !== false)
+        storyboard(clips, index, cues, decisions, context);
+      limitVisuals(cut, clips);
       const transition =
         context.pref.cut?.transition ??
         (target.transition === "Cut" || v === -1 ? "Cut" : cut.transition);

@@ -20,6 +20,8 @@ Open **Options** to set **Background music**, **Sound effects** and **Effects vo
 
 In **AI Studio → Director → Creative direction**, turn on **Maximum Quality** to generate five motion cuts. Choose **This reel only** or **Remember in profile**. Changing the protected Default creates a custom profile. Return to Create and generate. The first Qwen pass picks roles, emphasis and scene ideas. ReelForge builds five treatments with shared script and timings. A second local Qwen pass reviews the storyboards and checks, picks a cut and suggests swaps. It reads scene data, not rendered frames. Locked actions and tags take priority. If no body scenes are eligible, the review pass is skipped. Compare the results under **Cut review**. When Maximum Quality is off, the original profile cut count applies.
 
+**Create reel → Options → Automatic visual effects** controls motion scenes for this project. Switch it off for standard captions or open **Customize** to allow individual effects. The switches apply to all generated cuts, including script tags and review suggestions. Regenerate to apply changes. Turning the master switch back on restores your selections. Manual timeline edits, voice matching and sound settings remain independent.
+
 Text-only and Maximum Quality recognize common patterns such as `Match rate 63%`, a question followed by `Green.`, or `Yes.` followed by `Wrong!`. The script supplies the verdict and final number. To specify a treatment, enable **Process tags** and prefix a line with one of these tags.
 
 | Action | Tags |

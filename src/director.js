@@ -9,7 +9,12 @@ import {
 import { scriptCues, plan, hookLength } from "./model.js";
 import { syncWords, alignmentWindows, refine } from "./alignVoice.js";
 
-import { silentTiming, naturalScene, motionAllowed } from "./motion.js";
+import {
+  limitVisuals,
+  silentTiming,
+  naturalScene,
+  motionAllowed,
+} from "./motion.js";
 import { critiqueInput, finishReview } from "./storyboards.js";
 export const logo = {
   id: "typ-brand",
@@ -142,6 +147,7 @@ export async function autoBuild(
     const tagged = scriptCues(p);
     if (tagged.some((c) => c.sceneHint) && !p.hookScript?.trim())
       applyScenes(built, tagged);
+    limitVisuals(p, built.clips);
     return { ...built, run: undefined, generated: "Pause sync" };
   }
   const cues = scriptCues(p);
@@ -161,7 +167,7 @@ export async function autoBuild(
   const settings = custom ? studio.settings : undefined;
   if (p.textOnly) {
     stage("Timing typography and sound cues");
-    timed = silentTiming(cues, until, p.textStart);
+    timed = silentTiming(cues, until, p.textStart, p);
   } else {
     stage("Matching your voice to the script");
     const status = await localRequest("status", null, signal);
@@ -219,8 +225,10 @@ export async function autoBuild(
       format: "Story",
       cues: timed.map(() => ({ role: "setup", focus: -1 })),
     });
+    applyScenes(cut, timed);
+    limitVisuals(p, cut.clips);
     return {
-      ...applyScenes(cut, timed),
+      ...cut,
       voice: p.voice,
       run: undefined,
       generated: "Text + SFX",
@@ -240,7 +248,7 @@ export async function autoBuild(
       lines,
       assets,
       direction: context?.prompt,
-      maximum: context?.maximum,
+      maximum: context?.maximum && p.autoVisuals !== false,
       temperature: context?.temperature,
       format: p.directorFormat || "Auto",
     }),
@@ -264,6 +272,7 @@ export async function autoBuild(
   }
   if (!context?.maximum) {
     if (p.textOnly || timed.some((t) => t.sceneHint)) applyScenes(cut, timed);
+    if (!context) limitVisuals(p, cut.clips);
     return context ? drafts(cut, context, decisions, layout) : cut;
   }
   stage("Composing five motion cuts");

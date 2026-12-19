@@ -39,6 +39,28 @@ try {
   await page.locator(".quick-extras summary").click();
   await page.getByLabel("iOS + Android ending").uncheck();
   await page.locator(".quick-extras summary").click();
+  const options = page.locator(".quick-extras summary");
+  await options.click();
+  const master = page.getByLabel("Automatic visual effects");
+  assert.ok(await master.isChecked());
+  const customize = page.getByRole("button", { name: /Customize/ });
+  await customize.click();
+  await click("Disable all");
+  assert.equal(await page.locator(".visual-grid input:checked").count(), 0);
+  await click("Enable all");
+  for (const label of [
+    "Glitch",
+    "White background",
+    "Red background",
+    "Wrong stamp",
+  ])
+    await page.getByLabel(label, { exact: true }).uncheck();
+  await master.uncheck();
+  assert.equal(await customize.count(), 0);
+  await master.check();
+  assert.equal(await page.locator(".visual-grid input:checked").count(), 16);
+  await options.click();
+
   await click("Generate reel");
   await page.locator(".quick-result").waitFor();
   assert.equal(requests.length, 2);
@@ -101,13 +123,20 @@ try {
       off: await peak(false),
       scenes: p.clips.map((c) => c.scene),
       count: p.run.choices.length,
+      excluded: p.run.choices.some((cut) =>
+        cut.clips.some(
+          (c) =>
+            ["glitch", "paper", "red", "stamp"].includes(c.scene) ||
+            c.stampBox ||
+            c.anim === "Glitch",
+        ),
+      ),
     };
   });
   assert.equal(checks.count, 5);
   assert.ok(checks.loud > 0.01 && checks.off === 0);
-  assert.ok(
-    checks.scenes.includes("strike") && checks.scenes.includes("stamp"),
-  );
+  assert.ok(checks.scenes.includes("strike"));
+  assert.equal(checks.excluded, false);
   for (const [before, after] of checks.measures) {
     assert.ok(before.white > before.red);
     assert.ok(after.red > after.white);

@@ -1,4 +1,10 @@
-import { motionAllowed, naturalScene, scenes, percent } from "./motion.js";
+import {
+  visualEnabled,
+  motionAllowed,
+  naturalScene,
+  scenes,
+  percent,
+} from "./motion.js";
 
 // Each treatment produces a separate storyboard on the same edit points.
 // The local model supplies the base choices and reviews the resulting boards.
@@ -69,7 +75,8 @@ export function storyboard(clips, v, cues, decisions, context) {
 }
 export function critiqueInput(cut, context) {
   const options = cut.run.choices;
-  const rows = options[0].clips.filter((c) => c.scene);
+  // Every cut must use the same row indices even when some treatments fall back to standard captions.
+  const rows = options[0].clips.filter(motionAllowed);
   return {
     task: "review",
     direction: context.prompt,
@@ -77,7 +84,13 @@ export function critiqueInput(cut, context) {
     lines: rows.map((c) => ({
       text: c.text.slice(0, 100),
       span: +(c.end - c.start).toFixed(2),
-      looks: options.map((x) => x.clips.find((k) => k.id === c.id).scene),
+      looks: options.map((x) => {
+        const clip = x.clips.find((k) => k.id === c.id);
+        return (
+          clip.scene ||
+          "caption-" + (clip.anim || "standard").replaceAll(" ", "-")
+        );
+      }),
     })),
   };
 }
@@ -87,9 +100,9 @@ export function finishReview(cut, critique, check, layout) {
   if (!winner) throw Error("The local review could not choose a cut.");
   const clips = structuredClone(winner.clips);
   let changed = 0;
-  const rows = clips.filter((c) => c.scene);
+  const rows = clips.filter(motionAllowed);
   for (const [i, c] of rows.entries()) {
-    if (c.sceneLock) continue;
+    if (!c.scene || c.sceneLock) continue;
     const other = boards[critique.picks[i]]?.clips.find((x) => x.id === c.id);
     const repeating =
       i >= 2 && c.scene === rows[i - 1].scene && c.scene === rows[i - 2].scene;
@@ -102,7 +115,7 @@ export function finishReview(cut, critique, check, layout) {
       rows[i - 1]?.scene === scene
     )
       scene = "build";
-    if (c.scene !== scene) {
+    if (c.scene !== scene && visualEnabled(cut, scene)) {
       c.scene = scene;
       changed++;
     }

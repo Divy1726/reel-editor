@@ -22,6 +22,41 @@ export const scenes = {
   editorial: "Editorial",
   confidence: "Prediction",
 };
+// Apply project choices only while generating. Later manual edits in the
+// timeline and the already generated cut remain independent of these switches.
+export function visualEnabled(project, key) {
+  return (
+    project.autoVisuals !== false && project.visualEffects?.[key] !== false
+  );
+}
+const entrances = {
+  Glitch: "glitch",
+  Typewriter: "type",
+  Impact: "impact",
+  Wipe: "wipe",
+};
+export function limitVisuals(project, clips) {
+  for (const c of clips) {
+    if (c.track !== "text") continue;
+    if (
+      c.scene &&
+      (!visualEnabled(project, c.scene) ||
+        !visualEnabled(project, sceneType(c)))
+    ) {
+      delete c.scene;
+      delete c.framing;
+      c.sceneLock = true;
+    }
+    // The original Game and Meme styles can add the same effect without
+    // using a full-screen motion scene. Learned entrance styles can too.
+    if (c.stampBox && !visualEnabled(project, "stamp")) c.stampBox = false;
+    for (const segment of [c, c.beforeCut]) {
+      const key = entrances[segment?.anim];
+      if (key && !visualEnabled(project, key)) segment.anim = "Fade";
+    }
+  }
+}
+
 export const unit = (x) => Math.min(1, Math.max(0, x));
 export const percent = (text) =>
   text.match(/(?<![\d.,-])(?:100(?:\.0+)?|\d{1,2}(?:\.\d+)?)\s*%/u);
@@ -84,8 +119,9 @@ export function naturalScene(c, prev, next) {
   )
     return "strike";
 }
-export const readingTime = (c) => {
-  const s = c.sceneHint || naturalScene(c);
+export const readingTime = (c, project = {}) => {
+  const treatment = c.sceneHint || naturalScene(c);
+  const s = visualEnabled(project, treatment) ? treatment : null;
   return (
     Math.max(
       {
@@ -101,7 +137,7 @@ export const readingTime = (c) => {
     ) + (c.pause || 0)
   );
 };
-export function silentTiming(cues, until = 0, start) {
+export function silentTiming(cues, until = 0, start, project = {}) {
   const rows = cues.map((c, i) => ({
     ...c,
     sceneHint: c.sceneHint || naturalScene(c, cues[i - 1], cues[i + 1]),
@@ -112,7 +148,7 @@ export function silentTiming(cues, until = 0, start) {
   for (let i = 0; i < rows.length;) {
     let j = i + 1;
     while (j < rows.length && rows[j].start == null) j++;
-    const times = rows.slice(i, j).map(readingTime);
+    const times = rows.slice(i, j).map((c) => readingTime(c, project));
     let t = rows[i].start;
     const scale =
       j === rows.length
