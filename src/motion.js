@@ -29,30 +29,20 @@ export function visualEnabled(project, key) {
     project.autoVisuals !== false && project.visualEffects?.[key] !== false
   );
 }
-const entrances = {
-  Glitch: "glitch",
-  Typewriter: "type",
-  Impact: "impact",
-  Wipe: "wipe",
-};
+// Only full-screen motion scenes belong to these switches. Keep the original
+// caption style, hook entrance and Game answer box for the standard renderer.
 export function limitVisuals(project, clips) {
   for (const c of clips) {
-    if (c.track !== "text") continue;
+    if (c.track !== "text" || !c.scene) continue;
     if (
-      c.scene &&
-      (!visualEnabled(project, c.scene) ||
-        !visualEnabled(project, sceneType(c)))
+      visualEnabled(project, c.scene) &&
+      visualEnabled(project, sceneType(c))
     ) {
+      c.group = undefined;
+    } else {
       delete c.scene;
       delete c.framing;
-      c.sceneLock = true;
-    }
-    // The original Game and Meme styles can add the same effect without
-    // using a full-screen motion scene. Learned entrance styles can too.
-    if (c.stampBox && !visualEnabled(project, "stamp")) c.stampBox = false;
-    for (const segment of [c, c.beforeCut]) {
-      const key = entrances[segment?.anim];
-      if (key && !visualEnabled(project, key)) segment.anim = "Fade";
+      delete c.sceneLock;
     }
   }
 }

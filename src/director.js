@@ -300,10 +300,7 @@ function applyScenes(cut, timed) {
           (["punch", "pivot", "reaction"].includes(c.role)
             ? "impact"
             : "build")));
-    if (scene) {
-      c.scene = scene;
-      c.group = undefined;
-    }
+    if (scene) c.scene = scene;
   }
   return cut;
 }

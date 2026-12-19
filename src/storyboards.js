@@ -69,7 +69,6 @@ export function storyboard(clips, v, cues, decisions, context) {
     c.scene = scene;
     // Explicit tags and unambiguous script beats are locked across reviews.
     c.sceneLock = !!(natural || src.sceneHint);
-    c.group = undefined;
     previous = c;
   }
 }

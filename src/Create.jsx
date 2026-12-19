@@ -59,8 +59,8 @@ function VisualOptions({ p, update }) {
       </div>
       <small>
         {active && count
-          ? "These choices also apply to effects requested by script tags."
-          : "Use standard captions. Voice sync and audio settings stay the same."}
+          ? "Only full-screen scenes and their script tags are affected. Standard caption effects stay enabled."
+          : "Full-screen scenes are off. Standard caption animations and game answer boxes stay enabled."}
         {p.generated ? " Regenerate to apply." : ""}
       </small>
       {active && open && (

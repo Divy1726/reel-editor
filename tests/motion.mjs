@@ -123,12 +123,12 @@ try {
       off: await peak(false),
       scenes: p.clips.map((c) => c.scene),
       count: p.run.choices.length,
+      answerBoxes: p.run.choices.every((cut) =>
+        cut.clips.some((c) => c.text === "Wrong!" && c.stampBox && !c.scene),
+      ),
       excluded: p.run.choices.some((cut) =>
-        cut.clips.some(
-          (c) =>
-            ["glitch", "paper", "red", "stamp"].includes(c.scene) ||
-            c.stampBox ||
-            c.anim === "Glitch",
+        cut.clips.some((c) =>
+          ["glitch", "paper", "red", "stamp"].includes(c.scene),
         ),
       ),
     };
@@ -137,6 +137,7 @@ try {
   assert.ok(checks.loud > 0.01 && checks.off === 0);
   assert.ok(checks.scenes.includes("strike"));
   assert.equal(checks.excluded, false);
+  assert.equal(checks.answerBoxes, true);
   for (const [before, after] of checks.measures) {
     assert.ok(before.white > before.red);
     assert.ok(after.red > after.white);

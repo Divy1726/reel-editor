@@ -159,7 +159,7 @@ test("Auto SFX supports plain voice captions without music or AI and follows edi
   assert.equal(sfxGain({ ...result, sfxVolume: 100 }), 1);
 });
 
-test("Project switches suppress tagged, inferred and legacy visuals without disabling SFX", async () => {
+test("Project switches suppress tagged and inferred full-screen scenes without disabling SFX", async () => {
   const p = project(
     "[red] Hello.\n[paper] Me.\nYes.\nWrong!\nMatch 60%\n[glitch] Again.",
   );
@@ -170,27 +170,38 @@ test("Project switches suppress tagged, inferred and legacy visuals without disa
     [undefined, "paper", "impact", undefined, undefined, undefined],
   );
   const plain = await build({ ...p, autoVisuals: false });
-  assert.ok(
-    plain.clips.every((c) => !c.scene && !c.stampBox && c.anim !== "Glitch"),
-  );
+  assert.ok(plain.clips.every((c) => !c.scene));
   assert.equal(plain.sfx, true);
   assert.deepEqual(
     plain.clips.map((c) => c.text),
     cut.clips.map((c) => c.text),
   );
+});
+test("Master and individual scene switches preserve original caption styles and hook entrances", async () => {
   const { limitVisuals } = await import("../src/motion.js");
-  const clips = [
-    {
-      track: "text",
-      anim: "Glitch",
-      stampBox: true,
-      beforeCut: { anim: "Glitch" },
-    },
-  ];
-  limitVisuals(p, clips);
-  assert.equal(clips[0].anim, "Fade");
-  assert.equal(clips[0].beforeCut.anim, "Fade");
-  assert.equal(clips[0].stampBox, false);
+  const styles = ["Glitch", "Impact", "Typewriter", "Wipe", "Voice build"];
+  const scenes = ["glitch", "impact", "type", "wipe", "stamp"];
+  const originals = styles.map((anim, i) => ({
+    track: "text",
+    anim,
+    stampBox: i === 4,
+    group: "beat-1",
+    underline: true,
+    beforeCut: { anim },
+  }));
+  for (const options of [
+    { autoVisuals: false },
+    { visualEffects: Object.fromEntries(scenes.map((key) => [key, false])) },
+  ]) {
+    const clips = structuredClone(originals).map((c, i) => ({
+      ...c,
+      scene: scenes[i],
+      framing: 2,
+      sceneLock: true,
+    }));
+    limitVisuals(options, clips);
+    assert.deepEqual(clips, originals);
+  }
 });
 test("All five cuts respect exclusions even after the reviewer swaps scenes", async () => {
   const p = project("[red] Hello\nIs it real?\nTest it.\nTry again.\nWrong!");
