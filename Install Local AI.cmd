@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 echo Installing ReelForge Local AI for Windows x64. Keep this window open.
-echo Downloads approximately 3.2 GB. Allow 7 GB of free space.
+echo Downloads approximately 3.5 GB. Allow 7 GB of free space.
 where node >nul 2>&1 || goto node
 where python >nul 2>&1 || goto python
 python -c "import sys;assert sys.version_info >= (3,11)" || goto python
@@ -20,6 +20,10 @@ if errorlevel 1 (
 .local\ai\runtime\python.exe -c "import faster_whisper;print('Whisper runtime ready')" || goto error
 if not exist ".local\ai\node_modules\@node-llama-cpp\win-x64\package.json" call npm.cmd install --prefix .local/ai --ignore-scripts --omit=optional --no-audit --no-fund node-llama-cpp@3.22.4 @node-llama-cpp/win-x64@3.22.4 || goto error
 echo {"lines":[{"text":"Ready."}],"assets":[]}| node ai/director.mjs --check || goto error
+.local\ai\runtime\python.exe -c "import cv2;from pathlib import Path;assert Path('.local/ai/libs/rapidocr_onnxruntime/models/ch_PP-OCRv4_rec_infer.onnx').is_file()" >nul 2>&1
+if errorlevel 1 (
+  python -m pip install --disable-pip-version-check --only-binary=:all: --target .local/ai/libs --python-version 3.12 --no-compile --timeout 90 --retries 6 --no-deps opencv-python-headless==4.12.0.88 rapidocr-onnxruntime==1.4.4 || goto error
+)
 python ai/models.py || goto error
 echo Local AI ready. Open Start ReelForge.cmd.
 if not "%1"=="--quiet" pause

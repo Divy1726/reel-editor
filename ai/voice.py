@@ -1,4 +1,5 @@
 """Offline ASR and a second alignment pass for uncertain script lines."""
+import os
 import json
 import sys
 from pathlib import Path
@@ -9,7 +10,7 @@ from faster_whisper.tokenizer import Tokenizer
 from faster_whisper.audio import pad_or_trim
 
 model = WhisperModel(str(Path(__file__).resolve().parents[1] / ".local/ai/voice"),
-                     device="cpu", compute_type="int8", cpu_threads=4,
+                     device="cpu", compute_type="int8", cpu_threads=int(os.getenv("FORGE_THREADS",4)),
                      local_files_only=True)
 
 
@@ -64,7 +65,7 @@ if "--align" in sys.argv:
     print(json.dumps(align_windows(read_audio(), request), allow_nan=False))
 else:
     segments, info = model.transcribe(
-        read_audio(), word_timestamps=True, beam_size=4,
+        read_audio(), word_timestamps=True, beam_size=int(os.getenv("FORGE_BEAM",4)),
         condition_on_previous_text=False, temperature=0,
         vad_filter=True, vad_parameters=dict(min_silence_duration_ms=500))
     words = [dict(text=w.word.strip(), start=w.start, end=w.end, confidence=w.probability)

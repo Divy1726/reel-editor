@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { statSync } from "node:fs";
+import { readFileSync,statSync } from "node:fs";
 import path from "node:path";
 import { defineConfig } from "vite";
 
@@ -11,6 +11,7 @@ function present(file, size) {
 }
 function status() {
   return {
+    vision: present("runtime/python.exe") && present("vision/tokenizer.json",2224119) && present("vision/vision_model_quantized.onnx",89117001) && present("vision/text_model_quantized.onnx",64504507) && present("libs/rapidocr_onnxruntime/models/ch_PP-OCRv4_rec_infer.onnx") && present("libs/cv2/__init__.py"),
     voice:
       present("runtime/python.exe") &&
       present("libs/faster_whisper/__init__.py") &&
@@ -47,37 +48,37 @@ function configure(server) {
       return send(403, { error: "Use the local ReelForge address." });
     if (req.url === "/status" && req.method === "GET")
       return send(200, status());
+    if(req.url==="/references" && req.method==="GET"){
+      try {return send(200,JSON.parse(readFileSync(path.resolve(".local/studio-seed.json"),"utf8")))}
+      catch(e){return e.code==="ENOENT"?send(200,[]):send(500,{error:"Cannot read the reference library."})}
+    }
+    const study=req.url==="/study";
     const refine = req.url === "/align";
     const voice = req.url === "/voice" || refine;
-    if (req.method !== "POST" || (!voice && req.url !== "/director"))
+    if (req.method !== "POST" || (!voice && !study && req.url !== "/director"))
       return send(404, {});
     const size = Number(req.headers["content-length"]);
     if (
-      !(size > 0 && size <= (voice ? 19260000 : 60000)) ||
+      !(size > 0 && size <= (study ? 536870912 : voice ? 19260000 : 60000)) ||
       (voice && !refine && size % 2)
     )
       return send(413, {
-        error: "Use up to 10 minutes of voice and a shorter script.",
+        error: study ? "Choose a video under 512 MB." : "Use up to 10 minutes of voice and a shorter script.",
       });
-    if (!status()[voice ? "voice" : "director"])
+    if (!status()[study?"vision":voice ? "voice" : "director"])
       return send(503, {
         error:
           "Local models incomplete. Run Install Local AI.cmd or switch AI Powered off.",
       });
-    const parts = [];
-    try {
-      for await (const part of req) parts.push(part);
-    } catch {
-      return;
-    }
+    const setting=(key,max)=>String(Math.min(max, Math.max(1,parseInt(req.headers["x-forge-"+key],10)||4)));
     if (res.destroyed) return;
     if (running)
       return send(409, {
         error: "Another local job is running. Try again after it finishes.",
       });
     const child = spawn(
-      voice ? python : process.execPath,
-      voice
+      study || voice ? python : process.execPath,
+      study ? ["ai/study.py"] : voice
         ? ["ai/voice.py", ...(refine ? ["--align"] : [])]
         : ["ai/director.mjs"],
       {
@@ -86,7 +87,7 @@ function configure(server) {
           ...process.env,
           HF_HUB_OFFLINE: "1",
           HF_HUB_DISABLE_TELEMETRY: "1",
-          OMP_NUM_THREADS: "4",
+          OMP_NUM_THREADS: setting("threads",8), FORGE_THREADS: setting("threads",8), FORGE_BEAM: setting("beam",6),
         },
       },
     );
@@ -121,11 +122,11 @@ function configure(server) {
       console.error("Local inference failed", errors);
       send(500, {
         error:
-          (voice ? "Whisper" : "Qwen") +
+          (study ? "Video analysis" : voice ? "Whisper" : "Qwen") +
           " could not finish locally. Check the launcher window or switch AI Powered off.",
       });
     });
-    child.stdin.end(Buffer.concat(parts));
+    req.once("aborted",()=>child.kill()); req.pipe(child.stdin);
   });
 }
 export default defineConfig({
