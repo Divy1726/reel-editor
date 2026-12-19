@@ -69,45 +69,84 @@ export function nextStyle(s) {
   while (taken.has("my style " + n)) n++;
   return { ...profile("My style " + n), newStyle: true };
 }
-export function reelRules(p, a) {
-  if (a === original) return {};
-  return p.studioDirections?.[a.id] ?? (a.newStyle ? {} : p.direction || {});
+// A shared analysis is immutable. Each profile owns its saved list, assigned
+// traits and notes. Older projects may still point at an alternate export.
+export const catalogVersion = 3;
+export function resolveReference(library, id) {
+  return library.find((r) => r.id === id || r.variants?.includes(id));
 }
-
-export const addSeeds = (s, refs) => {
-  if (!refs.length || s.seeded === 2) return s;
-  if (s.seeded) {
-    const lookup = new Map(refs.map((r) => [r.id, r]));
-    return {
-      ...s,
-      seeded: 2,
-      library: s.library.map((r) =>
-        lookup.has(r.id)
-          ? { ...lookup.get(r.id), note: r.note, title: r.title }
-          : r,
-      ),
-    };
+function resolveTraits(refs, library) {
+  const merged = new Map();
+  for (const [id, parts] of Object.entries(refs || {})) {
+    const key = resolveReference(library, id)?.id ?? id;
+    merged.set(key, [...new Set([...(merged.get(key) || []), ...parts])]);
   }
-  const library = [
-    ...new Map([...refs, ...s.library].map((r) => [r.id, r])).values(),
-  ];
+  return Object.fromEntries(merged);
+}
+export function reelRules(p, a, library = []) {
+  if (a === original) return {};
+  const one =
+    p.studioDirections?.[a.id] ?? (a.newStyle ? {} : p.direction || {});
+  return one.refs ? { ...one, refs: resolveTraits(one.refs, library) } : one;
+}
+export function hasReference(a, one, id) {
+  return !!(a.refs[id] || one.refs?.[id] || a.uploads?.includes(id));
+}
+export function saveReference(s, profileId, item) {
+  const prior = resolveReference(s.library, item.id);
+  const id = prior?.id ?? item.id;
   return {
     ...s,
-    seeded: 2,
-    library,
-    profiles: s.profiles.map((p) =>
-      p.id === "typ"
-        ? {
-            ...p,
-            refs: {
-              ...Object.fromEntries(refs.map((r) => [r.id, traits])),
-              ...p.refs,
-            },
-          }
-        : p,
+    library: prior ? s.library : [item, ...s.library],
+    profiles: s.profiles.map((a) =>
+      a.id !== profileId
+        ? a
+        : { ...a, uploads: [...new Set([...(a.uploads || []), id])] },
     ),
   };
-};
+}
+export function unlinkReference(s, profileId, id) {
+  return {
+    ...s,
+    profiles: s.profiles.map((a) => {
+      if (a.id !== profileId) return a;
+      const refs = { ...a.refs },
+        notes = { ...a.notes };
+      delete refs[id];
+      delete notes[id];
+      return {
+        ...a,
+        refs,
+        notes,
+        uploads: (a.uploads || []).filter((k) => k !== id),
+      };
+    }),
+  };
+}
+export function addSeeds(s, refs) {
+  if (!refs.length || s.seeded === catalogVersion) return s;
+  // Repair the old global delete once, including the case where the same file
+  // was reuploaded without its original title, analysis or TYP assignment.
+  const library = refs.map((seed) => {
+    const old = s.library.find((r) => r.id === seed.id);
+    const customNote =
+      old?.note && old.note !== seed.note ? old.note : undefined;
+    return {
+      ...seed,
+      starter: true,
+      ...(customNote ? { personalNote: customNote } : {}),
+    };
+  });
+  const extras = s.library.filter((r) => !resolveReference(library, r.id));
+  library.push(...extras);
+  const profiles = s.profiles.map((a) => {
+    const links = resolveTraits(a.refs, library);
+    if (a.id === "typ") for (const r of refs) links[r.id] ??= traits;
+    return { ...a, refs: links };
+  });
+  return { ...s, seeded: catalogVersion, profiles, library };
+}
+
 const mean = (xs, d) =>
   xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : d;
 const words = (str) =>
@@ -278,7 +317,7 @@ function preferences(a) {
 export function direction(s, p) {
   const a = activeProfile(s);
   if (a === original) return null;
-  const one = reelRules(p, a);
+  const one = reelRules(p, a, s.library);
   const mode = one.mode || a.mode;
   const freedom = (one.freedom ?? a.freedom) / 100;
   const strength =
@@ -374,25 +413,17 @@ export function direction(s, p) {
       pref.insert?.reaction ??
       (memes.length ? metric(5, "reaction", 0.42) : null),
   };
-  const examples = refs
-    .sort((l, r) => Number(!!one.refs?.[r.id]) - Number(!!one.refs?.[l.id]))
-    .slice(0, 3)
-    .map((r) =>
-      [r.title.slice(0, 35), r.format, r.note?.slice(0, 150)]
-        .filter(Boolean)
-        .join(" "),
-    )
-    .join(". ")
-    .slice(0, 380);
+  // Only pass visual choices to the director. Reference notes, names and OCR
+  // can contain quotes, numbers and instructions from a completely different reel.
   const prompt = [
-    "Profile " +
-      a.name.slice(0, 54) +
-      ". Mode " +
-      mode +
-      ", creative freedom " +
-      Math.round(strength * 100) +
-      "%.",
-    examples && "Style examples: " + examples,
+    "Use only the submitted script for story, claims, dialogue and focus words. Preserve each line.",
+    "Mode " + mode + ", creative freedom " + Math.round(strength * 100) + "%.",
+    target.align && "Prefer " + target.align + " alignment.",
+    target.scale > 1.15
+      ? "Large type."
+      : target.scale < 0.9
+        ? "Small type."
+        : "",
     "Target accent density " +
       Math.round(target.accent * 100) +
       "%. " +
@@ -799,6 +830,8 @@ export function readBackup(raw) {
   for (const r of s.library) {
     check(
       key(r.id) &&
+        (r.variants == null || (list(r.variants) && r.variants.every(key))) &&
+        text(r.personalNote ?? "") &&
         text(r.title) &&
         text(r.name) &&
         text(r.transcript) &&
@@ -857,6 +890,9 @@ export function readBackup(raw) {
         list(a.history) &&
         a.refs,
     );
+    if (a.uploads != null) check(list(a.uploads) && a.uploads.every(key));
+    if (a.notes != null)
+      check(Object.entries(a.notes).every(([k, v]) => key(k) && text(v)));
     for (const [k, v] of Object.entries(a.refs))
       check(key(k) && list(v) && v.every((t) => traits.includes(t)));
     for (const h of a.history) {
@@ -904,5 +940,5 @@ export function readBackup(raw) {
   check(
     Number.isInteger(s.settings.threads) && Number.isInteger(s.settings.beam),
   );
-  return upgradeStudio({ ...s, seeded: 2 });
+  return upgradeStudio(s);
 }

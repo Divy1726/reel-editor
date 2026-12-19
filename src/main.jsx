@@ -86,6 +86,7 @@ import {
   freshStudio,
   upgradeStudio,
   addSeeds,
+  catalogVersion,
   learn,
   selectCut,
 } from "./learning";
@@ -126,11 +127,11 @@ function App({ initial, problem, memory }) {
   const [studioOpen, openStudio] = useState(false);
   const [studioError, setStudioError] = useState("");
   useEffect(() => {
-    if (studio.seeded !== 2)
+    if (studio.seeded !== catalogVersion)
       localRequest("references")
         .then((refs) => setStudio((s) => addSeeds(s, refs)))
         .catch(() => {});
-  }, []);
+  }, [studio.seeded]);
   useEffect(() => {
     if (memory === studio) return;
     store("studio-v1", studio)

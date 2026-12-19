@@ -109,7 +109,8 @@ try {
   assert.equal(saved.profiles[1].learnEdits, false);
   assert.deepEqual(saved.profiles[1].refs.abcd, ["Typography"]);
   assert.equal(saved.profiles[1].brief, "Minimal");
-  assert.equal(saved.library[0].note, "Focus on the lead");
+  assert.equal(saved.library[0].note, "");
+  assert.equal(saved.profiles[1].notes.abcd, "Focus on the lead");
   await click("Done");
   await page.waitForTimeout(600);
   await page.reload();
@@ -146,6 +147,32 @@ try {
   assert.equal(
     await picker.locator("option:checked").innerText(),
     "Another profile",
+  );
+  await menu(1);
+  assert.equal(await page.locator(".rs-reel").count(), 0);
+  await upload("Add reference", {
+    name: "39% risk.mp4",
+    mimeType: "video/mp4",
+    buffer: data,
+  });
+  await page.getByText("Use this style").waitFor();
+  assert.equal(await page.getByLabel("Reference notes").inputValue(), "");
+  await click("Remember in profile");
+  await click("Apply style");
+  assert.equal(await page.getByLabel("Creative brief").inputValue(), "");
+  await menu(1);
+  await page.locator(".rs-reel").first().click();
+  page.once("dialog", (dialog) => dialog.accept());
+  await click("Remove from Another profile");
+  assert.equal(await page.locator(".rs-reel").count(), 0);
+  await click("All references");
+  assert.equal(await page.locator(".rs-reel").count(), 1);
+  await picker.selectOption(saved.active);
+  assert.equal(await page.locator(".rs-reel").count(), 1);
+  await page.locator(".rs-reel").first().click();
+  assert.equal(
+    await page.getByLabel("Reference notes").inputValue(),
+    "Focus on the lead",
   );
   await menu(0);
   await picker.selectOption("default");

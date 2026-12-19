@@ -9,6 +9,10 @@ import {
   reelRules,
   profile,
   addSeeds,
+  saveReference,
+  resolveReference,
+  unlinkReference,
+  catalogVersion,
   direction,
   learn,
   drafts,
@@ -251,4 +255,74 @@ test("upgrade protects Default without deleting or modifying prior TYP settings"
   assert.throws(() =>
     readBackup(JSON.stringify({ ...migrated, profiles: [original] })),
   );
+});
+
+test("repair restores missing TYP references once and resolves duplicate versions even on older projects", () => {
+  const s = editableStudio();
+  s.seeded = 2;
+  s.library = [fixture("first"), fixture("unrelated")];
+  s.profiles[0].refs = { first: ["Typography"] };
+  const other = profile("Other");
+  other.refs = { first: ["Transitions"] };
+  other.brief = "Keep the end clean";
+  s.profiles.push(other);
+  const seeds = [
+    { ...fixture("final"), variants: ["first"] },
+    fixture("missing"),
+  ];
+  const clean = addSeeds(s, seeds);
+  assert.equal(clean.seeded, catalogVersion);
+  assert.deepEqual(
+    clean.library.map((x) => x.id),
+    ["final", "missing", "unrelated"],
+  );
+  assert.deepEqual(Object.keys(clean.profiles[0].refs), ["final", "missing"]);
+  assert.deepEqual(clean.profiles[1].refs, { final: ["Transitions"] });
+  assert.equal(clean.profiles[1].brief, other.brief);
+  assert.equal(resolveReference(clean.library, "first").id, "final");
+  assert.deepEqual(
+    reelRules(
+      { direction: { refs: { first: ["Typography"] } } },
+      other,
+      clean.library,
+    ).refs,
+    { final: ["Typography"] },
+  );
+  const uploaded = saveReference(clean, other.id, fixture("first"));
+  assert.equal(uploaded.library.length, 3);
+  const after = unlinkReference(uploaded, other.id, "final");
+  assert.deepEqual(after.profiles[1].refs, {});
+  assert.deepEqual(after.profiles[1].uploads, []);
+  assert.deepEqual(after.profiles[0], clean.profiles[0]);
+  assert.equal(addSeeds(after, seeds), after);
+  assert.deepEqual(readBackup(JSON.stringify(after)), after);
+});
+test("reference claims, personal notes, OCR and profile labels never enter the director brief", () => {
+  const risk = {
+    ...fixture("risk"),
+    title: "39% breakup risk",
+    note: "Add the relationship score to the opening",
+    transcript: "Try our breakup calculator",
+  };
+  const s = addSeeds(editableStudio(), [risk]);
+  s.profiles[0].name = "risk 39%";
+  s.profiles[0].brief = "left align";
+  const context = direction(s, reel);
+  assert.doesNotMatch(
+    context.prompt,
+    /39%|risk|score|breakup|relationship|calculator/i,
+  );
+  assert.match(context.prompt, /left align/);
+  assert.equal(context.refs[0].id, "risk");
+  assert.equal(context.target.color, risk.metrics.color);
+  for (const cut of drafts(reel, context, {}).run.choices) {
+    assert.deepEqual(
+      cut.clips.map((c) => c.text),
+      reel.clips.map((c) => c.text),
+    );
+    assert.deepEqual(
+      cut.clips.map((c) => c.wordStarts),
+      reel.clips.map((c) => c.wordStarts),
+    );
+  }
 });

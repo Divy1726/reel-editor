@@ -25,6 +25,10 @@ import {
 } from "lucide-react";
 import {
   activeProfile,
+  hasReference,
+  resolveReference,
+  saveReference,
+  unlinkReference,
   original,
   nextStyle,
   reelRules,
@@ -173,8 +177,10 @@ export function AIStudio({
 }) {
   const a = activeProfile(s),
     locked = a === original,
-    one = reelRules(p, a),
+    one = reelRules(p, a, s.library),
     library = s.library;
+  const [showAll, browseAll] = useState(false);
+  const [draftNote, noteDraft] = useState("");
   const [creating, setCreating] = useState(startCreating),
     [newName, setNewName] = useState("");
   const [page, go] = useState(0),
@@ -219,7 +225,17 @@ export function AIStudio({
     return target;
   }
   const patch = (fields) => change(fields, true);
-  const r = library.find((x) => x.id === ref);
+  const r = resolveReference(library, ref);
+  const mine = library.filter((x) => hasReference(a, one, x.id));
+  const visible = locked || showAll ? library : mine;
+  const linked = r && hasReference(a, one, r.id);
+  const orphan =
+    r &&
+    !r.starter &&
+    !s.profiles.some((x) => hasReference(x, reelRules(p, x, library), r.id));
+  const personalNote = (x, profile) =>
+    profile.notes?.[x.id] ?? (profile.id === "typ" ? x.personalNote : "") ?? "";
+
   const once = scope === scopes[0];
   const rules = once ? one : a;
   const mode = one.mode || a.mode;
@@ -227,6 +243,7 @@ export function AIStudio({
   const inUse = library.filter((x) => one.refs?.[x.id]);
   const examples = inUse.length ? inUse : library.filter((x) => a.refs[x.id]);
   const navigate = (n) => {
+    search("");
     setCreating(false);
     go(n);
     open(null);
@@ -261,6 +278,7 @@ export function AIStudio({
   function view(x) {
     navigate(1);
     open(x.id);
+    noteDraft(personalNote(x, a));
     show(0);
     pick(one.refs?.[x.id] || a.refs[x.id] || traits);
     setScope(scopes[0]);
@@ -270,6 +288,8 @@ export function AIStudio({
     const control = new AbortController();
     cancel.current = control;
     const bad = [];
+    const known = [...library];
+    let existing = 0;
     let last;
     for (const [i, f] of list.entries()) {
       start("Analysing " + (i + 1) + " / " + list.length + " · " + f.name);
@@ -284,18 +304,17 @@ export function AIStudio({
         );
         if (result.error) throw Error(result.error);
         if (control.signal.aborted) break;
-        last = {
+        const prior = resolveReference(known, result.id);
+        const item = prior || {
           ...result,
           name: f.name,
           title: f.name.replace(/\.[^.]+$/, "").replaceAll("_", " "),
           note: "",
         };
-        const item = last;
-        set((prev) =>
-          prev.library.some((x) => x.id === item.id)
-            ? prev
-            : { ...prev, library: [item, ...prev.library] },
-        );
+        if (prior) existing++;
+        else known.push(item);
+        last = item;
+        set((prev) => saveReference(prev, a.id, item));
       } catch (e) {
         if (control.signal.aborted) break;
         bad.push(f.name + " · " + e.message);
@@ -307,6 +326,14 @@ export function AIStudio({
         "Analysis cancelled. Completed references are in the library.",
       );
     if (last && list.length === 1) view(last);
+    if (!bad.length && existing)
+      return tell(
+        "Already in the library. Reused " +
+          existing +
+          " matching " +
+          (existing === 1 ? "reference." : "references.") +
+          " Choose Apply style to use it.",
+      );
     tell(
       bad.length
         ? bad.join(" • ")
@@ -320,7 +347,12 @@ export function AIStudio({
     setCreating(false);
     tell("");
     setScope(x.remember ? scopes[1] : scopes[0]);
-    if (r) pick(reelRules(p, x).refs?.[r.id] || x.refs[r.id] || traits);
+    browseAll(false);
+    search("");
+    if (r) {
+      pick(reelRules(p, x, library).refs?.[r.id] || x.refs[r.id] || traits);
+      noteDraft(personalNote(r, x));
+    }
   }
   function create(refs = {}, fromMenu = false) {
     const label = (fromMenu ? newName : name).trim();
@@ -330,6 +362,9 @@ export function AIStudio({
     )
       return tell("Use a unique profile name.");
     const fresh = { ...profile(label), newStyle: true, refs };
+    if (!fromMenu && r && draftNote) fresh.notes = { [r.id]: draftNote };
+    if (fromMenu) noteDraft("");
+    browseAll(false);
     set((prev) => ({
       ...prev,
       profiles: [...prev.profiles, fresh],
@@ -344,6 +379,13 @@ export function AIStudio({
   function apply() {
     if (scope === scopes[2]) return create({ [r.id]: parts });
     const target = setRules({ refs: { ...rules.refs, [r.id]: parts } });
+    if (locked && draftNote)
+      set((prev) => ({
+        ...prev,
+        profiles: prev.profiles.map((x) =>
+          x.id === target.id ? { ...x, notes: { [r.id]: draftNote } } : x,
+        ),
+      }));
     navigate(0);
     tell(
       "Applied " +
@@ -355,31 +397,34 @@ export function AIStudio({
     );
   }
   function remove() {
-    if (!confirm("Remove this reference from the library and all profiles?"))
-      return;
-    set({
-      ...s,
-      library: library.filter((x) => x.id !== r.id),
-      profiles: s.profiles.map((x) => ({ ...x, refs: without(x.refs, r.id) })),
-    });
-    const strip = (fields) =>
-      fields?.refs?.[r.id]
-        ? { ...fields, refs: without(fields.refs, r.id) }
-        : fields;
+    if (!r || locked || !linked) return;
     if (
-      p.direction?.refs?.[r.id] ||
-      Object.values(p.studioDirections || {}).some((x) => x.refs?.[r.id])
-    ) {
-      update({
-        direction: strip(p.direction),
-        studioDirections: Object.fromEntries(
-          Object.entries(p.studioDirections || {}).map(([key, value]) => [
-            key,
-            strip(value),
-          ]),
-        ),
-      });
-    }
+      !confirm(
+        "Remove this reference from " +
+          a.name +
+          " and its settings for this reel? Other profiles and the original video will stay unchanged.",
+      )
+    )
+      return;
+    set((prev) => unlinkReference(prev, a.id, r.id));
+    if (one.refs?.[r.id])
+      writeReel(a, { ...one, refs: without(one.refs, r.id) });
+    browseAll(false);
+    navigate(1);
+    tell("Removed from " + a.name + ". Find it again under All references.");
+  }
+  function discardUnused() {
+    if (
+      !orphan ||
+      !confirm(
+        "Delete this unassigned analysis from the shared library? Your video file stays on disk.",
+      )
+    )
+      return;
+    set((prev) => ({
+      ...prev,
+      library: prev.library.filter((x) => x.id !== r.id),
+    }));
     navigate(1);
   }
   const addButton = (
@@ -406,8 +451,8 @@ export function AIStudio({
   const changes = corrections(p);
   const run = p.run;
   const now = page === 4 && review(p, layout);
-  const filtered = library.filter((x) =>
-    [x.title, x.name, displayNote(x), x.transcript, x.format]
+  const filtered = visible.filter((x) =>
+    [x.title, x.name, personalNote(x, a), x.transcript, x.format]
       .join(" ")
       .toLowerCase()
       .includes(query.toLowerCase()),
@@ -454,7 +499,7 @@ export function AIStudio({
           >
             <Icon size={16} />
             {label}
-            {i === 1 && <small>{library.length}</small>}
+            {i === 1 && <small>{locked ? library.length : mine.length}</small>}
           </button>
         ))}
         <div className="grow" />
@@ -747,10 +792,23 @@ export function AIStudio({
           {page === 1 && !r && (
             <>
               <p>
-                Drop videos here or add files. MP4, MOV or WebM · up to 5
-                minutes and 512 MB each. Analysis runs locally. Open any reel to
-                mix its style into yours.
+                Add a video to study its style. Your script supplies the words
+                and your voiceover sets the timing. MP4, MOV or WebM · up to 5
+                minutes and 512 MB each.
               </p>
+              <div className="rs-line">
+                {!locked && (
+                  <Options
+                    items={["This profile", "All references"]}
+                    value={showAll ? "All references" : "This profile"}
+                    change={(v) => {
+                      browseAll(v === "All references");
+                      search("");
+                    }}
+                  />
+                )}
+                {addButton}
+              </div>
               <div className="rs-line">
                 <input
                   type="search"
@@ -758,8 +816,10 @@ export function AIStudio({
                   value={query}
                   onChange={(e) => search(e.target.value)}
                 />
-                <small>{filtered.length} references</small>
-                {addButton}
+                <small>
+                  {filtered.length}{" "}
+                  {filtered.length === 1 ? "reference" : "references"}
+                </small>
               </div>
               <div className="rs-grid">
                 {filtered.map((x) => (
@@ -778,7 +838,9 @@ export function AIStudio({
                         ? "This reel"
                         : a.refs[x.id]
                           ? "In profile"
-                          : x.format || "Analysed"}{" "}
+                          : a.uploads?.includes(x.id)
+                            ? "Saved only"
+                            : x.format || "Analysed"}{" "}
                       · {x.cuts.length} cuts
                     </small>
                   </button>
@@ -786,9 +848,11 @@ export function AIStudio({
               </div>
               {!filtered.length && (
                 <div className="rs-card">
-                  {library.length
-                    ? "No references match your search."
-                    : "Add your first reel to start building a style profile."}
+                  {!visible.length && !locked && !showAll
+                    ? "No references in this profile. Add a video or choose one from All references."
+                    : library.length
+                      ? "No references match your search."
+                      : "Add your first reel to start building a style profile."}
                 </div>
               )}
             </>
@@ -797,9 +861,21 @@ export function AIStudio({
             <>
               <div className="rs-line">
                 <h2>{r.title}</h2>
-                <button aria-label="Delete reference" onClick={remove}>
-                  <Trash2 size={15} />
-                </button>
+                {!locked && linked ? (
+                  <button onClick={remove}>
+                    <Trash2 size={15} />
+                    Remove from {a.name}
+                  </button>
+                ) : orphan ? (
+                  <button onClick={discardUnused}>
+                    <Trash2 size={15} />
+                    Delete unused analysis
+                  </button>
+                ) : (
+                  <small>
+                    {r.starter ? "TYP reference" : "Shared reference"}
+                  </small>
+                )}
               </div>
               <p>
                 {r.name} · {r.duration.toFixed(1)}s ·{" "}
@@ -866,14 +942,16 @@ export function AIStudio({
                         : "No audio"}
                     </p>
                     <p>{r.transcript}</p>
+                    {displayNote(r) && <p>Source notes · {displayNote(r)}</p>}
                   </details>
                 </div>
               </div>
               <div className="rs-card">
                 <h2>Use this style</h2>
                 <p>
-                  Mix traits from multiple reels. Project selections take
-                  priority for the chosen traits.
+                  Only the selected visual and audio traits influence your edit.
+                  Reference dialogue, numbers and story details stay out of your
+                  script.
                 </p>
                 <div className="rs-row">
                   <button
@@ -900,20 +978,17 @@ export function AIStudio({
                     </button>
                   ))}
                 </div>
-                <h4>What should the director notice?</h4>
+                <h4>Personal note</h4>
                 <textarea
                   aria-label="Reference notes"
                   maxLength={180}
-                  placeholder="E.g. Match the quiet buildup and quick red reveals."
-                  value={displayNote(r)}
+                  placeholder="Optional reminder for this reference. This stays out of the creative brief."
+                  value={draftNote}
                   onChange={(e) => {
-                    const note = e.target.value;
-                    set((s) => ({
-                      ...s,
-                      library: s.library.map((x) =>
-                        x.id === r.id ? { ...x, note } : x,
-                      ),
-                    }));
+                    const value = e.target.value;
+                    noteDraft(value);
+                    if (!locked)
+                      change({ notes: { ...a.notes, [r.id]: value } });
                   }}
                 />
                 <h4>Apply to</h4>
@@ -946,7 +1021,7 @@ export function AIStudio({
                         tell("Removed from " + (once ? "this reel" : a.name));
                       }}
                     >
-                      Remove from {once ? "reel" : "profile"}
+                      Stop using for {once ? "this reel" : "this profile"}
                     </button>
                   )}
                   <span className="grow" />
@@ -1372,6 +1447,7 @@ export function AIStudio({
                         )
                       ) {
                         set(data);
+                        browseAll(false);
                         tell("Memory restored");
                       }
                     } catch {
