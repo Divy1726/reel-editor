@@ -3,11 +3,14 @@ import {
   original,
   direction,
   drafts,
+  review,
   placeInserts,
 } from "./learning.js";
 import { scriptCues, plan, hookLength } from "./model.js";
 import { syncWords, alignmentWindows, refine } from "./alignVoice.js";
 
+import { silentTiming, naturalScene, motionAllowed } from "./motion.js";
+import { critiqueInput, finishReview } from "./storyboards.js";
 export const logo = {
   id: "typ-brand",
   name: "TYP.png",
@@ -25,7 +28,7 @@ export const music = {
 export const sourceNames = ["Auto", "Story", "Meme", "Game", "Product"];
 export function starter(p, preset) {
   const fromDemo = p.name === "The Long Way Home" && !p.voice && !p.hook;
-  const bed = p.bed !== false;
+  const bed = p.textOnly ? !!p.textMusic : p.bed !== false;
   const track = bed ? (fromDemo ? "" : p.music || p.customBed) || music.id : "";
   const useLogo = p.logo ?? logo.id;
   const assets = [...p.assets];
@@ -41,9 +44,11 @@ export function starter(p, preset) {
     ...preset,
     name:
       fromDemo || p.name === "Untitled reel"
-        ? p.assets
-            .find((a) => a.id === p.voice)
-            ?.name.replace(/\.[^.]+$/, "") || "TYP reel"
+        ? p.textOnly
+          ? "TYP motion reel"
+          : p.assets
+              .find((a) => a.id === p.voice)
+              ?.name.replace(/\.[^.]+$/, "") || "TYP reel"
         : p.name,
     hookStyle: p.preset === "TYP Signature" ? p.hookStyle : preset.hookStyle,
     hookCaptions: p.hookCaptions !== false,
@@ -59,8 +64,9 @@ export function starter(p, preset) {
     enhanced: true,
     duck: true,
     master: true,
-    sfx: bed,
-    ding: bed,
+    autoSfx: true,
+    sfx: p.effectsEnabled ?? true,
+    ding: p.effectsEnabled ?? true,
     transition: p.hook ? "Red sweep" : "Cut",
     stack: false,
     background: "",
@@ -115,13 +121,14 @@ export async function autoBuild(
   studio,
   layout,
 ) {
-  if (!buffer) throw Error("Choose a voice recording with sound.");
+  if (!buffer && !p.textOnly)
+    throw Error("Choose a voice recording with sound.");
   if (!p.script.trim()) throw Error("Paste the full voiceover script.");
-  if (p.hook && hookLength(p) >= buffer.duration)
+  if (!p.textOnly && p.hook && hookLength(p) >= buffer.duration)
     throw Error(
       "The hook covers the entire narration. Choose a shorter clip or adjust the end time.",
     );
-  if (!ai) {
+  if (!ai && !p.textOnly) {
     const built = plan(
       {
         ...p,
@@ -132,6 +139,9 @@ export async function autoBuild(
       levels,
     );
     built.inserts = p.inserts;
+    const tagged = scriptCues(p);
+    if (tagged.some((c) => c.sceneHint) && !p.hookScript?.trim())
+      applyScenes(built, tagged);
     return { ...built, run: undefined, generated: "Pause sync" };
   }
   const cues = scriptCues(p);
@@ -140,62 +150,97 @@ export async function autoBuild(
     cues.length > 80 ||
     p.script.length > 10000 ||
     p.inserts.length > 25 ||
-    buffer.duration > 600
+    (!p.textOnly && buffer.duration > 600)
   )
     throw Error(
       "Use 1–80 spoken lines, up to 10,000 characters, 25 inserts and 10 minutes of audio.",
     );
-  stage("Matching your voice to the script");
-  const status = await localRequest("status", null, signal);
-  if (!status.voice || !status.director)
-    throw Error(
-      "Local AI needs both models. Run Install Local AI.cmd or switch AI Powered off.",
-    );
-  const custom = studio && activeProfile(studio) !== original;
-  const settings = custom ? studio.settings : undefined;
-  let transcript = transcripts.get(buffer)?.[settings?.beam || 4],
-    samples;
-  if (!transcript) {
-    transcript = await localRequest(
-      "voice",
-      (samples = await mono(buffer)),
-      signal,
-      settings,
-    );
-    if (!transcript.words.length)
-      throw Error("No speech detected. Check the voiceover or use pause sync.");
-    transcripts.set(buffer, {
-      ...transcripts.get(buffer),
-      [settings?.beam || 4]: transcript,
-    });
-  }
-  if (p.textStart != null && cues[0].start == null) cues[0].start = p.textStart;
-  let timed = syncWords(cues, transcript.words, buffer.duration, levels);
-  const windows = alignmentWindows(timed);
-  if (windows.length) {
-    stage("Checking uncertain words against the recording");
-    const header = new TextEncoder().encode(
-      JSON.stringify({ language: transcript.language, windows }),
-    );
-    const length = new DataView(new ArrayBuffer(4));
-    length.setUint32(0, header.length, true);
-    const packet = new Blob([length, header, samples ?? (await mono(buffer))]);
-    const corrected = await localRequest("align", packet, signal, settings);
-    timed = refine(timed, corrected);
-  }
   const until = hookLength(p);
+  let timed;
+  const custom = ai && studio && activeProfile(studio) !== original;
+  const settings = custom ? studio.settings : undefined;
+  if (p.textOnly) {
+    stage("Timing typography and sound cues");
+    timed = silentTiming(cues, until, p.textStart);
+  } else {
+    stage("Matching your voice to the script");
+    const status = await localRequest("status", null, signal);
+    if (!status.voice || !status.director)
+      throw Error(
+        "Local AI needs both models. Run Install Local AI.cmd or switch AI Powered off.",
+      );
+
+    let transcript = transcripts.get(buffer)?.[settings?.beam || 4],
+      samples;
+    if (!transcript) {
+      transcript = await localRequest(
+        "voice",
+        (samples = await mono(buffer)),
+        signal,
+        settings,
+      );
+      if (!transcript.words.length)
+        throw Error(
+          "No speech detected. Check the voiceover or use pause sync.",
+        );
+      transcripts.set(buffer, {
+        ...transcripts.get(buffer),
+        [settings?.beam || 4]: transcript,
+      });
+    }
+    if (p.textStart != null && cues[0].start == null)
+      cues[0].start = p.textStart;
+    timed = syncWords(cues, transcript.words, buffer.duration, levels);
+    const windows = alignmentWindows(timed);
+    if (windows.length) {
+      stage("Checking uncertain words against the recording");
+      const header = new TextEncoder().encode(
+        JSON.stringify({ language: transcript.language, windows }),
+      );
+      const length = new DataView(new ArrayBuffer(4));
+      length.setUint32(0, header.length, true);
+      const packet = new Blob([
+        length,
+        header,
+        samples ?? (await mono(buffer)),
+      ]);
+      const corrected = await localRequest("align", packet, signal, settings);
+      timed = refine(timed, corrected);
+    }
+  }
+  const source = p.textOnly ? { ...p, voice: "" } : p;
+  const timing = {
+    timed,
+    until,
+    length: p.textOnly ? timed.at(-1).end : buffer.duration,
+  };
+  if (!ai) {
+    const cut = directedPlan(source, undefined, timing, {
+      format: "Story",
+      cues: timed.map(() => ({ role: "setup", focus: -1 })),
+    });
+    return {
+      ...applyScenes(cut, timed),
+      voice: p.voice,
+      run: undefined,
+      generated: "Text + SFX",
+    };
+  }
   const lines = timed.map((c) => ({ text: c.text, hook: c.start < until }));
   const assets = p.inserts.map(
     (s) => p.assets.find((a) => a.id === s.id)?.name || "",
   );
   stage("Choosing emphasis, pacing and visuals");
   const context = custom ? direction(studio, p) : null;
+  if (p.textOnly && !(await localRequest("status", null, signal)).director)
+    throw Error("Run Install Local AI.cmd or turn AI Powered off.");
   const decisions = await localRequest(
     "director",
     JSON.stringify({
       lines,
       assets,
       direction: context?.prompt,
+      maximum: context?.maximum,
       temperature: context?.temperature,
       format: p.directorFormat || "Auto",
     }),
@@ -207,14 +252,51 @@ export async function autoBuild(
       ? "Checking timing, typography and alternate cuts"
       : "Building the timeline",
   );
-  const timing = { timed, until, length: buffer.duration };
   const cut = directedPlan(
-    p,
-    levels,
+    source,
+    p.textOnly ? undefined : levels,
     timing,
     context ? placeInserts(timing, decisions, context) : decisions,
   );
-  return context ? drafts(cut, context, decisions, layout) : cut;
+  if (p.textOnly) {
+    cut.voice = p.voice;
+    cut.generated = "Text + SFX · Local AI";
+  }
+  if (!context?.maximum) {
+    if (p.textOnly || timed.some((t) => t.sceneHint)) applyScenes(cut, timed);
+    return context ? drafts(cut, context, decisions, layout) : cut;
+  }
+  stage("Composing five motion cuts");
+  const result = drafts(cut, context, decisions, layout, timed);
+  const request = critiqueInput(result, context);
+  if (!request.lines.length) return result;
+  stage("Qwen is comparing five cuts and refining weak scenes");
+  const critique = await localRequest(
+    "director",
+    JSON.stringify(request),
+    signal,
+    settings,
+  );
+  return finishReview(result, critique, review, layout);
+}
+function applyScenes(cut, timed) {
+  for (const c of cut.clips) {
+    if (!motionAllowed(c)) continue;
+    const i = c.scriptIndex,
+      s = timed[i];
+    const scene =
+      s?.sceneHint ||
+      (cut.textOnly &&
+        (naturalScene(s, timed[i - 1], timed[i + 1]) ||
+          (["punch", "pivot", "reaction"].includes(c.role)
+            ? "impact"
+            : "build")));
+    if (scene) {
+      c.scene = scene;
+      c.group = undefined;
+    }
+  }
+  return cut;
 }
 
 function scheduleAssets(p, timing, decisions) {

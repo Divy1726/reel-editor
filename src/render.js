@@ -1,3 +1,4 @@
+import { kinetic } from "./kinetic";
 import { masterMix } from "./audioTools";
 import { active, duration, dimensions, clamp } from "./model";
 import { cache, videoAt, schedule } from "./media";
@@ -112,7 +113,8 @@ export function draw(canvas, p, seconds, editing) {
       t < until ||
       t >= Math.min(until + 0.2, text.start + (text.end - text.start) * 0.48))
   )
-    title(ctx, p, text, w, h, t, text.id === editing);
+    if (image || !kinetic(ctx, p, text, w, h, t, text.id === editing))
+      title(ctx, p, text, w, h, t, text.id === editing);
   if (sweep && t >= until - 0.6 && t < until + 0.37) {
     ctx.save();
     if (t < until) {
@@ -157,10 +159,17 @@ export async function renderMP4(p, short, fps, progress, signal) {
       "Use desktop Chrome or Edge with H.264 support, or try 720p / 30 fps.",
     );
   const sound =
-    (!p.mute.music &&
+    ((!p.mute.music || p.autoSfx) &&
       (p.sfx || p.ding) &&
       p.clips.some(
-        (c) => c.ding || c.logoReveal || c.hookBoundary || c.soloLogo,
+        (c) =>
+          (p.sfx &&
+            !p.mute.text &&
+            (c.scene || c.soundHit || (p.autoSfx && c.track === "text"))) ||
+          c.ding ||
+          c.logoReveal ||
+          c.hookBoundary ||
+          c.soloLogo,
       )) ||
     p.clips.some(
       (c) => c.volume && !p.mute[c.track] && cache.get(c.asset)?.buffer,

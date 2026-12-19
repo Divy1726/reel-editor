@@ -14,6 +14,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { localRequest, sourceNames } from "./director";
+import { activeProfile, reelRules } from "./learning.js";
 import { ProfileSelect } from "./ProfileSelect";
 import { cache } from "./media";
 import { parseScript, round } from "./model";
@@ -35,6 +36,9 @@ export function Create({
   editor,
   busy,
 }) {
+  const active = ai && studio && activeProfile(studio);
+  const maximum =
+    active && (reelRules(p, active, studio.library).maximum ?? active.maximum);
   const [ready, status] = useState(null);
   useEffect(() => {
     if (!ai) return;
@@ -42,7 +46,7 @@ export function Create({
     const check = () =>
       localRequest("status")
         .then((x) => {
-          if (live) status(x.director && x.voice);
+          if (live) status(x.director && (p.textOnly || x.voice));
         })
         .catch(() => {
           if (live) status(false);
@@ -53,7 +57,7 @@ export function Create({
       live = false;
       clearInterval(timer);
     };
-  }, [ai]);
+  }, [ai, p.textOnly]);
   const asset = (id) => p.assets.find((a) => a.id === id);
   let lines = 0;
   try {
@@ -151,16 +155,66 @@ export function Create({
                   : "Checking AI…"}
             </span>
             <span>
-              {p.generated
-                ? "Regenerate to apply profile changes."
-                : "Profile applies when you generate."}
+              {maximum
+                ? "Maximum Quality · 5 cuts"
+                : p.generated
+                  ? "Regenerate to apply profile changes."
+                  : "Profile applies when you generate."}
             </span>
           </p>
         ) : (
-          <p>Build with local pause detection and the TYP preset.</p>
+          <p>
+            {p.textOnly
+              ? "Script timing and offline sound effects."
+              : "Build with local pause detection and the TYP preset."}
+          </p>
         )}
+        <div className="sound-mode" role="group" aria-label="Timing source">
+          <button
+            aria-pressed={!p.textOnly}
+            disabled={busy || !!waiting}
+            onClick={() => update({ textOnly: false })}
+          >
+            <Mic size={14} />
+            Voiceover
+          </button>
+          <button
+            aria-pressed={!!p.textOnly}
+            disabled={busy || !!waiting}
+            onClick={() => update({ textOnly: true })}
+          >
+            <AudioLines size={14} />
+            Text + SFX
+          </button>
+        </div>
         <div className="sources">
-          {tile("voice", "Voiceover", Mic, "Drop audio or browse")}
+          {p.textOnly ? (
+            <div className="silent-help">
+              <strong>No narration needed</strong>
+              <small>
+                Text starts after the muted hook. Music is optional.
+              </small>
+              {!p.script.trim() && (
+                <button
+                  className="sample-action"
+                  onClick={() =>
+                    update({
+                      script:
+                        "[file] I'm fine.\nYou checked twice.\nMatch rate 63%\nDid you believe it?\nYes.\nWrong!\nScanning...\n[glitch] Found it.\nRed flag or green flag?\nGreen.\n[red] You both knew.\n[paper] Did you?\n[type] Ask again.",
+                      scriptRange: "full",
+                      tags: true,
+                      tagSync: null,
+                      anchors: {},
+                    })
+                  }
+                >
+                  Try a sample script <ArrowRight size={13} />
+                </button>
+              )}
+            </div>
+          ) : (
+            tile("voice", "Voiceover", Mic, "Drop audio or browse")
+          )}
           {tile("hook", "Opening hook", Film, "Drop video or image")}
         </div>
         <label className="script-label" htmlFor="full-script">
@@ -168,7 +222,9 @@ export function Create({
           <small>
             {lines
               ? lines + (lines === 1 ? " caption" : " captions")
-              : "Include the hook"}
+              : p.textOnly
+                ? "One line per beat"
+                : "Include the hook"}
           </small>
         </label>
         <textarea
@@ -182,7 +238,9 @@ export function Create({
             })
           }
           placeholder={
-            "Paste the words from your voiceover here.\nOne line becomes one caption.\n\n[short pause] and speaker tags stay hidden."
+            p.textOnly
+              ? "One line per beat. Try a question, then Yes. and Wrong! on separate lines.\n\nUse [strike], [glitch] or [red] to direct any line."
+              : "Paste the words from your voiceover here.\nOne line becomes one caption.\n\n[short pause] and speaker tags stay hidden."
           }
         />
         <div className="quick-extras">
@@ -229,7 +287,38 @@ export function Create({
                 </label>
               )}
               {check("Show captions on hook", "hookCaptions")}
-              {check("Music & effects", "bed")}
+              {p.textOnly
+                ? check("Background music", "textMusic", false)
+                : check("Background music", "bed")}
+              <label className="build-option">
+                <input
+                  type="checkbox"
+                  checked={p.effectsEnabled ?? true}
+                  onChange={(e) =>
+                    update({
+                      effectsEnabled: e.target.checked,
+                      sfx: e.target.checked,
+                      ding: e.target.checked,
+                      autoSfx: true,
+                    })
+                  }
+                />
+                Sound effects
+              </label>
+              {(p.effectsEnabled ?? true) && (
+                <label>
+                  Effects volume
+                  <input
+                    aria-label="Effects volume"
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={p.sfxVolume ?? (p.textOnly ? 100 : 55)}
+                    onChange={(e) => update({ sfxVolume: +e.target.value })}
+                  />
+                  <span>{p.sfxVolume ?? (p.textOnly ? 100 : 55)}%</span>
+                </label>
+              )}
               {check("iOS + Android ending", "ending")}
               {check("Process tags", "tags")}
               <button className="add-visuals" onClick={() => upload("logo")}>
@@ -285,7 +374,14 @@ export function Create({
               {p.ending === false ? "Ending off" : "iOS + Android"}
             </strong>
             <small>
-              {p.bed === false ? "Voice only" : "Music & effects"} · {p.ratio}
+              {[
+                (p.textOnly ? p.textMusic : p.bed !== false) && "Music",
+                !p.textOnly && "Voice",
+                (p.effectsEnabled ?? true) && p.sfxVolume !== 0 && "Auto SFX",
+              ]
+                .filter(Boolean)
+                .join(" + ") || (p.textOnly ? "Silent" : "Voice only")}{" "}
+              · {p.ratio}
             </small>
           </div>
           {p.generated && (
@@ -309,7 +405,7 @@ export function Create({
           disabled={
             busy ||
             waiting ||
-            !p.voice ||
+            (!p.voice && !p.textOnly) ||
             !p.script.trim() ||
             (ai && ready === false)
           }

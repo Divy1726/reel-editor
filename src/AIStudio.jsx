@@ -81,6 +81,7 @@ function save(name, data) {
   el.click();
   setTimeout(() => URL.revokeObjectURL(el.href), 5000);
 }
+import { scenes } from "./motion.js";
 function Toggle({ value, change, children }) {
   return (
     <button
@@ -726,6 +727,21 @@ export function AIStudio({
                   value={locked ? 0 : (rules.freedom ?? a.freedom)}
                   onChange={(e) => setRules({ freedom: +e.target.value })}
                 />
+                <Toggle
+                  value={!!(rules.maximum ?? a.maximum)}
+                  change={(v) => setRules({ maximum: v })}
+                >
+                  Maximum Quality
+                </Toggle>
+                <p>
+                  Build five motion cuts and let Qwen review each scene. Takes
+                  longer. Script and timing stay fixed.
+                </p>
+                {!once && one.maximum != null && (
+                  <p>
+                    This reel overrides quality · {one.maximum ? "On" : "Off"}
+                  </p>
+                )}
               </div>
               {locked ? (
                 <div className="rs-line">
@@ -1270,6 +1286,12 @@ export function AIStudio({
                     cuts restores the generated timeline. Undo in the editor to
                     revert.
                   </p>
+                  {run.quality && (
+                    <p className="rs-note">
+                      Maximum Quality · Qwen reviewed {run.quality.reviewed}{" "}
+                      scenes across five cuts · {run.quality.changed} revised
+                    </p>
+                  )}
                   {run.choices.map((x, i) => (
                     <div className="rs-card" key={x.name}>
                       <div className="rs-line">
@@ -1282,7 +1304,9 @@ export function AIStudio({
                         {x.transition} ·{" "}
                         {[
                           ...new Set(
-                            x.clips.map((c) => c.anim).filter(Boolean),
+                            x.clips
+                              .map((c) => scenes[c.scene] || c.anim)
+                              .filter(Boolean),
                           ),
                         ].join(", ")}{" "}
                         · {x.issues.length} checks flagged
@@ -1322,7 +1346,7 @@ export function AIStudio({
                   learnEdits: "Learn edits on Save a copy",
                   learnExports: "Learn edits after a successful export",
                   remember: "Default new instructions to profile",
-                  experiments: "Explore three cuts on Generate",
+                  experiments: "Explore three cuts when Maximum Quality is off",
                 }).map(([key, label]) => (
                   <Toggle
                     key={key}

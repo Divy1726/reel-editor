@@ -1,5 +1,7 @@
 import { id, clamp, animations, fonts, dimensions } from "./model.js";
 
+import { kinetic } from "./kinetic.js";
+import { storyboard, treatments } from "./storyboards.js";
 export const modes = [
   "My Style",
   "Balanced",
@@ -20,6 +22,7 @@ export const profile = (name, key = id()) => ({
   id: key,
   mode: "Balanced",
   freedom: 40,
+  maximum: false,
   brief: "",
   refs: {},
   history: [],
@@ -438,6 +441,7 @@ export function direction(s, p) {
     a,
     mode,
     strength,
+    maximum: one.maximum ?? a.maximum ?? false,
     brief,
     target,
     pref,
@@ -708,7 +712,12 @@ export function review(p, layout) {
     "Small type",
     rows.filter((c) => {
       if (c.slate || c.soloLogo) return false;
-      const fit = ctx ? (layout(ctx, p, c, w, h, c.end - 0.001)?.fit ?? 1) : 1;
+      const fit = ctx
+        ? ((
+            kinetic(ctx, p, c, w, h, c.end - 0.001, true, true) ||
+            layout(ctx, p, c, w, h, c.end - 0.001)
+          )?.fit ?? 1)
+        : 1;
       return c.size * fit < (c.hookText ? 32 : 49);
     }),
   );
@@ -729,7 +738,7 @@ export function review(p, layout) {
   )
     flag("Unfilled hook gap", [hook]);
   const body = rows.filter((c) => !c.hookText && !c.slate);
-  const variety = new Set(body.map((c) => c.anim)).size;
+  const variety = new Set(body.map((c) => c.scene || c.anim)).size;
   if (body.length >= 6 && variety < 2)
     flag("Repeated animation", body.slice(0, 1));
   return {
@@ -740,7 +749,7 @@ export function review(p, layout) {
     ),
   };
 }
-export function drafts(cut, context, decisions, layout) {
+export function drafts(cut, context, decisions, layout, cues = []) {
   const { a, mode, refs, strength, target } = context;
   const aim =
     mode === "Creative"
@@ -750,20 +759,27 @@ export function drafts(cut, context, decisions, layout) {
           ? -1
           : strength
         : 0;
-  const choices = (a.experiments ? [0, -1, 1] : [0])
-    .map((v) => {
+  const choices = (
+    context.maximum ? [0, 0, 1, 1, -1] : a.experiments ? [0, -1, 1] : [0]
+  )
+    .map((v, index) => {
       const clips = structuredClone(cut.clips);
       for (const c of clips) applyLook(c, context, decisions.style, v);
+      if (context.maximum) storyboard(clips, index, cues, decisions, context);
       const transition =
         context.pref.cut?.transition ??
         (target.transition === "Cut" || v === -1 ? "Cut" : cut.transition);
       const checks = review({ ...cut, clips, transition }, layout);
       return {
-        name: ["Soft cut", "Signature", "High impact"][v + 1],
+        name: context.maximum
+          ? treatments[index]
+          : ["Soft cut", "Signature", "High impact"][v + 1],
         clips,
         transition,
         ...checks,
-        score: Math.max(0, checks.score - Math.round(Math.abs(v - aim) * 6)),
+        score: context.maximum
+          ? checks.score
+          : Math.max(0, checks.score - Math.round(Math.abs(v - aim) * 6)),
       };
     })
     .sort((a, b) => b.score - a.score);

@@ -12,6 +12,25 @@ On Windows x64 with Python 3.11+ and pip, run **Install Local AI.cmd** once befo
 
 Inference runs on CPU, one job at a time, without CUDA. After installation it works offline. Only the local Vite launcher or Vite preview hosts the local inference workers. Serving static dist files alone supports the non-AI workflow. The model files and private reference media stay outside Git. Keep the server bound to loopback.
 
+## Motion and sound
+
+In **Create reel**, choose **Voiceover** to align captions to your recording, or **Text + SFX** for a script without narration. Try the sample script on an empty text-only project. Each line is one beat. Text-only playback starts after the muted opening hook. Reading length, pauses and timestamps determine the cut points. A timestamp such as `[00:06.00]` is absolute, including the hook. The voice file stays available if you switch back.
+
+Open **Options** to set **Background music**, **Sound effects** and **Effects volume** independently. New voiceover reels start at 55% effects gain. Text-only reels start at 100% with music off. Auto SFX follows caption starts, highlighted words, hook cuts, counters and verdicts. It uses local synthesized sounds. In the editor, use **Audio** to adjust the mix. The export master normalizes the full mix, so the slider sets relative level before mastering.
+
+In **AI Studio → Director → Creative direction**, turn on **Maximum Quality** to generate five motion cuts. Choose **This reel only** or **Remember in profile**. Changing the protected Default creates a custom profile. Return to Create and generate. The first Qwen pass picks roles, emphasis and scene ideas. ReelForge builds five treatments with shared script and timings. A second local Qwen pass reviews the storyboards and checks, picks a cut and suggests swaps. It reads scene data, not rendered frames. Locked actions and tags take priority. If no body scenes are eligible, the review pass is skipped. Compare the results under **Cut review**. When Maximum Quality is off, the original profile cut count applies.
+
+Text-only and Maximum Quality recognize common patterns such as `Match rate 63%`, a question followed by `Green.`, or `Yes.` followed by `Wrong!`. The script supplies the verdict and final number. To specify a treatment, enable **Process tags** and prefix a line with one of these tags.
+
+| Action | Tags |
+| --- | --- |
+| Cross out the previous line, reply or stamp it | `[strike]` `[translate]` `[stamp]` |
+| Animate a percentage, quiz or verdict | `[rate]` `[quiz]` `[verdict]` `[split]` `[choice]` `[confidence]` |
+| Use a case number, score table or scanner | `[file]` `[score]` `[scan]` |
+| Change typography or screen color | `[build]` `[impact]` `[editorial]` `[type]` `[glitch]` `[wipe]` `[red]` `[paper]` |
+
+Select a body caption in the editor and open its animation controls to change **Motion scene**. Choose **Standard text** for manual styling. Full-screen treatments leave hooks, inserts, timestamps, logos and store cards to their existing layouts.
+
 ## AI Studio
 
 **Default** runs the original AI Powered workflow. It uses Whisper and Qwen for one cut, with no Studio reference mix, creative brief, edit learning or alternate cuts. Select **TYP Original** to use the local TYP reference library. Existing custom profiles are preserved. Switching profiles affects the next generation and leaves the current timeline in place.
