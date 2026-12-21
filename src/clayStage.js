@@ -1,3 +1,4 @@
+import { recoverShotAction } from "./story.js";
 import { inCar, carPose } from "./vehicle.js";
 import { roadster } from "./roadster.js";
 import { partners, fullBody, interaction, lift } from "./worldActions.js";
@@ -540,6 +541,7 @@ export function stage(canvas, width, height, shadows = true) {
     props.forEach((o) => (o.visible = false));
   }
   async function load(s, cast, inspection = false) {
+    s = recoverShotAction(s);
     if (s.mood === "Sarcastic")
       s = { ...s, mood: "Smirk", expression: "Sarcastic" };
     if (partners.includes(s.action) && !s.hidden && !s.context?.remote)

@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseStory, shotsFor } from "../src/story.js";
+import {
+  parseStory,
+  shotsFor,
+  instructions,
+  recoverShotAction,
+} from "../src/story.js";
 import {
   useReactionPause,
   planShots,
@@ -229,4 +234,57 @@ test("A final pause can stage a reveal without adding a spoken line or extending
   assert.equal(extended.at(-1).end, shots.at(-1).end);
   assert.equal(extended.at(-1).reveal, true);
   assert.equal(useReactionPause(shots, { ends: [0.8, 2.65] }, plan).length, 2);
+});
+
+test("cast and camera tags preserve the action selected for a phone scene", () => {
+  const tag = "Boy | Beach Party | Reaction | Wide | Party crowd";
+  assert.deepEqual(instructions(tag), {
+    actor: "Boy",
+    place: "Beach Party",
+    lens: "Wide",
+    crowd: "Party",
+  });
+  for (const actor of ["Boy", "Girl", "Both"]) {
+    assert.deepEqual(instructions(actor), { actor });
+  }
+  const { shots } = build(
+    "[scene: " +
+      tag +
+      "]\n[narrator, deadpan] A quiet evening.\n[scene: Boy | Beach Party | Phone call | Close | Party crowd]\n[boy, nervous] Are you there?",
+    "Boy is at a beach party. Girl is at home. On the phone. Stay on him while she speaks.",
+    { contact: "Phone" },
+  );
+  assert.deepEqual(
+    shots.map((s) => [s.action, s.lens]),
+    [
+      ["Call", "Wide"],
+      ["Call", "Close"],
+    ],
+  );
+  const directed = build("[scene: Girl | Wide]\n[girl] Ready.", "@1: Wave");
+  assert.equal(directed.shots[0].action, "Wave");
+});
+
+test("restore only the missing action of an already saved shot", () => {
+  const old = {
+    action: undefined,
+    actor: "Boy",
+    who: "Narrator",
+    context: { remote: true },
+    direction: "Boy | Reaction | Wide",
+    locked: true,
+    start: 2,
+    end: 5,
+  };
+  assert.deepEqual(recoverShotAction(old), { ...old, action: "Call" });
+  assert.equal(old.action, undefined);
+  const valid = { ...old, action: "Turn" };
+  assert.equal(recoverShotAction(valid), valid);
+  assert.equal(
+    recoverShotAction({ ...old, context: { act: "Sit" } }).action,
+    "Sit",
+  );
+  assert.equal(recoverShotAction({ ...old, cue: "Wave" }).action, "Wave");
+  assert.equal(recoverShotAction({ ...old, note: "Run" }).action, "Run");
+  assert.equal(recoverShotAction({ ...old, context: null }).action, "Listen");
 });

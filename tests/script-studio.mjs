@@ -30,7 +30,7 @@ const silentBrief =
 let shotCount = 0,
   transcriptions = 0;
 const script =
-  "[hook]\n[boy, nervous] I checked my phone.\n[/hook]\n[girl] Where are you?\n[narrator] The map knows.";
+  "[hook]\n[scene: Boy | Reaction | Wide]\n[boy, nervous] I checked my phone.\n[/hook]\n[girl] Where are you?\n[narrator] The map knows.";
 try {
   if (!live)
     await p.route("**/__forge/**", async (route) => {
@@ -176,6 +176,8 @@ try {
     assert.deepEqual(briefReads, [silentBrief]);
     assert.ok(stages.indexOf("director") < stages.indexOf("voice"));
     assert.equal(await label("Location").inputValue(), "Office");
+    assert.equal(await label("Camera").inputValue(), "Wide");
+    assert.equal(await label("Action").inputValue(), "Phone");
     assert(await label("Regenerate line 1").isDisabled());
     await label("Cutaway").selectOption("Guitar");
     assert.equal(await label("Sound effect").inputValue(), "Strum");

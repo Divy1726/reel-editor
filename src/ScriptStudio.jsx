@@ -31,7 +31,7 @@ import { audio, importFile, prepare, cache, store } from "./media.js";
 import { empty, ratios, dimensions } from "./model.js";
 import { activeProfile, original } from "./learning.js";
 import { localRequest, rememberTranscript } from "./director.js";
-import { parseStory, choices, soundFor } from "./story.js";
+import { parseStory, choices, soundFor, recoverShotAction } from "./story.js";
 import { originals, guestCast } from "./characters.js";
 import {
   narration,
@@ -476,6 +476,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
             ...initial,
             ratio,
             ...old,
+            shots: (old?.shots ?? []).map(recoverShotAction),
             profile:
               old?.sourceProfile === active.id &&
               [original, ...studio.profiles].some((p) => p.id === old.profile)

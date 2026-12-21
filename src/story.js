@@ -414,13 +414,36 @@ export function instructions(text) {
     if (/\b(dancing crowd|party crowd)\b/.test(chunk)) fields.crowd = "Party";
     if (/\blight crowd\b/.test(chunk)) fields.crowd = "Light";
     if (/\b(sunset|golden hour|sunrise)\b/.test(chunk)) fields.light = "Warm";
-    if (!fields.action && /^\s*(?:she|he|boy|girl|they|both)\b/.test(chunk))
-      fields.action = actionRules.find(([, re]) =>
+    // A cast-only token is a partial override. Writing action: undefined
+    // here would erase the planned action when directBeat merges the tags.
+    if (!fields.action && /^\s*(?:she|he|boy|girl|they|both)\b/.test(chunk)) {
+      const action = actionRules.find(([, re]) =>
         re.test(cleanAction(chunk)),
       )?.[0];
+      if (action) fields.action = action;
+    }
   }
   return fields;
 }
+// Old drafts can contain an incomplete shot saved before hook encoding failed.
+// Preserve locks, timing and every other choice when recovering it.
+export function recoverShotAction(shot) {
+  if (typeof shot.action === "string" && shot.action.trim()) return shot;
+  const action =
+    instructions(shot.note).action ||
+    instructions(shot.direction).action ||
+    instructions(shot.cue).action ||
+    (choices.action.includes(shot.context?.act) && shot.context.act) ||
+    (shot.context?.remote && shot.actor !== "Both"
+      ? "Call"
+      : shot.lens === "Reaction" || shot.beat === "Reaction"
+        ? "React"
+        : shot.offscreen || shot.who === "Narrator"
+          ? "Listen"
+          : "Talk");
+  return { ...shot, action };
+}
+
 const withoutClaims = (t) =>
   t.replace(
     /(?:\b(?:told|said|says?|claims?|pretend\w*|lies?|lied|supposedly|thought|thinks?|guess\w*)\b|["“]).*$/,
