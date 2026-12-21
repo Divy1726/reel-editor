@@ -38,6 +38,82 @@ const allow = () => label("I have permission to use this voice.").check();
 try {
   page.on("dialog", (dialog) => dialog.accept());
   await page.goto("http://127.0.0.1:5173/");
+  const lockedShot = {
+    actor: "Boy",
+    action: "Sit",
+    place: "Home",
+    mood: "Calm",
+    lens: "Medium",
+    light: "Night",
+    who: "Narrator",
+    start: 0,
+    end: 0.86,
+    locked: true,
+  };
+  await page.evaluate(async (shot) => {
+    const { store } = await import("/src/media.js");
+    await store("script-draft-v1", {
+      look: "Ink",
+      cast: { Boy: "arlo", Girl: "girl" },
+      shots: [shot],
+    });
+  }, lockedShot);
+  await click("Script to Reel");
+  // Check the actual rendered poses. A title change alone must not pass if
+  // the old actor is still displayed or the chair cuts across both shins.
+  const expectSeated = async (jacket) => {
+    await page.waitForFunction((color) => {
+      const src = document.querySelector(".sr-view canvas");
+      if (!src) return false;
+      const canvas = document.createElement("canvas");
+      canvas.width = 180;
+      canvas.height = 320;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(src, 0, 0, 180, 320);
+      const pixels = ctx.getImageData(0, 0, 180, 320).data;
+      const match = (i, r, g, b) =>
+        Math.abs(pixels[i] - r) < 10 &&
+        Math.abs(pixels[i + 1] - g) < 10 &&
+        Math.abs(pixels[i + 2] - b) < 10;
+      let jacketPixels = 0;
+      for (let y = 152; y < 223; y++) {
+        for (let x = 32; x < 148; x++)
+          if (match((y * 180 + x) * 4, ...color)) jacketPixels++;
+      }
+      if (jacketPixels < 250) return false;
+      for (let y = 237; y < 276; y++) {
+        let legs = 0;
+        for (let x = 35; x < 145; x++) {
+          const i = (y * 180 + x) * 4;
+          if (match(i, 52, 52, 83) || match(i, 67, 70, 101)) legs++;
+        }
+        if (legs < 14) return false;
+      }
+      return true;
+    }, jacket);
+  };
+  await expectSeated([49, 81, 172]);
+  await label("Girl character").selectOption("mira");
+  await expectSeated([131, 42, 58]);
+  assert.equal(
+    await panel.locator(".sr-preview strong").innerText(),
+    "Girl · Mira",
+  );
+  await click("Back to shot");
+  await expectSeated([49, 81, 172]);
+  await click("Characters");
+  await click("Nia");
+  await click("Create");
+  await expectSeated([172, 37, 76]);
+  await click("Done");
+  const savedShot = await page.evaluate(async () => {
+    const { store } = await import("/src/media.js");
+    return (await store("script-draft-v1")).shots[0];
+  });
+  assert.deepEqual(savedShot, lockedShot);
+  console.log(
+    "Seated Ink frames, role preview, and locked shot restoration passed",
+  );
   await click("Script to Reel");
   await click("Add voice");
   await allow();

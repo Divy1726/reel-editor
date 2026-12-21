@@ -25,12 +25,13 @@ export function UploadFile({ title, accept, onFile, busy }) {
   );
 }
 
-export function menu(label, value, list, change) {
+export function menu(label, value, list, change, onFocus) {
   return (
     <label>
       {label}
       <select
         aria-label={label}
+        onFocus={onFocus}
         value={value}
         onChange={(e) => change(e.target.value)}
       >

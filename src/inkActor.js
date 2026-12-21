@@ -1,6 +1,6 @@
 import { speechPose, performancePose } from "./acting.js";
 import * as T from "three";
-import { ease, gait, leg, seated, sampleMotion } from "./gait.js";
+import { ease, gait, leg, seated, seatedReach, sampleMotion } from "./gait.js";
 
 // Original vector puppets. Every limb, face, accessory and expression is drawn
 // from the pose, not a warped sprite. World depth occludes the cards normally.
@@ -8,7 +8,7 @@ const dark = "#221b2d",
   paper = "#fff6dc",
   gold = "#ffc239";
 const { PI, sin, cos } = Math;
-export function inkActor(k, root, c, s) {
+export function inkActor(k, root, c, s, chairPose) {
   const cv = document.createElement("canvas");
   cv.width = 704;
   cv.height = 1088;
@@ -19,7 +19,7 @@ export function inkActor(k, root, c, s) {
   tex.minFilter = T.LinearFilter;
   const plane = k.mesh(
     root,
-    new T.PlaneGeometry(2.2, 3.4),
+    new T.PlaneGeometry(2.2, 3.4, 1, 34),
     new T.MeshBasicMaterial({
       map: tex,
       transparent: true,
@@ -32,6 +32,20 @@ export function inkActor(k, root, c, s) {
     0,
   );
   plane.renderOrder = 1;
+  // Keep foreground occlusion (e.g. desks) but bring the drawn knees and
+  // shoes forward into the same physical space as the 3D leg rig.
+  const positions = plane.geometry.attributes.position;
+  let lastSeat = 0;
+  function legDepth(seat) {
+    if (!chairPose || lastSeat === seat) return;
+    for (let i = 0; i < positions.count; i++) {
+      const y = positions.getY(i) + plane.position.y;
+      const reach = ease((0.77 - y) / 0.23);
+      positions.setZ(i, seat * seatedReach * reach);
+    }
+    positions.needsUpdate = true;
+    lastSeat = seat;
+  }
   const stroke = (fill, width = 0.017) => {
     if (fill) {
       ctx.fillStyle = fill;
@@ -237,6 +251,7 @@ export function inkActor(k, root, c, s) {
       beat = t + (s.start || 0) + 0.32,
       run = g.run,
       walk = g.moving;
+    legDepth(seat);
     const react = ease((u - 0.12) * 5) * (1 - ease((u - 0.81) * 6));
     const word = s.words?.findLast((w) => w.at <= t + s.start);
     const accent = word
@@ -254,13 +269,16 @@ export function inkActor(k, root, c, s) {
     for (const q of [-1, 1]) {
       const { ankle, knee, angle } = leg(g, q);
       const proj = (p) => (walk ? p.z : p.x + p.z * 0.27);
-      const x = proj(ankle);
+      // Keep shoes apart and planted throughout a sit/stand transition.
+      // Draw both knees slightly forward in the actor's facing direction.
+      const x = chairPose ? q * 0.194 + 0.047 : proj(ankle);
+      const kneeX = chairPose ? q * 0.177 + 0.054 + seat * 0.101 : proj(knee);
       limb(
         q < 0 ? "#343453" : "#434665",
         0.192,
         walk ? 0 : 0.136 * q,
         hip,
-        proj(knee),
+        kneeX,
         -knee.y,
         x,
         -ankle.y,
@@ -268,6 +286,7 @@ export function inkActor(k, root, c, s) {
       ctx.save();
       ctx.translate(x, -ankle.y);
       ctx.rotate(angle);
+      if (chairPose) ctx.scale(0.86, 1);
       rect(-0.133, -0.082, 0.364, 0.165, 0.073, dark);
       rect(-0.136, 0.034, 0.384, 0.056, 0.022, paper);
       line(jacket, 0.023, 0.017, -0.055, 0.054, -0.03, 0.106, -0.064);

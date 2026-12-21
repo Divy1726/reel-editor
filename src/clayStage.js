@@ -3,7 +3,7 @@ import { depthLens, roomLife } from "./depthLens.js";
 import { inkActor } from "./inkActor.js";
 import { dressWorld } from "./world.js";
 import { setDetails, insert } from "./cutaways.js";
-import { seated, gait, ease as smooth } from "./gait.js";
+import { seated, gait, seatedReach, ease as smooth } from "./gait.js";
 import * as T from "three";
 import { workshop } from "./workshop.js";
 import { puppet, doorAngle } from "./puppet.js";
@@ -14,6 +14,50 @@ const wood = "#8e472b",
   cream = "#ffddad",
   blue = "#1d535d",
   green = "#318164";
+// Place the seat around the actor's hip pivot. The cushion stops before the
+// knees and slopes down with the thighs so the shin can pass its front edge.
+function chair(k, scene) {
+  const base = k.group(scene);
+  const cushion = k.box(
+    base,
+    blue,
+    0,
+    0.456,
+    -0.046,
+    0.948,
+    0.132,
+    0.568,
+    0.062,
+  );
+  cushion.rotation.x = 0.18;
+  const back = k.box(base, blue, 0, 0.961, -0.33, 0.938, 0.95, 0.136, 0.066);
+  back.rotation.x = -0.11;
+  for (const side of [-1, 1]) {
+    for (const z of [-0.239, 0.151]) {
+      const height = 0.428 - z * 0.18;
+      k.drum(base, wood, side * 0.377, height / 2, z, 0.036, height);
+    }
+  }
+  // Retain grounding even in close shots where the floor is part of
+  // the pre-blurred backdrop and no longer receives live shadows.
+  const shadow = new T.MeshBasicMaterial({
+    map: scene.userData.halo,
+    color: 0x150d23,
+    transparent: true,
+    opacity: 0.46,
+    depthWrite: false,
+  });
+  const contact = (x, z, w, d) => {
+    const patch = k.mesh(base, new T.PlaneGeometry(w, d), shadow, x, 0.003, z);
+    patch.rotation.x = -Math.PI / 2;
+  };
+  contact(0, 0.08, 1.76, 1.9);
+  for (const side of [-1, 1]) {
+    contact(side * 0.16, 0.45 + side * 0.034, 0.45, 0.7);
+  }
+  return base;
+}
+
 function setDress(k, scene, s) {
   const { group, ball, box, ring, drum, cup, add, random } = k;
   const { place: p, action: a, light } = s,
@@ -50,6 +94,7 @@ function setDress(k, scene, s) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 128, 128);
   const map = new T.CanvasTexture(halo);
+  scene.userData.halo = map;
   const glow = (x, y, z, r, color, opacity) => {
     const sp = new T.Sprite(
       new T.SpriteMaterial({
@@ -151,13 +196,6 @@ function setDress(k, scene, s) {
         0.71,
         0.55,
       );
-  }
-  function seat(x, z) {
-    box(scene, blue, x, 0.448, z, 0.82, 0.139, 0.77, 0.068);
-    box(scene, blue, x, 0.894, z - 0.365, 0.837, 0.902, 0.144, 0.07);
-    for (const j of [-1, 1])
-      for (const l of [-1, 1])
-        drum(scene, wood, x + j * 0.302, 0.215, z + l * 0.265, 0.036, 0.43);
   }
   function car(x, z, small) {
     const g = group(scene, x, 0, z);
@@ -365,16 +403,7 @@ function setDress(k, scene, s) {
       (["Cafe", "Restaurant", "Classroom", "Office", "Library"].includes(p) &&
         !door &&
         !["Walk", "Run", "Dance", "Stand", "Drive", "Ride"].includes(a)));
-  if (
-    desk ||
-    ["Sit", "Take seat", "Get up"].includes(a) ||
-    s.context?.posture === "Sit"
-  ) {
-    if (s.actor === "Both") {
-      seat(-0.64, 0);
-      seat(0.64, 0);
-    } else seat(0, 0);
-  }
+  scene.userData.desk = desk;
   if (desk) {
     if (!["Take seat", "Get up"].includes(a))
       box(scene, "#713620", 0, 0.402, 1.264, 3.52, 0.759, 0.154, 0.031);
@@ -550,15 +579,22 @@ export function stage(canvas, width, height, shadows = true) {
             action: s.portrait ? "Wave" : seated(s) ? "Sit" : "Listen",
             mood: s.portrait ? "Happy" : "Suspicious",
           });
+        const transition = ["Take seat", "Get up"].includes(shot.action);
+        const seat =
+          !["Drive", "Ride"].includes(s.action) && (transition || seated(shot))
+            ? chair(k, scene)
+            : null;
         const ink = s.look === "Ink" && !cast[role].model;
         const pose = ink
-          ? inkActor(k, root, cast[role], shot)
+          ? inkActor(k, root, cast[role], shot, !!seat)
           : await puppet(k, root, cast[role], shot);
         if (disposed) {
           dispose(root);
           return () => {};
         }
         actors.push({
+          seat,
+          transition,
           role,
           pose,
           root,
@@ -607,6 +643,14 @@ export function stage(canvas, width, height, shadows = true) {
     const span = Math.max(0.01, s.end - s.start),
       side = s.actor === "Girl" ? -1 : 1;
     const guard = frameGuard();
+    const seatedFullBody =
+      !pair &&
+      !wide &&
+      !cut &&
+      !scene.userData.desk &&
+      actors[0]?.seat &&
+      ["Medium", "Shoulder"].includes(lens) &&
+      camera.aspect < 0.65;
     const draw = (sec, level = 0, orbit = 0) => {
       if (disposed) return;
       const t = Math.min(span, Math.max(0, sec)),
@@ -622,11 +666,17 @@ export function stage(canvas, width, height, shadows = true) {
       const x = Math.sin(heading) * travel,
         z = Math.cos(heading) * travel;
       keyFollow(scene, x, z);
-      for (const { role, pose, root, active, side: q } of actors) {
+      for (const {
+        role,
+        pose,
+        root,
+        side: q,
+        transition: changing,
+      } of actors) {
         root.position.set(
           x + (pair ? q * 0.656 : 0),
           0,
-          z + (transition ? 0.39 * (1 - seated(s, u)) : 0),
+          z + (changing ? seatedReach * (1 - seated(s, u)) : 0),
         );
         root.rotation.y = inspection
           ? orbit
@@ -658,15 +708,21 @@ export function stage(canvas, width, height, shadows = true) {
             }[lens] || 1.778;
       const frameHeight = Math.max(
         shotWidth / camera.aspect,
+        seatedFullBody ? 3.23 : 0,
         wide ? 3.55 : pair ? 3.29 : close ? 1.638 : 2.329,
       );
       const distance = frameHeight * 1.538 + 0.177;
       const sitting = seated(s, u);
-      const y = wide ? 1.327 : (close ? 1.957 : 1.717) - sitting * 0.3;
+      const y =
+        wide || seatedFullBody
+          ? 1.327
+          : (close ? 1.957 : 1.717) - sitting * 0.3;
       const yaw = s.portrait
         ? 0
-        : transition && s.look !== "Ink"
-          ? 0.97
+        : transition
+          ? s.look === "Ink"
+            ? 0
+            : 0.97
           : lens === "Pan"
             ? (push - 0.5) * 0.56
             : lens === "Shoulder"
@@ -694,10 +750,14 @@ export function stage(canvas, width, height, shadows = true) {
         z + distance * Math.cos(yaw),
       );
       camera.lookAt(target, y, z);
-      for (const actor of actors)
-        if (actor.ink) {
-          actor.root.rotation.y = yaw;
+      for (const { root, ink, seat } of actors) {
+        if (ink) root.rotation.y = yaw;
+        if (seat) {
+          seat.position.x = root.position.x;
+          // Only the flat cast faces a moving camera. Keep its chair fixed.
+          seat.rotation.y = ink && lens !== "Shoulder" ? 0 : root.rotation.y;
         }
+      }
       if (detail) {
         detail(t, ease);
         const phone = ["Clock", "Story", "Silent", "Map"].includes(s.focus);

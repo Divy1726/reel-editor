@@ -35,6 +35,8 @@ export function seated(s, u = 0.5) {
     ["Cafe", "Library", "Restaurant", "Office", "Classroom"].includes(s.place),
   );
 }
+// The body retreats this far onto the chair while the shoes stay put.
+export const seatedReach = 0.39;
 const TAU = Math.PI * 2;
 // World travel and the foot trajectory share a single phase. In stance a foot
 // retreats exactly as far in local Z as the pelvis advances in world space.
@@ -77,7 +79,7 @@ export function gait(action, t, seat = 0) {
         lift: moving
           ? arc * (run ? 0.373 : 0.116) + Math.abs(Math.sin(angle)) * 0.13
           : 0,
-        z: moving ? z : seat * 0.39 + 0.034 * side,
+        z: moving ? z : seat * seatedReach + 0.034 * side,
         angle: moving ? angle : 0,
         arm: moving ? -Math.cos(TAU * p + 0.028) : 0,
       };

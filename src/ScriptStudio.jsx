@@ -210,6 +210,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     [tab, open] = useState("Create");
   const [role, setRole] = useState("Boy"),
     [adding, toggle] = useState(false),
+    [showCast, showCharacter] = useState(false),
     [index, select] = useState(0),
     [preview, setPreview] = useState(null),
     [playback, setPlayback] = useState(0);
@@ -237,23 +238,39 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
   );
   const inspect = tab === "Characters";
   const person = cast[role];
+  const tryingCast = tab === "Create" && showCast && !!person;
   const changed = !!d.shots.length && d.analysis?.key !== planKey(d);
   const shot = d.shots[index];
   const plan = changed ? null : d.analysis?.plan;
-  const scene = React.useMemo(
-    () =>
-      inspect
+  const scene = React.useMemo(() => {
+    if (inspect)
+      return {
+        ...demo,
+        actor: role,
+        place: "Home",
+        action: "Stand",
+        mood: "Happy",
+        lens: "Wide",
+        look: d.look === "Facet" ? "Facet" : "Clay",
+      };
+    // Audition the selected role in the current setup, even if a saved shot
+    // belongs to the other actor. Never change shot direction or dialogue.
+    const cutaway = shot?.focus && shot.focus !== "Performance";
+    const preview =
+      tryingCast && (cutaway || d.mode === "Upload") ? demo : shot || demo;
+    return {
+      ...preview,
+      look: d.look,
+      marks: d.marks,
+      ...(tryingCast
         ? {
-            ...demo,
             actor: role,
-            place: "Home",
-            action: "Stand",
-            mood: "Happy",
-            lens: "Wide",
+            who: role,
+            lens: preview.lens === "Reveal" ? "Medium" : preview.lens,
           }
-        : { ...(shot || demo), look: d.look, marks: d.marks },
-    [role, shot, inspect, d.look, d.marks],
-  );
+        : {}),
+    };
+  }, [role, shot, inspect, tryingCast, d.mode, d.look, d.marks]);
   const active = activeProfile(studio);
   const recording = preview?.key === voiceKey(d) ? preview.recording : null;
   let story;
@@ -273,6 +290,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
       stop();
       fail("");
       toggle(create);
+      showCharacter(t === "Create" && tab === "Characters");
       if (t === "Characters" && role === "Narrator") setRole("Boy");
       open(t);
     }
@@ -390,8 +408,19 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     const options = charactersFor(d, role);
     // Preserve a legacy cross-role selection until the user picks a replacement.
     if (!options.includes(cast[role])) options.unshift(cast[role]);
-    return menu(role + " character", d.cast[role], options, (value) =>
-      update(chooseCharacter(d, role, value)),
+    function previewRole() {
+      setRole(role);
+      showCharacter(true);
+    }
+    return menu(
+      role + " character",
+      d.cast[role],
+      options,
+      (value) => {
+        previewRole();
+        update(chooseCharacter(d, role, value));
+      },
+      previewRole,
     );
   };
   function changeShot(fields) {
@@ -766,7 +795,10 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                     "Opening hook",
                     d.mode,
                     ["Auto", "Tags", "Seconds", "Upload"],
-                    (mode) => update({ mode }),
+                    (mode) => {
+                      showCharacter(false);
+                      update({ mode });
+                    },
                   )}
                   {menu("Aspect ratio", d.ratio, Object.keys(ratios), (ratio) =>
                     update({ ratio }),
@@ -1261,19 +1293,21 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
               <strong>
                 {inspect
                   ? person.name
-                  : uploads
-                    ? "Uploaded opening"
-                    : shot
-                      ? changed
-                        ? "Previous direction"
-                        : "Shot " + (index + 1) + " · " + shot.place
-                      : "Clay cast preview"}
+                  : tryingCast
+                    ? role + " · " + person.name
+                    : uploads
+                      ? "Uploaded opening"
+                      : shot
+                        ? changed
+                          ? "Previous direction"
+                          : "Shot " + (index + 1) + " · " + shot.place
+                        : "Cast preview"}
               </strong>
               <b />
               <span>{inspect ? "360°" : d.ratio}</span>
             </div>
             <div className="sr-view">
-              {!inspect && uploads ? (
+              {!inspect && !tryingCast && uploads ? (
                 d.upload ? (
                   <Player file={d.upload} />
                 ) : (
@@ -1285,7 +1319,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                   cast={cast}
                   inspect={inspect}
                   ratio={inspect ? "9:16" : d.ratio}
-                  pcm={shot && !inspect ? recording?.pcm : null}
+                  pcm={shot && !inspect && !tryingCast ? recording?.pcm : null}
                   playback={tab === "Scenes" ? playback : 0}
                   paused={!!busy}
                 />
@@ -1296,6 +1330,16 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 <button onClick={stop}>Stop playback</button>
               ) : inspect ? (
                 <span>Drag to rotate</span>
+              ) : tryingCast ? (
+                <>
+                  <span>Character preview</span>
+                  <b />
+                  {(uploads || shot) && (
+                    <button onClick={() => showCharacter(false)}>
+                      {uploads ? "Back to hook" : "Back to shot"}
+                    </button>
+                  )}
+                </>
               ) : !uploads && shot ? (
                 <>
                   <span>
