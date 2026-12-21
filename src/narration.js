@@ -1,5 +1,6 @@
 import { audio, store } from "./media.js";
-import { localRequest } from "./director.js";
+import { syncWords } from "./alignVoice.js";
+import { localRequest, mono } from "./director.js";
 import { id } from "./model.js";
 import { directShot, shotsFor, hookTime, parseStory } from "./story.js";
 
@@ -99,7 +100,14 @@ export function pronounce(text, dictionary) {
         () => value,
       );
   }
-  return text;
+  return text
+    .replace(/\bTYP\b/g, "Tee Why Pee")
+    .replace(/\bT\.\s*Y\.\s*P\./gi, "Tee Why Pee.")
+    .replace(
+      /\b(\d{1,2}):([0-5]\d)\b/g,
+      (_, h, m) =>
+        h + (m === "00" ? " o'clock" : +m < 10 ? " oh " + Number(m) : " " + m),
+    );
 }
 export function assemble(lines, cache, gap) {
   let count = 0;
@@ -128,11 +136,42 @@ export function assemble(lines, cache, gap) {
   for (const [offset, samples] of parts) pcm.set(samples, offset);
   return { starts, ends, duration: count / rate, pcm };
 }
+// Store just the voice data in the single draft. Dropping the track also
+// drops the underlying bytes, even if the source was a large video.
+export async function readNarration(file) {
+  const buf = await audio
+    .decodeAudioData(await file.arrayBuffer())
+    .catch(() => {
+      throw Error("No readable audio. Use WAV, MP3 or a video with sound.");
+    });
+  if (!buf.duration || buf.duration > 600)
+    throw Error("Choose up to ten minutes of narration.");
+  const offline = new OfflineAudioContext(
+      1,
+      Math.ceil(buf.duration * rate),
+      rate,
+    ),
+    source = offline.createBufferSource();
+  source.buffer = buf;
+  source.connect(offline.destination);
+  source.start();
+  const pcm = Int16Array.from(
+    (await offline.startRendering()).getChannelData(0),
+    (v) => 32767 * Math.max(-1, Math.min(1, v)),
+  );
+  return { id: id(), name: file.name, pcm: new Blob([pcm]) };
+}
 export async function narration(d, settings, signal, stage, redo) {
   const story = parseStory(d.script),
     { lines } = story;
   if (!lines.length || lines.length > 80 || d.script.length > 10000)
     throw Error("Use 1–80 spoken lines and up to 10,000 characters.");
+  if (d.track) {
+    stage("Reading the uploaded soundtrack");
+    if (!d.track.pcm) throw Error("Choose the narration again.");
+    const pcm = new Int16Array(await d.track.pcm.arrayBuffer());
+    return { story, recording: { pcm, duration: pcm.length / rate } };
+  }
   const cache = new Map((await store("turbo-cache")) || []),
     batch = [],
     used = new Set();
@@ -189,16 +228,73 @@ export async function narration(d, settings, signal, stage, redo) {
   const recording = assemble(lines, cache, d.gap);
   return { story, recording };
 }
-export async function direct(shots, previous, signal, settings) {
+// Reuse one local transcript for the storyboard, captions and the final cut.
+let lastTake;
+export async function timeStory(story, r, settings, signal, stage) {
+  stage("Whisper · matching shots to spoken words");
+  const buf = new AudioBuffer({
+    numberOfChannels: 1,
+    sampleRate: rate,
+    length: r.pcm.length,
+  });
+  buf.copyToChannel(
+    Float32Array.from(r.pcm, (x) => x / 32768),
+    0,
+  );
+  const samples = await mono(buf);
+  const key =
+    (settings?.beam || 4) +
+    ":" +
+    Array.from(
+      new Uint8Array(await crypto.subtle.digest("SHA-256", samples)),
+    ).join("-");
+  const transcript =
+    lastTake?.key === key
+      ? lastTake.transcript
+      : await localRequest("voice", samples, signal, settings);
+  if (!transcript?.words?.length)
+    throw Error("No speech detected in this recording.");
+  lastTake = { key, transcript };
+  const lines = story.lines.map((l, i) => ({
+    text: l.text,
+    start: r.starts?.[i],
+  }));
+  const rows = syncWords(lines, transcript.words, r.duration);
+  const matched = rows.reduce((n, l) => n + l.found, 0),
+    wordCount = lines.reduce((n, l) => n + l.text.split(/\s+/).length, 0);
+  if (!r.starts && matched / wordCount < 0.42)
+    throw Error(
+      "This recording does not match most of the script. Check the English words or choose the correct track.",
+    );
+  r.transcript = transcript;
+  r.starts ??= rows.map((l, i) => (i ? l.start : 0));
+  r.ends ??= rows.map((l) => l.end);
+  r.wordTimes = rows.map((l, i) =>
+    l.wordStarts.map((off, j) =>
+      j
+        ? Math.max(r.starts[i], l.start + off * (l.end - l.start))
+        : r.starts[i],
+    ),
+  );
+  r.review = rows.flatMap((row, i) => (row.review ? [i + 1] : []));
+}
+export async function direct(shots, previous, signal, settings, outline) {
   const lines = shots.map((s) => ({
     dialogue: s.text,
     speaker: s.who,
     emotion: s.moodHint,
-    direction: s.note,
+    direction: s.note || s.direction,
+    staging: s.context && [s.context.actor, s.context.place, s.context.act],
   }));
   const { shots: picks } = await localRequest(
     "director",
-    JSON.stringify({ task: "shots", lines, previous, temperature: 0.35 }),
+    JSON.stringify({
+      task: "shots",
+      lines,
+      previous: previous && [previous.actor, previous.place, previous.action],
+      outline,
+      temperature: 0.12,
+    }),
     signal,
     settings,
   );
@@ -208,12 +304,18 @@ export async function direct(shots, previous, signal, settings) {
 }
 export async function storyboard(d, result, settings, signal, stage) {
   const { story, recording } = result;
+  await timeStory(story, recording, settings, signal, stage);
   const duration = hookTime(d, story, recording);
   if (d.mode === "Upload") return { duration, shots: [] };
   const shots = shotsFor(story, recording, duration);
   const available = new Set(d.shots);
   const matches = shots.map((s, i) => {
     const same = (x) =>
+      x &&
+      (x.locked ||
+        (x.version === 2 &&
+          x.direction === s.direction &&
+          JSON.stringify(x.context) === JSON.stringify(s.context))) &&
       available.has(x) &&
       x.text === s.text &&
       x.who === s.who &&
@@ -236,6 +338,11 @@ export async function storyboard(d, result, settings, signal, stage) {
       shots[i - 1],
       signal,
       settings,
+      story.lines
+        .filter((l, i) => recording.starts[i] < duration)
+        .map((l) => l.who + ": " + l.text)
+        .join("\n")
+        .slice(0, 3600),
     );
     shots.splice(i, j - i, ...group);
     i = j;

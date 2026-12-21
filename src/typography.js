@@ -1,3 +1,4 @@
+import { pageBreaks } from "./phraseTiming.js";
 import { clamp } from "./model";
 import { cache } from "./media";
 
@@ -31,7 +32,21 @@ function rowsFor(ctx, c, w, t) {
   const words = wordsOf(c);
   let lo = c.bodyIndex || 0,
     hi = words.length;
-  if (c.anim === "Phrases") {
+  if (c.paced && ["Phrases", "Voice build"].includes(c.anim)) {
+    const starts = [...words.map((_, i) => onset(c, i, words.length)), c.end];
+    for (const end of pageBreaks(
+      words,
+      starts,
+      c.anim === "Phrases" ? c.phraseWords || 6 : 8,
+      lo,
+    )) {
+      if (end === words.length || t < starts[end]) {
+        hi = end;
+        break;
+      }
+      lo = end;
+    }
+  } else if (c.anim === "Phrases") {
     const maxWords = c.phraseWords || 5;
     for (let i = 0; i < words.length; i++) {
       if (i - lo + 1 >= maxWords || (/[.!?,]$/.test(words[i]) && i - lo >= 2)) {
@@ -390,10 +405,52 @@ export function partBox(c, w, h, key = c.part || "android") {
   };
 }
 function slate(ctx, p, c, w, h, t) {
-  const u = (t - c.start) / Math.min(c.end - c.start, 3.4);
+  const text = wordsOf(c);
+  const available = text.findIndex((w) => /^available$/i.test(w));
+  const branded =
+    p.sceneAsset &&
+    available > 0 &&
+    /^t\.?\s*y\.?\s*p\.?\s+discover what you miss[.!]?$/i.test(
+      text.slice(0, available).join(" "),
+    );
+  const intro = branded
+    ? Math.min(0.72, c.wordStarts?.[available] ?? available / text.length)
+    : 0;
+  const from = c.start + (c.end - c.start) * intro;
+  if (t < from) {
+    const b = partBox(c, w, h, "heading");
+    ctx.save();
+    ctx.translate(b.left, b.top);
+    ctx.scale(b.s, b.s);
+    logo(ctx, p, 0, 102, 426, 440, unit((t - c.start) * 4));
+    const first = text.findIndex((w) => /^discover$/i.test(w));
+    ctx.font = '400 133px "Anton"';
+    for (const [i, phrase] of ["DISCOVER", "WHAT YOU", "MISS."].entries()) {
+      const j = first + [0, 1, 3][i];
+      const u = unit(
+        (t -
+          c.start -
+          (c.wordStarts?.[j] ?? j / text.length) * (c.end - c.start)) *
+          7,
+      );
+      ctx.globalAlpha = u;
+      ctx.fillStyle = i === 2 ? p.brandColor || "#e00000" : "#fff";
+      ctx.fillText(phrase, 0, 754 + i * 156 + 22 * (1 - u), 880);
+    }
+    ctx.restore();
+    return;
+  }
+  const u = (t - from) / Math.min(c.end - from, 3.4);
   const cue = (i, def) =>
     c.storeAt?.[i] != null
-      ? Math.min(0.78, c.storeAt[i] * Math.max(1, (c.end - c.start) / 3.4))
+      ? Math.max(
+          0,
+          Math.min(
+            intro ? 0.55 : 0.78,
+            ((c.storeAt[i] - intro) / (1 - intro)) *
+              Math.max(1, (c.end - from) / 3.4),
+          ),
+        )
       : def;
   const ios = cue(0, 0.11),
     android = cue(1, 0.24);

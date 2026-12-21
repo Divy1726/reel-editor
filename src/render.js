@@ -284,7 +284,13 @@ async function encodeMP4(p, short, fps, progress, signal, preference) {
         });
         ae.encode(part);
         part.close();
-        if (ae.encodeQueueSize > 50) await ae.flush();
+        // A flush pads a partial AAC frame. Doing it for backpressure
+        // adds silence every few seconds even though MP4 duration looks right.
+        // Drain the queue without closing the current encoding segment.
+        while (ae.encodeQueueSize > 50) {
+          check();
+          await new Promise((resolve) => setTimeout(resolve, 5));
+        }
       }
       await ae.flush();
     }

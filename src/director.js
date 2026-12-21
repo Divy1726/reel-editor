@@ -119,6 +119,13 @@ export async function mono(buffer) {
   );
 }
 const transcripts = new WeakMap();
+export function rememberTranscript(buffer, transcript, settings) {
+  if (buffer && transcript)
+    transcripts.set(buffer, {
+      4: transcript,
+      [settings?.beam || 4]: transcript,
+    });
+}
 export async function autoBuild(
   p,
   buffer,
@@ -380,6 +387,7 @@ export function directedPlan(p, levels, timing, decisions) {
           )
         : 0;
     if (c.hookText) {
+      if (p.sceneAsset) c.paced = true;
       if (bodyIndex < 0 || c.end <= until) {
         const oldEnd = c.end;
         c.end = Math.min(c.end, until);
@@ -509,6 +517,13 @@ export function directedPlan(p, levels, timing, decisions) {
     const image = cut.clips.find(
       (x) => x.insert && x.start < c.end && x.end > Math.max(c.start, until),
     );
+    if (p.sceneAsset && !image && words.length > 9) {
+      c.paced = true;
+      c.size = Math.max(c.size, 116);
+      c.speed = 1;
+      c.focusBoost = Math.min(1.18, c.focusBoost || 1);
+      c.anim = "Voice build";
+    }
     if (image) {
       c.size = Math.min(c.size, 85);
       c.y = product ? 9 : 68;

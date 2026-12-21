@@ -21,11 +21,17 @@ import {
 import { audio, importFile, prepare, cache, store } from "./media.js";
 import { empty, ratios, id, dimensions } from "./model.js";
 import { activeProfile, original } from "./learning.js";
-import { localRequest } from "./director.js";
+import { localRequest, rememberTranscript } from "./director.js";
 import { roles, parseStory, choices, soundFor } from "./story.js";
-import { originals, readCharacter, characterFile } from "./characters.js";
+import {
+  originals,
+  guestCast,
+  readCharacter,
+  characterFile,
+} from "./characters.js";
 import {
   narration,
+  readNarration,
   voiceSample,
   speak,
   wav,
@@ -72,14 +78,17 @@ const initial = {
   shots: [],
   bed: true,
   sfx: true,
+  look: "Clay",
+  marks: true,
   captions: true,
   ending: true,
 };
 const example =
-  "[hook]\n[boy, nervous] I'm already home.\n[girl, suspicious] Then why are you at a café?\n[/hook]\n[narrator] His excuse was creative.\nThe map was more creative.\n\n[outro]\nT. Y. P.\nDiscover what you miss.\nAvailable on iOS and Android.";
+  "[hook]\n[scene: Boy | Cafe | Call | Close]\n[boy, nervous] I'm already home.\n[girl, suspicious] Then why are you at a café?\n[/hook]\n[narrator] His excuse was creative.\nThe map was more creative.\n\n[outro]\nT. Y. P.\nDiscover what you miss.\nAvailable on iOS and Android.";
 const voiceKey = (d) =>
   JSON.stringify([
     d.script,
+    d.track?.id,
     d.map,
     d.voices.map((v) => v.version),
     d.gap,
@@ -157,30 +166,41 @@ function View({ shot, cast, inspect, ratio, pcm, playback, paused }) {
     [error, fail] = useState("");
   const live = useRef();
   live.current = { playback, pcm, paused };
+  const renderer = useRef();
   useEffect(() => {
-    let dead = false,
-      view,
-      raf;
-    fail("");
-    const [w, h] = dimensions(ratio, 360);
     const canvas = document.createElement("canvas");
     el.current.replaceChildren(canvas);
-    async function start() {
-      view = stage(canvas, w, h);
-      const draw = await view.load(shot, cast, inspect);
-      if (dead) {
+    const [w, h] = dimensions(ratio, 360);
+    try {
+      const view = stage(canvas, w, h);
+      renderer.current = { view, queue: Promise.resolve() };
+      return () => {
+        renderer.current = null;
         view.close();
-        return;
-      }
+      };
+    } catch (e) {
+      fail(e.message + " · Enable graphics acceleration or upload a hook.");
+    }
+  }, [ratio]);
+  useEffect(() => {
+    let dead = false,
+      raf;
+    const rendererJob = renderer.current;
+    if (!rendererJob) return;
+    fail("");
+    async function start() {
+      if (dead) return;
+      const draw = await rendererJob.view.load(shot, cast, inspect);
+      if (dead) return;
       const begin = performance.now();
       const tick = (now) => {
         if (dead) return;
         raf = requestAnimationFrame(tick);
-        if (now - timer.current < 62 || document.hidden || live.current.paused)
+        if (now - timer.current < 31 || document.hidden || live.current.paused)
           return;
         timer.current = now;
         const { playback, pcm } = live.current;
-        const duration = Math.max(0.1, shot.end - shot.start);
+        const duration = Math.max(0.01, shot.end - shot.start);
         const t = playback
           ? Math.max(0, audio.currentTime - playback)
           : ((now - begin) / 1000) % duration;
@@ -192,14 +212,13 @@ function View({ shot, cast, inspect, ratio, pcm, playback, paused }) {
       };
       tick(begin);
     }
-    start().catch((e) => {
+    rendererJob.queue = rendererJob.queue.then(start).catch((e) => {
       if (!dead)
         fail(e.message + " · Enable graphics acceleration or upload a hook.");
     });
     return () => {
       dead = true;
       cancelAnimationFrame(raf);
-      view?.close();
     };
   }, [shot, cast.Boy, cast.Girl, inspect, ratio]);
   return (
@@ -259,7 +278,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     set((old) => ({ ...old, ...fields }));
   };
   const voices = [defaults, ...d.voices],
-    people = [...originals, ...d.people];
+    people = [...originals, ...guestCast, ...d.people];
   const person = people.find((c) => c.id === actor) || originals[0],
     v = voices.find((x) => x.id === voice) || defaults;
   const cast = Object.fromEntries(
@@ -269,7 +288,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     ]),
   );
   const inspect = tab === "Characters",
-    slot = person.id === "girl" ? "Girl" : "Boy";
+    slot = ["bob", "bun"].includes(person.style) ? "Girl" : "Boy";
   const shot = d.shots[index];
   const scene = React.useMemo(
     () =>
@@ -282,8 +301,8 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
             mood: "Happy",
             lens: "Wide",
           }
-        : shot || demo,
-    [slot, shot, inspect],
+        : { ...(shot || demo), look: d.look, marks: d.marks },
+    [slot, shot, inspect, d.look, d.marks],
   );
   const active = activeProfile(studio);
   const recording = preview?.key === voiceKey(d) ? preview.recording : null;
@@ -325,7 +344,8 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
       }
     };
     player.current = node;
-    setPlayback(audio.currentTime);
+    const started = audio.currentTime;
+    setPlayback(started);
     if (
       tab === "Scenes" &&
       from === 0 &&
@@ -339,7 +359,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
             setTimeout(() => {
               if (player.current === node) {
                 select(i);
-                setPlayback(audio.currentTime);
+                setPlayback(started + s.start);
               }
             }, s.start * 1000),
           );
@@ -407,7 +427,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
       stageText("");
     }
   }
-  const ready = status.speech && status.director && status.voice;
+  const ready = (d.track || status.speech) && status.director && status.voice;
   const voicesFor = (role) =>
     menu(role + " voice", d.map[role], voices, (value) =>
       update({ map: { ...d.map, [role]: value } }),
@@ -521,7 +541,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
       );
       signal.throwIfAborted();
       const { recording: r, story } = result;
-      setPreview({ key: voiceKey(d), recording: r });
+
       const { duration, shots } = await storyboard(
         d,
         result,
@@ -530,6 +550,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
         stageText,
       );
       signal.throwIfAborted();
+      setPreview({ key: voiceKey(d), recording: r });
       const next = { ...d, shots: d.mode === "Upload" ? d.shots : shots };
       set(next);
       select(
@@ -560,7 +581,19 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
         signal.throwIfAborted();
         hook = await importFile(movie);
       }
-      const voice = await importFile(wav(r.pcm));
+      const voice = await importFile(
+        d.track
+          ? new File([wav(r.pcm)], "Imported narration.wav", {
+              type: "audio/wav",
+            })
+          : wav(r.pcm),
+      );
+      rememberTranscript(
+        cache.get(voice.id).buffer,
+        r.transcript,
+        studio.settings,
+      );
+      const mixed = d.track && d.mixed;
       signal.throwIfAborted();
       const project = {
         ...empty(),
@@ -572,8 +605,8 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
         hook: hook.id,
         hookEnd: duration,
         hookCaptions: d.captions,
-        bed: d.bed,
-        effectsEnabled: d.sfx,
+        bed: !mixed && d.bed,
+        effectsEnabled: !mixed && d.sfx,
         ending: d.ending,
         anchors: { ...r.starts },
         sceneAsset: hook.id,
@@ -599,21 +632,22 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
   );
   const uploads = d.mode === "Upload";
   const voiceHint =
+    !d.track &&
     lines.some((l) => l.who === "Girl") &&
     lines.some((l) => l.who === "Boy") &&
     d.map.Boy === d.map.Girl;
   const castFields = (
     <div className="sr-fields">
-      {voicesFor("Narrator")}
+      {!d.track && voicesFor("Narrator")}
       {menu(
         "AI Studio profile",
         d.profile,
         [original, ...studio.profiles],
         (profile) => update({ profile }),
       )}
-      {voicesFor("Boy")}
+      {!d.track && voicesFor("Boy")}
       {casting("Boy")}
-      {voicesFor("Girl")}
+      {!d.track && voicesFor("Girl")}
       {casting("Girl")}
     </div>
   );
@@ -676,7 +710,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
               Run <strong>Install Local AI.cmd</strong> for Whisper and Qwen.
             </p>
           )}
-          {status.speech === false && (
+          {!d.track && status.speech === false && (
             <p className="sr-warning">
               Run <strong>Install Script to Reel.cmd</strong> once to set up
               English Turbo. Reopen this panel after installation.
@@ -700,12 +734,14 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                   />
                 </label>
                 <div className="sr-row">
-                  <span>One line per caption</span>
+                  <span>One line per caption · [boy] [girl] [narrator]</span>
                   <b />
-                  <button onClick={() => go("Voices")}>
-                    <Plus size={14} />
-                    Add voice
-                  </button>
+                  {!d.track && (
+                    <button onClick={() => go("Voices")}>
+                      <Plus size={14} />
+                      Add voice
+                    </button>
+                  )}
                   {!d.script && (
                     <button onClick={() => update({ script: example })}>
                       Try example
@@ -713,7 +749,18 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                   )}
                 </div>
                 <details>
-                  <summary>Script tags</summary>
+                  <summary>Script tags &amp; scene tips</summary>
+                  <p>
+                    Describe what really happens in narration. Put an excuse in
+                    dialogue. A speaker tag can sit on its own line or before
+                    the words.
+                  </p>
+                  <p>
+                    For precise staging, put [scene: Boy | Cafe | Call | Close]
+                    on its own line before the words. It directs the next line
+                    only. Try [scene: Girl | Park | Run | Track] or [scene:
+                    Espresso]. Directions stay silent.
+                  </p>
                   <p>
                     Use [boy], [girl] and [narrator] to switch voices. Try
                     [girl, suspicious] for expressions. Add [short pause], [long
@@ -725,7 +772,89 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                     the 3D opening ends.
                   </p>
                 </details>
+                {lines.some((l) => l.text.split(/\s+/).length > 12) && (
+                  <p>
+                    Long lines stay editable as one caption. Use short lines to
+                    control each cut.
+                  </p>
+                )}
+                <div className="sr-row">
+                  {d.track ? (
+                    <>
+                      <strong>{d.track.name}</strong>
+                      <b />
+                      <button
+                        onClick={() => update({ track: null, mixed: false })}
+                      >
+                        Use Turbo voices
+                      </button>
+                    </>
+                  ) : (
+                    <UploadFile
+                      title="Use existing narration"
+                      accept="audio/*,video/*"
+                      onFile={(file) =>
+                        run("Checking the recording", async (signal) => {
+                          const track = await readNarration(file);
+                          signal.throwIfAborted();
+                          update({
+                            track,
+                            mixed: file.type.startsWith("video/"),
+                          });
+                        })
+                      }
+                    />
+                  )}
+                </div>
+                {d.track && (
+                  <>
+                    <p>
+                      Using your recording for all speakers. Match the spoken
+                      words in order, including the ending.
+                    </p>
+                    <label className="sr-check">
+                      <input
+                        type="checkbox"
+                        checked={!!d.mixed}
+                        onChange={(e) => update({ mixed: e.target.checked })}
+                      />
+                      Already mixed · skip extra music and effects
+                    </label>
+                  </>
+                )}
+                {!uploads && (
+                  <div className="sr-fields">
+                    {menu(
+                      "Visual style",
+                      d.look,
+                      [
+                        { id: "Clay", name: "Clay 3D" },
+                        { id: "Ink", name: "Ink · 2D cast in 3D" },
+                        { id: "Facet", name: "Low poly 3D" },
+                      ],
+                      (look) => update({ look }),
+                    )}
+                    {d.look === "Ink" && (
+                      <label className="sr-check">
+                        <input
+                          type="checkbox"
+                          checked={d.marks}
+                          onChange={(e) => update({ marks: e.target.checked })}
+                        />
+                        Comic reactions
+                      </label>
+                    )}
+                  </div>
+                )}
                 {castFields}
+                {!uploads &&
+                  d.look === "Ink" &&
+                  Object.values(cast).some((c) => c.model) && (
+                    <p>
+                      Custom 3D models keep their own rig. Choose a built-in
+                      character for drawn animation.
+                    </p>
+                  )}
                 {voiceHint && (
                   <p>
                     Boy and Girl share one voice. Add recordings in Voices for
@@ -1052,7 +1181,10 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                             {s.locked ? "Locked · " : ""}
                             {s.start.toFixed(2)}s
                           </small>
-                          {s.place} · {s.action}
+                          {s.place} ·{" "}
+                          {s.focus && s.focus !== "Performance"
+                            ? s.focus
+                            : s.action}
                         </button>
                       ))}
                     </div>
@@ -1081,6 +1213,12 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                       </button>
                     </div>
                     <blockquote>{shot.text}</blockquote>
+                    {recording?.review?.includes(shot.line + 1) && (
+                      <p className="sr-warning">
+                        Check the timing on line {shot.line + 1}. Some spoken
+                        words were unclear.
+                      </p>
+                    )}
                     <fieldset disabled={shot.locked}>
                       <div className="sr-fields">
                         {Object.entries(choices).map(([k, list]) => (
@@ -1088,20 +1226,32 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                             {menu(
                               {
                                 actor: "Cast",
+                                focus: "Cutaway",
                                 lens: "Camera",
                                 place: "Location",
                                 sound: "Sound effect",
                                 light: "Lighting",
                                 mood: "Expression",
                               }[k] || "Action",
-                              shot[k],
+                              shot[k] ?? list[0],
                               list,
                               (value) =>
                                 changeShot({
                                   [k]: value,
                                   ...(k === "action"
-                                    ? { sound: soundFor(value) }
-                                    : {}),
+                                    ? {
+                                        sound: soundFor(value),
+                                        focus: "Performance",
+                                      }
+                                    : k === "focus"
+                                      ? {
+                                          sound: soundFor(
+                                            value === "Performance"
+                                              ? shot.action
+                                              : value,
+                                          ),
+                                        }
+                                      : {}),
                                 }),
                             )}
                           </React.Fragment>
@@ -1162,7 +1312,12 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                           <Play size={14} />
                         </button>
                         <button
-                          title="Regenerate dialogue"
+                          disabled={!!d.track}
+                          title={
+                            d.track
+                              ? "Using your recording"
+                              : "Regenerate dialogue"
+                          }
                           aria-label={"Regenerate line " + (i + 1)}
                           onClick={() => generate(false, i)}
                         >
@@ -1230,7 +1385,14 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                   <label className="sr-check" key={k}>
                     <input
                       type="checkbox"
-                      checked={d[k]}
+                      disabled={
+                        !!(d.track && d.mixed && ["sfx", "bed"].includes(k))
+                      }
+                      checked={
+                        d.track && d.mixed && ["sfx", "bed"].includes(k)
+                          ? false
+                          : d[k]
+                      }
                       onChange={(e) => update({ [k]: e.target.checked })}
                     />
                     {title}

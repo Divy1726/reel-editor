@@ -316,6 +316,26 @@ export function effects(p, ctx, t, sources) {
       const span = Math.min(opening.end - start, event.end - event.start);
       const at = start + span * 0.24;
       switch (event.sound) {
+        case "Steam":
+          whoosh(start, span * 0.77, 0.142, 1470, 5240);
+          tone(at, 84, 122, span * 0.54, 0.033);
+          break;
+        case "Strum":
+          for (const [j, hz] of [147, 220, 294, 370, 440].entries()) {
+            const delay = j * 0.024;
+            tone(start + delay, hz, hz * 0.998, Math.min(0.76, span), 0.036);
+            tone(start + delay, hz * 2, hz * 2, 0.16, 0.013);
+          }
+          break;
+        case "Shutter":
+          whoosh(at, 0.036, 0.26, 3000, 410);
+          whoosh(at + 0.073, 0.062, 0.24, 520, 3800);
+          tone(at, 672, 313, 0.049, 0.054);
+          break;
+        case "Paper":
+          whoosh(at, 0.254, 0.195, 680, 3890);
+          whoosh(at + 0.13, 0.153, 0.11, 3190, 654);
+          break;
         case "Chime":
           tone(at, 890, 887, 0.24, 0.083);
           tone(at + 0.09, 1335, 1335, 0.28, 0.063);
@@ -329,8 +349,8 @@ export function effects(p, ctx, t, sources) {
               event.sound === "Keys"
                 ? 0.138
                 : event.action === "Run"
-                  ? 0.257
-                  : 0.44
+                  ? 0.34
+                  : 0.535
           ) {
             const step = event.sound === "Steps";
             whoosh(

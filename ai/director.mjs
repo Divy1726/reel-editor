@@ -249,7 +249,7 @@ if (process.argv.includes("--bench")) {
 }
 const data = JSON.parse(readFileSync(0, "utf8"));
 const fields = ["place", "action", "actor", "mood", "lens", "light"];
-function stagePrompt({ lines, previous }) {
+function stagePrompt({ lines, previous, outline }) {
   const variants = fields.map((k) =>
     choices[k].map((v) => JSON.stringify(v)).join(" | "),
   );
@@ -259,7 +259,9 @@ function stagePrompt({ lines, previous }) {
     "\nshot ::= " +
     variants.map((v) => "(" + v + ")").join(' "|" ');
   const prompt =
-    "Direct a cinematic clay animation. Choose one visual per line. Preserve setting, light, and characters unless story changes. Follow direction over dialogue. Use Both for interactions, close reactions, wide movement. Only output " +
+    "Plan a film. Read the complete story first, distinguish what really happens from an excuse. A remote conversation alternates between locations. Do not put both people together over the phone. Respect physical staging. Never add walking, running or travel unless described. Reaction close-ups for reveals. Silent narrator over visible actions. Vary shot size, follow emotion and directions. Complete story (context only): " +
+    JSON.stringify(outline) +
+    "\nOnly return one row per listed shot in this format: " +
     fields.join("|") +
     " per line.\n" +
     fields.map((k) => k + ": " + choices[k].join(", ")).join("\n") +

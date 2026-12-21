@@ -1,18 +1,24 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 const vec = (...n) => new T.Vector3(...n);
-export function workshop() {
+export function workshop(look) {
+  const facets = look === "Facet";
   let seed = 417;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const grain = new T.DataTexture(
-    Uint8Array.from({ length: 128 * 128 }, () => random() * 255),
-    128,
-    128,
-    T.RedFormat,
-  );
+  // A seeded fine stipple, shared by the cast. Linear filtering avoids
+  // sparkles when the camera is in motion and the weave is sub-pixel.
+  const surface = document.createElement("canvas");
+  surface.width = surface.height = 256;
+  const ctx = surface.getContext("2d"),
+    pix = ctx.createImageData(256, 256);
+  for (let i = 0; i < pix.data.length; i += 4) {
+    const v = 182 + 73 * random();
+    pix.data.set([v, v, v, 255], i);
+  }
+  ctx.putImageData(pix, 0, 0);
+  const grain = new T.CanvasTexture(surface);
   grain.wrapS = grain.wrapT = T.RepeatWrapping;
-  grain.repeat.set(3, 3);
-  grain.needsUpdate = true;
+  grain.repeat.set(2, 1);
   const colors = new Map();
   const material = (color) => {
     if (typeof color !== "string") return color;
@@ -21,12 +27,19 @@ export function workshop() {
         color,
         color.startsWith("!")
           ? new T.MeshBasicMaterial({ color: color.slice(1) })
-          : new T.MeshStandardMaterial({
-              color,
-              roughness: 0.81,
-              bumpMap: grain,
-              bumpScale: 0.012,
-            }),
+          : facets
+            ? new T.MeshStandardMaterial({
+                color,
+                roughness: 0.98,
+                flatShading: true,
+              })
+            : new T.MeshStandardMaterial({
+                color,
+                roughness: 0.78,
+                map: grain,
+                bumpMap: grain,
+                bumpScale: 0.0045,
+              }),
       );
     return colors.get(color);
   };
@@ -41,9 +54,9 @@ export function workshop() {
     o.castShadow = o.receiveShadow = !o.material.isMeshBasicMaterial;
     return o;
   };
-  const orb = new T.SphereGeometry(1, 24, 16),
+  const orb = new T.SphereGeometry(1, facets ? 10 : 28, facets ? 8 : 20),
     cube = new T.BoxGeometry(),
-    cyl = new T.CylinderGeometry(1, 1, 1, 24);
+    cyl = new T.CylinderGeometry(1, 1, 1, facets ? 9 : 24);
   const ball = (p, c, x, y, z, a, b = a, d = a) => {
     const o = mesh(p, orb, c, x, y, z);
     o.scale.set(a, b, d);

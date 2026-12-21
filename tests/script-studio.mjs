@@ -23,7 +23,8 @@ p.on("response", (res) => {
     console.log(res.url().split("/").pop(), res.status());
 });
 const batches = [];
-let shotCount = 0;
+let shotCount = 0,
+  transcriptions = 0;
 const script =
   "[hook]\n[boy, nervous] I checked my phone.\n[/hook]\n[girl] Where are you?\n[narrator] The map knows.";
 try {
@@ -46,6 +47,7 @@ try {
           }),
         });
       }
+      if (name === "voice") transcriptions++;
       if (name === "voice")
         return send({
           language: "en",
@@ -54,14 +56,12 @@ try {
             "Where are you?",
             "The map knows.",
           ].flatMap((line, i) =>
-            line
-              .split(" ")
-              .map((text, j) => ({
-                text,
-                start: i * 1.13 + j * 0.206,
-                end: i * 1.13 + j * 0.206 + 0.19,
-                confidence: 0.98,
-              })),
+            line.split(" ").map((text, j) => ({
+              text,
+              start: i * 1.13 + j * 0.206,
+              end: i * 1.13 + j * 0.206 + 0.19,
+              confidence: 0.98,
+            })),
           ),
         });
       if (name === "director") {
@@ -94,6 +94,12 @@ try {
   await p.goto("http://127.0.0.1:5173/");
   await click("Script to Reel");
   await label("Full script").fill(script);
+  if (!live) {
+    await label("Visual style").selectOption("Ink");
+    await label("Boy character").selectOption("arlo");
+    await label("Girl character").selectOption("nia");
+    await label("Comic reactions").uncheck();
+  }
   await click("Settings");
   await label("3D hook resolution").selectOption("720");
   await click("Create");
@@ -104,6 +110,48 @@ try {
     if (await panel.locator("[role=alert]").count())
       throw Error(await panel.locator("[role=alert]").first().innerText());
   };
+  if (!live) {
+    const sample = await p.evaluate(async () => {
+      const { wav } = await import("/src/narration.js");
+      const pcm = Int16Array.from(
+        { length: 24000 * 4 },
+        (_, i) => 2100 * Math.sin(i * 0.125),
+      );
+      return await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.readAsDataURL(wav(pcm));
+      });
+    });
+    await panel
+      .locator('input[aria-label="Use existing narration"]')
+      .setInputFiles({
+        name: "recording.wav",
+        mimeType: "audio/wav",
+        buffer: Buffer.from(sample, "base64"),
+      });
+    await wait();
+    const mixed = panel.getByLabel(/Already mixed/);
+    await mixed.check();
+    await click("Done");
+    await click("Script to Reel");
+    assert(await mixed.isChecked());
+    assert.equal(await label("Visual style").inputValue(), "Ink");
+    assert.equal(await label("Girl character").inputValue(), "nia");
+    assert.equal(await label("Boy character").inputValue(), "arlo");
+    assert(!(await label("Comic reactions").isChecked()));
+    await click("Preview scenes");
+    await wait();
+    assert.equal(batches.length, 0);
+    assert.equal(transcriptions, 1);
+    assert(await label("Regenerate line 1").isDisabled());
+    await label("Cutaway").selectOption("Guitar");
+    assert.equal(await label("Sound effect").inputValue(), "Strum");
+    await label("Action").selectOption("Call");
+    assert.equal(await label("Cutaway").inputValue(), "Performance");
+    await click("Create");
+    await click("Use Turbo voices");
+  }
   await click("Preview scenes");
   await wait();
   await label("Camera").selectOption("Push");
@@ -123,7 +171,10 @@ try {
   await click("Generate complete reel");
   await wait();
   await panel.waitFor({ state: "hidden" });
-  if (!live) assert.equal(batches.length, 2);
+  if (!live) {
+    assert.equal(batches.length, 2);
+    assert.equal(transcriptions, 2);
+  }
   await p.waitForTimeout(1000);
   const snapshot = await p.evaluate(async () => {
     const { store } = await import("/src/media.js");

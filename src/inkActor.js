@@ -1,0 +1,343 @@
+import * as T from "three";
+import { ease, gait, leg, seated } from "./gait.js";
+
+// Original vector puppets. Every limb, face, accessory and expression is drawn
+// from the pose, not a warped sprite. World depth occludes the cards normally.
+const dark = "#221b2d",
+  paper = "#fff6dc",
+  gold = "#ffc239";
+const { PI, sin, cos } = Math;
+export function inkActor(k, root, c, s) {
+  const cv = document.createElement("canvas");
+  cv.width = 704;
+  cv.height = 1088;
+  const ctx = cv.getContext("2d");
+  const tex = new T.CanvasTexture(cv);
+  tex.colorSpace = T.SRGBColorSpace;
+  tex.generateMipmaps = false;
+  tex.minFilter = T.LinearFilter;
+  const plane = k.mesh(
+    root,
+    new T.PlaneGeometry(2.2, 3.4),
+    new T.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      side: T.DoubleSide,
+      toneMapped: false,
+      depthWrite: false,
+    }),
+    0,
+    1.56,
+    0,
+  );
+  plane.renderOrder = 1;
+  const stroke = (fill, width = 0.017) => {
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (width) {
+      ctx.strokeStyle = dark;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  };
+  function oval(x, y, w, h, color, width, rot = 0) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, h, rot, 0, 2 * PI);
+    stroke(color, width);
+  }
+  function rect(x, y, w, h, r, color, width) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    stroke(color, width);
+  }
+  function line(color, width, ...p) {
+    ctx.beginPath();
+    ctx.moveTo(p[0], p[1]);
+    for (let j = 2; j < p.length; j += 2) ctx.lineTo(p[j], p[j + 1]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+  const limb = (color, size, ...ps) => {
+    line(dark, size + 0.037, ...ps);
+    line(color, size, ...ps);
+  };
+  const { skin, hair, shirt, jacket, style } = c;
+  const girl = ["bob", "bun"].includes(style),
+    cap = style === "cap",
+    bob = style === "bob";
+  const a = s.action,
+    m = s.mood;
+  const shock = ["Shocked", "Confused"].includes(m),
+    suspicious = ["Suspicious", "Angry"].includes(m),
+    tense = ["Nervous", "Embarrassed"].includes(m);
+  const direction = s.side === "Girl" ? -1 : 1;
+  const call = a === "Call",
+    look = a === "Phone" || a === "Read" || a === "Type";
+  const phone = (x, y, theta) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(theta);
+    rect(-0.112, -0.183, 0.224, 0.366, 0.039, "#34384d");
+    rect(-0.082, -0.157, 0.164, 0.282, 0.019, "#86e4ef", 0);
+    oval(0, 0.148, 0.013, 0.013, paper, 0);
+    ctx.restore();
+  };
+  function head(t, u, vol, beat, accent) {
+    const blink = Math.pow(Math.max(0, cos(beat * 2.23 + 2.7)), 62);
+    const gaze = look ? -0.042 : 0.036 + 0.012 * sin(beat * 3);
+    if (bob || girl) oval(-0.026, 0.055, 0.532, bob ? 0.64 : 0.532, hair);
+    if (style === "bun") {
+      oval(-0.189, -0.487, 0.239, 0.219, hair);
+      line(gold, 0.067, -0.298, -0.421, -0.083, -0.456);
+    }
+    oval(0, -0.089, 0.493, 0.478, hair);
+    oval(0.04, 0.036, 0.457, 0.484, skin, 0.024);
+    oval(-0.402, 0.109, 0.11, 0.124, skin);
+    line("#984728", 0.025, -0.439, 0.119, -0.414, 0.084, -0.367, 0.108);
+    if (girl) oval(-0.419, 0.226, 0.058, 0.069, gold);
+    if (style === "curly")
+      for (let i = -3; i < 4; i++) {
+        const x = 0.127 * i,
+          y = -0.402 + i * i * 0.019;
+        oval(x, y, 0.145, 0.147, hair, 0);
+        if (i < 1)
+          line(
+            "#644349",
+            0.024,
+            x - 0.056,
+            y - 0.072,
+            x - 0.023,
+            y - 0.103,
+            x + 0.008,
+            y - 0.108,
+          );
+      }
+    if (cap) {
+      rect(-0.506, -0.593, 1, 0.362, 0.172, jacket);
+      rect(-0.245, -0.304, 0.93, 0.088, 0.044, gold);
+      oval(0.102, -0.449, 0.071, 0.073, paper);
+      line(dark, 0.022, 0.073, -0.45, 0.1, -0.42, 0.14, -0.48);
+    } else if (girl) {
+      oval(-0.192, -0.326, 0.306, 0.155, hair, 0, -0.45);
+      oval(0.278, -0.351, 0.239, 0.113, hair, 0, 0.51);
+      oval(-0.348, -0.116, 0.081, 0.225, hair, 0, 0.24);
+      if (bob) {
+        line(gold, 0.052, -0.411, -0.245, -0.304, -0.339);
+        line(paper, 0.031, -0.38, -0.196, -0.279, -0.285);
+      }
+    }
+    const lid = Math.max(0.04, (1 - blink) * (suspicious ? 0.76 : 1));
+    for (const q of [-1, 1]) {
+      const x = 0.093 + q * 0.173;
+      const y = -0.015;
+      oval(x, y, 0.11, 0.136 * lid, paper, 0.016);
+      if (lid > 0.21) {
+        oval(
+          x + gaze,
+          y + (look ? 0.052 : 0.018) * lid,
+          0.051,
+          0.078 * lid,
+          dark,
+          0,
+        );
+        oval(
+          x + gaze + 0.013,
+          y + (look ? 0.031 : -0.009) * lid,
+          0.014,
+          0.018 * lid,
+          "white",
+          0,
+        );
+        if (girl)
+          line(
+            dark,
+            0.016,
+            x + 0.089 * q,
+            -0.09 * lid,
+            x + 0.124 * q,
+            -0.121 * lid,
+          );
+      }
+      const slope = tense ? -0.053 : suspicious ? 0.05 : 0.009;
+      const by = -0.19 - 0.045 * accent + (q > 0 && suspicious ? -0.034 : 0);
+      line(
+        hair,
+        0.033,
+        x - 0.083 * q,
+        by + slope,
+        x + 0.023 * q,
+        by - 0.012,
+        x + 0.074 * q,
+        by - slope,
+      );
+      if (cap) oval(x, y, 0.152, 0.16, null, 0.021);
+      oval(x + 0.052 * q, 0.148, 0.066, 0.031, "#dd7656", 0);
+    }
+    if (cap) line(dark, 0.023, 0.074, -0.03, 0.115, -0.03);
+    line("#9e4c31", 0.022, 0.106, 0.066, 0.133, 0.113, 0.095, 0.121);
+    const width = shock ? 0.085 : 0.135;
+    const smile =
+      tense || suspicious || m === "Sad"
+        ? -0.034
+        : m === "Happy" || m === "Smirk"
+          ? 0.058
+          : 0.018;
+    if (vol > 0.057 || shock) {
+      const f = (shock ? 0.057 : 0.02) + vol * 0.089;
+      oval(0.103, 0.254, width, f, dark, 0.012);
+      oval(0.102, 0.254 + f * 0.54, width * 0.56, f * 0.313, "#f57685", 0);
+      if (vol > 0.33)
+        oval(0.102, 0.254 - f * 0.589, width * 0.62, f * 0.19, paper, 0);
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(-0.014, 0.24 - smile);
+      ctx.quadraticCurveTo(
+        0.127,
+        0.24 + smile,
+        0.241,
+        0.24 - smile - (m === "Smirk" ? 0.054 : 0),
+      );
+      stroke(null, 0.021);
+    }
+    if (c.stubble)
+      for (let i = -4; i <= 4; i++)
+        line(
+          "#713930",
+          0.014,
+          0.068 + i * 0.05,
+          0.428 - i * i * 0.004,
+          0.073 + i * 0.05,
+          0.405 - i * i * 0.004,
+        );
+  }
+  return (t, u, volume) => {
+    const seat = seated(s, u),
+      g = gait(a, t, seat),
+      beat = t + (s.start || 0) + 0.32,
+      run = g.run,
+      walk = g.moving;
+    const react = ease((u - 0.12) * 5) * (1 - ease((u - 0.81) * 6));
+    const word = s.words?.findLast((w) => w.at <= t + s.start);
+    const accent = word
+      ? Math.exp(-(((s.start + t - word.at - 0.08) / 0.114) ** 2))
+      : 0;
+    const side = walk ? 1 : direction;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(320 * side, 0, 0, 320, 352, 1043);
+    ctx.lineCap = ctx.lineJoin = "round";
+    oval(0, 0, 0.468, 0.044, "#240d363d", 0);
+    const hip = -g.height;
+    for (const q of [-1, 1]) {
+      const { ankle, knee, angle } = leg(g, q);
+      const proj = (p) => (walk ? p.z : p.x + p.z * 0.27);
+      const x = proj(ankle);
+      limb(
+        q < 0 ? "#343453" : "#434665",
+        0.192,
+        walk ? 0 : 0.136 * q,
+        hip,
+        proj(knee),
+        -knee.y,
+        x,
+        -ankle.y,
+      );
+      ctx.save();
+      ctx.translate(x, -ankle.y);
+      ctx.rotate(angle);
+      rect(-0.133, -0.082, 0.364, 0.165, 0.073, dark);
+      rect(-0.136, 0.034, 0.384, 0.056, 0.022, paper);
+      line(jacket, 0.023, 0.017, -0.055, 0.054, -0.03, 0.106, -0.064);
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.translate(0, hip);
+    ctx.rotate(
+      (walk ? (run ? 0.196 : 0.077) : 0.013 * sin(beat * 3)) +
+        0.21 * seat * (1 - seat) * 4,
+    );
+    const arm = (q) => {
+      const swing = g.foot(q).arm;
+      let x = q * 0.422,
+        y = -0.002,
+        ex = q * 0.46,
+        ey = -0.265;
+      if (walk) {
+        ex = swing * 0.251 - 0.093;
+        ey = -0.239;
+        x = ex + (run ? 0.32 : 0.212) + 0.164 * swing;
+        y = run ? -0.331 - 0.144 * swing : -0.032 - 0.143 * Math.abs(swing);
+      } else if (q < 0 && (call || look)) {
+        x = call ? -0.497 : -0.379;
+        y = call ? -1.01 : -0.567;
+        ey = -0.437;
+        ex = -0.601;
+      } else if (q < 0 && a === "Drink") {
+        x = -0.261 + 0.3 * react;
+        y = -0.408 - 0.396 * react;
+      } else if (q > 0 && a === "Wave") {
+        x = 0.529 + 0.127 * sin(t * 13);
+        y = -1.168;
+        ex = 0.603;
+        ey = -0.736;
+      } else if (q > 0 && a === "Point") {
+        x = 0.883;
+        y = -0.49;
+        ex = 0.592;
+        ey = -0.444;
+      } else if (a === "Drive" || a === "Ride" || a === "Type") {
+        x = q * 0.239;
+        y = -0.41 + 0.019 * sin(t * 13 + q);
+      } else if (["Talk", "React", "Call"].includes(a) && q > 0) {
+        x = 0.447 + 0.101 * react;
+        y = -0.216 - 0.506 * react - 0.061 * accent;
+      } else if (seat) {
+        x = 0.239 * q;
+        y = -0.12;
+      }
+      limb(jacket, 0.164, walk ? 0 : q * 0.245, -0.562, ex, ey, x, y);
+      if (q < 0 && (call || a === "Phone"))
+        phone(x, y - 0.126, call ? 0.18 : -0.12);
+      if (q < 0 && a === "Drink")
+        rect(x - 0.012, y - 0.17, 0.193, 0.203, 0.041, gold);
+      oval(x, y, 0.102, 0.106, skin);
+      line("#9b5338", 0.013, x - 0.061, y + 0.026, x + 0.017, y + 0.024);
+    };
+    if (walk) arm(-1);
+    rect(-0.319, -0.733, 0.648, 0.744, 0.202, jacket, 0.026);
+    rect(-0.137, -0.708, 0.293, 0.702, 0.048, shirt);
+    line(paper, 0.026, -0.161, -0.624, -0.151, -0.421);
+    line(paper, 0.026, 0.179, -0.611, 0.172, -0.419);
+    if (bob) rect(-0.307, -0.771, 0.601, 0.162, 0.071, gold);
+    ctx.save();
+    ctx.translate(0.018, -1.168 + 0.017 * sin(beat * 3) + 0.037 * accent);
+    ctx.rotate(
+      0.032 * sin(beat * 3) +
+        (look ? 0.179 : call ? -0.116 : 0) +
+        (suspicious ? -0.134 : tense ? 0.081 : 0) * react,
+    );
+    head(t, u, volume, beat, accent);
+    ctx.restore();
+    if (!walk) arm(-1);
+    arm(1);
+    if (s.marks && react > 0.1 && (shock || suspicious || tense)) {
+      ctx.save();
+      ctx.translate(0.499, -1.61);
+      ctx.scale(react * side, react);
+      ctx.rotate(0.179 * side);
+      ctx.font = "900 .328px Arial";
+      ctx.lineWidth = 0.056;
+      ctx.strokeStyle = dark;
+      ctx.fillStyle = gold;
+      const symbol = suspicious ? "?" : "!";
+      ctx.strokeText(symbol, 0, 0);
+      ctx.fillText(symbol, 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
+    tex.needsUpdate = true;
+  };
+}

@@ -23,6 +23,28 @@ export const originals = [
     stubble: false,
   },
 ];
+export const guestCast = [
+  {
+    id: "arlo",
+    name: "Arlo",
+    style: "cap",
+    skin: "#995332",
+    hair: "#221516",
+    jacket: "#3151ac",
+    shirt: "#fff0ca",
+    stubble: false,
+  },
+  {
+    id: "nia",
+    name: "Nia",
+    style: "bob",
+    skin: "#e49b6c",
+    hair: "#421f35",
+    jacket: "#ac254c",
+    shirt: "#ffd478",
+    stubble: false,
+  },
+];
 export function characterFile(c) {
   const {
     model,
@@ -162,8 +184,8 @@ export async function readCharacter(file) {
     }
   }
   const c = { name, style: spec.style, stubble: !!spec.stubble };
-  if (!["curly", "bun"].includes(c.style))
-    throw Error("Choose curly or bun for style.");
+  if (!["curly", "bun", "cap", "bob"].includes(c.style))
+    throw Error("Choose curly, bun, cap or bob for style.");
   for (const field of ["skin", "hair", "jacket", "shirt"]) {
     if (!/^#[\da-f]{6}$/i.test(spec[field]))
       throw Error("Invalid color for " + field);

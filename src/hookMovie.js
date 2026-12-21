@@ -7,7 +7,7 @@ export function mouth(pcm, t) {
   const i = Math.floor(t * 24000);
   let sum = 0;
   for (let j = i; j < i + 1000; j += 4) sum += ((pcm[j] || 0) / 32768) ** 2;
-  return Math.min(1, Math.sqrt(sum / 250) * 7);
+  return Math.min(1, Math.max(0, Math.sqrt(sum / 250) - 0.021) * 7.9);
 }
 export async function renderHook(shots, cast, pcm, d, signal, progress) {
   const [width, height] = dimensions(d.ratio, d.quality),
@@ -56,7 +56,7 @@ export async function renderHook(shots, cast, pcm, d, signal, progress) {
       const cut = current !== shot;
       if (cut) {
         current = shot;
-        draw = await view.load(shot, cast);
+        draw = await view.load({ ...shot, look: d.look, marks: d.marks }, cast);
       }
       draw(at - shot.start, mouth(pcm, at));
       const frame = new VideoFrame(canvas, {

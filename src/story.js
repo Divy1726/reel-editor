@@ -13,6 +13,7 @@ export function parseStory(script) {
     outro = false,
     emotion = "",
     pending = 0,
+    direction = "",
     lines = [],
     section = 0;
   const pause = (seconds) => {
@@ -44,6 +45,10 @@ export function parseStory(script) {
         if (name !== "outro") marked = true;
         hook = name === "hook";
         outro = name === "outro";
+        continue;
+      }
+      if (/^scene\s*:/i.test(tag)) {
+        direction = tag.slice(tag.indexOf(":") + 1).trim();
         continue;
       }
       if (speaker[name]) {
@@ -84,11 +89,13 @@ export function parseStory(script) {
         text,
         emotion,
         pieces,
+        direction,
         hook,
         outro,
         section,
         lead: pending,
       }),
+        (direction = ""),
         (pending = 0));
     else if (pieces.length) {
       if (lines.length) lines.at(-1).pieces.push(...pieces);
@@ -133,6 +140,11 @@ export function hookTime(d, story, recording) {
 export const choices = {
   place: [
     "Cafe",
+    "Library",
+    "Town",
+    "Rooftop",
+    "Arcade",
+    "Studio",
     "Home",
     "Bedroom",
     "Office",
@@ -163,6 +175,9 @@ export const choices = {
     "Drive",
     "Ride",
     "Wave",
+    "Read",
+    "Take seat",
+    "Get up",
     "Point",
   ],
   actor: ["Boy", "Girl", "Both"],
@@ -192,6 +207,16 @@ export const choices = {
     "Reaction",
   ],
   light: ["Night", "Day", "Warm", "Dramatic"],
+  focus: [
+    "Performance",
+    "Clock",
+    "Espresso",
+    "Guitar",
+    "Story",
+    "Book",
+    "Map",
+    "Silent",
+  ],
   sound: [
     "None",
     "Chime",
@@ -199,66 +224,242 @@ export const choices = {
     "Door",
     "Engine",
     "Keys",
+    "Steam",
+    "Strum",
+    "Paper",
+    "Shutter",
     "Cup",
     "Whoosh",
     "Hit",
   ],
 };
 
+// Read the complete hook before staging any shot. Quoted excuses, speculation
+// and remote dialogue do not teleport a character to the place being discussed.
+const plain = (text) =>
+  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const actionRules = [
+  ["Get up", /\b(?:stood up|stands? up|gets? up|rises? from)\b/],
+  ["Take seat", /\b(?:sits? down|sat down|takes? a seat)\b/],
+  ["Open door", /\bopen\w* .*door/],
+  ["Close door", /\b(?:clos|shut|slam)\w* .*door/],
+  ["Drive", /\b(?:drove|driv(?:ing|es?)|got into .*car|gets? into .*car)\b/],
+  ["Ride", /\b(?:bik(?:es|ing)|cycl(?:es|ing)|rides?|rode)\b/],
+  ["Type", /\b(?:laptop|keyboard|typing|typed)\b/],
+  [
+    "Call",
+    /\b(?:answers? (?:his |her |the )?phone|calls?|calling|called|rang)\b/,
+  ],
+  [
+    "Phone",
+    /\b(?:texts?|texted|messages?|phone|swipe\w*|notif\w*|scroll\w*)\b/,
+  ],
+  ["Drink", /\b(?:drinks?|drinking|sips?|sipped|sipping)\b/],
+  ["Run", /\b(?:ran|runs?|running|sprint\w*|dash(?:es|ed)?)\b/],
+  ["Walk", /\b(?:walk\w*|stepped|steps? out|headed out|stroll\w*)\b/],
+  ["Sit", /\b(?:sat|sits?|sitting)\b/],
+  ["Read", /\b(?:read|reads|reading|studying)\b/],
+  ["Point", /\bpoint(?:ed|ing|s)\b/],
+  ["Wave", /\bwav(?:e|es|ed|ing)\b/],
+];
+const literal = (s, k) =>
+  choices[k].find((v) => new RegExp("\\b" + v.toLowerCase() + "\\b").test(s));
+const setting = (t) =>
+  literal(t, "place") ||
+  (/\b(house|apartment|living room)\b/.test(t)
+    ? "Home"
+    : /\broad\b/.test(t)
+      ? "Street"
+      : /\btrain\b/.test(t)
+        ? "Station"
+        : /\bcoffee shop\b/.test(t)
+          ? "Cafe"
+          : "");
+export function instructions(text) {
+  const fields = {};
+  for (const chunk of plain(text || "").split(/[|,]/)) {
+    for (const key of Object.keys(choices)) {
+      const match = literal(chunk, key);
+      if (match) fields[key] = match;
+    }
+    if (!fields.place && setting(chunk)) fields.place = setting(chunk);
+  }
+  return fields;
+}
+const withoutClaims = (t) =>
+  t.replace(
+    /(?:\b(?:told|said|says?|claims?|pretend\w*|lies?|lied|supposedly|thought|thinks?|guess\w*)\b|["“]).*$/,
+    "",
+  );
+function readSetup(lines) {
+  const narration = lines
+    .filter((l) => l.who === "Narrator")
+    .map((l) => plain(l.text));
+  const text = lines.map((l) => plain(l.text)).join(" ");
+  const time = text.match(/\b([0-2]?\d:[0-5]\d)\b/);
+  const day = text.match(/\b(mon|tues|wednes|thurs|fri|satur|sun)day\b/);
+  const light = /\b(night|midnight|tonight|evening|am at night)\b/.test(text)
+    ? "Night"
+    : /morning|afternoon|noon|sunny|daylight/.test(text)
+      ? "Day"
+      : null;
+  const remote =
+    /\b(phone|calls?|text\w*|messages?|silent|on speaker|voice note|facetime|tagged)\b/.test(
+      text,
+    ) &&
+    lines.some((l) => l.who !== "Narrator") &&
+    !/face to face|sat together|sitting together|across (?:the|a) table/.test(
+      text,
+    );
+  const asserted = narration.map(withoutClaims);
+  const reality = asserted.find((t) =>
+    /coffee machine|cafe table|actually at|in fact|in reality/.test(t),
+  );
+  const base = reality
+    ? /coffee machine|cafe table/.test(reality)
+      ? "Cafe"
+      : setting(reality)
+    : asserted.map(setting).find(Boolean);
+  const subject = narration.join(" ").match(/\b(he|she|the boy|the girl)\b/);
+  const lead = subject
+    ? /she|girl/.test(subject[1])
+      ? "Girl"
+      : "Boy"
+    : lines.find((l) => l.who !== "Narrator")?.who || "Boy";
+  return {
+    base,
+    lead,
+    remote,
+    time: time?.[0],
+    day: day?.[0],
+    light,
+    hasMusic: /guitar|live music/.test(text),
+    friend: /\b(?:friend|bestie|buddy|mate)\b/.test(text),
+    period: /afternoon/.test(text)
+      ? "AFTERNOON"
+      : /morning/.test(text)
+        ? "MORNING"
+        : /evening/.test(text)
+          ? "EVENING"
+          : null,
+  };
+}
 export function shotsFor(story, recording, end) {
-  const shots = [];
-  for (const [i, line] of story.lines.entries()) {
+  const shots = [],
+    lines = story.lines.filter((l, i) => recording.starts[i] < end),
+    setup = readSetup(lines);
+  const homes = {},
+    moves = {};
+  let subject = setup.lead;
+  for (const [i, line] of lines.entries()) {
     const a = recording.starts[i],
       b = Math.min(end, recording.starts[i + 1] ?? end);
-    if (a >= end) break;
-    const parts = line.text.split(/(?<=[,;.!?])\s+|\s+(?:and )?then\s+/i);
-    let at = a,
-      n = 0;
-    const words = line.text.split(/\s+/).length;
-    for (const [partIndex, part] of parts.entries()) {
-      const next =
-        partIndex === parts.length - 1
-          ? b
-          : Math.min(
-              b,
-              a +
-                ((recording.ends[i] - a) * (n + part.split(/\s+/).length)) /
-                  words,
-            );
-      n += part.split(/\s+/).length;
-      if (next - at < 0.75 && shots.length && shots.at(-1).line === i) {
-        shots.at(-1).end = next;
-        shots.at(-1).text += " " + part;
-      } else
-        shots.push({
-          line: i,
-          start: shots.length ? at : 0,
-          end: next,
-          who: line.who,
-          moodHint: line.emotion,
-          text: part,
-        });
-      at = next;
-      if (at >= b) break;
+    if (b <= a) continue;
+    const tokens = line.text.split(/\s+/),
+      spoken = recording.ends[i] - a;
+    const points = tokens.map((word, j) => ({
+      word,
+      at: recording.wordTimes?.[i]?.[j] ?? a + (spoken * j) / tokens.length,
+    }));
+    const narrator = line.who === "Narrator",
+      explicit = instructions(line.direction);
+    const ends = [];
+    for (let j = 1; j < points.length; j++) {
+      const duration = points[j].at - (points[ends.at(-1) ?? 0]?.at ?? a);
+      const boundary =
+        /[.!?]["”]?$/.test(tokens[j - 1]) ||
+        /^then$/i.test(tokens[j]) ||
+        (/[,;]$/.test(tokens[j - 1]) &&
+          (duration > 1.6 ||
+            actionRules.some(([, re]) =>
+              re.test(plain(tokens.slice(j, j + 4).join(" "))),
+            )));
+      if (
+        !(i === 0 && setup.time && line.text.includes(setup.time) && j <= 1) &&
+        (boundary || duration > 3.6) &&
+        duration >= 0.83 &&
+        b - points[j].at >= 0.76 &&
+        !/^[A-Z]\.$/.test(tokens[j - 1])
+      )
+        ends.push(j);
+    }
+    let lo = 0;
+    for (const hi of [...ends, points.length]) {
+      const start = shots.length ? points[lo].at : 0,
+        stop = hi === points.length ? b : points[hi].at;
+      if (start >= stop) break;
+      const part = tokens.slice(lo, hi).join(" ");
+      const words = points.slice(lo, hi).filter((w) => w.at < stop);
+      const attr = plain(part);
+      const fact = withoutClaims(attr);
+      if (narrator) {
+        const who = attr.match(
+          /^(?:(?:and |then |but |meanwhile,? )*)(she|the girl|her|he|the boy|his|they|both)\b/,
+        )?.[1];
+        if (who)
+          subject =
+            /both|they/.test(who) && !setup.remote
+              ? "Both"
+              : /she|girl|her/.test(who)
+                ? "Girl"
+                : /he|boy|his/.test(who)
+                  ? "Boy"
+                  : setup.lead;
+      }
+      const actor = explicit.actor || (narrator ? subject : line.who);
+      const moved =
+        /\b(?:enter\w*|left|arriv\w*|reached|walk\w* (?:in|into)|gets? to|sitting (?:in|at))\b/.test(
+          fact,
+        );
+      const place =
+        explicit.place ||
+        (narrator && (!setup.remote || moved) ? setting(fact) : "");
+      if (place && !explicit.place) homes[actor] = place;
+      const location =
+        explicit.place ||
+        homes[actor] ||
+        (actor === setup.lead || !setup.remote ? setup.base : "Home");
+      const physically =
+        narrator &&
+        !/\b(?:never|don.t|not|didn.t|won.t|would|could|no|wouldn.t)\b/.test(
+          attr,
+        );
+      const act =
+        explicit.action ||
+        (physically &&
+        !(setup.remote && location === "Cafe" && /study|read/.test(attr))
+          ? actionRules.find(([, re]) => re.test(withoutClaims(attr)))?.[0]
+          : null);
+      if (!explicit.action && (act === "Take seat" || act === "Sit"))
+        moves[actor] = "Sit";
+      if (
+        !explicit.action &&
+        (act === "Get up" || act === "Walk" || act === "Run")
+      )
+        moves[actor] = "Stand";
+      shots.push({
+        line: i,
+        who: line.who,
+        text: part,
+        moodHint: line.emotion,
+        direction: line.direction,
+        words,
+        start,
+        end: stop,
+        context: {
+          ...setup,
+          actor,
+          place: location,
+          act,
+          posture: moves[actor],
+          ordinal: shots.length,
+        },
+      });
+      lo = hi;
     }
   }
   return shots;
 }
-const actions = [
-  ["Open door", /\bopen.*door/],
-  ["Close door", /\b(?:clos|shut|slam).*door/],
-  ["Drive", /\b(?:drov|driv|car|taxi|cab)/],
-  ["Ride", /\bbike|cycl/],
-  ["Type", /laptop|keyboar|typing/],
-  ["Call", /\bcall|rang/],
-  ["Phone", /text|messag|phon|swip|notif/],
-  ["Drink", /drink|sipp?|cup/],
-  ["Run", /\bran\b|\brun/],
-  ["Walk", /\bwalk|stepp|head(?:s|ed) out/],
-  ["Sit", /\bsat|sits?\b/],
-  ["Point", /point/],
-  ["Wave", /wav(?:e|ing)/],
-];
 export const soundFor = (a) =>
   ({
     Phone: "Chime",
@@ -271,38 +472,122 @@ export const soundFor = (a) =>
     Type: "Keys",
     Drink: "Cup",
     React: "Hit",
+    Espresso: "Steam",
+    Guitar: "Strum",
+    Book: "Paper",
+    Story: "Shutter",
+    Read: "Paper",
   })[a] || "None";
 export function directShot(shot, pick = {}, prev) {
-  const s = (shot.note || shot.text)
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "");
-  const attr = (field, source = s) =>
-    choices[field].find((v) => source.includes(v.toLowerCase()));
-  const place =
-    attr("place") ||
-    (/house|door/.test(s)
-      ? "Home"
-      : /road/.test(s)
-        ? "Street"
-        : /train/.test(s)
-          ? "Station"
-          : undefined);
-  const action =
-    actions.find(([, re]) => re.test(s))?.[0] || pick.action || "Talk";
+  const c = shot.context || {},
+    s = plain(shot.text),
+    narrator = shot.who === "Narrator";
+  const hint = instructions(shot.direction);
+  const manual = shot.note ? { ...pick, ...instructions(shot.note) } : {};
+  const explicit = { ...hint, ...manual };
   const actor =
-    shot.who !== "Narrator" && !shot.note
-      ? shot.who
-      : attr("actor") || pick.actor || prev?.actor || "Boy";
+    explicit.actor || c.actor || (!narrator ? shot.who : pick.actor || "Boy");
+  const isRemote = c.remote && actor !== "Both";
+  const action =
+    explicit.action ||
+    c.act ||
+    (!shot.context ? actionRules.find(([, re]) => re.test(s))?.[0] : null) ||
+    (isRemote
+      ? /silent|post|tag|photo|story|check/.test(s)
+        ? "Phone"
+        : "Call"
+      : narrator
+        ? /drink|read|type|phone|listen|react|sit/i.test(pick.action)
+          ? pick.action
+          : "Listen"
+        : "Talk");
+  const place =
+    explicit.place ||
+    c.place ||
+    prev?.place ||
+    setting(s) ||
+    pick.place ||
+    "Cafe";
+  let focus = "Performance";
+  const negative =
+    /\b(?:no|not|zero|never|wasn.t|didn.t|without|no more)\b/.test(s);
+  if (narrator && c.time && s.includes(c.time)) focus = "Clock";
+  else if (
+    narrator &&
+    /^(?:a|one|the) (?:cafe|coffee shop)\b/.test(s) &&
+    s.split(/\s+/).length < 4 &&
+    !negative
+  )
+    focus = "Espresso";
+  else if (narrator && /coffee machine|espresso machine/.test(s))
+    focus = "Espresso";
+  else if (narrator && !negative && /live music|guitar/.test(s) && c.hasMusic)
+    focus = "Guitar";
+  else if (
+    (narrator && /posting|tagged|selfie|uploaded/.test(s)) ||
+    /photo says|tagged you|just tagged/.test(s)
+  )
+    focus = "Story";
+  else if (narrator && /silent|muted/.test(s)) focus = "Silent";
+  else if (narrator && /\bstudying\b/.test(s) && !negative) focus = "Book";
+  else if (
+    narrator &&
+    /book|study|studying|chapter/.test(s) &&
+    !/\b(no|zero|never|not|wasn.t)\b/.test(s) &&
+    place !== "Cafe"
+  )
+    focus = "Book";
+  else if (/\b(checks?|opened|look\w* at) (?:his |the |her )?map\b/.test(s))
+    focus = "Map";
+  focus =
+    explicit.focus ||
+    (hint.action || instructions(shot.note).action ? "Performance" : focus);
+  const mood =
+    explicit.mood ||
+    literal(plain(shot.moodHint || ""), "mood") ||
+    (/\b(?:why|really|are you sure|trust me)\b/.test(s)
+      ? "Suspicious"
+      : /\.{3}|…|excuse|stammer|hesitat/.test(s)
+        ? "Nervous"
+        : /aesthetic|modern|anymore/.test(s)
+          ? "Smirk"
+          : /\b(zero|no distractions)\b/.test(s)
+            ? "Deadpan"
+            : /guitar|what\?/.test(s)
+              ? "Confused"
+              : pick.mood || "Calm");
+  const lens =
+    explicit.lens ||
+    (["Walk", "Run", "Get up", "Take seat"].includes(action)
+      ? "Track"
+      : focus !== "Performance"
+        ? "Close"
+        : isRemote
+          ? prev?.actor === actor && prev?.lens === "Close"
+            ? "Push"
+            : s.endsWith("?")
+              ? "Close"
+              : ["Medium", "Push", "Close", "Reaction"][c.ordinal % 4]
+          : pick.lens || "Medium");
+  const sound =
+    explicit.sound ||
+    (focus !== "Performance"
+      ? soundFor(focus)
+      : isRemote && ["Call", "Phone"].includes(action)
+        ? /just tag|notification|ringing/.test(s)
+          ? "Chime"
+          : "None"
+        : soundFor(action));
   return {
     ...shot,
-    place: place || pick.place || prev?.place || "Cafe",
+    place,
     actor,
     action,
-    mood:
-      attr("mood", shot.note ? s : shot.moodHint || "") || pick.mood || "Calm",
-    lens: attr("lens") || pick.lens || "Medium",
-    light: attr("light") || pick.light || prev?.light || "Warm",
-    sound: soundFor(action),
+    mood,
+    lens,
+    light: explicit.light || c.light || prev?.light || pick.light || "Warm",
+    focus,
+    sound,
+    version: 2,
   };
 }
