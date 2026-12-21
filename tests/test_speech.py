@@ -19,6 +19,28 @@ def result(samples):
 
 
 class SpeechTest(unittest.TestCase):
+    def test_tighten_only_internal_synthesized_silence(self):
+        tone = np.ones(speech.RATE // 2, dtype=np.float32) * .21
+        rest = tone * 0
+        wave = np.concatenate([rest, tone, rest, tone, rest])
+        result = speech.tighten_pauses(wave)
+        self.assertEqual(len(result), 2 * speech.RATE + int(.27 * speech.RATE))
+        self.assertEqual(result.dtype, wave.dtype)
+        np.testing.assert_array_equal(result[:speech.RATE], wave[:speech.RATE])
+        np.testing.assert_array_equal(result[-speech.RATE:], wave[-speech.RATE:])
+        quick = np.concatenate([tone, rest[:4800], tone])
+        np.testing.assert_array_equal(speech.tighten_pauses(quick), quick)
+
+    def test_tempo_preserves_pitch_and_length(self):
+        voice = np.sin(2*np.pi*191*np.arange(24000)/24000).astype(np.float32)
+        for speed in (.75, .95, 1, 1.05, 1.25):
+            y = speech.speech_tempo(voice, speed)
+            self.assertEqual(len(y), round(len(voice)/speed))
+            hz = np.argmax(abs(np.fft.rfft(y))) * speech.RATE / len(y)
+            self.assertAlmostEqual(hz, 191, delta=1)
+            self.assertLess(np.abs(np.diff(y)).max(), .08)
+            self.assertFalse(speech.speech_tempo(voice*0, speed).any())
+
     def test_ignore_click_preserve_soft_onset_and_release(self):
         wave = np.zeros(speech.RATE)
         wave[4] = .94

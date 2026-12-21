@@ -1,3 +1,4 @@
+import { speechGroups, restoreCaptions } from "./speechGroups.js";
 import { pronounce, verifySpeech } from "./speechQuality.js";
 export { pronounce } from "./speechQuality.js";
 import { deliveryFor, breathFor, shapeSpeech } from "./delivery.js";
@@ -209,8 +210,8 @@ export async function understand(d, story, settings, signal, stage) {
 }
 export async function narration(d, settings, signal, stage, redo) {
   const story = parseStory(d.script),
-    { lines } = story;
-  if (!lines.length || lines.length > 80 || d.script.length > 10000)
+    lines = speechGroups(story.lines);
+  if (!lines.length || story.lines.length > 80 || d.script.length > 10000)
     throw Error("Use 1–80 spoken lines and up to 10,000 characters.");
   const analysis = await understand(d, story, settings, signal, stage);
   if (d.track) {
@@ -219,6 +220,10 @@ export async function narration(d, settings, signal, stage, redo) {
     const pcm = new Int16Array(await d.track.pcm.arrayBuffer());
     return { story, analysis, recording: { pcm, duration: pcm.length / rate } };
   }
+  const redoGroup =
+    redo == null
+      ? undefined
+      : lines.findIndex((l) => l.first <= redo && redo <= l.last);
   const cache = new Map((await store("turbo-cache")) || []),
     batch = [],
     checked = new Set(cache.get("checked") || []),
@@ -235,12 +240,12 @@ export async function narration(d, settings, signal, stage, redo) {
         d.dictionary,
       ).trim());
       if (spoken.length > 10000)
-        throw Error("Check pronunciation on line " + (index + 1));
+        throw Error("Check pronunciation on line " + (line.first + 1));
       const words = spoken.split(/\s+/);
       const chunks = [];
       for (const word of words) {
         if (word.length > 180)
-          throw Error("Please shorten the word on line " + (index + 1));
+          throw Error("Please shorten the word on line " + (line.first + 1));
         if (!chunks.length || chunks.at(-1).length + word.length > 176)
           chunks.push(word);
         else chunks[chunks.length - 1] += " " + word;
@@ -251,14 +256,15 @@ export async function narration(d, settings, signal, stage, redo) {
           voice,
           profile?.version,
           d.speed,
-          index,
+          line.first,
           i,
           delivery,
+          ...(d.speed !== 1 || delivery ? ["natural-v2"] : []),
         ]);
         if (!used.has(key)) {
           const request = { key, text, voice, speed: d.speed, delivery };
           used.set(key, request);
-          if (!cache.get(key)?.length || redo === index) {
+          if (!cache.get(key)?.length || redoGroup === index) {
             checked.delete(key);
             batch.push(request);
           }
@@ -304,17 +310,17 @@ export async function narration(d, settings, signal, stage, redo) {
     lines,
     clips: cache,
     checked,
-    redo,
+    redo: redoGroup,
     record: async (clips) => {
       const r = assemble(lines, clips, d.gap);
-      await timeStory(story, r, settings, signal, stage);
+      await timeStory({ lines }, r, settings, signal, stage);
       return r;
     },
     retake: async (keys, output, n) => {
       stage(
         "Chatterbox Turbo · re-recording " +
           n +
-          (n === 1 ? " unclear line" : " unclear lines"),
+          (n === 1 ? " unclear take" : " unclear takes"),
       );
       await synthesize(
         keys.map((k) => used.get(k)),
@@ -327,7 +333,11 @@ export async function narration(d, settings, signal, stage, redo) {
     throw Error("No speech detected. Check the voice samples and try again.");
   signal.throwIfAborted();
   await save();
-  return { story, recording, analysis };
+  return {
+    story,
+    recording: restoreCaptions(story.lines, lines, recording),
+    analysis,
+  };
 }
 // Reuse one local transcript for the storyboard, captions and the final cut.
 let lastTake;

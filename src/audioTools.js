@@ -354,9 +354,11 @@ export function effects(p, ctx, t, sources) {
       const span = Math.min(opening.end - start, event.end - event.start);
       const at =
         start +
-        (event.action === "Turn"
-          ? turnClock(event).stop
-          : span * (event.sound === "Ice" ? 0.45 : 0.24));
+        (event.holdReaction && event.sound === "Bass"
+          ? Math.min(span, (event.speechEnd ?? event.end) - event.start)
+          : event.action === "Turn"
+            ? turnClock(event).stop
+            : span * (event.sound === "Ice" ? 0.45 : 0.24));
       switch (event.sound) {
         case "Applause":
           for (let j = 0.25; j < span; j += 0.5) {

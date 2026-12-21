@@ -52,6 +52,83 @@ def take(model, text, temperature, retry):
     raise ValueError("No speech")
 
 
+def speech_tempo(wave, speed):
+    """Waveform-similarity overlap-add at 24 kHz. Keep pitch and consonant attacks."""
+    if speed == 1:
+        return wave
+    hop, radius = 480, 216
+    size = round(len(wave) / speed)
+    source = np.pad(wave, (0, 4 * hop), mode="reflect")
+    out = np.zeros(size + 2 * hop, dtype=wave.dtype)
+    out[:2 * hop] = source[:2 * hop]
+    fade = .5 - .5 * np.cos(np.linspace(0, np.pi, hop))
+    for at in range(hop, size, hop):
+        expected = round(at * speed)
+        lo = expected - radius
+        search = source[lo:expected + radius + hop]
+        old = out[at:at + hop]
+        norm = np.cumsum(np.r_[0., search.astype(np.float64) ** 2])
+        energy = norm[hop:] - norm[:-hop]
+        scores = np.correlate(search, old, "valid") / np.sqrt(
+            (energy + 1e-8) * (old @ old + 1e-8))
+        # On silence and periodic vowels, prefer the nearest good splice.
+        best = lo + np.argmax(scores - .05 * np.linspace(-1, 1, len(scores)) ** 2)
+        old += (source[best:best + hop] - old) * fade
+        out[at + hop:at + 2 * hop] = source[best + hop:best + 2 * hop]
+    return out[:size]
+
+
+def tighten_pauses(wave):
+    """Shorten only long, quiet gaps inside a synthesized phrase.
+
+    The editor adds authored pauses, speaker changes and reaction beats
+    after this pass. No recorded narration is routed through this function.
+    """
+    step = RATE // 100
+    n = len(wave) // step
+    if n < 50:
+        return wave
+    rms = np.sqrt(np.mean(wave[:n*step].reshape(n, step)**2, axis=1))
+    quiet = rms < min(.003, .012 * rms.max())
+    edges = np.diff(np.r_[0, quiet, 0])
+    segments = []
+    cursor = 0
+    overlap = step
+    fade = np.linspace(0., 1., overlap)
+    for left, right in zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1)):
+        if left == 0 or right == n or right - left < 46:
+            continue
+        start, end = (left + 13) * step, (right - 14) * step
+        segments.append(wave[cursor:start])
+        segments.append((wave[start:start+overlap] * (1-fade)
+                         + wave[end:end+overlap] * fade).astype(wave.dtype))
+        cursor = end + overlap
+    return np.concatenate([*segments, wave[cursor:]]) if segments else wave
+
+
+def clean_take(wave):
+    """Suppress stationary hiss gently. Keep voiced frames and soft word tails."""
+    if len(wave) < RATE // 4:
+        return wave
+    from scipy import signal
+    from scipy.ndimage import gaussian_filter
+    _, _, spec = signal.stft(wave, fs=RATE, nperseg=768, noverlap=576)
+    power = np.abs(spec)**2
+    floor = np.percentile(power, 12, axis=1, keepdims=True)
+    # A conservative floor cap keeps sustained vowels from becoming noise.
+    noise = np.minimum(3 * floor, .02 * power.max(axis=1, keepdims=True))
+    mask = power / (power + 3 * noise + 1e-14)
+    gain = .24 + .76 * gaussian_filter(mask, sigma=(2.5, 1.2))
+    _, data = signal.istft(spec * gain, fs=RATE, nperseg=768, noverlap=576)
+    audio = data[:len(wave)].astype(wave.dtype)
+    # Match speech levels within a bounded window, before the expression curve.
+    frames = len(audio) // 480
+    rms = np.sqrt(np.mean(audio[:frames*480].reshape(-1,480)**2, axis=1))
+    typical = np.percentile(rms, 80)
+    audio *= np.clip(.175 / max(.001, typical), .84, 1.55)
+    return audio
+
+
 def synthesize(model, payload):
     speaker = [model.conds]
     lines = payload["lines"]
@@ -80,9 +157,7 @@ def synthesize(model, payload):
                 "Happy": .81, "Laughing": .82, "Nervous": .79}.get(note.get("style"), .76)
         audio = take(model, text, temp, line.get("retry", False))
         speed = max(.75, min(1.25, float(line.get("speed", 1))))
-        if speed != 1:
-            from librosa.effects import time_stretch
-            audio = time_stretch(audio, rate=speed)
+        audio = speech_tempo(tighten_pauses(clean_take(audio)), speed)
         total += len(audio)
         if total > RATE * 600:
             raise ValueError("Reel exceeds ten minutes")

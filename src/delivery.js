@@ -97,7 +97,7 @@ export function shapeSpeech(pcm, delivery) {
     out[n++] = Math.max(-32768, Math.min(32767, Math.round(v * level)));
     pos +=
       1 +
-      0.01 *
+      0.0035 *
         (from +
           (tail - from) * x +
           (stress - (from + tail) * 0.5) * peak -

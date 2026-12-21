@@ -24,6 +24,7 @@ function number(n) {
 }
 function normalize(text) {
   return text
+    .replace(/^aww+\.\s+/i, "Aw, ")
     .replace(/\bT(?:\.\s*|\s+)Y(?:\.\s*|\s+)P\b/gi, "Tee Why Pee")
     .replace(/\b(\d{1,2}):([0-5]\d)(?:\s*(am|pm))?\b/gi, (time, h, m, zone) =>
       +h > 23

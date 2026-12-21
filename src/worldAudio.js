@@ -63,7 +63,15 @@ function synth(kind) {
           sin(cycle * [55, 55, 65.41, 49, 55, 73.42][Math.floor(t)] * beat) *
           Math.sin(beat * cycle) ** 2;
         const hat = sand * Math.exp(-((t + 0.25) % 0.5) * 37);
-        value = 0.116 * kick + 0.037 * bass + 0.136 * hat;
+        // Syncopated pluck and soft upper harmonics keep the beat audible
+        // on phone speakers, where the deep kick alone tends to disappear.
+        const chord = [220, 261.63, 329.63, 246.94, 293.66, 196][Math.floor(t)];
+        const off = (t + 0.25) % 0.5;
+        const keys =
+          (sin(cycle * chord * off) + 0.48 * sin(cycle * 1.5 * chord * off)) *
+          Math.exp(-off * 10) *
+          Math.min(1, off * 120);
+        value = 0.113 * kick + 0.043 * bass + 0.084 * hat + 0.028 * keys;
         break;
       }
       case "Water":

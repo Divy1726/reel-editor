@@ -16,6 +16,7 @@ const shapes = {
 export function speechPose(s, t, level) {
   const at = (s.start || 0) + t;
   if (
+    s.offscreen ||
     s.who === "Narrator" ||
     (s.side && s.who && s.side !== s.who) ||
     at >= (s.speechEnd ?? Infinity)

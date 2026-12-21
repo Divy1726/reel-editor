@@ -32,7 +32,7 @@ export const planFields = {
 export const beats = ["Perform", "Reaction", "Detail", "Hold", "Reveal"];
 export const planKey = (d) =>
   JSON.stringify([
-    7,
+    8,
     d.script,
     d.brief?.trim() || "",
     d.world || "Auto",
@@ -193,6 +193,8 @@ export function makePlan(story, brief = "", prediction = {}, options = {}) {
         (options.weather !== "Auto" && options.weather) ||
         weatherIn(text) ||
         "Auto",
+      crowdOverride:
+        options.crowd && options.crowd !== "Auto" ? options.crowd : null,
       crowd:
         (options.crowd !== "Auto" && options.crowd) || hints.crowd || "Auto",
       other: chosen("other"),
@@ -238,7 +240,8 @@ export function makePlan(story, brief = "", prediction = {}, options = {}) {
 }
 
 export function planShots(shots, plan) {
-  let posture,
+  let set,
+    posture,
     previousTiming,
     callEnded = false;
   const revealLine =
@@ -298,6 +301,19 @@ export function planShots(shots, plan) {
     }
     const hidden =
       plan.contact === "Hidden" && (revealLine < 0 || s.line < revealLine);
+    // Atmosphere belongs to the visible set, independent of voice changes.
+    if (s.sceneStart || s.sceneReset) set = undefined;
+    // A timed range or @line correction must not leak beyond its boundary.
+    const fields = instructions(s.direction);
+    if (fields.place && fields.place !== set?.place) set = undefined;
+    if (fields.crowd || fields.light)
+      set = {
+        ...set,
+        ...(fields.crowd && { crowd: fields.crowd }),
+        ...(fields.light && { light: fields.light }),
+        place: fields.place || set?.place || context.place,
+      };
+    if (set) context.set = set;
     const pivot = plan.pivot === s.line && reversal.test(plain(s.text));
     const reveal = revealLine === s.line && shots[i - 1]?.line !== s.line;
     const listening = hidden && s.who !== plan.lead && s.who !== "Narrator";
@@ -551,7 +567,31 @@ export function directBeat(shot, model, previous, plan) {
       s.focus = "Performance";
     }
   }
-  if (s.action === "Sit") s.context.posture = "Sit";
+  if (s.action === "Sit") {
+    s.context.posture = "Sit";
+    if (
+      plan.call &&
+      plan.remote &&
+      !s.context.callEnded &&
+      !shot.note &&
+      s.sofa &&
+      !s.family
+    )
+      s.action = "Call";
+  }
+  if (
+    s.sofa &&
+    (s.place !== "Home" ||
+      s.family ||
+      !["Call", "Sit", "Listen", "Talk"].includes(s.action) ||
+      s.context.posture !== "Sit")
+  )
+    delete s.sofa;
+  if (s.sofa && !directed.lens) s.lens = "Medium";
+  if (s.musicDrop) {
+    s.holdReaction = true;
+    if (!directed.sound) s.sound = "Bass";
+  }
   if (inCar(s.action) && !directed.place && !plan.forced)
     s.place = carSet(s.action, s.place);
   if (directed.place && !directed.light)
@@ -590,6 +630,11 @@ export function directBeat(shot, model, previous, plan) {
     s.focus === "Performance"
   )
     s.lens = "Medium";
+  if (s.context.set?.place === s.place) {
+    if (!directed.crowd && s.context.set.crowd && !s.family)
+      s.crowd = s.context.set.crowd;
+    if (!directed.light && s.context.set.light) s.light = s.context.set.light;
+  }
   s.directed = Object.keys(manual).length > 0;
   s.offscreen = dialogue && s.actor !== shot.who && s.actor !== "Both";
   s.note = shot.note;

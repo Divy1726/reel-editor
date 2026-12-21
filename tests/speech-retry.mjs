@@ -8,6 +8,7 @@ try {
   const page = await browser.newPage();
   await page.routeWebSocket(/.*/, () => {});
   const batches = [];
+  let grouped = false;
   let transcripts = 0;
   await page.route("**/__forge/**", async (route) => {
     const task = route.request().url().split("/").at(-1);
@@ -23,8 +24,9 @@ try {
       });
     }
     if (task === "voice") {
-      const lines =
-        ++transcripts === 1
+      const lines = grouped
+        ? ["Take the long way home.", "Goodnight."]
+        : ++transcripts === 1
           ? [
               "I never mentioned a mentioned a photo",
               "Stay here.",
@@ -34,7 +36,9 @@ try {
       const words = lines.flatMap((line, i) =>
         line.split(" ").map((text, j) => {
           const start =
-            (transcripts === 1 || i === 0 ? 0 : 0.2) + i * 1.12 + j * 0.12;
+            (grouped || transcripts === 1 || i === 0 ? 0 : 0.2) +
+            i * 1.12 +
+            j * 0.12;
           return { text, start, end: start + 0.1, confidence: 0.95 };
         }),
       );
@@ -93,6 +97,42 @@ try {
     sample: 501,
     caption: "THAILAND IS NOT HOME.",
   });
+  grouped = true;
+  batches.length = 0;
+  const flow = await page.evaluate(async () => {
+    const { narration } = await import("/src/narration.js");
+    const { planKey } = await import("/src/scenePlan.js");
+    const d = {
+      script: "Take the\nlong way\nhome.\nGoodnight.",
+      brief: "",
+      voices: [],
+      map: { Narrator: "default" },
+      speed: 1,
+      gap: 0.12,
+    };
+    d.analysis = { key: planKey(d), plan: {} };
+    const run = (redo) =>
+      narration(d, {}, new AbortController().signal, () => {}, redo);
+    const { recording: r } = await run();
+    const { recording: again } = await run(1);
+    return {
+      starts: r.starts,
+      ends: r.ends,
+      reviews: r.speechReview,
+      second: again.starts,
+    };
+  });
+  assert.deepEqual(batches, [
+    [
+      ["Take the long way home.", false],
+      ["Goodnight.", false],
+    ],
+    [["Take the long way home.", false]],
+  ]);
+  assert.deepEqual(flow.starts, [0, 0.24, 0.48, 1.12]);
+  assert.deepEqual(flow.ends, [0.24, 0.48, 1, 2.12]);
+  assert.deepEqual(flow.reviews, []);
+  assert.deepEqual(flow.second, flow.starts);
   console.log(
     "Legacy take repaired, good PCM preserved, resynchronized and reused.",
   );

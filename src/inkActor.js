@@ -289,7 +289,7 @@ export function inkActor(k, root, c, s, chairPose) {
                 : 0.018);
     if (
       vol > 0.057 ||
-      (shock && !s.holdReaction && (!s.offscreen || (u > 0.44 && u < 0.69)))
+      (shock && !s.holdReaction && !s.offscreen && s.who !== "Narrator")
     ) {
       const f = (shock ? 0.057 : 0.02) + vol * 0.089;
       ctx.save();
@@ -435,6 +435,12 @@ export function inkActor(k, root, c, s, chairPose) {
         if (a === "Reach" || a === "Pick up") x -= 0.325;
         ex = q * 0.44 + 0.26 * x;
         ey = y * 0.58 - 0.154;
+      }
+      if (q > 0 && s.sofa && call) {
+        x = 0.248;
+        y = -0.035 + 0.012 * sin(beat);
+        ex = 0.51;
+        ey = -0.15;
       }
       if (q > 0 && s.drink && call) {
         x = 0.464;

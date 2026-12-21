@@ -353,10 +353,12 @@ function person(t) {
         : "Girl";
 }
 function clothing(t) {
-  const clean = norm(t).replace(
-    /\b(?:without|no|never|not|avoid|don't|do not)\s+(?:a |the |any )?(?:\w+ ){0,2}(?:shirt|clothes|suit|hoodie|dress|kurta|jacket|coat|outfit|sunglasses)\b/g,
-    "",
-  );
+  const clean = norm(t)
+    .replace(/\bdress code\b/g, "")
+    .replace(
+      /\b(?:without|no|never|not|avoid|don't|do not)\s+(?:a |the |any )?(?:\w+ ){0,2}(?:shirt|clothes|suit|hoodie|dress|kurta|jacket|coat|outfit|sunglasses)\b/g,
+      "",
+    );
   const item = outfits.find((o) => o.test.test(clean));
   const shades =
     /\b(?:without|no|never|not|avoid|remove|take off|takes off) (?:his |her |their |any |the )?(?:sun ?glasses|shades)\b/.test(
@@ -384,7 +386,16 @@ function clothing(t) {
 }
 function cuesIn(text, actor = null) {
   const rules = [];
-  for (const piece of text.split(parts)) {
+  // Dialogue, reported speech and typography are not costume directions.
+  const visual = text.replace(/["“][^"”]*["”]/g, "");
+  for (const piece of visual.split(parts)) {
+    if (
+      /\b(?:mentions?|describes?|refers? to|about|asks? about|talks? about|emphasize|highlight|caption|punchline)\b/i.test(
+        piece,
+      ) &&
+      !/\b(?:changes? into|puts? on)\b/i.test(piece)
+    )
+      continue;
     actor = person(piece) || actor;
     const cues = clothing(piece);
     if (!cues) continue;

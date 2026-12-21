@@ -1,3 +1,4 @@
+import { terrace } from "./terrace.js";
 import * as T from "three";
 import { panel, skyDome } from "./worldAssets.js";
 
@@ -57,6 +58,8 @@ export function festival(k, scene, info, open = false, shot = {}) {
     romantic = p === "wedding",
     light = p === "house" || romantic,
     bar = ["bar", "pub", "lounge"].includes(p);
+  if (p === "roof" && !open && shot.light !== "Day")
+    return terrace(k, scene, shot);
   const left = light ? "#ffac52" : p === "stage" ? "#bb4aff" : "#f80c76",
     right = light ? "#ffdade" : "#14caff";
   const c = "!" + left,

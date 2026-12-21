@@ -347,7 +347,7 @@ async function setDress(k, scene, s) {
           0.042,
         );
     }
-    if (p === "Home" && s.family) {
+    if (p === "Home" && (s.family || s.sofa)) {
       box(scene, "#aa5942", 0, 0.265, -1.54, 3.86, 0.53, 1.15, 0.16);
       box(scene, "#af553d", 0, 0.76, -1.98, 3.88, 1.34, 0.344, 0.17);
       for (const q of [-1, 1]) {
@@ -365,7 +365,7 @@ async function setDress(k, scene, s) {
         box(
           scene,
           "#ffd198",
-          0.41 * q,
+          (s.sofa ? 1.13 : 0.41) * q,
           0.824,
           -1.673,
           0.718,
@@ -407,13 +407,14 @@ async function setDress(k, scene, s) {
         );
     }
   }
-  if (!s.family) setDetails(k, scene, p);
+  if (!s.family && !s.sofa) setDetails(k, scene, p);
   dressWorld(k, scene, p, light);
   const environment =
     drive && p === "Car Interior" && !s.customWorld
       ? null
       : await buildWorld(k, scene, s);
-  scene.userData.live = drive || !!environment || bespoke || !!s.family;
+  scene.userData.live =
+    drive || !!environment || bespoke || !!s.sofa || !!s.family;
   const dressing = scene.children.filter((x) => !x.isLight);
   if (door) {
     hinge = group(scene, -1.065, 0, 0.401);
@@ -666,6 +667,7 @@ export function stage(canvas, width, height, shadows = true) {
         const seat =
           !carMove &&
           !s.family &&
+          !s.sofa &&
           !auto &&
           !["Drive", "Ride"].includes(s.action) &&
           (transition || seated(shot))
@@ -684,7 +686,13 @@ export function stage(canvas, width, height, shadows = true) {
           shot.vacation = outfit.style === "tropical";
         }
         const pose = ink
-          ? inkActor(k, root, costume, shot, !!seat || hood || s.family)
+          ? inkActor(
+              k,
+              root,
+              costume,
+              shot,
+              !!seat || hood || s.family || s.sofa,
+            )
           : await puppet(k, root, costume, shot);
         if (disposed) {
           dispose(root);
@@ -853,7 +861,7 @@ export function stage(canvas, width, height, shadows = true) {
               ? -1.238 + 0.048 * Math.sin(5 * t)
               : lift(s.action, u) - 0.26 * car,
           z -
-            (s.family && !pair ? 1.098 : 0) -
+            ((s.family || s.sofa) && !pair ? 1.098 : 0) -
             car * 0.8 +
             (hug ? 0.293 * q * embrace : 0) +
             (changing ? seatedReach * (1 - seated(s, u)) : 0),
@@ -904,45 +912,48 @@ export function stage(canvas, width, height, shadows = true) {
         playProp(t, u, actors.find((person) => person.active)?.root);
       const rate = s.pace === "Quick" ? 1.35 : s.pace === "Slow" ? 0.79 : 1;
       const push = smooth(Math.min(1, u * rate));
-      const shotWidth = auto
-        ? wide || pair || hood
-          ? 4.217
-          : close
-            ? 1.865
-            : 2.982
-        : s.family && wide
-          ? s.motherOnly
-            ? 2.86
-            : 3.514
-          : s.lift && wide
-            ? 3.038 - 0.59 * push
-            : s.place === "Beach Party" && wide
-              ? 4.27 - 0.25 * smooth(((s.start || 0) + t) / 2.4)
-              : s.subtle && close
-                ? 1.527 +
-                  0.1 * Math.cos(((s.start || 0) + t) * 0.74) -
-                  (s.holdReaction ? 0.14 * push : 0)
-                : lying
-                  ? 3.61
-                  : carMove
-                    ? 4.86
-                    : pair
-                      ? lens === "Shoulder"
-                        ? 2.364
-                        : 2.759
-                      : wide
-                        ? transition
-                          ? 2.68
-                          : 2.47
-                        : {
-                            Extreme: 1.276,
-                            Close: 1.515,
-                            Reaction: 1.47,
-                            Push:
-                              1.745 -
-                              (s.intent === "Tense" ? 0.395 : 0.296) * push,
-                            Shoulder: 1.813,
-                          }[lens] || 1.778;
+      const shotWidth =
+        s.sofa && lens === "Medium"
+          ? 2.95
+          : auto
+            ? wide || pair || hood
+              ? 4.217
+              : close
+                ? 1.865
+                : 2.982
+            : s.family && wide
+              ? s.motherOnly
+                ? 2.86
+                : 3.514
+              : s.lift && wide
+                ? 3.038 - 0.59 * push
+                : ["Beach Party", "Rooftop Party"].includes(s.place) && wide
+                  ? 4.27 - 0.25 * smooth(((s.start || 0) + t) / 2.4)
+                  : s.subtle && close
+                    ? 1.527 +
+                      0.1 * Math.cos(((s.start || 0) + t) * 0.74) -
+                      (s.holdReaction ? 0.14 * push : 0)
+                    : lying
+                      ? 3.61
+                      : carMove
+                        ? 4.86
+                        : pair
+                          ? lens === "Shoulder"
+                            ? 2.364
+                            : 2.759
+                          : wide
+                            ? transition
+                              ? 2.68
+                              : 2.47
+                            : {
+                                Extreme: 1.276,
+                                Close: 1.515,
+                                Reaction: 1.47,
+                                Push:
+                                  1.745 -
+                                  (s.intent === "Tense" ? 0.395 : 0.296) * push,
+                                Shoulder: 1.813,
+                              }[lens] || 1.778;
       const frameHeight = Math.max(
         shotWidth / camera.aspect,
         seatedFullBody ? 3.23 : 0,
@@ -967,7 +978,7 @@ export function stage(canvas, width, height, shadows = true) {
               ? 1.04
               : s.action === "Jump"
                 ? 1.659
-                : wide || seatedFullBody
+                : wide || seatedFullBody || (s.sofa && !close)
                   ? 1.327
                   : (close ? 1.957 : 1.717) - sitting * 0.3;
       const yaw = auto
@@ -1032,9 +1043,12 @@ export function stage(canvas, width, height, shadows = true) {
               : wide
                 ? 0.398
                 : 0.131),
-        z + distance * Math.cos(yaw) + (auto ? (hood ? 1.561 : 0.42) : 0),
+        z -
+          (s.sofa ? 1.098 : 0) +
+          distance * Math.cos(yaw) +
+          (auto ? (hood ? 1.561 : 0.42) : 0),
       );
-      camera.lookAt(target, y, hood ? 1.66 : s.family ? -1.1 : z);
+      camera.lookAt(target, y, hood ? 1.66 : s.family || s.sofa ? -1.1 : z);
       for (const { root, ink, seat } of actors) {
         if (ink) root.rotation.y = yaw;
         if (seat) {

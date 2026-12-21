@@ -138,6 +138,46 @@ const filming =
 
 // The scene ledger is built on the full text, independently of the Qwen context.
 // Exclusions belong to a person. One person's lie can be the other's real set.
+// Keep line-specific beats out of the actor's default expression. Resolve
+// dialogue against captions before the director splits the story into batches.
+function performanceBeats(raw, lines) {
+  const beats = {};
+  for (const paragraph of raw.split(/\n+/)) {
+    const cue = paragraph.match(
+      /\b(?:when|during|after|on)\s+(?:(?:she|he|the boy|the girl)\s+(?:says|mentions|asks|says the words)\s+)?(?:["“]([^"”]+)["”]|(?:the |if it is )?([^,.;]+)),?\s*(.*)/i,
+    );
+    if (!cue) continue;
+    const index = spokenIndex(lines, cue[1] || cue[2]);
+    if (index < 0) continue;
+    const note = cue[3];
+    const beat = (beats[index] ??= {});
+    if (/\b(?:pause|silence|silent|hold (?:the |a )?beat)\b/i.test(note))
+      beat.hold = true;
+    if (
+      /\b(?:reduce|cut|drop|mute|stop|fade)\b.{0,28}\b(?:music|ambience|sound)\b/i.test(
+        paragraph,
+      )
+    )
+      beat.duck = true;
+    const mood = /eyes widen|shocked|realizes/i.test(note)
+      ? "Shocked"
+      : /confused|puzzled/i.test(note)
+        ? "Confused"
+        : /nervous|defensive|eyes move sideways/i.test(note)
+          ? "Nervous"
+          : /smile (?:briefly )?(?:disappears|drops|fades)|suspicious/i.test(
+                note,
+              )
+            ? "Suspicious"
+            : /smiling|confident|happy/i.test(note)
+              ? "Happy"
+              : null;
+    if (mood) beat.mood = mood;
+    else if (!beat.mood && !beat.duck && !beat.hold) delete beats[index];
+  }
+  return beats;
+}
+
 export function bindBrief(plan, raw, lines) {
   if (!raw.trim()) return plan;
   plan.voices = castingNotes(raw);
@@ -295,7 +335,18 @@ export function bindBrief(plan, raw, lines) {
       wardrobe = true;
     if (/sunglasses/i.test(t) && !/(?:no|without) sunglasses/i.test(t))
       glasses = true;
-    if (/drinks? in hand|holding (?:a )?drink/i.test(t)) drink = true;
+    if (
+      !negative.test(t) &&
+      /\b(?:drinks? in (?:one |his |her )?hand|(?:holds?|holding) (?:a |his |her )?(?:drink|cocktail))\b/i.test(
+        t,
+      )
+    ) {
+      const owner = t.match(
+        /\b(boy|girl|woman|man|he|she|girlfriend|boyfriend|wife|husband)\b/i,
+      );
+      if (owner) cast[character(owner[0])].drink = true;
+      else drink = true;
+    }
     if (/\b(?:location |map )?pins?\b/i.test(t)) {
       const labels = [
         ...t.matchAll(
@@ -341,6 +392,7 @@ export function bindBrief(plan, raw, lines) {
       }
       if (/\b(?:sitting|seated|on (?:a|the) sofa)\b/i.test(piece))
         actor.seated = true;
+      if (actor.seated && /\b(?:sofa|couch)\b/i.test(piece)) actor.sofa = true;
       if (
         /\bwith (?:his |her |the |their )?(?:family|parents|mom and dad)\b/i.test(
           piece,
@@ -358,7 +410,9 @@ export function bindBrief(plan, raw, lines) {
         actor.motherOnly = true;
       }
       if (
-        !/\b(when|while|then|until|after|before|mood|arc|says)\b/i.test(piece)
+        !/\b(when|during|while|then|until|after|before|mood|arc|says|starts?|finally|gradually)\b/i.test(
+          t,
+        )
       ) {
         const mood = expressionOf(piece);
         if (
@@ -458,9 +512,24 @@ export function bindBrief(plan, raw, lines) {
     plan.other = plan.location;
   if (separate && plan.contact !== "Hidden") plan.contact = "Phone";
   plan.call ||= phone;
+  for (const [, role, desc] of raw.matchAll(
+    /\b(boy|girl|he|she|man|woman) starts? (?:out |off )?([^.!?;\n]+)/gi,
+  )) {
+    const opening = desc.split(/,|then|gradually|before/i)[0];
+    const mood = /\b(?:happy|confident|charming|cheerful)\b/i.test(opening)
+      ? "Happy"
+      : performance(opening);
+    if (
+      mood &&
+      !/\b(?:driving|walking|moving|running|playing|at|in|on)\b/i.test(opening)
+    )
+      cast[character(role)].mood = mood;
+  }
   if (arc.length) cast[lead].arc = arc;
   plan.lastHook = lines.length - 1;
   plan.staging = {
+    spire: /\b(?:Dubai|Burj Khalifa)\b/i.test(raw),
+    beats: performanceBeats(raw, lines),
     cast,
     wide,
     stay,
@@ -522,6 +591,16 @@ export function continuity(s, plan, previous, manual = {}) {
     s.lens = "Wide";
     s.focus = "Performance";
   }
+  if (actor.sofa && s.place === "Home") s.sofa = true;
+  if (actor.drink) s.drink = true;
+  if (
+    remote &&
+    !main &&
+    s.place !== plan.location &&
+    !manual.crowd &&
+    !plan.crowdOverride
+  )
+    s.crowd = "Auto";
   if (actor.seated && !s.context.act) s.context.posture = "Sit";
   if (actor.family && s.place === "Home" && !s.hidden) {
     s.family = true;
@@ -533,6 +612,7 @@ export function continuity(s, plan, previous, manual = {}) {
   if (main) {
     if (glasses) s.sunglasses = true;
     if (wardrobe) s.vacation = true;
+    if (st.spire && s.place === "Rooftop Party") s.spire = true;
     if (drink) s.drink = true;
     if (party) s.party = true;
     if (laugh) s.laughter = true;
@@ -552,6 +632,20 @@ export function continuity(s, plan, previous, manual = {}) {
   )
     s.mood = previous.mood;
   emote(s, plan, actor);
+  const beat = st.beats?.[s.line];
+  if (
+    stay &&
+    main &&
+    s.hidden &&
+    previous?.actor === s.actor &&
+    s.who !== s.actor &&
+    !actor.arc?.length &&
+    !manual.mood
+  )
+    s.mood = previous.mood;
+  if (beat?.mood && !manual.mood) s.mood = beat.mood;
+  if (beat?.duck) s.musicDrop = true;
+  if (beat?.hold && !manual.mood) s.holdReaction = true;
   if (hold && s.hidden && s.line === reveal - 1) {
     s.holdReaction = true;
     s.mood = "Shocked";
@@ -565,7 +659,7 @@ function emote(s, plan, actor = {}) {
   const role = plan.voices?.[s.actor];
   const style = (s.who === s.actor && styleOf(s.moodHint)) || role?.style;
   if (style) s.expression = style;
-  if (style && s.actor === s.who) s.mood = style;
+  if (style && s.actor === s.who) s.mood = faceFor(style);
   else if (actor.arc?.length) {
     const fraction =
       s.line / Math.max(1, plan.reveal > 0 ? plan.reveal - 1 : plan.lastHook);

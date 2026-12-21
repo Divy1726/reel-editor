@@ -7,6 +7,20 @@ export function titleDirection(brief = "") {
     const visual = line
       .replace(/["“][^"”]*["”]/g, "")
       .split(/\b(?:narrator|voiceover|boy|girl)\b[^.!?:;\n]{0,36}:\s+/i)[0];
+    const emphasis = visual.match(
+      /\b(?:emphasi[sz]e|highlight|colour|color)\s+([^.!?;]+?)\s+in red\b/i,
+    );
+    if (
+      emphasis &&
+      !/\b(?:never|don't|do not|avoid)\b/i.test(visual.slice(0, emphasis.index))
+    ) {
+      for (const key of emphasis[1].split(/,|\band\b/i)) {
+        const words = key.trim().toLowerCase();
+        if (/^(?:the )?(?:final )?punch\s*line$/.test(words))
+          rules.redFinal = true;
+        else if (words) (rules.red ??= []).push(words);
+      }
+    }
     for (const t of visual.toLowerCase().split(/[.!?;]+/)) {
       const center =
         /\bcent(?:er|re)(?:d|ed)?\b/.test(t) &&
@@ -80,6 +94,9 @@ export function applyTitleDirection(project, clips = project.clips) {
   const logo = rows.findLastIndex((c) => c.soloLogo);
   const start =
     logo >= 0 && last.slate && rows.length - logo <= 4 ? logo : rows.length - 1;
+  const finalText = rows.findLastIndex(
+    (c, i) => !c.slate && !c.soloLogo && (!last.slate || i < start),
+  );
   for (const [i, c] of rows.entries()) {
     if (c.explicitScene) continue;
     const r = perLine.has(i) ? { ...base, ...perLine.get(i) } : base;
@@ -98,6 +115,27 @@ export function applyTitleDirection(project, clips = project.clips) {
       c.anim = "Voice build";
       c.group = undefined;
       c.logoReveal = false;
+    }
+    if (!centered && i <= finalText && (r.red || r.redFinal)) {
+      const words = c.text
+        .toLowerCase()
+        .split(/\s+/)
+        .map((w) => w.replace(/^\W+|\W+$/g, ""));
+      const indices = new Set();
+      if (r.redFinal && i === finalText)
+        words.forEach((_, j) => indices.add(j));
+      for (const phrase of r.red || []) {
+        const n = phrase.split(/\s+/).length;
+        for (let j = 0; j <= words.length - n; j++)
+          if (words.slice(j, j + n).join(" ") === phrase)
+            for (let k = j; k < j + n; k++) indices.add(k);
+      }
+      if (indices.size || r.typeOnly) {
+        c.redWords = [...indices];
+        c.lineWords = [...indices];
+        c.highlight = !!indices.size;
+        c.underline = !!indices.size && c.underline;
+      }
     }
     if (centered || r.black) c.plain = true;
     if (centered || r.center) {

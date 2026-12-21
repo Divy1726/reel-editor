@@ -988,7 +988,8 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                     → Beach Party → Nightclub. Let Auto choose sets, or try
                     [scene: Both | Beach Party | Couple dance | Wide | Party
                     crowd] and [scene: Girl | Nightclub | Selfie | Medium]. Use
-                    “no crowd” for an empty set.
+                    “no crowd” for an empty set. Crowd and lighting stay on that
+                    set until a new scene or [scene: Auto].
                   </p>
                   <p>
                     Car actions include Parked car, Idle car, Drive, Passenger
@@ -1459,6 +1460,12 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                       {!!recording.speechReview?.length &&
                         " · " + recording.speechReview.length + " to check"}
                     </summary>
+                    {!d.track && (
+                      <p>
+                        Lines that form one sentence share a voice take.
+                        Recording it again updates those lines together.
+                      </p>
+                    )}
                     {!!recording.speechReview?.length && (
                       <p className="sr-warning">
                         Whisper heard some words differently. Listen to the
@@ -1560,10 +1567,11 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 <div className="sr-fields">
                   {[
                     ["Voice speed", "speed", 0.75, 1.25],
-                    ["Line pause (seconds)", "gap", 0, 1],
+                    ["Take pause (seconds)", "gap", 0, 1],
                   ].map(([title, k, min, max]) => (
                     <label key={k}>
                       {title} · {d[k]}
+                      {k === "speed" ? "×" : ""}
                       <input
                         type="range"
                         min={min}
@@ -1575,6 +1583,12 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                     </label>
                   ))}
                 </div>
+                {!d.track && (
+                  <p>
+                    For faster dialogue, try 1.08× and a 0.08 s pause. A line
+                    break changes the caption. Use [pause] to add silence.
+                  </p>
+                )}
                 <label>
                   Pronunciation rules
                   <textarea
