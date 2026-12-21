@@ -404,3 +404,277 @@
 .sr-shell .sr-hint + label {
   margin-top: 18px;
 }
+
+/* Role pickers in Script to Reel */
+.sr-library-title,
+.sr-recording,
+.sr-members,
+.sr-library-tools summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.sr-library-title .sr-new,
+.sr-import button {
+  color: white;
+  background: var(--red);
+  border-color: transparent;
+  font-weight: 620;
+}
+.sr-library-title .sr-new:not(:disabled):hover,
+.sr-import button:not(:disabled):hover {
+  background: #ff7062;
+}
+.sr-roles {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding: 4px;
+  background: #101012;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 23px 0 24px;
+  gap: 4px;
+}
+.sr-roles button {
+  display: block;
+  text-align: left;
+  min-width: 0;
+  background: none;
+  border-color: transparent;
+  font-size: 13px;
+  padding: 11px 13px;
+  border-radius: 8px;
+  color: #c9c9cf;
+}
+.sr-roles small,
+.sr-choice small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.sr-roles button[aria-pressed="true"] {
+  background: #ff594b1c;
+  color: #ff8b7f;
+  border-color: #ff594b47;
+}
+.sr-roles button[aria-pressed="true"] small {
+  color: #e3bbb6;
+}
+.sr-cast-grid,
+.sr-voice-list {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.sr-cast-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.sr-voice-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.sr-shell .sr-choice {
+  position: relative;
+  background: #202024;
+  border-color: #343439;
+  border-radius: 11px;
+  font-size: 13px;
+  gap: 12px;
+  min-width: 0;
+  text-align: left;
+}
+.sr-shell .sr-choice[aria-pressed="true"] {
+  border-color: var(--red);
+  background: #ff594b0d;
+}
+.sr-choice-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.sr-voice-list .sr-choice {
+  padding: 13px 15px;
+}
+.sr-cast-grid .sr-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 5px 5px 12px;
+  gap: 10px;
+}
+.sr-cast-grid .sr-choice-label {
+  padding-left: 7px;
+}
+.sr-cast-grid img,
+.sr-custom-face {
+  width: 100%;
+  aspect-ratio: 1.15;
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 7px;
+  background: #2c2c31;
+}
+.sr-tick,
+.sr-sound-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.sr-tick {
+  background: var(--red);
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  color: white;
+}
+.sr-cast-grid .sr-tick {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  box-shadow: 0 1px 6px #0004;
+}
+.sr-sound-icon {
+  width: 38px;
+  height: 38px;
+  background: #ffffff0c;
+  color: #c7c7d1;
+  border-radius: 9px;
+}
+.sr-choice[aria-pressed="true"] .sr-sound-icon {
+  background: var(--soft);
+  color: #ff8678;
+}
+.sr-recording {
+  margin: 12px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sr-recording button {
+  flex: none;
+}
+.sr-members {
+  margin: 17px 0;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.sr-members .sr-check {
+  margin: 0;
+}
+.sr-members button {
+  padding: 6px 9px;
+}
+.sr-import h3 {
+  margin-bottom: 8px;
+}
+.sr-library-tools {
+  border-top: 1px solid var(--line);
+}
+.sr-library-tools summary {
+  padding: 15px 0;
+  list-style: none;
+  font-weight: 560;
+}
+.sr-library-tools[open] summary svg {
+  transform: rotate(180deg);
+}
+.sr-library-tools .sr-delete {
+  color: #ff897d;
+}
+.sr-voice-preview {
+  grid-template-rows: 54px minmax(0, 1fr) 54px;
+  overflow: auto;
+}
+.sr-audition {
+  width: min(100%, 390px);
+  place-self: center;
+  text-align: center;
+  padding: 16px 6px;
+}
+.sr-voice-symbol,
+.sr-wave {
+  display: block;
+  color: #ff7365;
+  margin: 0 auto 27px;
+  max-width: 100%;
+}
+.sr-wave {
+  width: 100%;
+}
+.sr-audition > small {
+  font-size: 12px;
+  color: #ff9589;
+  font-weight: 600;
+}
+.sr-audition h2 {
+  margin: 7px 0 12px;
+  overflow-wrap: anywhere;
+}
+.sr-audition p {
+  max-width: 280px;
+  margin: 12px auto 20px;
+}
+.sr-audition label {
+  text-align: left;
+  margin: 26px 0 12px;
+}
+.sr-audition textarea {
+  min-height: 75px;
+}
+.sr-audition button {
+  min-height: 43px;
+  flex: 1;
+}
+.sr-preview strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 740px) {
+  .sr-voice-preview {
+    min-height: auto;
+    grid-template-rows: 54px auto 22px;
+  }
+  .sr-roles button {
+    padding: 10px 8px;
+  }
+  .sr-cast-grid {
+    gap: 7px;
+  }
+  .sr-cast-grid .sr-choice-label {
+    padding-left: 3px;
+  }
+}
+@media (max-height: 580px) and (min-width: 741px) {
+  .sr-voice-preview {
+    grid-template-rows: 54px auto;
+  }
+}
+
+@media (max-width: 1010px) {
+  .sr-nav button {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 570px) {
+  .sr-nav {
+    gap: 2px;
+    justify-content: space-between;
+  }
+  .sr-nav button {
+    flex: 1 0 auto;
+    flex-direction: column;
+    font-size: 11px;
+    padding: 8px 4px;
+    gap: 5px;
+  }
+}

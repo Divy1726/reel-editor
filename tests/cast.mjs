@@ -25,20 +25,57 @@ const sample = async (name, seconds) => {
   });
   await settle();
 };
+const options = async (name) => label(name).locator("option").allTextContents();
+const choices = () =>
+  panel
+    .locator(".sr-choice")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute("aria-label")),
+    );
+const details = (name) =>
+  panel.locator("summary").filter({ hasText: name }).click();
+const allow = () => label("I have permission to use this voice.").check();
 try {
   page.on("dialog", (dialog) => dialog.accept());
   await page.goto("http://127.0.0.1:5173/");
   await click("Script to Reel");
-  await click("Voices");
-  await label("I have permission to use this voice.").check();
+  await click("Add voice");
+  await allow();
   await sample("short.wav", 1);
   assert.match(await panel.getByRole("alert").innerText(), /6–30/);
+  await allow();
   await sample("studio.wav", 7);
+  await details("Edit voice");
   assert.equal(await label("Profile name").inputValue(), "studio");
-  await label("Profile name").fill("Test voice");
-  const key = await label("Voice profile").inputValue();
-  await click("Set as narrator");
+  await label("Profile name").fill("Studio A");
+  await click("Girl");
+  assert.deepEqual(await choices(), ["Turbo original"]);
+  await click("New voice");
+  await allow();
+  await sample("Another.wav", 7);
+  assert.deepEqual(await choices(), ["Turbo original", "Another"]);
+  await click("Play sample");
+  await click("Stop playback");
+  await click("Narrator");
+  assert.deepEqual(await choices(), ["Turbo original"]);
+  await click("Boy");
+  await details("Edit voice");
+  await panel.getByRole("checkbox", { name: "Narrator" }).check();
+  await click("Save roles");
+  await click("Narrator");
+  await click("Studio A");
   await click("Characters");
+  assert.deepEqual(await choices(), ["Clay Boy", "Arlo", "Kian"]);
+  await click("Girl");
+  assert.deepEqual(await choices(), ["Clay Girl", "Nia", "Mira"]);
+  await click("Mira");
+  assert.deepEqual(await options("Default voice"), [
+    "Use Girl voice",
+    "Turbo original",
+    "Another",
+  ]);
+  await click("Boy");
+  await click("New character");
   const text = await characterFile({
     ...originals[0],
     name: "Extra",
@@ -50,9 +87,15 @@ try {
     buffer: Buffer.from(text),
   });
   await settle();
+  await details("Character options");
   assert.equal(await label("Character name").inputValue(), "Extra");
-  await label("Default voice").selectOption(key);
-  await click("Cast as boy");
+  assert.deepEqual(await options("Default voice"), [
+    "Use Boy voice",
+    "Turbo original",
+    "Studio A",
+  ]);
+  await label("Default voice").selectOption({ label: "Studio A" });
+  const key = await label("Default voice").inputValue();
   await click("Done");
   await page.reload();
   await click("Script to Reel");
@@ -62,23 +105,39 @@ try {
   );
   assert.equal(await label("Boy voice").inputValue(), key);
   assert.equal(await label("Narrator voice").inputValue(), key);
+  assert.deepEqual(await options("Boy voice"), ["Turbo original", "Studio A"]);
+  assert.deepEqual(await options("Girl voice"), ["Turbo original", "Another"]);
+  assert.deepEqual(await options("Girl character"), [
+    "Clay Girl",
+    "Nia",
+    "Mira",
+  ]);
+  assert.equal(await label("Girl character").inputValue(), "mira");
   assert.equal(
     await label("Boy character").locator("option:checked").innerText(),
     "Extra",
   );
+  await label("Boy character").selectOption("arlo");
+  await label("Boy voice").selectOption("default");
+  await label("Boy character").selectOption({ label: "Extra" });
+  assert.equal(await label("Boy voice").inputValue(), key);
   await click("Characters");
-  await label("Character").selectOption({ label: "Extra" });
+  await details("Character options");
   await click("Delete");
   await click("Voices");
-  await label("Voice profile").selectOption(key);
+  await details("Edit voice");
   await click("Delete");
   await click("Create");
   assert.equal(await label("Boy voice").inputValue(), "default");
   assert.equal(await label("Boy character").inputValue(), "boy");
   assert.equal(await label("Narrator voice").inputValue(), "default");
+  assert.equal(
+    await label("Girl voice").locator("option:checked").innerText(),
+    "Another",
+  );
   assert.deepEqual(errors, []);
   console.log(
-    "Voice and character library, validation, assignment and persistence passed",
+    "Role filters, voice and character import, sharing, links, deletion and persistence passed",
   );
 } finally {
   await browser.close();

@@ -146,6 +146,9 @@ try {
         reader.readAsDataURL(wav(pcm));
       });
     });
+    assert.equal(await panel.getByText(/One line per caption/).count(), 0);
+    assert.equal(await label("Use existing narration").count(), 0);
+    await click("Settings");
     await panel
       .locator('input[aria-label="Use existing narration"]')
       .setInputFiles({
@@ -158,7 +161,9 @@ try {
     await mixed.check();
     await click("Done");
     await click("Script to Reel");
+    await click("Manage recording");
     assert(await mixed.isChecked());
+    await click("Create");
     assert.equal(await label("Creative brief").inputValue(), silentBrief);
     assert.equal(await label("Visual style").inputValue(), "Ink");
     assert.equal(await label("Girl character").inputValue(), "nia");
@@ -177,7 +182,9 @@ try {
     await label("Action").selectOption("Call");
     assert.equal(await label("Cutaway").inputValue(), "Performance");
     await click("Create");
+    await click("Manage recording");
     await click("Use Turbo voices");
+    await click("Create");
   }
   await click("Preview scenes");
   await wait();

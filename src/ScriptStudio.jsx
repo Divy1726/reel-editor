@@ -5,8 +5,6 @@ import {
   Box,
   Film,
   SlidersHorizontal,
-  Upload,
-  Trash2,
   RefreshCw,
   Plus,
   Check,
@@ -14,26 +12,17 @@ import {
   Lock,
   Unlock,
   ArrowRight,
-  AudioLines,
   LoaderCircle,
-  Download,
 } from "lucide-react";
 import { audio, importFile, prepare, cache, store } from "./media.js";
-import { empty, ratios, id, dimensions } from "./model.js";
+import { empty, ratios, dimensions } from "./model.js";
 import { activeProfile, original } from "./learning.js";
 import { localRequest, rememberTranscript } from "./director.js";
-import { roles, parseStory, choices, soundFor } from "./story.js";
-import {
-  originals,
-  guestCast,
-  readCharacter,
-  characterFile,
-} from "./characters.js";
+import { parseStory, choices, soundFor } from "./story.js";
+import { originals, guestCast } from "./characters.js";
 import {
   narration,
   readNarration,
-  voiceSample,
-  speak,
   wav,
   storyboard,
   outlineFor,
@@ -42,6 +31,14 @@ import {
 import { planKey } from "./scenePlan.js";
 import { stage } from "./clayStage.js";
 import { mouth, renderHook } from "./hookMovie.js";
+import { RoleLibrary, VoicePreview } from "./RoleLibrary.jsx";
+import {
+  voicesFor,
+  charactersFor,
+  chooseCharacter,
+  withLibraryRoles,
+} from "./castRoles.js";
+import { menu, UploadFile } from "./ScriptFields.jsx";
 import "./script-studio.css";
 const tabs = {
   Create: Clapperboard,
@@ -50,7 +47,6 @@ const tabs = {
   Scenes: Film,
   Settings: SlidersHorizontal,
 };
-const defaults = { id: "default", name: "Turbo original" };
 const demo = {
   actor: "Boy",
   place: "Cafe",
@@ -100,54 +96,6 @@ const voiceKey = (d) =>
     d.speed,
     d.dictionary,
   ]);
-function menu(label, value, list, change) {
-  return (
-    <label>
-      {label}
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(e) => change(e.target.value)}
-      >
-        {list.map((o) => (
-          <option key={o.id ?? o} value={o.id ?? o}>
-            {o.name ?? o}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-function UploadFile({ title, accept, onFile, busy }) {
-  const el = useRef();
-  return (
-    <>
-      <button type="button" disabled={busy} onClick={() => el.current.click()}>
-        <Upload size={15} />
-        {title}
-      </button>
-      <input
-        hidden
-        ref={el}
-        type="file"
-        accept={accept}
-        aria-label={title}
-        onChange={(e) => {
-          const f = e.target.files[0];
-          e.target.value = "";
-          if (f) onFile(f);
-        }}
-      />
-    </>
-  );
-}
-function saveFile(blob, name) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-}
 function Player({ file }) {
   const [src, set] = useState();
   useEffect(() => {
@@ -260,16 +208,14 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     [status, setStatus] = useState({}),
     [busy, stageText] = useState(""),
     [tab, open] = useState("Create");
-  const [voice, selectVoice] = useState("default"),
-    [actor, selectActor] = useState("boy"),
+  const [role, setRole] = useState("Boy"),
+    [adding, toggle] = useState(false),
     [index, select] = useState(0),
     [preview, setPreview] = useState(null),
     [playback, setPlayback] = useState(0);
   const [sample, setSample] = useState(
       "There's always more to discover about the person you love.",
     ),
-    [name, setName] = useState(""),
-    [consent, authorize] = useState(false),
     [saved, setSaved] = useState(true);
   const ctrl = useRef(),
     player = useRef(),
@@ -282,18 +228,15 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     setSaved(false);
     set((old) => ({ ...old, ...fields }));
   };
-  const voices = [defaults, ...d.voices],
-    people = [...originals, ...guestCast, ...d.people];
-  const person = people.find((c) => c.id === actor) || originals[0],
-    v = voices.find((x) => x.id === voice) || defaults;
+  const people = [...originals, ...guestCast, ...d.people];
   const cast = Object.fromEntries(
     ["Boy", "Girl"].map((r, i) => [
       r,
       people.find((c) => c.id === d.cast[r]) || originals[i],
     ]),
   );
-  const inspect = tab === "Characters",
-    slot = ["bob", "bun", "braid"].includes(person.style) ? "Girl" : "Boy";
+  const inspect = tab === "Characters";
+  const person = cast[role];
   const changed = !!d.shots.length && d.analysis?.key !== planKey(d);
   const shot = d.shots[index];
   const plan = changed ? null : d.analysis?.plan;
@@ -302,14 +245,14 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
       inspect
         ? {
             ...demo,
-            actor: slot,
+            actor: role,
             place: "Home",
             action: "Stand",
             mood: "Happy",
             lens: "Wide",
           }
         : { ...(shot || demo), look: d.look, marks: d.marks },
-    [slot, shot, inspect, d.look, d.marks],
+    [role, shot, inspect, d.look, d.marks],
   );
   const active = activeProfile(studio);
   const recording = preview?.key === voiceKey(d) ? preview.recording : null;
@@ -325,10 +268,12 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     player.current = null;
     setPlayback(0);
   }
-  function go(t) {
+  function go(t, create = false) {
     if (!busy) {
       stop();
       fail("");
+      toggle(create);
+      if (t === "Characters" && role === "Narrator") setRole("Boy");
       open(t);
     }
   }
@@ -376,17 +321,19 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
   useEffect(() => {
     store(draftKey)
       .then((old) =>
-        set({
-          ...initial,
-          ratio,
-          ...old,
-          profile:
-            old?.sourceProfile === active.id &&
-            [original, ...studio.profiles].some((p) => p.id === old.profile)
-              ? old.profile
-              : active.id,
-          sourceProfile: active.id,
-        }),
+        set(
+          withLibraryRoles({
+            ...initial,
+            ratio,
+            ...old,
+            profile:
+              old?.sourceProfile === active.id &&
+              [original, ...studio.profiles].some((p) => p.id === old.profile)
+                ? old.profile
+                : active.id,
+            sourceProfile: active.id,
+          }),
+        ),
       )
       .catch(() => fail("Unable to read local draft storage."));
     localRequest("status")
@@ -435,96 +382,18 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     }
   }
   const ready = (d.track || status.speech) && status.director && status.voice;
-  const voicesFor = (role) =>
-    menu(role + " voice", d.map[role], voices, (value) =>
+  const voiceMenu = (role) =>
+    menu(role + " voice", d.map[role], voicesFor(d, role), (value) =>
       update({ map: { ...d.map, [role]: value } }),
     );
-  function assign(role, value) {
-    const linked = d.linked[value];
-    update({
-      cast: { ...d.cast, [role]: value },
-      ...(linked ? { map: { ...d.map, [role]: linked } } : {}),
-    });
-  }
-  const casting = (role) =>
-    menu(role + " character", d.cast[role], people, (value) =>
-      assign(role, value),
+  const casting = (role) => {
+    const options = charactersFor(d, role);
+    // Preserve a legacy cross-role selection until the user picks a replacement.
+    if (!options.includes(cast[role])) options.unshift(cast[role]);
+    return menu(role + " character", d.cast[role], options, (value) =>
+      update(chooseCharacter(d, role, value)),
     );
-  const setVoice = (fields) =>
-    update({
-      voices: d.voices.map((x) => (x.id === voice ? { ...x, ...fields } : x)),
-    });
-  const setPerson = (fields) =>
-    update({
-      people: d.people.map((x) => (x.id === actor ? { ...x, ...fields } : x)),
-    });
-  function addVoice(file, replace = false) {
-    run("Checking audio", async (signal) => {
-      const clip = await voiceSample(file);
-      signal.throwIfAborted();
-      if (replace) setVoice(clip);
-      else {
-        const item = {
-          ...clip,
-          name: name.trim() || file.name.replace(/\.\w+$/, ""),
-          id: id(),
-        };
-        update({ voices: [...d.voices, item] });
-        selectVoice(item.id);
-      }
-      authorize(false);
-      setName("");
-    });
-  }
-  function addPerson(file, replace = false) {
-    run("Checking character rig", async (signal) => {
-      const c = await readCharacter(file);
-      signal.throwIfAborted();
-      if (replace)
-        update({
-          people: d.people.map((x) =>
-            x.id === actor ? { ...c, id: actor, voice: x.voice } : x,
-          ),
-        });
-      else {
-        const item = { ...c, id: id() };
-        update({ people: [...d.people, item] });
-        selectActor(item.id);
-      }
-    });
-  }
-  function remove(kind) {
-    const isVoice = kind === "voice",
-      item = isVoice ? v : person;
-    if (
-      !confirm(
-        'Delete "' +
-          item.name +
-          '" from this library? Existing renders will stay in your projects.',
-      )
-    )
-      return;
-    if (isVoice) {
-      const map = { ...d.map };
-      for (const r of roles) if (map[r] === voice) map[r] = "default";
-      update({
-        map,
-        voices: d.voices.filter((x) => x.id !== voice),
-        linked: Object.fromEntries(
-          Object.entries(d.linked).filter(([, id]) => id !== voice),
-        ),
-      });
-      selectVoice("default");
-    } else {
-      const cast = { ...d.cast };
-      for (const r of ["Boy", "Girl"])
-        if (cast[r] === actor) cast[r] = r.toLowerCase();
-      const linked = { ...d.linked };
-      delete linked[actor];
-      update({ cast, linked, people: d.people.filter((x) => x.id !== actor) });
-      selectActor("boy");
-    }
-  }
+  };
   function changeShot(fields) {
     update({
       shots: d.shots.map((s, i) =>
@@ -676,16 +545,16 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     d.map.Boy === d.map.Girl;
   const castFields = (
     <div className="sr-fields">
-      {!d.track && voicesFor("Narrator")}
+      {!d.track && voiceMenu("Narrator")}
       {menu(
         "AI Studio profile",
         d.profile,
         [original, ...studio.profiles],
         (profile) => update({ profile }),
       )}
-      {!d.track && voicesFor("Boy")}
+      {!d.track && voiceMenu("Boy")}
       {casting("Boy")}
-      {!d.track && voicesFor("Girl")}
+      {!d.track && voiceMenu("Girl")}
       {casting("Girl")}
     </div>
   );
@@ -788,10 +657,9 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                   />
                 </label>
                 <div className="sr-row">
-                  <span>One line per caption · [boy] [girl] [narrator]</span>
                   <b />
                   {!d.track && (
-                    <button onClick={() => go("Voices")}>
+                    <button onClick={() => go("Voices", true)}>
                       <Plus size={14} />
                       Add voice
                     </button>
@@ -846,49 +714,13 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                     control each cut.
                   </p>
                 )}
-                <div className="sr-row">
-                  {d.track ? (
-                    <>
-                      <strong>{d.track.name}</strong>
-                      <b />
-                      <button
-                        onClick={() => update({ track: null, mixed: false })}
-                      >
-                        Use Turbo voices
-                      </button>
-                    </>
-                  ) : (
-                    <UploadFile
-                      title="Use existing narration"
-                      accept="audio/*,video/*"
-                      onFile={(file) =>
-                        run("Checking the recording", async (signal) => {
-                          const track = await readNarration(file);
-                          signal.throwIfAborted();
-                          update({
-                            track,
-                            mixed: file.type.startsWith("video/"),
-                          });
-                        })
-                      }
-                    />
-                  )}
-                </div>
                 {d.track && (
-                  <>
-                    <p>
-                      Using your recording for all speakers. Match the spoken
-                      words in order, including the ending.
-                    </p>
-                    <label className="sr-check">
-                      <input
-                        type="checkbox"
-                        checked={!!d.mixed}
-                        onChange={(e) => update({ mixed: e.target.checked })}
-                      />
-                      Already mixed · skip extra music and effects
-                    </label>
-                  </>
+                  <div className="sr-recording">
+                    <span className="truncate">Recording · {d.track.name}</span>
+                    <button onClick={() => go("Settings")}>
+                      Manage recording
+                    </button>
+                  </div>
                 )}
                 {!uploads && (
                   <div className="sr-fields">
@@ -997,219 +829,28 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 </p>
               </>
             )}
-            {tab === "Voices" && (
-              <>
-                <h2>Voice library</h2>
-                <p>
-                  Chatterbox Turbo · English. A profile uses a voice sample from
-                  this browser. All roles use the same voice until you assign
-                  different recordings.
-                </p>
-                {menu("Voice profile", v.id, voices, selectVoice)}
-                {v.pcm && (
-                  <>
-                    <label>
-                      Profile name
-                      <input
-                        value={v.name}
-                        onChange={(e) => setVoice({ name: e.target.value })}
-                      />
-                    </label>
-                    <div className="sr-row">
-                      <button onClick={() => play(v.pcm)}>
-                        <Play size={14} />
-                        Sample · {v.duration.toFixed(1)}s
-                      </button>
-                      <button onClick={() => remove("voice")}>
-                        <Trash2 size={14} />
-                        Delete
-                      </button>
-                    </div>
-                  </>
-                )}
-                <label>
-                  Test line
-                  <input
-                    value={sample}
-                    maxLength={175}
-                    onChange={(e) => setSample(e.target.value)}
-                  />
-                </label>
-                <div className="sr-row">
-                  <button
-                    disabled={!status.speech || !sample.trim()}
-                    onClick={() =>
-                      run("Generating English preview", async (signal) => {
-                        const [pcm] = await speak(
-                          [{ voice: v.id, text: sample, speed: d.speed }],
-                          d.voices,
-                          signal,
-                          studio.settings,
-                        );
-                        signal.throwIfAborted();
-                        await play(pcm);
-                      })
-                    }
-                  >
-                    <AudioLines size={14} />
-                    Test voice
-                  </button>
-                  <button
-                    onClick={() =>
-                      update({ map: { ...d.map, Narrator: v.id } })
-                    }
-                  >
-                    Set as narrator
-                  </button>
-                </div>
-                <hr />
-                <h3>New voice profile</h3>
-                <p>
-                  Choose 6–30 seconds of clear speech. Aim for 10–20 seconds
-                  with no music or other voices.
-                </p>
-                <label>
-                  New profile name
-                  <input
-                    placeholder="Use recording name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                  />
-                </label>
-                <label className="sr-check">
-                  <input
-                    type="checkbox"
-                    checked={consent}
-                    onChange={(e) => authorize(e.target.checked)}
-                  />
-                  I have permission to use this voice.
-                </label>
-                <div className="sr-row">
-                  <UploadFile
-                    title="Upload recording"
-                    accept="audio/*,video/mp4"
-                    busy={!consent}
-                    onFile={(f) => addVoice(f)}
-                  />
-                  {v.pcm && (
-                    <UploadFile
-                      title="Replace sample"
-                      accept="audio/*,video/mp4"
-                      busy={!consent}
-                      onFile={(f) => addVoice(f, true)}
-                    />
-                  )}
-                </div>
-                <hr />
-                <h3>Voice assignments</h3>
-                <div className="sr-fields">
-                  {roles.map((r) => (
-                    <React.Fragment key={r}>{voicesFor(r)}</React.Fragment>
-                  ))}
-                </div>
-              </>
+            {(tab === "Voices" || inspect) && (
+              <RoleLibrary
+                d={d}
+                update={update}
+                role={role}
+                changeRole={(r) => {
+                  stop();
+                  fail("");
+                  setRole(r);
+                }}
+                voice={tab === "Voices"}
+                adding={adding}
+                toggle={(value) => {
+                  fail("");
+                  toggle(value);
+                }}
+                run={run}
+                play={play}
+                stop={stop}
+                settings={() => go("Settings")}
+              />
             )}
-            {inspect && (
-              <>
-                <h2>Characters</h2>
-                <p>
-                  Drag the preview to turn your character. Cast the same
-                  character across every shot.
-                </p>
-                {menu("Character", person.id, people, selectActor)}
-                {menu(
-                  "Default voice",
-                  d.linked[actor] || "",
-                  [{ id: "", name: "Keep role voice" }, ...voices],
-                  (value) => {
-                    const map = { ...d.map };
-                    if (value)
-                      for (const r of ["Boy", "Girl"])
-                        if (d.cast[r] === actor) map[r] = value;
-                    update({ linked: { ...d.linked, [actor]: value }, map });
-                  },
-                )}
-                {d.people.includes(person) && (
-                  <>
-                    <label>
-                      Character name
-                      <input
-                        value={person.name}
-                        onChange={(e) => setPerson({ name: e.target.value })}
-                      />
-                    </label>
-
-                    {!person.model && (
-                      <div className="sr-row">
-                        {["skin", "hair", "jacket", "shirt"].map((k) => (
-                          <label key={k}>
-                            {k}
-                            <input
-                              type="color"
-                              value={person[k]}
-                              onChange={(e) =>
-                                setPerson({ [k]: e.target.value })
-                              }
-                            />
-                          </label>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                )}
-                <div className="sr-row">
-                  {["Boy", "Girl"].map((r) => (
-                    <button key={r} onClick={() => assign(r, actor)}>
-                      {d.cast[r] === actor && <Check size={14} />}Cast as{" "}
-                      {r.toLowerCase()}
-                    </button>
-                  ))}
-                  <button
-                    onClick={() =>
-                      saveFile(
-                        characterFile(person),
-                        person.name + (person.model ? ".zip" : ".json"),
-                      )
-                    }
-                  >
-                    <Download size={15} />
-                    Export character
-                  </button>
-                </div>
-                <hr />
-                <h3>Import a character</h3>
-                <p>
-                  Edit an exported JSON design or import a ZIP containing
-                  character.json and a rigged model.glb. Only data files are
-                  supported.
-                </p>
-                <div className="sr-row">
-                  <UploadFile
-                    title="Import character"
-                    accept=".json,.zip"
-                    onFile={(f) => addPerson(f)}
-                  />
-                  {d.people.includes(person) && (
-                    <>
-                      <UploadFile
-                        title="Replace character"
-                        accept=".json,.zip"
-                        onFile={(f) => addPerson(f, true)}
-                      />
-                      <button onClick={() => remove("character")}>
-                        <Trash2 size={14} />
-                        Delete
-                      </button>
-                    </>
-                  )}
-                </div>
-                <div className="sr-fields">
-                  {casting("Boy")}
-                  {casting("Girl")}
-                </div>
-              </>
-            )}
-
             {tab === "Scenes" && (
               <>
                 <h2>Scene direction</h2>
@@ -1466,6 +1107,51 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                   Local English speech · Chatterbox Turbo on CPU. Scene
                   direction uses AI Studio’s performance settings.
                 </p>
+                <h3>Narration</h3>
+                <div className="sr-row">
+                  {d.track ? (
+                    <>
+                      <strong>{d.track.name}</strong>
+                      <b />
+                      <button
+                        onClick={() => update({ track: null, mixed: false })}
+                      >
+                        Use Turbo voices
+                      </button>
+                    </>
+                  ) : (
+                    <UploadFile
+                      title="Use existing narration"
+                      accept="audio/*,video/*"
+                      onFile={(file) =>
+                        run("Checking the recording", async (signal) => {
+                          const track = await readNarration(file);
+                          signal.throwIfAborted();
+                          update({
+                            track,
+                            mixed: file.type.startsWith("video/"),
+                          });
+                        })
+                      }
+                    />
+                  )}
+                </div>
+                {d.track && (
+                  <>
+                    <p>
+                      Using your recording for all speakers. Match the spoken
+                      words in order, including the ending.
+                    </p>
+                    <label className="sr-check">
+                      <input
+                        type="checkbox"
+                        checked={!!d.mixed}
+                        onChange={(e) => update({ mixed: e.target.checked })}
+                      />
+                      Already mixed · skip extra music and effects
+                    </label>
+                  </>
+                )}
                 <div className="sr-fields">
                   {[
                     ["Voice speed", "speed", 0.75, 1.25],
@@ -1555,65 +1241,81 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
             </div>
           )}
         </div>
-        <div className="sr-preview">
-          <div className="sr-row">
-            <strong>
-              {inspect
-                ? person.name
-                : uploads
-                  ? "Uploaded opening"
-                  : shot
-                    ? changed
-                      ? "Previous direction"
-                      : "Shot " + (index + 1) + " · " + shot.place
-                    : "Clay cast preview"}
-            </strong>
-            <b />
-            <span>{inspect ? "360°" : d.ratio}</span>
-          </div>
-          <div className="sr-view">
-            {!inspect && uploads ? (
-              d.upload ? (
-                <Player file={d.upload} />
+        {tab === "Voices" ? (
+          <VoicePreview
+            d={d}
+            role={role}
+            run={run}
+            play={play}
+            stop={stop}
+            playback={playback}
+            sample={sample}
+            setSample={setSample}
+            speech={status.speech}
+            busy={!!busy || !draft}
+            settings={studio.settings}
+          />
+        ) : (
+          <div className="sr-preview">
+            <div className="sr-row">
+              <strong>
+                {inspect
+                  ? person.name
+                  : uploads
+                    ? "Uploaded opening"
+                    : shot
+                      ? changed
+                        ? "Previous direction"
+                        : "Shot " + (index + 1) + " · " + shot.place
+                      : "Clay cast preview"}
+              </strong>
+              <b />
+              <span>{inspect ? "360°" : d.ratio}</span>
+            </div>
+            <div className="sr-view">
+              {!inspect && uploads ? (
+                d.upload ? (
+                  <Player file={d.upload} />
+                ) : (
+                  <p>Add a hook in Create.</p>
+                )
               ) : (
-                <p>Add a hook in Create.</p>
-              )
-            ) : (
-              <View
-                shot={scene}
-                cast={inspect ? { ...cast, [slot]: person } : cast}
-                inspect={inspect}
-                ratio={inspect ? "9:16" : d.ratio}
-                pcm={shot && !inspect ? recording?.pcm : null}
-                playback={tab === "Scenes" ? playback : 0}
-                paused={!!busy}
-              />
-            )}
-          </div>
-          <div className="sr-row">
-            {playback ? (
-              <button onClick={stop}>Stop playback</button>
-            ) : inspect ? (
-              <span>Drag to rotate</span>
-            ) : !uploads && shot ? (
-              <>
+                <View
+                  shot={scene}
+                  cast={cast}
+                  inspect={inspect}
+                  ratio={inspect ? "9:16" : d.ratio}
+                  pcm={shot && !inspect ? recording?.pcm : null}
+                  playback={tab === "Scenes" ? playback : 0}
+                  paused={!!busy}
+                />
+              )}
+            </div>
+            <div className="sr-row">
+              {playback ? (
+                <button onClick={stop}>Stop playback</button>
+              ) : inspect ? (
+                <span>Drag to rotate</span>
+              ) : !uploads && shot ? (
+                <>
+                  <span>
+                    {shot.start.toFixed(2)} – {shot.end.toFixed(2)}s
+                  </span>
+                  <b />
+                  <button onClick={() => go("Scenes")}>
+                    Edit scenes <ArrowRight size={14} />
+                  </button>
+                </>
+              ) : (
                 <span>
-                  {shot.start.toFixed(2)} – {shot.end.toFixed(2)}s
+                  {uploads
+                    ? "The voiceover replaces hook audio."
+                    : "Preview only · Generate to match your script"}
                 </span>
-                <b />
-                <button onClick={() => go("Scenes")}>
-                  Edit scenes <ArrowRight size={14} />
-                </button>
-              </>
-            ) : (
-              <span>
-                {uploads
-                  ? "The voiceover replaces hook audio."
-                  : "Preview only · Generate to match your script"}
-              </span>
-            )}
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
