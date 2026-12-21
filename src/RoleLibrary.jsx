@@ -219,7 +219,7 @@ export function RoleLibrary({
           {voice ? (
             <>
               <p>
-                Use 6–30 seconds of clear English speech from one person,
+                Use 6–60 seconds of clear English speech from one person,
                 without music.
               </p>
               <label>

@@ -136,8 +136,8 @@ def synthesize(model, payload):
         raise ValueError("Invalid speech request")
     for raw in payload["voices"]:
         audio = np.frombuffer(base64.b64decode(raw, validate=True), dtype="<i2")
-        if not 5 * RATE < audio.size <= 30 * RATE:
-            raise ValueError("Use 6–30 seconds of clean speech")
+        if not 6 * RATE <= audio.size <= 60 * RATE:
+            raise ValueError("Use 6–60 seconds of clean speech")
         with BytesIO() as sample:
             sf.write(sample, audio, RATE, format="WAV")
             sample.seek(0)

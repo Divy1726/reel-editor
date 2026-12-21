@@ -58,8 +58,8 @@ export function wav(pcm) {
 }
 export async function voiceSample(file) {
   const buf = await audio.decodeAudioData(await file.arrayBuffer());
-  if (buf.duration < 6 || buf.duration > 30)
-    throw Error("Choose a 6–30 second recording. Aim for 10–20 seconds.");
+  if (buf.duration < 6 || buf.duration > 60)
+    throw Error("Choose a recording between 6 seconds and 1 minute.");
   const ctx = new OfflineAudioContext(1, Math.round(buf.duration * rate), rate),
     src = ctx.createBufferSource();
   src.buffer = buf;

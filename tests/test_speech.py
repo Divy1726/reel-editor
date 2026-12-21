@@ -51,6 +51,23 @@ class SpeechTest(unittest.TestCase):
         self.assertGreater(len(trimmed), 12000)
         self.assertEqual(np.sum(trimmed == .003), 7000)
 
+    def test_voice_reference_duration_boundaries(self):
+        model = Mock()
+        model.generate.return_value = result(np.full(speech.RATE, .2))
+        def prepare(samples):
+            buf = np.full(samples, 4000, dtype="<i2")
+            return speech.synthesize(model, dict(
+                voices=[base64.b64encode(buf).decode()],
+                lines=[dict(text="Testing.", voice=1)]))
+
+        for n in (6 * speech.RATE - 1, 60 * speech.RATE + 1):
+            with self.assertRaisesRegex(ValueError, "6–60"):
+                prepare(n)
+        model.prepare_conditionals.assert_not_called()
+        for seconds in (6, 30, 60):
+            self.assertEqual(len(prepare(seconds * speech.RATE)["lines"]), 1)
+        self.assertEqual(model.prepare_conditionals.call_count, 3)
+
     def test_silent_retry_and_peak_headroom(self):
         model = Mock()
         wave = np.zeros(speech.RATE)

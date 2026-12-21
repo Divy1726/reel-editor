@@ -118,9 +118,18 @@ try {
   await click("Add voice");
   await allow();
   await sample("short.wav", 1);
-  assert.match(await panel.getByRole("alert").innerText(), /6–30/);
+  assert.match(
+    await panel.getByRole("alert").innerText(),
+    /6 seconds and 1 minute/,
+  );
   await allow();
-  await sample("studio.wav", 7);
+  await sample("over.wav", 61);
+  assert.match(
+    await panel.getByRole("alert").innerText(),
+    /6 seconds and 1 minute/,
+  );
+  await allow();
+  await sample("studio.wav", 60);
   await details("Edit voice");
   assert.equal(await label("Profile name").inputValue(), "studio");
   await label("Profile name").fill("Studio A");
