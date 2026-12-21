@@ -12,12 +12,19 @@ export function worker(root, task, config, hw, body, beam = 4) {
       : {
           command: director
             ? process.execPath
-            : join(root, "runtime/python.exe"),
+            : join(
+                root,
+                task === "speech"
+                  ? "../py/cpython-3.12-windows-x86_64-none/python.exe"
+                  : "runtime/python.exe",
+              ),
           args: director
             ? ["ai/director.mjs", ...(task === "benchmark" ? ["--bench"] : [])]
-            : task === "align"
-              ? ["ai/voice.py", "--align"]
-              : ["ai/" + task + ".py"],
+            : task === "speech"
+              ? ["-I", "ai/speech.py"]
+              : task === "align"
+                ? ["ai/voice.py", "--align"]
+                : ["ai/" + task + ".py"],
           parse: (stdout) => JSON.parse(stdout.trim().split("\n").at(-1)),
         };
   const env = {
@@ -61,7 +68,7 @@ export function worker(root, task, config, hw, body, beam = 4) {
   job.result = new Promise((resolve, reject) => {
     timer = setTimeout(
       () => job.kill("Local inference timed out"),
-      (task === "visual" ? 8 : 20) * 60000,
+      (task === "speech" ? 120 : task === "visual" ? 8 : 20) * 60000,
     );
     child.stdin.on("error", () => {});
     child.stdout.setEncoding("utf8").on("data", (chunk) => {

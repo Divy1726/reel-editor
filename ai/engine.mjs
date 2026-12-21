@@ -5,6 +5,7 @@ import { modes, plan, canOverlap, shouldStop } from "./policy.mjs";
 import { worker } from "./worker.mjs";
 
 const names = {
+  speech: "Chatterbox Turbo",
   director: "Qwen Director",
   visual: "Qwen Vision",
   voice: "Whisper",

@@ -1,3 +1,4 @@
+import { choices } from "../src/story.js";
 import {
   getLlama,
   LlamaCompletion,
@@ -247,14 +248,39 @@ if (process.argv.includes("--bench")) {
   process.exit(0);
 }
 const data = JSON.parse(readFileSync(0, "utf8"));
+const fields = ["place", "action", "actor", "mood", "lens", "light"];
+function stagePrompt({ lines, previous }) {
+  const variants = fields.map((k) =>
+    choices[k].map((v) => JSON.stringify(v)).join(" | "),
+  );
+  const grammar =
+    "root ::= " +
+    lines.map(() => "shot").join(' "\\n" ') +
+    "\nshot ::= " +
+    variants.map((v) => "(" + v + ")").join(' "|" ');
+  const prompt =
+    "Direct a cinematic clay animation. Choose one visual per line. Preserve setting, light, and characters unless story changes. Follow direction over dialogue. Use Both for interactions, close reactions, wide movement. Only output " +
+    fields.join("|") +
+    " per line.\n" +
+    fields.map((k) => k + ": " + choices[k].join(", ")).join("\n") +
+    "\nPrevious shot: " +
+    JSON.stringify(previous || null) +
+    "\nScript: " +
+    JSON.stringify(lines) +
+    "\nShot list:\n";
+  return { prompt, grammar, words: lines };
+}
+const staging = data.task === "shots";
 const feedback = data.task === "critic" || data.task === "feedback";
 
 const reviewing = data.task === "review";
-const { prompt, grammar, words } = feedback
-  ? feedbackPrompt(data)
-  : reviewing
-    ? reviewPrompt(data)
-    : instructions(data);
+const { prompt, grammar, words } = staging
+  ? stagePrompt(data)
+  : feedback
+    ? feedbackPrompt(data)
+    : reviewing
+      ? reviewPrompt(data)
+      : instructions(data);
 const rules = await llama.createGrammar({ grammar });
 if (process.argv.includes("--check")) {
   console.log("CPU and grammar ready");
@@ -276,7 +302,17 @@ const answer = await session.generateCompletion(tokens, {
   temperature: Math.min(0.85, Math.max(0, Number(data.temperature) || 0)),
   disableContextShift: true,
 });
-if (feedback) {
+if (staging) {
+  const shots = answer
+    .trim()
+    .split("\n")
+    .map((line) =>
+      Object.fromEntries(fields.map((k, i) => [k, line.split("|")[i]])),
+    );
+  if (shots.length !== words.length) throw Error("Incomplete storyboard");
+  await llama.dispose();
+  console.log(JSON.stringify({ shots }));
+} else if (feedback) {
   const picks = answer
     .trim()
     .split("\n")

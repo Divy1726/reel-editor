@@ -1,0 +1,186 @@
+import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { LoadingManager } from "three";
+export const originals = [
+  {
+    id: "boy",
+    name: "Clay Boy",
+    style: "curly",
+    skin: "#bf7042",
+    hair: "#201416",
+    jacket: "#c32922",
+    shirt: "#241f24",
+    stubble: true,
+  },
+  {
+    id: "girl",
+    name: "Clay Girl",
+    style: "bun",
+    skin: "#cb8159",
+    hair: "#341b19",
+    jacket: "#0e8179",
+    shirt: "#ffe6ba",
+    stubble: false,
+  },
+];
+export function characterFile(c) {
+  const {
+    model,
+    name,
+    style,
+    skin,
+    hair,
+    jacket,
+    shirt,
+    stubble,
+    bones,
+    expressions,
+    animations,
+  } = c;
+  const manifest = JSON.stringify(
+    {
+      format: "ReelForge/1",
+      name,
+      style,
+      skin,
+      hair,
+      jacket,
+      shirt,
+      stubble,
+      bones,
+      expressions,
+      animations,
+    },
+    null,
+    2,
+  );
+  return model
+    ? new Blob([
+        zipSync({
+          "character.json": strToU8(manifest),
+          "model.glb": new Uint8Array(model),
+        }),
+      ])
+    : new Blob([manifest], { type: "application/json" });
+}
+export async function modelData(buffer) {
+  const view = new DataView(buffer);
+  if (
+    view.getUint32(0, true) !== 0x46546c67 ||
+    view.getUint32(4, true) !== 2 ||
+    view.getUint32(8, true) !== buffer.byteLength ||
+    view.getUint32(16, true) !== 0x4e4f534a
+  )
+    throw Error("Use a GLB 2.0 model.");
+  const json = JSON.parse(
+    strFromU8(new Uint8Array(buffer, 20, view.getUint32(12, true))),
+  );
+  if (
+    json.buffers?.length !== 1 ||
+    json.buffers[0].uri != null ||
+    json.images?.some(
+      (i) => i.uri != null || !["image/jpeg", "image/png"].includes(i.mimeType),
+    ) ||
+    json.extensionsRequired?.length ||
+    json.nodes?.length > 500 ||
+    json.accessors?.some((a) => a.count > 500000 || a.sparse)
+  )
+    throw Error(
+      "Use one embedded buffer, PNG or JPEG textures and an uncompressed rig.",
+    );
+  const manager = new LoadingManager();
+  manager.setURLModifier((u) => {
+    if (!u.startsWith("blob:" + location.origin + "/"))
+      throw Error("External assets are not allowed.");
+    return u;
+  });
+  return new GLTFLoader(manager).parseAsync(buffer, "");
+}
+export async function readCharacter(file) {
+  if (file.size > 32 * 1024 * 1024) throw Error("Use a character under 32 MB.");
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let spec, model;
+  if (/\.zip$/i.test(file.name)) {
+    const data = unzipSync(bytes, {
+      filter: (e) => {
+        if (
+          !["character.json", "model.glb"].includes(e.name) ||
+          e.originalSize > 33554432
+        )
+          throw Error("Include only character.json and model.glb.");
+        return true;
+      },
+    });
+    if (!data["character.json"] || !data["model.glb"])
+      throw Error("Missing manifest or GLB.");
+    spec = JSON.parse(strFromU8(data["character.json"]));
+    model = data["model.glb"].slice().buffer;
+  } else spec = JSON.parse(strFromU8(bytes));
+  if (
+    spec.format !== "ReelForge/1" ||
+    typeof spec.name !== "string" ||
+    !spec.name.trim()
+  )
+    throw Error("Use the exported ReelForge/1 format.");
+  const name = spec.name.trim().slice(0, 42);
+  if (model) {
+    const obj = await modelData(model);
+    const bones = {},
+      expressions = {},
+      animations = {};
+    try {
+      for (const [key, bone] of Object.entries(spec.bones || {})) {
+        if (
+          typeof bone !== "string" ||
+          !obj.scene.getObjectByName(bone)?.isBone
+        )
+          throw Error("Missing rig bone " + key);
+        bones[key] = bone;
+      }
+      if (!bones.head || !bones.hips)
+        throw Error("Map bones.head and bones.hips in character.json.");
+      for (const [key, clip] of Object.entries(spec.animations || {})) {
+        if (!obj.animations.some((a) => a.name === clip))
+          throw Error("Missing action " + key);
+        animations[key] = clip;
+      }
+      for (const [key, shape] of Object.entries(spec.expressions || {})) {
+        let found = false;
+        obj.scene.traverse((n) => {
+          if (
+            typeof shape === "string" &&
+            Object.hasOwn(n.morphTargetDictionary || {}, shape)
+          )
+            found = true;
+        });
+        if (!found) throw Error("Missing expression " + key);
+        expressions[key] = shape;
+      }
+      return { name, bones, animations, expressions, model };
+    } finally {
+      dispose(obj.scene);
+    }
+  }
+  const c = { name, style: spec.style, stubble: !!spec.stubble };
+  if (!["curly", "bun"].includes(c.style))
+    throw Error("Choose curly or bun for style.");
+  for (const field of ["skin", "hair", "jacket", "shirt"]) {
+    if (!/^#[\da-f]{6}$/i.test(spec[field]))
+      throw Error("Invalid color for " + field);
+    c[field] = spec[field];
+  }
+  return c;
+}
+export function dispose(scene) {
+  const used = new Set();
+  scene.traverse((n) => {
+    n.geometry?.dispose();
+    n.skeleton?.dispose();
+    for (const m of [].concat(n.material || []))
+      if (!used.has(m)) {
+        for (const v of Object.values(m)) if (v?.isTexture) v.dispose();
+        m.dispose();
+        used.add(m);
+      }
+  });
+}

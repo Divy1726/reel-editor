@@ -308,6 +308,62 @@ export function effects(p, ctx, t, sources) {
     node.start(at);
     sources.push(node);
   }
+  const opening = p.clips.find((c) => c.isHook && c.asset === p.sceneAsset);
+  if (p.sfx && opening && !opening.fxMuted && !p.mute.visual) {
+    for (const event of p.sceneSounds || []) {
+      const start = opening.start + event.start - (opening.offset || 0);
+      if (start < opening.start || start >= opening.end) continue;
+      const span = Math.min(opening.end - start, event.end - event.start);
+      const at = start + span * 0.24;
+      switch (event.sound) {
+        case "Chime":
+          tone(at, 890, 887, 0.24, 0.083);
+          tone(at + 0.09, 1335, 1335, 0.28, 0.063);
+          break;
+        case "Steps":
+        case "Keys":
+          for (
+            let n = 0;
+            n < span;
+            n +=
+              event.sound === "Keys"
+                ? 0.138
+                : event.action === "Run"
+                  ? 0.257
+                  : 0.44
+          ) {
+            const step = event.sound === "Steps";
+            whoosh(
+              start + n,
+              step ? 0.11 : 0.037,
+              0.158,
+              step ? 640 : 2700,
+              step ? 89 : 630,
+            );
+            tone(start + n, step ? 138 : 860, step ? 55 : 450, 0.068, 0.061);
+          }
+          break;
+        case "Door":
+          whoosh(at, 0.24, 0.164, 1300, 194);
+          tone(at + 0.1, 174, 48, 0.183, 0.157);
+          break;
+        case "Cup":
+          tone(at, 1820, 1750, 0.122, 0.047);
+          tone(at + 0.03, 1312, 1312, 0.146, 0.036);
+          break;
+        case "Engine":
+          tone(start, 56, 103, span, 0.079);
+          whoosh(start, span, 0.106, 97, 296);
+          break;
+        case "Whoosh":
+          whoosh(start, 0.305, 0.19, 230, 2880);
+          break;
+        case "Hit":
+          tone(at, 162, 42, 0.34, 0.134);
+          break;
+      }
+    }
+  }
   for (const c of p.clips) {
     if (c.fxMuted) continue;
     clipLevel = Math.min(2, Math.max(0.05, c.fxLevel ?? 1));

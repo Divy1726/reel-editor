@@ -671,3 +671,28 @@
     flex-basis: 100%;
   }
 }
+
+@media (max-width: 415px) {
+  .app header .ai-power {
+    font-size: 0;
+    gap: 0;
+  }
+  .app header .ai-power svg {
+    display: block;
+    margin-right: 4px;
+  }
+}
+@media (max-width: 345px) {
+  .app header .ai-power svg {
+    display: none;
+  }
+}
+@media (min-width: 1231px) and (max-width: 1320px) {
+  .app header .rf-enter {
+    padding: 0 8px;
+  }
+  .app header .save {
+    font-size: 0;
+    gap: 0;
+  }
+}

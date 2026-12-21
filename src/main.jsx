@@ -1,4 +1,5 @@
 import { ActiveTasks } from "./Performance.jsx";
+const ScriptStudio = React.lazy(() => import("./ScriptStudio.jsx"));
 import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
@@ -135,6 +136,7 @@ function App({ initial, problem, memory }) {
     move(null);
     openReview({ time: tick.current, tab });
   }
+  const [scriptOpen, openScript] = useState(false);
   const [studioOpen, openStudio] = useState(false);
   const [studioError, setStudioError] = useState("");
   useEffect(() => {
@@ -197,6 +199,36 @@ function App({ initial, problem, memory }) {
     setMobile("");
     move(null);
     setTab(tab);
+  }
+  async function buildStory(input, preferences, signal, progress) {
+    const project = starter(input, presetFields("TYP Signature"));
+    if (project.logo) await prepare(logo);
+    if (project.music) await prepare(music);
+    const voice = cache.get(project.voice);
+    const generated = await autoBuild(
+      project,
+      voice.buffer,
+      audioLevels(voice, project),
+      true,
+      progress,
+      signal,
+      preferences,
+      measureStudioText,
+    );
+    signal.throwIfAborted();
+    const next = remembered(generated, activeProfile(preferences).reviewRules);
+    edit(next);
+    if (!ai) toggleAI();
+    setStudio((s) => ({ ...s, active: preferences.active }));
+    setLocked({});
+    move(null);
+    setTime(0);
+    select(cueAt(next, 0)?.id);
+    openScript(false);
+    const mode = preferences.settings.reviewMode;
+    if (reviewModes.includes(mode) && mode !== "Off")
+      openReview({ time: 0, auto: mode });
+    notify("Reel ready • Your previous timeline is available in Undo");
   }
   async function buildQuick() {
     if (busy || stage) return;
@@ -940,7 +972,15 @@ function App({ initial, problem, memory }) {
   ]);
   useEffect(() => {
     const key = (e) => {
-      if (reviewWindow || studioOpen || exporting || busy || stage) return;
+      if (
+        reviewWindow ||
+        studioOpen ||
+        scriptOpen ||
+        exporting ||
+        busy ||
+        stage
+      )
+        return;
       if (e.key === "Escape") {
         modal("");
         setMobile("");
@@ -1002,7 +1042,7 @@ function App({ initial, problem, memory }) {
   const tapCues = dialog === "tap" ? scriptCues(p) : [];
   const editor = (
     <main
-      inert={!!studioOpen || !!reviewWindow}
+      inert={scriptOpen || !!studioOpen || !!reviewWindow}
       className={
         "app " +
         (quick ? "quick " : "") +
@@ -1084,6 +1124,19 @@ function App({ initial, problem, memory }) {
         >
           <WandSparkles size={15} />
           <span>AI Studio</span>
+        </button>
+        <button
+          className="rf-enter script-enter"
+          title="Script to Reel"
+          aria-label="Script to Reel"
+          disabled={!!busy || !!stage || !!exporting}
+          onClick={() => {
+            stop();
+            openScript(true);
+          }}
+        >
+          <Clapperboard size={15} />
+          <span>Script to Reel</span>
         </button>
         <span className="grow" />
         <button
@@ -1867,6 +1920,18 @@ function App({ initial, problem, memory }) {
             notify("Review edits applied · Undo to restore the timeline");
           }}
         />
+      )}
+      {scriptOpen && (
+        <React.Suspense
+          fallback={<div className="rf-studio">Loading Script to Reel…</div>}
+        >
+          <ScriptStudio
+            studio={studio}
+            ratio={p.ratio}
+            close={() => openScript(false)}
+            build={buildStory}
+          />
+        </React.Suspense>
       )}
       {studioOpen && (
         <AIStudio

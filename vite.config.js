@@ -13,6 +13,12 @@ function present(file, size) {
 function status() {
   return {
     performance: true,
+    speech:
+      present("../py/cpython-3.12-windows-x86_64-none/python.exe") &&
+      present("speech/venv/Lib/site-packages/chatterbox/tts_turbo.py") &&
+      present("speech/ready") &&
+      present("speech/model/t3_turbo_v1.safetensors", 1915480052) &&
+      present("speech/model/s3gen_meanflow.safetensors", 1064875036),
     visualReasoning:
       present("review/llama-mtmd-cli.exe") &&
       present("review/mmproj.gguf", 844757728) &&
@@ -93,12 +99,14 @@ function configure(server, kind) {
     const benchmark = req.url === "/benchmark";
     const audit = req.url === "/audit";
     const picture = req.url === "/visual";
+    const speech = req.url === "/speech";
     const study = req.url === "/study";
     const refine = req.url === "/align";
     const voice = req.url === "/voice" || refine;
     if (
       req.method !== "POST" ||
       (!benchmark &&
+        !speech &&
         !voice &&
         !study &&
         !picture &&
@@ -111,13 +119,15 @@ function configure(server, kind) {
       !(
         size > 0 &&
         size <=
-          (picture
-            ? 1500000
-            : study || audit
-              ? 536870912
-              : voice
-                ? 19260000
-                : 60000)
+          (speech
+            ? 12000000
+            : picture
+              ? 1500000
+              : study || audit
+                ? 536870912
+                : voice
+                  ? 19260000
+                  : 60000)
       ) ||
       (voice && !refine && size % 2)
     )
@@ -128,13 +138,15 @@ function configure(server, kind) {
       });
     if (
       !status()[
-        picture
-          ? "visualReasoning"
-          : study || audit
-            ? "vision"
-            : voice
-              ? "voice"
-              : "director"
+        speech
+          ? "speech"
+          : picture
+            ? "visualReasoning"
+            : study || audit
+              ? "vision"
+              : voice
+                ? "voice"
+                : "director"
       ]
     )
       return send(503, {
@@ -171,9 +183,11 @@ function configure(server, kind) {
       if (signal.aborted) return;
       if (!req.complete) req.resume();
       send(503, {
-        error: benchmark
-          ? e.message
-          : "Local " + task + " could not finish. Check AI Studio settings.",
+        error: speech
+          ? "Turbo could not finish. Check the recording and run Install Script to Reel.cmd again."
+          : benchmark
+            ? e.message
+            : "Local " + task + " could not finish. Check AI Studio settings.",
       });
     }
   });
