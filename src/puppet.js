@@ -1,3 +1,4 @@
+import { phonePose, phoneTarget, handPose, leanFor } from "./worldActions.js";
 import { speechPose, performancePose } from "./acting.js";
 import { sculpt } from "./sculpt.js";
 import { gait, leg, joint, ease, seated, sampleMotion } from "./gait.js";
@@ -101,9 +102,9 @@ export async function puppet(k, root, c, s) {
   const { action: a, mood: m } = s,
     tilt = moods[m][4];
 
-  const walk = a === "Walk" || a === "Run",
-    run = a === "Run",
-    reading = a === "Phone",
+  const walk = a === "Walk" || a === "Run" || a === "Sprint",
+    run = a === "Run" || a === "Sprint",
+    reading = phonePose(a),
     onPhone = s.hidden && (a === "Turn" || a === "Freeze"),
     call = a === "Call" || onPhone,
     drinking = ["Drink", "Toast", "Freeze"].includes(a);
@@ -232,6 +233,7 @@ export async function puppet(k, root, c, s) {
     reading || call ? phone(body) : drinking ? cup(body, 0, 0, 0) : null;
   const secondCup = onPhone && a === "Freeze" ? cup(body, 0, 0, 0) : null;
   if (reading) prop.add(new T.PointLight("#a5dafa", 0.18, 1));
+  if (a === "Pick up") root.userData.pickHand = arms[0].hand;
   root.userData.feet = legs.map((x) => x.shoe);
   root.userData.grips = [prop, secondCup].flatMap((object, i) =>
     object
@@ -254,7 +256,7 @@ export async function puppet(k, root, c, s) {
   }
   return (t, u, level) => {
     const seat = seated(s, u),
-      g = gait(a, t, seat),
+      g = gait(a, t, seat, u),
       { accent, round, volume } = speechPose(s, t, level),
       acting = performancePose(s, t, u);
     const beat = (s.start || 0) + t + (girl ? 1.1 : 0),
@@ -272,6 +274,7 @@ export async function puppet(k, root, c, s) {
     const startled = m === "Shocked" || m === "Confused",
       sceptic = m === "Suspicious";
     const lean =
+      leanFor(a, t, u) +
       (run ? 0.244 : walk ? 0.077 : seat * 0.061) +
       (a === "Take seat" || a === "Get up"
         ? Math.max(0, track[1] - 0.184) * 0.49
@@ -300,11 +303,16 @@ export async function puppet(k, root, c, s) {
         (a === "Dance" ? track[0] - 0.92 : 0),
       -0.87 * sin(lean) + change * 0.104,
     );
-    const glance = reading
-      ? 1 - ease((u - 0.57) * 4) * 0.86
-      : a === "Read" || a === "Type"
-        ? 1
-        : 0;
+    const glance =
+      a === "Selfie"
+        ? -0.16
+        : a === "Hide phone"
+          ? 1 - ease(u * 4)
+          : reading
+            ? 1 - ease((u - 0.57) * 4) * 0.86
+            : a === "Read" || a === "Type"
+              ? 1
+              : 0;
     const turn =
       direction *
       (call ? 0.22 : reading ? 0.11 - 0.37 * glance : walk ? 0 : 0.117);
@@ -419,6 +427,8 @@ export async function puppet(k, root, c, s) {
               0.546 - 0.044 * lift,
             );
           }
+          const target = phoneTarget(a, t, u);
+          if (target) prop.position.set(...target);
           prop.rotation.set(
             drinking ? -sip * 0.72 : reading ? 0.217 : 0.092,
             call ? -1.51 + head.rotation.y : -0.23,
@@ -470,6 +480,17 @@ export async function puppet(k, root, c, s) {
         goal.copy(secondCup.position).add(v(0.111, 0, 0.02));
       }
       const held = q < 0 ? prop : secondCup;
+      const next = handPose(a, q, t, u, direction);
+      if (next && !held) {
+        goal.set(...next);
+        if (track) {
+          const j = q < 0 ? 3 : 6;
+          goal.lerp(
+            v(track[j] * 1.26, 0.88 + track[j + 1] * 1.29, track[j + 2] * 1.21),
+            a === "Pick up" ? 0.09 : a === "Reach" ? 0.29 : 0.21,
+          );
+        }
+      }
       const grip = held ? goal.clone().sub(held.position) : null;
       const arm = goal.clone().sub(shoulder);
       if (arm.length() > 0.762 && !a.endsWith("door")) {

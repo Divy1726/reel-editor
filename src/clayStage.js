@@ -1,3 +1,6 @@
+import { partners, fullBody, interaction, lift } from "./worldActions.js";
+import { worldInfo, isWater } from "./worldCatalog.js";
+import { buildWorld } from "./worldStage.js";
 import { frameGuard } from "./frameCheck.js";
 import { depthLens, roomLife } from "./depthLens.js";
 import { inkActor } from "./inkActor.js";
@@ -58,13 +61,15 @@ function chair(k, scene) {
   return base;
 }
 
-function setDress(k, scene, s) {
+async function setDress(k, scene, s) {
   const { group, ball, box, ring, drum, cup, add, random } = k;
   const { place: p, action: a, light } = s,
     day = light === "Day",
     drive = a === "Drive",
     ride = a === "Ride",
     door = a.endsWith("door"),
+    info = worldInfo(p),
+    bespoke = !!s.customWorld || !!(info && info.kind !== "classic"),
     outdoor =
       drive ||
       ride ||
@@ -79,7 +84,7 @@ function setDress(k, scene, s) {
         "Beach",
       ].includes(p);
   const backdrop = group(scene),
-    beach = p === "Beach",
+    beach = info?.kind === "shore",
     park = p === "Park";
   const sky = day ? "#87cae6" : light === "Warm" ? "#315979" : "#112538";
   scene.background = new T.Color(sky);
@@ -157,7 +162,7 @@ function setDress(k, scene, s) {
     0.22,
     40,
   );
-  if (!beach && p !== "Town")
+  if (!bespoke && p !== "Town")
     for (let i = -6; i <= 6; i++) {
       const h = 1 + random() * 7,
         x = i * 1.55;
@@ -228,19 +233,13 @@ function setDress(k, scene, s) {
     return g;
   }
   let vehicle, hinge, train;
-  if (outdoor) {
-    if (beach) {
-      box(backdrop, "#2986a7", 0, 0.009, -7, 30, 0.04, 10);
-      ball(backdrop, "!#ffc064", 1.76, 2.52, -9, 0.709);
-    }
-    if (park || beach)
+  if (bespoke) {
+    if (drive && p !== "Car Interior") vehicle = car(0, 0, false);
+  } else if (outdoor) {
+    if (park)
       for (let i = 0; i < 6; i++)
-        tree(
-          (i % 2 ? -1 : 1) * (1.62 + random() * 3),
-          -1 - i,
-          beach ? 1.52 : 1,
-        );
-    if (!park && !beach && p !== "Rooftop" && p !== "Town") {
+        tree((i % 2 ? -1 : 1) * (1.62 + random() * 3), -1 - i, 1);
+    if (!park && p !== "Rooftop" && p !== "Town") {
       for (let i = -5; i < 6; i++) {
         for (const sign of [-1, 1]) {
           box(backdrop, cream, sign * 1.456, 0.008, 2 * i, 0.067, 0.012, 0.932);
@@ -283,14 +282,6 @@ function setDress(k, scene, s) {
     if (drive) vehicle = car(0, 0, false);
     else if (p === "Parking" || p === "Street")
       car(1.26, -2.726, true).rotation.y = -0.91;
-    if (ride) {
-      for (const z of [-0.664, 0.664]) {
-        ring(scene, "#28212a", 0, 0.345, z, 0.321, 0.044).rotation.y = 1.57;
-        drum(scene, brass, 0, 0.653, z, 0.048, 0.639);
-      }
-      box(scene, blue, 0, 0.655, 0, 0.162, 0.147, 1.438, 0.052);
-      box(scene, steel, 0, 1.03, 0.543, 0.746, 0.068, 0.081);
-    }
   } else {
     box(scene, blue, 0, 4.395, -3.57, 24, 9, 0.196);
     // Night windows with miniature city lights
@@ -387,6 +378,8 @@ function setDress(k, scene, s) {
   }
   setDetails(k, scene, p);
   dressWorld(k, scene, p, light);
+  const environment = await buildWorld(k, scene, s);
+  scene.userData.live = !!environment || bespoke;
   const dressing = scene.children.filter((x) => !x.isLight);
   if (door) {
     hinge = group(scene, -1.065, 0, 0.401);
@@ -396,6 +389,17 @@ function setDress(k, scene, s) {
     ball(hinge, brass, 0.64, 1.236, 0.119, 0.076);
   }
   const desk =
+    !fullBody(a) &&
+    (!bespoke ||
+      [
+        "Candlelight Dinner",
+        "Coffee Patio",
+        "Beach Cafe",
+        "Meeting Room",
+        "Coworking",
+        "Cafeteria",
+        "Food Court",
+      ].includes(p)) &&
     !["Take seat", "Get up"].includes(a) &&
     (s.context?.posture !== "Stand" ||
       ["Read", "Drink", "Type", "Sit"].includes(a)) &&
@@ -429,7 +433,8 @@ function setDress(k, scene, s) {
     }
   }
   scene.userData.dressing = dressing;
-  return (t, u) => {
+  return (t, u, x) => {
+    environment?.(t, x);
     if (train) train.position.x = u * 4 - 2;
     if (hinge) hinge.rotation.y = doorAngle(a, u);
     if (vehicle || ride) backdrop.position.z = -((t * 4) % 6);
@@ -458,7 +463,12 @@ export function stage(canvas, width, height, shadows = true) {
     plate?.dispose();
     focusPass?.dispose();
     focusPass = null;
-    if (scene) dispose(scene);
+    if (scene) {
+      scene.traverse((n) => {
+        if (n.isInstancedMesh) n.dispose();
+      });
+      dispose(scene);
+    }
     plate = scene = null;
   }
   // Blur only the static set, once per shot. The actor and the table stay
@@ -497,6 +507,8 @@ export function stage(canvas, width, height, shadows = true) {
     props.forEach((o) => (o.visible = false));
   }
   async function load(s, cast, inspection = false) {
+    if (partners.includes(s.action) && !s.hidden && !s.context?.remote)
+      s = { ...s, actor: "Both" };
     let photo;
     const cut = s.focus && s.focus !== "Performance";
     if (s.focus === "Story") {
@@ -554,16 +566,28 @@ export function stage(canvas, width, height, shadows = true) {
     clear();
     scene = new T.Scene();
     const k = workshop(s.look),
-      room = setDress(
+      room = await setDress(
         k,
         scene,
         cut ? { ...s, action: "Stand", context: {} } : s,
       );
+    if (disposed) {
+      dispose(scene);
+      return () => {};
+    }
     const reveal =
       !inspection && !cut && s.lens === "Reveal" && s.actor !== "Both";
     const life = roomLife(k, scene, s);
+    const playProp = !cut && interaction(k, scene, s);
+    const paired = partners.includes(s.action),
+      hug = s.action === "Hug",
+      lying = s.action === "Lie down",
+      swim = s.action === "Swim" && isWater(s.place),
+      carMove = ["Enter car", "Exit car"].includes(s.action);
+
+    const cycling = !cut && s.action === "Ride";
     const pair = s.actor === "Both",
-      moving = !cut && ["Walk", "Run"].includes(s.action);
+      moving = !cut && ["Walk", "Run", "Sprint"].includes(s.action);
     const actors = [],
       detail = cut && insert(k, scene, s, photo);
     if (!cut)
@@ -573,15 +597,26 @@ export function stage(canvas, width, height, shadows = true) {
           !pair ||
           s.who === role ||
           (s.who === "Narrator" && role === (s.context?.lead || "Boy"));
-        const shot = { ...s, side: role };
-        if (!active && !moving)
+        const shot = {
+          ...s,
+          side: role,
+          action: s.action === "Couple dance" ? "Dance" : s.action,
+        };
+        if (
+          !active &&
+          !moving &&
+          !paired &&
+          !["Dance", "Swim", "Jump", "Clap", "Cheer"].includes(s.action)
+        )
           Object.assign(shot, {
             action: s.portrait ? "Wave" : seated(s) ? "Sit" : "Listen",
             mood: s.portrait ? "Happy" : "Suspicious",
           });
         const transition = ["Take seat", "Get up"].includes(shot.action);
         const seat =
-          !["Drive", "Ride"].includes(s.action) && (transition || seated(shot))
+          !carMove &&
+          !["Drive", "Ride"].includes(s.action) &&
+          (transition || seated(shot))
             ? chair(k, scene)
             : null;
         const ink = s.look === "Ink" && !cast[role].model;
@@ -627,6 +662,7 @@ export function stage(canvas, width, height, shadows = true) {
       transition = ["Get up", "Take seat"].includes(s.action);
     const wide =
       lens === "Wide" ||
+      fullBody(s.action) ||
       s.action === "Dance" ||
       moving ||
       transition ||
@@ -634,6 +670,8 @@ export function stage(canvas, width, height, shadows = true) {
       s.action.endsWith("door");
     const close = ["Close", "Reaction", "Extreme"].includes(lens);
     const blur =
+      !playProp &&
+      !scene.userData.live &&
       !reveal &&
       (cut ||
         (!moving &&
@@ -656,15 +694,23 @@ export function stage(canvas, width, height, shadows = true) {
       const t = Math.min(span, Math.max(0, sec)),
         u = t / span,
         ease = u * u * (3 - 2 * u);
-      room(t, ease);
+
       life(t);
+
       const motion = gait(s.action, t);
-      const heading = 1.19;
-      const travel = moving
-        ? motion.travel - gait(s.action, span * 0.5).travel
-        : 0;
+      const heading = cycling
+        ? Math.PI / 2
+        : scene.userData.live || worldInfo(s.place)?.kind !== "classic"
+          ? Math.PI / 2
+          : 1.19;
+      const travel = cycling
+        ? (t - span * 0.5) * 2.036
+        : moving
+          ? motion.travel - gait(s.action, span * 0.5).travel
+          : 0;
       const x = Math.sin(heading) * travel,
         z = Math.cos(heading) * travel;
+      room(t, ease, x);
       keyFollow(scene, x, z);
       for (const {
         role,
@@ -673,66 +719,129 @@ export function stage(canvas, width, height, shadows = true) {
         side: q,
         transition: changing,
       } of actors) {
+        const embrace = smooth(u * 3.12);
+        const car = carMove
+          ? smooth((s.action === "Enter car" ? u : 1 - u) * 1.41 - 0.26)
+          : 0;
+        const gap = hug
+          ? 0.731 - 0.304 * embrace
+          : s.action === "Hold hands"
+            ? 0.61
+            : s.action === "Couple dance"
+              ? 0.716 + 0.042 * Math.sin((t + s.start) * 6.283)
+              : 0.656;
         root.position.set(
-          x + (pair ? q * 0.656 : 0),
-          0,
-          z + (changing ? seatedReach * (1 - seated(s, u)) : 0),
+          x + (pair ? q * gap : 0) + (lying ? 1.23 : 0),
+          lying
+            ? 1.142
+            : swim
+              ? -1.238 + 0.048 * Math.sin(5 * t)
+              : lift(s.action, u) - 0.26 * car,
+          z -
+            car * 0.8 +
+            (hug ? 0.293 * q * embrace : 0) +
+            (changing ? seatedReach * (1 - seated(s, u)) : 0),
         );
+        root.rotation.z = lying ? Math.PI / 2 : 0;
+        root.rotation.x = 0.287 * Math.sin(car * Math.PI);
         root.rotation.y = inspection
           ? orbit
-          : pair && !moving
-            ? -q * (s.portrait ? 0.24 : 0.394)
-            : moving
-              ? heading
-              : s.action.endsWith("door") || transition
-                ? 0
-                : side * 0.095;
+          : cycling
+            ? heading
+            : pair && !moving
+              ? -q *
+                (hug
+                  ? 1.283
+                  : s.action === "Couple dance"
+                    ? 0.635 + Math.sin(t * 3.14) * 0.15
+                    : s.portrait
+                      ? 0.24
+                      : 0.394)
+              : moving
+                ? heading
+                : s.action.endsWith("door") || transition
+                  ? 0
+                  : side * 0.095;
         pose(t, u, s.who === role ? level : 0);
+        if (carMove) {
+          root.position.x += 0.514 - 1.324 * car;
+          root.position.z += 0.222 - 1.153 * car;
+          root.position.y += 0.262 * car;
+          root.rotation.y -= 0.762 * Math.sin(car * Math.PI);
+        }
       }
+      if (playProp)
+        playProp(t, u, actors.find((person) => person.active)?.root);
       const rate = s.pace === "Quick" ? 1.35 : s.pace === "Slow" ? 0.79 : 1;
       const push = smooth(Math.min(1, u * rate));
-      const shotWidth = pair
-        ? lens === "Shoulder"
-          ? 2.364
-          : 2.759
-        : wide
-          ? transition
-            ? 2.68
-            : 2.47
-          : {
-              Extreme: 1.276,
-              Close: 1.515,
-              Reaction: 1.47,
-              Push: 1.745 - (s.intent === "Tense" ? 0.395 : 0.296) * push,
-              Shoulder: 1.813,
-            }[lens] || 1.778;
+      const shotWidth = lying
+        ? 3.61
+        : carMove
+          ? 4.86
+          : pair
+            ? lens === "Shoulder"
+              ? 2.364
+              : 2.759
+            : wide
+              ? transition
+                ? 2.68
+                : 2.47
+              : {
+                  Extreme: 1.276,
+                  Close: 1.515,
+                  Reaction: 1.47,
+                  Push: 1.745 - (s.intent === "Tense" ? 0.395 : 0.296) * push,
+                  Shoulder: 1.813,
+                }[lens] || 1.778;
       const frameHeight = Math.max(
         shotWidth / camera.aspect,
         seatedFullBody ? 3.23 : 0,
-        wide ? 3.55 : pair ? 3.29 : close ? 1.638 : 2.329,
+        s.action === "Jump"
+          ? 4.15
+          : wide
+            ? 3.55
+            : pair
+              ? 3.29
+              : close
+                ? 1.638
+                : 2.329,
       );
       const distance = frameHeight * 1.538 + 0.177;
       const sitting = seated(s, u);
       const y =
-        wide || seatedFullBody
-          ? 1.327
-          : (close ? 1.957 : 1.717) - sitting * 0.3;
-      const yaw = s.portrait
-        ? 0
-        : transition
-          ? s.look === "Ink"
+        s.action === "Couple dance"
+          ? 1.148
+          : swim
+            ? 0.847
+            : lying
+              ? 1.04
+              : s.action === "Jump"
+                ? 1.659
+                : wide || seatedFullBody
+                  ? 1.327
+                  : (close ? 1.957 : 1.717) - sitting * 0.3;
+      const yaw = cycling
+        ? 0.327
+        : s.action === "Couple dance" && !s.portrait
+          ? 0.192 * (2 * push - 1)
+          : s.portrait
             ? 0
-            : 0.97
-          : lens === "Pan"
-            ? (push - 0.5) * 0.56
-            : lens === "Shoulder"
-              ? -side * (pair ? 0.674 : 0.828)
-              : moving
-                ? 0.225
-                : -side *
-                  (0.122 +
-                    0.077 *
-                      (s.who === "Narrator" || lens === "Push" ? ease : 0.5));
+            : transition
+              ? s.look === "Ink"
+                ? 0
+                : 0.97
+              : lens === "Pan"
+                ? (push - 0.5) * 0.56
+                : lens === "Shoulder"
+                  ? -side * (pair ? 0.674 : 0.828)
+                  : moving
+                    ? 0.225
+                    : -side *
+                      (0.122 +
+                        0.077 *
+                          (s.who === "Narrator" || lens === "Push"
+                            ? ease
+                            : 0.5));
       const target =
         x +
         (transition && s.look !== "Ink"

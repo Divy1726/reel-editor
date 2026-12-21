@@ -1,5 +1,7 @@
+import { locationsIn, weatherIn, worldLight } from "./worldCatalog.js";
 import {
   actionRules,
+  cleanAction,
   choices,
   readSetup,
   instructions,
@@ -20,7 +22,15 @@ export const planFields = {
 };
 export const beats = ["Perform", "Reaction", "Detail", "Hold", "Reveal"];
 export const planKey = (d) =>
-  JSON.stringify([3, d.script, d.brief?.trim() || ""]);
+  JSON.stringify([
+    4,
+    d.script,
+    d.brief?.trim() || "",
+    d.world || "Auto",
+    d.crowd || "Auto",
+    d.weather || "Auto",
+    d.worldTime || "Auto",
+  ]);
 const plain = (t) =>
   String(t || "")
     .normalize("NFD")
@@ -37,7 +47,7 @@ const concealed =
   /\b(?:hid(?:e|ing|den)|unseen|out of (?:sight|frame)|off.screen|off camera|behind (?:him|her|them|the)|keep .{0,16}hidden|surprise entrance)\b/;
 const together =
   /\b(?:face.to.face|sat together|sitting together|in person|across (?:a |the )?table|side by side|beside each other)\b/;
-export function makePlan(story, brief = "", prediction = {}) {
+export function makePlan(story, brief = "", prediction = {}, options = {}) {
   const text = plain(brief).replace(/^\s*(?:@|line\s+)\d+\s*[:|-].*$/gm, ""),
     lines = story.lines;
   const active = lines.filter((l) => !l.outro && (!story.marked || l.hook));
@@ -58,10 +68,9 @@ export function makePlan(story, brief = "", prediction = {}) {
     /\breveal (?:on )?(?:line |#)\d+/.test(text) ||
     (multiple &&
       (pivot >= 0 || entrance >= 0 || chosen("contact") === "Hidden"));
-  const places = choices.place
-    .map((v) => [v, text.search(new RegExp("\\b" + v.toLowerCase() + "\\b"))])
-    .filter(([, j]) => j >= 0)
-    .sort((a, b) => a[1] - b[1]);
+  const places = locationsIn(text).map((name) => [name]);
+  const forced =
+    options.world && options.world !== "Auto" ? options.world : null;
   const actual = text.match(
     /(?:real (?:location|setting)|actual (?:location|setting)|location|setting|actually (?:at|in)|takes place (?:at|in)|set (?:at|in)|really (?:at|in))\s*[:=-]?\s*([^.,;\n]{1,52})/,
   )?.[1];
@@ -71,7 +80,20 @@ export function makePlan(story, brief = "", prediction = {}) {
     !/\b(?:claims?|lies?|lying|pretend\w*|says?)\b/.test(text)
       ? places[0][0]
       : null);
+  // Ordered transitions in the silent brief fill the hook in beats. An explicit
+  // numbered cue always takes precedence. Ignore destinations inside excuses.
+  const itinerary =
+    !forced &&
+    !/\b(claims?|lies?|pretends?|lying|says?|instead of)\b/.test(text)
+      ? text
+          .split(/\s*(?:→|->|\bthen\b|\bcut to\b|\bnext stop\b|\bfinally\b)\s*/)
+          .map((part) => locationsIn(part)[0])
+          .filter(Boolean)
+      : [];
+  const route = itinerary.length > 1 ? itinerary : [];
   const location =
+    forced ||
+    route[0] ||
     place ||
     (brief.trim() && chosen("location")) ||
     setup.base ||
@@ -131,13 +153,32 @@ export function makePlan(story, brief = "", prediction = {}) {
         : /tender|romantic/.test(text)
           ? "Tender"
           : chosen("tone") || "Natural";
-  const light = instructions(text).light || chosen("light") || setup.light;
+  const hints = instructions(text);
+  const actionText = cleanAction(text);
+  const light =
+    (options.worldTime !== "Auto" && options.worldTime) ||
+    hints.light ||
+    setup.light ||
+    worldLight(location) ||
+    chosen("light");
   const room = /\b(?:table|drink|latte|coffee|cup|tea|cafe|espresso)s?\b/.test(
     text + " " + plain(active.map((l) => l.text).join(" ")),
   );
   return {
     lead: hero,
     location,
+    forced,
+    route,
+    timeOverride:
+      (options.worldTime !== "Auto" && options.worldTime) ||
+      (!route.length && hints.light) ||
+      null,
+    weatherOverride: (options.weather !== "Auto" && options.weather) || null,
+    weather:
+      (options.weather !== "Auto" && options.weather) ||
+      weatherIn(text) ||
+      "Auto",
+    crowd: (options.crowd !== "Auto" && options.crowd) || hints.crowd || "Auto",
     other: chosen("other"),
     contact,
     tone,
@@ -154,7 +195,7 @@ export function makePlan(story, brief = "", prediction = {}) {
       contact === "Phone" ||
       (hidden && (phone.test(text) || !!dialogue.length)),
     actions: actionRules
-      .filter(([, re]) => re.test(text))
+      .filter(([, re]) => re.test(actionText))
       .map(([name]) => name),
     fixed: !!(
       place ||
@@ -181,6 +222,21 @@ export function planShots(shots, plan) {
   return shots.map((s, i) => {
     const context = { ...s.context };
     const cue = plan.cues[s.line];
+    if (plan.route?.length) {
+      const progress =
+        shots.length === plan.route.length
+          ? i / shots.length
+          : s.start / Math.max(0.01, shots.at(-1).end);
+      context.place =
+        plan.route[
+          Math.min(
+            plan.route.length - 1,
+            Math.floor(progress * plan.route.length),
+          )
+        ];
+      context.light =
+        plan.timeOverride || worldLight(context.place) || context.light;
+    }
     const hidden =
       plan.contact === "Hidden" && (plan.reveal < 0 || s.line < plan.reveal);
     const pivot = plan.pivot === s.line && reversal.test(plain(s.text));
@@ -386,6 +442,43 @@ export function directBeat(shot, model, previous, plan) {
   if (directed.focus || directed.action)
     s.sound = soundFor(directed.focus || directed.action);
   Object.assign(s, directed);
+  s.place = directed.place || plan.forced || s.place;
+  if (directed.place && !directed.light)
+    s.light = plan.timeOverride || worldLight(s.place) || s.light;
+  if (
+    ["Hold hands", "Hug", "Couple dance"].includes(s.action) &&
+    !shot.hidden &&
+    !directed.actor
+  )
+    s.actor = "Both";
+  if (
+    [
+      "Sprint",
+      "Jump",
+      "Cheer",
+      "DJ",
+      "Hug",
+      "Hold hands",
+      "Lie down",
+      "Couple dance",
+    ].includes(s.action) &&
+    !directed.lens
+  )
+    s.lens = "Wide";
+  if (
+    [
+      "Selfie",
+      "Hide phone",
+      "Check phone",
+      "Fold arms",
+      "Clap",
+      "Argue",
+      "Shrug",
+    ].includes(s.action) &&
+    !directed.lens &&
+    s.focus === "Performance"
+  )
+    s.lens = "Medium";
   s.directed = Object.keys(manual).length > 0;
   s.offscreen = dialogue && s.actor !== shot.who && s.actor !== "Both";
   s.note = shot.note;

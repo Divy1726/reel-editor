@@ -1,0 +1,174 @@
+.sr-shell .wl-link {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 14px 0 6px;
+  padding: 10px 14px;
+  text-align: left;
+}
+.wl-link img {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.wl-link svg:first-child,
+.wl-current svg {
+  color: #ff8577;
+}
+.wl-link small {
+  flex: 1;
+  text-align: right;
+  color: #b9bac7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wl-current,
+.wl-search,
+.wl-groups {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.wl-current {
+  background: #121214;
+  border-radius: 11px;
+  padding: 9px;
+}
+.wl-current strong {
+  flex: 1;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  padding: 0 6px;
+}
+.wl-settings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.sr-shell .wl-search {
+  display: flex;
+  flex-wrap: nowrap;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0 10px;
+  color: #a2a2af;
+  background: #111113;
+  margin: 20px 0 12px;
+}
+.sr-shell .wl-search input {
+  margin: 0;
+  padding: 11px 3px;
+  border: 0;
+  background: none;
+  outline: none;
+  min-width: 0;
+  flex: 1;
+  font-weight: 400;
+}
+.wl-search:focus-within {
+  box-shadow: 0 0 0 1px #ff6454;
+}
+.wl-groups {
+  margin: 8px 0 14px;
+}
+.sr-shell .wl-groups button {
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 20px;
+  color: #c3c3ce;
+  background: #242429;
+  border: 1px solid transparent;
+  overflow-wrap: anywhere;
+}
+.sr-shell .wl-current button[aria-pressed="true"],
+.sr-shell .wl-groups button[aria-pressed="true"] {
+  border-color: #ff63576e;
+  background: #3d2424;
+  color: #ff8778;
+}
+.wl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
+  gap: 10px;
+}
+.sr-shell .wl-grid button {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  gap: 0;
+  background: #202024;
+  border-radius: 10px;
+  transition: border-color 0.15s;
+}
+.wl-grid img {
+  width: 100%;
+  aspect-ratio: 128/154;
+  object-fit: cover;
+}
+.wl-grid span {
+  padding: 10px 0;
+  font-size: 12px;
+}
+.sr-shell .wl-grid button:hover {
+  border-color: #81818b;
+}
+.sr-shell .wl-grid button[aria-pressed="true"] {
+  border-color: var(--red);
+  background: #43211c;
+  color: #ff998f;
+  box-shadow: 0 0 0 1px var(--red);
+}
+.wl-grid svg {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  padding: 3px;
+  color: white;
+}
+@media (max-width: 1010px) {
+  .sr-nav {
+    overflow-x: auto;
+  }
+}
+@media (max-width: 450px) {
+  .wl-settings {
+    grid-template-columns: 1fr 1fr;
+  }
+  .wl-settings label {
+    margin-bottom: 0;
+  }
+  .wl-current strong {
+    min-width: 70px;
+  }
+  .sr-shell .wl-link {
+    padding: 10px 7px;
+    gap: 6px;
+  }
+}
+.sr-shell .wl-trial {
+  margin: 12px 0;
+}
+.sr-shell .wl-trial p {
+  font-size: 12px;
+  margin: 8px 0;
+}
+.sr-shell .wl-trial select {
+  min-width: 0;
+}
+.sr-shell .wl-trial .sr-row input {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  font-size: 12px;
+}
+.sr-shell .wl-trial .sr-row button {
+  flex-shrink: 0;
+}

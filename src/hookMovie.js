@@ -1,3 +1,4 @@
+import { shotWorld } from "./worldCatalog.js";
 import { ArrayBufferTarget, Muxer } from "mp4-muxer";
 import { dimensions } from "./model.js";
 import { stage } from "./clayStage.js";
@@ -57,7 +58,7 @@ export async function renderHook(shots, cast, pcm, d, signal, progress) {
       const cut = current !== shot;
       if (cut) {
         current = shot;
-        draw = await view.load({ ...shot, look: d.look, marks: d.marks }, cast);
+        draw = await view.load(shotWorld(shot, d), cast);
         reports.push(draw.metrics);
       }
       draw(at - shot.start, mouth(pcm, at));

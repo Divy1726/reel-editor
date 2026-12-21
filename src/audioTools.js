@@ -1,3 +1,4 @@
+import { atmosphere } from "./worldAudio.js";
 import { turnClock } from "./acting.js";
 // 20 ms frames with zero padding. Cache spectral features when a slider moves.
 function spectrum(pcm, rate) {
@@ -333,6 +334,8 @@ export function effects(p, ctx, t, sources) {
   }
   const opening = p.clips.find((c) => c.isHook && c.asset === p.sceneAsset);
   if (p.sfx && opening && !opening.fxMuted && !p.mute.visual) {
+    clipLevel = Math.min(2, Math.max(0, opening.fxLevel ?? 1));
+    atmosphere(p, opening, ctx, t, sources, bus, now, clipLevel);
     for (const event of p.sceneSounds || []) {
       const start = opening.start + event.start - (opening.offset || 0);
       if (start < opening.start || start >= opening.end) continue;
@@ -343,6 +346,57 @@ export function effects(p, ctx, t, sources) {
           ? turnClock(event).stop
           : span * (event.sound === "Ice" ? 0.45 : 0.24));
       switch (event.sound) {
+        case "Applause":
+          for (let j = 0.25; j < span; j += 0.5) {
+            whoosh(start + j, 0.077, 0.281, 2683, 1102);
+            whoosh(start + j + 0.024, 0.058, 0.106, 4141, 1660);
+          }
+          break;
+        case "Splash":
+        case "Surf":
+          whoosh(start, span, 0.195, 446, 2310);
+          whoosh(start + 0.09, span * 0.82, 0.128, 3220, 574);
+          break;
+        case "Bass":
+          tone(at, 138, 46, 0.311, 0.201);
+          tone(at + 0.018, 86, 51, 0.366, 0.073);
+          break;
+        case "Snap":
+          whoosh(at, 0.045, 0.23, 5100, 1741);
+          tone(at, 798, 413, 0.04, 0.084);
+          break;
+        case "Laugh":
+          for (let j = 0; j < Math.min(span, 0.53); j += 0.16) {
+            tone(start + j, 360 - j * 116, 215, 0.124, 0.046);
+            whoosh(start + j, 0.128, 0.085, 1534, 931);
+          }
+          break;
+        case "Keys jingle":
+          for (let j = 0; j < 4; j++)
+            tone(
+              start + span * 0.49 + j * 0.032,
+              2960 + 374 * j,
+              2550 + 312 * j,
+              0.137,
+              0.038,
+            );
+          break;
+        case "Car door":
+          whoosh(start, 0.17, 0.21, 1111, 334);
+          tone(start + span * 0.805, 126, 45, 0.188, 0.171);
+          whoosh(start + span * 0.792, 0.133, 0.197, 860, 212);
+          break;
+        case "Crowd":
+          whoosh(start, span, 0.194, 488, 1733);
+          tone(at, 1113, 1552, 0.322, 0.013);
+          break;
+        case "Rise":
+          whoosh(start, span * 0.84, 0.116, 276, 2514);
+          tone(at, 366, 550, span * 0.62, 0.031);
+          break;
+        case "Rain":
+          whoosh(start, span, 0.122, 2711, 3777);
+          break;
         case "Buzz":
           for (const lag of [0, 0.17]) {
             tone(start + lag, 123, 112, 0.13, 0.063);
@@ -402,9 +456,11 @@ export function effects(p, ctx, t, sources) {
             n +=
               event.sound === "Keys"
                 ? 0.138
-                : event.action === "Run"
-                  ? 0.34
-                  : 0.535
+                : event.action === "Sprint"
+                  ? 0.269
+                  : event.action === "Run"
+                    ? 0.34
+                    : 0.535
           ) {
             const step = event.sound === "Steps";
             whoosh(

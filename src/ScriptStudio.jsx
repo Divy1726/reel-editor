@@ -1,6 +1,18 @@
+import { partners } from "./worldActions.js";
+import { effects } from "./audioTools.js";
+import { soundLayers } from "./worldAudio.js";
+import { WorldLibrary, WorldLink, worldName } from "./WorldLibrary.jsx";
+import {
+  shotWorld,
+  worldLight,
+  worldInfo,
+  crowdModes,
+  weatherModes,
+} from "./worldCatalog.js";
 import React, { useRef, useEffect, useState } from "react";
 import {
   Clapperboard,
+  Globe2,
   Mic,
   Box,
   Film,
@@ -44,6 +56,7 @@ const tabs = {
   Create: Clapperboard,
   Voices: Mic,
   Characters: Box,
+  "World Library": Globe2,
   Scenes: Film,
   Settings: SlidersHorizontal,
 };
@@ -59,6 +72,12 @@ const demo = {
 };
 const draftKey = "script-draft-v1";
 const initial = {
+  world: "Auto",
+  weather: "Auto",
+  crowd: "Auto",
+  worldTime: "Auto",
+  ambience: true,
+  environments: [],
   ratio: "9:16",
   profile: "default",
   script: "",
@@ -218,6 +237,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
       "There's always more to discover about the person you love.",
     ),
     [saved, setSaved] = useState(true);
+  const previewSounds = useRef([]);
   const ctrl = useRef(),
     player = useRef(),
     schedule = useRef([]);
@@ -242,7 +262,59 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
   const changed = !!d.shots.length && d.analysis?.key !== planKey(d);
   const shot = d.shots[index];
   const plan = changed ? null : d.analysis?.plan;
+  const browsing = tab === "World Library";
+  const [trial, setTrial] = useState({
+    actor: "Auto",
+    action: "Auto",
+    lens: "Wide",
+  });
+
+  const audition =
+    browsing ||
+    (tab === "Create" &&
+      d.mode !== "Upload" &&
+      d.world !== "Auto" &&
+      (!shot || changed));
+  const chosen = d.world === "Auto" ? "Beach Party" : d.world;
   const scene = React.useMemo(() => {
+    if (audition) {
+      const action =
+        browsing && trial.action !== "Auto"
+          ? trial.action
+          : worldInfo(chosen)?.crowd === "Party"
+            ? "Dance"
+            : "Stand";
+      const actor = partners.includes(action)
+        ? "Both"
+        : browsing && trial.actor !== "Auto"
+          ? trial.actor
+          : role === "Girl"
+            ? "Girl"
+            : "Boy";
+      return shotWorld(
+        {
+          ...demo,
+          actor,
+          place: chosen,
+          action,
+          sound: soundFor(action),
+          mood:
+            {
+              Cry: "Sad",
+              Laugh: "Laughing",
+              Argue: "Angry",
+              "Hide phone": "Nervous",
+              Shrug: "Confused",
+            }[action] || "Happy",
+          lens: browsing ? trial.lens : "Wide",
+          light:
+            d.worldTime !== "Auto" ? d.worldTime : worldLight(chosen) || "Day",
+          crowd: d.crowd,
+          weather: d.weather,
+        },
+        d,
+      );
+    }
     if (inspect)
       return {
         ...demo,
@@ -259,9 +331,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     const preview =
       tryingCast && (cutaway || d.mode === "Upload") ? demo : shot || demo;
     return {
-      ...preview,
-      look: d.look,
-      marks: d.marks,
+      ...shotWorld(preview, d),
       ...(tryingCast
         ? {
             actor: role,
@@ -270,7 +340,23 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
           }
         : {}),
     };
-  }, [role, shot, inspect, tryingCast, d.mode, d.look, d.marks]);
+  }, [
+    role,
+    shot,
+    inspect,
+    tryingCast,
+    d.mode,
+    d.look,
+    d.marks,
+    chosen,
+    audition,
+    browsing,
+    trial,
+    d.worldTime,
+    d.weather,
+    d.crowd,
+    d.environments,
+  ]);
   const active = activeProfile(studio);
   const recording = preview?.key === voiceKey(d) ? preview.recording : null;
   let story;
@@ -278,7 +364,15 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     story = parseStory(d.script);
   } catch {}
   const lines = story?.lines || [];
+  function silence() {
+    for (const node of previewSounds.current) {
+      node.stop();
+      node.disconnect();
+    }
+    previewSounds.current = [];
+  }
   function stop() {
+    silence();
     schedule.current.forEach(clearTimeout);
     schedule.current = [];
     player.current?.stop();
@@ -290,6 +384,8 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
       stop();
       fail("");
       toggle(create);
+      if (browsing && t !== tab)
+        setTrial({ actor: "Auto", action: "Auto", lens: "Wide" });
       showCharacter(t === "Create" && tab === "Characters");
       if (t === "Characters" && role === "Narrator") setRole("Boy");
       open(t);
@@ -309,11 +405,45 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     node.onended = () => {
       node.disconnect();
       if (player.current === node) {
+        silence();
         player.current = null;
         setPlayback(0);
       }
     };
     player.current = node;
+    if (
+      browsing ||
+      (tab === "Scenes" && d.sfx && !uploads && !(d.track && d.mixed))
+    ) {
+      const events = browsing ? [{ ...scene, start: 0, end: to }] : d.shots;
+      const end = Math.min(to, events.at(-1)?.end ?? 0);
+      if (end > from)
+        effects(
+          {
+            mute: {},
+            sceneAsset: "preview",
+            clips: [
+              {
+                asset: "preview",
+                isHook: true,
+                start: 0,
+                end,
+                track: "visual",
+              },
+            ],
+            sfx: true,
+            bed: d.bed,
+            sfxVolume: 55,
+            sceneSounds: events.map((s) => ({
+              ...s,
+              ambience: d.ambience ? "Auto" : "Off",
+            })),
+          },
+          audio,
+          from,
+          previewSounds.current,
+        );
+    }
     const started = audio.currentTime;
     setPlayback(started);
     if (
@@ -359,6 +489,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
       .catch((e) => fail(e.message));
     return () => {
       ctrl.current?.abort();
+      silence();
       schedule.current.forEach(clearTimeout);
       player.current?.stop();
     };
@@ -543,7 +674,21 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
         storyBrief: d.brief?.trim() || undefined,
         storyTone: analysis.plan.tone,
         sceneSounds: shots.map(
-          ({ start, end, sound, action, pace, speechEnd }) => ({
+          ({
+            start,
+            end,
+            sound,
+            action,
+            pace,
+            speechEnd,
+            place,
+            weather,
+            crowd,
+          }) => ({
+            place,
+            weather,
+            crowd,
+            ambience: d.ambience ? "Auto" : "Off",
             pace,
             speechEnd,
             start,
@@ -653,6 +798,23 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
             </p>
           )}
           <fieldset key={tab} disabled={!!busy || !draft}>
+            {browsing && (
+              <WorldLibrary
+                scene={scene}
+                trial={trial}
+                changeTrial={(fields) => {
+                  stop();
+                  setTrial({ ...trial, ...fields });
+                }}
+                d={d}
+                update={(fields) => {
+                  stop();
+                  update(fields);
+                }}
+                run={run}
+                go={go}
+              />
+            )}
             {tab === "Create" && (
               <>
                 <h2>Start with a script</h2>
@@ -706,6 +868,9 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                     </button>
                   )}
                 </div>
+                {!uploads && (
+                  <WorldLink d={d} open={() => go("World Library")} />
+                )}
                 <details>
                   <summary>Script tags &amp; scene tips</summary>
                   <p>
@@ -725,6 +890,13 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                     on its own line before the words. It directs the next line
                     only. Try [scene: Girl | Park | Run | Track] or [scene:
                     Espresso]. Directions stay silent.
+                  </p>
+                  <p>
+                    In the brief, use an arrow to plan a route like Sunset Beach
+                    → Beach Party → Nightclub. Let Auto choose sets, or try
+                    [scene: Both | Beach Party | Couple dance | Wide | Party
+                    crowd] and [scene: Girl | Nightclub | Selfie | Medium]. Use
+                    “no crowd” for an empty set.
                   </p>
                   <p>
                     Use [boy], [girl] and [narrator] to switch voices. Try
@@ -893,8 +1065,8 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 </p>
                 {changed && (
                   <div className="sr-notice">
-                    The brief or script changed. Update scenes to see the new
-                    direction. Matching locked shots stay in place.
+                    The script, brief or world changed. Update scenes to see the
+                    new direction. Matching locked shots stay in place.
                   </div>
                 )}
                 {!uploads && plan && (
@@ -902,7 +1074,9 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                     <strong>
                       {[
                         plan.tone,
-                        plan.location,
+                        plan.route?.length
+                          ? plan.route.join(" → ")
+                          : worldName(d, plan.location),
                         plan.contact !== "Auto" && plan.contact,
                       ]
                         .filter(Boolean)
@@ -951,7 +1125,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                             {s.locked ? "Locked · " : ""}
                             {s.start.toFixed(2)}s
                           </small>
-                          {s.place} ·{" "}
+                          {worldName(d, s.place)} ·{" "}
                           {s.focus && s.focus !== "Performance"
                             ? s.focus
                             : s.action}
@@ -1020,7 +1194,12 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                     )}
                     <fieldset disabled={shot.locked}>
                       <div className="sr-fields">
-                        {Object.entries(choices).map(([k, list]) => (
+                        {Object.entries({
+                          ...choices,
+                          place: [...choices.place, ...d.environments],
+                          weather: weatherModes,
+                          crowd: crowdModes,
+                        }).map(([k, list]) => (
                           <React.Fragment key={k}>
                             {menu(
                               {
@@ -1028,6 +1207,8 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                                 focus: "Cutaway",
                                 lens: "Camera",
                                 place: "Location",
+                                weather: "Weather",
+                                crowd: "Crowd",
                                 sound: "Sound effect",
                                 light: "Lighting",
                                 mood: "Expression",
@@ -1037,6 +1218,19 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                               (value) =>
                                 changeShot({
                                   [k]: value,
+                                  ...(k === "action" &&
+                                  [
+                                    "Hug",
+                                    "Hold hands",
+                                    "Couple dance",
+                                  ].includes(value)
+                                    ? { actor: "Both" }
+                                    : {}),
+                                  ...(k === "place" &&
+                                  d.worldTime === "Auto" &&
+                                  worldLight(value)
+                                    ? { light: worldLight(value) }
+                                    : {}),
                                   ...(k === "action"
                                     ? {
                                         sound: soundFor(value),
@@ -1293,21 +1487,27 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
               <strong>
                 {inspect
                   ? person.name
-                  : tryingCast
-                    ? role + " · " + person.name
-                    : uploads
-                      ? "Uploaded opening"
-                      : shot
-                        ? changed
-                          ? "Previous direction"
-                          : "Shot " + (index + 1) + " · " + shot.place
-                        : "Cast preview"}
+                  : audition
+                    ? (d.world === "Auto" ? "Auto preview · " : "") +
+                      worldName(d, chosen)
+                    : tryingCast
+                      ? role + " · " + person.name
+                      : uploads
+                        ? "Uploaded opening"
+                        : shot
+                          ? changed
+                            ? "Previous direction"
+                            : "Shot " +
+                              (index + 1) +
+                              " · " +
+                              worldName(d, shot.place)
+                          : "Cast preview"}
               </strong>
               <b />
               <span>{inspect ? "360°" : d.ratio}</span>
             </div>
             <div className="sr-view">
-              {!inspect && !tryingCast && uploads ? (
+              {!inspect && !browsing && !tryingCast && uploads ? (
                 d.upload ? (
                   <Player file={d.upload} />
                 ) : (
@@ -1319,7 +1519,11 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                   cast={cast}
                   inspect={inspect}
                   ratio={inspect ? "9:16" : d.ratio}
-                  pcm={shot && !inspect && !tryingCast ? recording?.pcm : null}
+                  pcm={
+                    shot && !inspect && !audition && !tryingCast
+                      ? recording?.pcm
+                      : null
+                  }
                   playback={tab === "Scenes" ? playback : 0}
                   paused={!!busy}
                 />
@@ -1330,6 +1534,28 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 <button onClick={stop}>Stop playback</button>
               ) : inspect ? (
                 <span>Drag to rotate</span>
+              ) : audition ? (
+                <>
+                  {browsing &&
+                  d.sfx &&
+                  d.ambience &&
+                  (soundLayers(scene).length > 0 || scene.sound !== "None") ? (
+                    <button onClick={() => play(new Int16Array(96000))}>
+                      <Play size={14} />
+                      Hear set
+                    </button>
+                  ) : (
+                    <span>
+                      {d.world === "Auto" ? "Sample set" : "Location preview"}
+                    </span>
+                  )}
+                  <b />
+                  {browsing && (
+                    <button onClick={() => go("Create")}>
+                      Use in Create <ArrowRight size={14} />
+                    </button>
+                  )}
+                </>
               ) : tryingCast ? (
                 <>
                   <span>Character preview</span>

@@ -191,7 +191,7 @@ export async function understand(d, story, settings, signal, stage) {
     signal,
     settings,
   );
-  return { key, plan: makePlan(story, brief, plan), model: !!plan };
+  return { key, plan: makePlan(story, brief, plan, d), model: !!plan };
 }
 export async function narration(d, settings, signal, stage, redo) {
   const story = parseStory(d.script),
@@ -418,7 +418,7 @@ export async function storyboard(d, result, settings, signal, stage) {
       x.who === s.who &&
       (x.locked ||
         (d.analysis?.key === analysis.key &&
-          x.version === 3 &&
+          x.version === 4 &&
           x.moodHint === s.moodHint &&
           x.direction === s.direction &&
           JSON.stringify(x.context) === JSON.stringify(s.context)));

@@ -16,6 +16,8 @@ export function sampleMotion(action, phase) {
 }
 export function seated(s, u = 0.5) {
   const a = s.action;
+  if (a === "Enter car" || a === "Exit car")
+    return ease((a === "Enter car" ? u : 1 - u) * 1.41 - 0.26);
   if (a === "Take seat" || a === "Get up") {
     const track = tracks[a],
       first = track[0][0],
@@ -27,7 +29,29 @@ export function seated(s, u = 0.5) {
     const transfer = 0.68 * progress + 0.32 * ease((u - 0.09) / 0.79);
     return a === "Take seat" ? transfer : 1 - transfer;
   }
-  if (["Walk", "Run", "Dance", "Stand", "Open door", "Close door"].includes(a))
+  if (
+    [
+      "Walk",
+      "Run",
+      "Dance",
+      "Stand",
+      "Clap",
+      "Cheer",
+      "Reach",
+      "Jump",
+      "Lie down",
+      "Hug",
+      "Couple dance",
+      "Pick up",
+      "Crouch",
+      "Hold hands",
+      "Swim",
+      "Sprint",
+      "DJ",
+      "Open door",
+      "Close door",
+    ].includes(a)
+  )
     return 0;
   if (["Sit", "Drive", "Ride", "Drink", "Type", "Read"].includes(a)) return 1;
   if (s.context?.posture) return Number(s.context.posture === "Sit");
@@ -40,11 +64,21 @@ export const seatedReach = 0.39;
 const TAU = Math.PI * 2;
 // World travel and the foot trajectory share a single phase. In stance a foot
 // retreats exactly as far in local Z as the pelvis advances in world space.
-export function gait(action, t, seat = 0) {
-  const run = action === "Run",
+export function pedal(side, t) {
+  const phase = t * 5.8 + (side > 0 ? Math.PI : 0);
+  return {
+    lift: 0.209 + 0.131 * Math.sin(phase),
+    z: 0.122 - 0.131 * Math.cos(phase),
+    angle: 0,
+    arm: 0,
+  };
+}
+export function gait(action, t, seat = 0, u = 0.5) {
+  const sprint = action === "Sprint",
+    run = action === "Run" || sprint,
     moving = run || action === "Walk";
-  const stride = run ? 1.74 : 1.01,
-    period = run ? 0.68 : 1.07,
+  const stride = sprint ? 1.917 : run ? 1.74 : 1.01,
+    period = sprint ? 0.538 : run ? 0.68 : 1.07,
     duty = run ? 0.375 : 0.608;
   const phase = t / period,
     cycle = TAU * phase;
@@ -52,9 +86,20 @@ export function gait(action, t, seat = 0) {
     ? 0.865 - 0.071 * Math.cos(2 * cycle - duty * TAU)
     : 0.915 - 0.024 * Math.sin(2 * cycle + 0.45);
   const sample = moving ? sampleMotion(action, (phase + 0.5) % 1) : null;
-  const height = moving
-    ? bob * 0.72 + (run ? 0.854 + (sample[0] - 0.855) * 0.61 : sample[0]) * 0.28
-    : 0.941 - 0.3 * seat;
+  const height =
+    action === "Crouch"
+      ? 0.535 + 0.017 * Math.sin(t * 4)
+      : action === "Pick up"
+        ? 0.941 - 0.408 * Math.sin(u * Math.PI)
+        : action === "Jump"
+          ? 0.941 -
+            0.136 *
+              (Math.exp(-(((u - 0.115) * 17) ** 2)) +
+                Math.exp(-(((u - 0.84) * 17) ** 2)))
+          : moving
+            ? bob * 0.72 +
+              (run ? 0.854 + (sample[0] - 0.855) * 0.61 : sample[0]) * 0.28
+            : 0.941 - 0.3 * seat;
   return {
     moving,
     run,
@@ -66,6 +111,7 @@ export function gait(action, t, seat = 0) {
       ? Math.cos(cycle - 0.34) * (run ? 0.28 : 0.148) + sample[2] * 0.48
       : 0,
     foot(side) {
+      if (action === "Ride") return pedal(side, t);
       const p = (phase + (side > 0 ? 0.5 : 0)) % 1;
       const swing = p >= duty;
       const f = (p - duty) / (1 - duty);

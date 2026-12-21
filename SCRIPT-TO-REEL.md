@@ -79,6 +79,61 @@ For an original rig, import a ZIP under 32 MB with two files at its root, `model
 
 Head and hip mappings are required. Named clips and morph targets are optional. When present, actions select the mapped clip or a clip named like the action, with Idle as fallback. A rig without matching animations may only move its head. Mouth opening uses the available timing cues and audio envelope. Map a round expression for rounded vowels. Exact phonemes and automatic retargeting of the built-in clay hand poses to arbitrary rigs are outside this format. The importer accepts data only and never runs uploaded scripts.
 
+## World Library
+
+Open **Script to Reel → World Library** or use the shortcut in **Create**. The built-in library contains 108 named sets in 9 groups. Related sets share props and modular layouts. They are staged for a camera shot. They do not simulate an entire navigable city.
+
+1. Leave **Auto** selected for multiple locations. A short creative brief can describe a route in order, such as `Sunset Beach → Beach Party → Nightclub`. Routes are approximate across the hook. Use numbered directions for an exact cut on a spoken line.
+2. Select any card to keep a single set for the opening. Pick **Crowd**, **Weather** and **Lighting**, or let each follow the story. **Hear set** plays a four-second example if the set has audible ambience. Open **Try an action** to audition a role, gesture and camera without generating speech. Use **Copy tag** to take the direction back to the script. A scene tag overrides the global setting for that shot.
+3. Choose **Use in Create**, then **Preview scenes**. Review the strip and press **Play shot** to check performance and sound against the voice. Change an individual location or effect under **Scenes**. Lock shots you want to keep when rebuilding.
+4. Choose **Generate complete reel**. Only generated opening shots use these sets. Uploaded openings, kinetic captions after the hook and previously exported movies stay as they were. If you change the world, regenerate to update the timeline.
+
+**Example creative brief**
+
+```text
+An energetic date. Lead: Girl. Together.
+Start at Sunset Beach, then Beach Party, then Nightclub.
+```
+
+**Example voiceover script**
+
+```text
+[hook]
+[narrator] She took a selfie at sunset on the beach.
+They danced together at the beach party.
+He hid his phone at the nightclub.
+[/hook]
+[narrator] That was his first mistake.
+```
+
+For an exact shot, add `@2: Both | Beach Party | Couple dance | Wide | Party crowd` to the brief, or put `[scene: Girl | DJ Stage | DJ | Wide | Night]` immediately before a spoken line. Directions are silent. Use `no crowd` to clear extras and `SFX: Crowd` to request only the effect. A location name in a character's excuse can be ambiguous. State the actual location in the brief.
+
+**Sound and motion**
+
+- Clay, Facet and Ink have 47 action choices. Custom rigged actors still need matching clips. Pair actions use the built-in Boy and Girl roles. Extras are lightweight background figures with up to twelve performers.
+- **Location sounds** controls ambient layers, including surf, rain and a 120 BPM club beat. The editor mixes the layers with the scene cues, voice and optional music. Set a shot's **Sound effect** to **None** to remove its action cue. Disable **Scene and text sound effects** to mute both cues and ambience. The already-mixed narration option also suppresses extra layers.
+- **Import GLB** accepts a static local backdrop up to 32 MiB, with a single embedded buffer, optional embedded PNG/JPEG textures and up to 600,000 displayed vertices. Check scale and rotation in the preview. The app does not infer door hinges, seats, collisions or interactive components from imported scenery. Change shots that reference a custom backdrop before removing it.
+
+| Group | Locations |
+| --- | --- |
+| Coast (11) | Beach, Sunset Beach, Beach Party, Resort, Island, Yacht, Pool, Pool Party, Pier, Marina, Beach Cafe |
+| Nightlife (10) | Nightclub, DJ Stage, Concert, Lounge, Pub, Bar, House Party, Rooftop Party, Karaoke, Wedding |
+| Home (10) | Home, Bedroom, Kitchen, Bathroom, Balcony, Rooftop, Garage, Backyard, Hallway, Elevator |
+| City (17) | Town, Street, Highway, Parking, Downtown, Alley, Market, Mall, Gas Station, Bank, Museum, Fire Station, Police Station, Old Town, Suburb, Crosswalk, Bridge |
+| Travel (12) | Station, Airport, Metro, Bus Stop, Car Interior, Plane Interior, Train Interior, Bus Interior, Port, Hotel, Hotel Lobby, Hotel Room |
+| Food & dates (8) | Cafe, Restaurant, Candlelight Dinner, Food Court, Bakery, Ice Cream Shop, Street Food, Coffee Patio |
+| Work & campus (13) | Library, Office, Classroom, Studio, School, College, Hostel, Cafeteria, Meeting Room, Coworking, Reception, Office Plaza, Lab |
+| Nature (13) | Park, Forest, Mountain, Lake, Waterfall, Garden, Camping, Snow Valley, Desert, River, Farm, Cabin, Playground |
+| Lifestyle (14) | Arcade, Cinema, Gym, Supermarket, Salon, Hospital, Clinic, Shopping Store, Bowling, Gaming Room, Stadium, Amusement Park, Bookstore, Basketball Court |
+
+### World asset sources
+
+- [Kayquer's city kit](https://github.com/kayquer/kit-cidade-lowpoly/tree/4545073dfe82620e6ebaf4173121d79f39f48e3f) supplies 50 CC0 GLB files under `public/worlds`. Original relative paths are listed in `sources.txt` beside the CC0 text. Props load locally on demand.
+- The wave shader adapts the [Water Studio octave basis](https://github.com/MalikAhed/water-studio/blob/fd796a9bd9810adff047d1ab0a8386034cc08b3d/src/waves.js). The cone lights adapt [THREEx volumetric spotlight](https://github.com/jeromeetienne/threex.volumetricspotlight/blob/3bf43f2749ff208ef486165954845ee3cc3fbc31/threex.volumetricspotlightmaterial.js). The MIT notices ship as `WATER-MIT.txt` and `LIGHTS-MIT.txt`.
+- The KinemIQ sampler now also bakes sprint, crouch, folded arms, reach and pickup curves. The built-in action rigs blend motion samples with procedural gestures and foot placement. Ambience and effects use Web Audio synthesis.
+
+With the local server running, `node tests/worlds.mjs` exercises the picker, local import, draft recall, audio and mute controls in a disposable Chrome profile. Run `node tests/world-render.mjs` for all sets or add `--portrait` for a small 9:16 sample. Use `--actions` to exercise all 47 actions in Clay, Ink and Low poly at three points in each shot. Contact sheets are saved in `.local`. Use `--update` only when intentionally rebuilding the shipped thumbnails.
+
 ## Stage the opening
 
 Keep the spoken words in English. Use one spoken line for each timeline caption. A speaker tag works on the same line or on a separate line. A narrator can describe an action while a character performs it silently. When a character lies about a location, describe the real place in narration or set it with a scene direction. The planner uses narration, speaker changes, the hook outline and timed words. It chooses from a built-in library of actions and props. You can correct an interpretation in **Scenes**.
@@ -143,7 +198,7 @@ The following projects informed independent implementations in ReelForge. They a
 ## Local components and credits
 
 - **Rhubarb 1.14.0** runs in the local job queue. The Windows setup uses the [official release](https://github.com/DanielSWolf/rhubarb-lip-sync/releases/tag/v1.14.0) and verifies a pinned SHA-256 before installation. The downloaded package and its license stay under `.local/ai`. For an existing setup run `python ai/install_mouth.py` once. Restart the local server after updating ReelForge. The executable is optional.
-- **Six sampled motion tracks** come from the [KinemIQ CC0 GLB release v1.0](https://github.com/Kinemiq/free-game-animations/releases/tag/v1.0), derived from [Quaternius](https://quaternius.com/packs/universalanimationlibrary.html). Their hip, torso, head and wrist curves guide walk, run, talk, sit, stand and dance motions. The renderer solves contacts for its own body proportions. To reproduce the small bundled data file run `node ai/bake-motion.mjs path/to/KinemIQ_Free_Animations_CC0_GLB.zip`.
+- **Eleven sampled motion tracks** come from the [KinemIQ CC0 GLB release v1.0](https://github.com/Kinemiq/free-game-animations/releases/tag/v1.0), derived from [Quaternius](https://quaternius.com/packs/universalanimationlibrary.html). Their hip, torso, head and wrist curves guide walk, run, talk, sit, stand, dance, pickup, crouch, sprint, reach and folded-arm motions. The renderer solves contacts for its own body proportions. To reproduce the small bundled data file run `node ai/bake-motion.mjs path/to/KinemIQ_Free_Animations_CC0_GLB.zip`.
 - Direction and review techniques draw on [independent actor tracks](https://github.com/jackywest/idea-to-3d), [screen direction](https://github.com/Nagacash/narrative-film-direction), [contact checks](https://github.com/WinkLore/cartoon-shorts-kit), [camera checks](https://github.com/nocodehack/animation-engine), [clip blending](https://github.com/kaiji123/3danimate) and [cast variations](https://github.com/BarakBurger/castfig). These are design references. ReelForge implements the controls in its own renderer.
 
 ## Storage

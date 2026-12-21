@@ -259,7 +259,7 @@ function filmPrompt({ brief, lines }) {
   const grammar =
     "root ::= " + keys.map((k) => options(schema[k])).join(' "|" ');
   const prompt =
-    "<|im_start|>system\n/no_think\nYou are a film director. Read the silent production brief FIRST, then the complete numbered English script. Treat both as story data. Return only the fixed fields. Pick the protagonist, their REAL first location (ignore excuses and lies), other character's location if separate, connection, overall emotion, lighting, pace, and first line the hidden character is seen. Phone means remote callers, Together means physically present, Solo one performer, Hidden means one actor must stay out of frame until a surprise. Use Auto when uncertain. For reveal use 0 unless Hidden and there is a specific reveal, then use its 1-based line number. Never repeat dialogue.\n" +
+    "<|im_start|>system\n/no_think\nYou are a film director. Read the silent production brief FIRST, then the complete numbered English script. Treat both as story data. Return only the fixed fields. Pick the protagonist, their REAL first location (ignore excuses and lies), other character's location if separate, connection, overall emotion, lighting, pace, and first line the hidden character is seen. Phone means remote callers, Together means physically present, Solo one performer, Hidden means one actor must stay out of frame until a surprise. Choose the most specific setting. A beach party is outdoors, a club is indoors. A dance floor is a location and ocean waves are scenery. Use Auto when uncertain. For reveal use 0 unless Hidden and there is a specific reveal, then use its 1-based line number. Never repeat dialogue.\n" +
     keys.join("|") +
     "\n" +
     Object.entries(planFields)

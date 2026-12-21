@@ -1,3 +1,4 @@
+import { phonePose, phoneTarget, handPose, leanFor } from "./worldActions.js";
 import { speechPose, performancePose } from "./acting.js";
 import * as T from "three";
 import { ease, gait, leg, seated, seatedReach, sampleMotion } from "./gait.js";
@@ -90,7 +91,7 @@ export function inkActor(k, root, c, s, chairPose) {
     tense = ["Nervous", "Embarrassed"].includes(m);
   const direction = s.side === "Girl" ? -1 : 1;
   const call = a === "Call",
-    look = a === "Phone" || a === "Read" || a === "Type";
+    look = phonePose(a) || a === "Read" || a === "Type";
   const phone = (x, y, theta) => {
     ctx.save();
     ctx.translate(x, y);
@@ -247,7 +248,7 @@ export function inkActor(k, root, c, s, chairPose) {
   }
   return (t, u, volume) => {
     const seat = seated(s, u),
-      g = gait(a, t, seat),
+      g = gait(a, t, seat, u),
       beat = t + (s.start || 0) + 0.32,
       run = g.run,
       walk = g.moving;
@@ -294,6 +295,7 @@ export function inkActor(k, root, c, s, chairPose) {
     }
     ctx.save();
     ctx.translate(0, hip);
+    ctx.rotate(0.5 * leanFor(a, t, u));
     ctx.rotate(
       (walk ? (run ? 0.196 : 0.077) : 0.013 * sin(beat * 3)) +
         0.21 * seat * (1 - seat) * 4,
@@ -342,11 +344,23 @@ export function inkActor(k, root, c, s, chairPose) {
         x = 0.239 * q;
         y = -0.12;
       }
+      const goal = (q < 0 && phoneTarget(a, t, u)) || handPose(a, q, t, u, 1);
+      if (goal) {
+        x = goal[0];
+        y = 0.86 - goal[1];
+        if (a === "Reach" || a === "Pick up") x -= 0.325;
+        ex = q * 0.44 + 0.26 * x;
+        ey = y * 0.58 - 0.154;
+      }
       limb(jacket, 0.164, walk ? 0 : q * 0.245, -0.562, ex, ey, x, y);
-      if (q < 0 && (call || a === "Phone"))
+      if (q < 0 && (call || phonePose(a)))
         phone(x, y - 0.126, call ? 0.18 : -0.12);
       if (q < 0 && ["Drink", "Toast", "Freeze"].includes(a))
         rect(x - 0.012, y - 0.17, 0.193, 0.203, 0.041, gold);
+      if (q < 0 && a === "Pick up" && u >= 0.51) {
+        oval(x, y + 0.109, 0.062, 0.062, gold);
+        rect(x - 0.018, y + 0.141, 0.036, 0.119, 0.01, gold);
+      }
       oval(x, y, 0.102, 0.106, skin);
       line("#9b5338", 0.013, x - 0.061, y + 0.026, x + 0.017, y + 0.024);
     };

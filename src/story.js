@@ -1,3 +1,9 @@
+import {
+  locationsIn,
+  locationNames,
+  weatherIn,
+  worldLight,
+} from "./worldCatalog.js";
 // One caption per spoken line. Pause boundaries can split audio without splitting text.
 export const roles = ["Narrator", "Boy", "Girl"];
 const speaker = {
@@ -138,26 +144,7 @@ export function hookTime(d, story, recording) {
   return Math.round(end * 1000) / 1000;
 }
 export const choices = {
-  place: [
-    "Cafe",
-    "Library",
-    "Town",
-    "Rooftop",
-    "Arcade",
-    "Studio",
-    "Home",
-    "Bedroom",
-    "Office",
-    "Restaurant",
-    "Kitchen",
-    "Classroom",
-    "Street",
-    "Highway",
-    "Park",
-    "Parking",
-    "Station",
-    "Beach",
-  ],
+  place: locationNames,
   action: [
     "Talk",
     "Listen",
@@ -183,6 +170,29 @@ export const choices = {
     "Take seat",
     "Get up",
     "Point",
+    "Selfie",
+    "Hide phone",
+    "Check phone",
+    "Hold hands",
+    "Hug",
+    "Couple dance",
+    "Clap",
+    "Cheer",
+    "Laugh",
+    "Cry",
+    "Argue",
+    "Shrug",
+    "Fold arms",
+    "Jump",
+    "Crouch",
+    "Reach",
+    "Pick up",
+    "DJ",
+    "Swim",
+    "Lie down",
+    "Enter car",
+    "Exit car",
+    "Sprint",
   ],
   actor: ["Boy", "Girl", "Both"],
   mood: [
@@ -240,6 +250,17 @@ export const choices = {
     "Cup",
     "Whoosh",
     "Hit",
+    "Applause",
+    "Splash",
+    "Bass",
+    "Snap",
+    "Laugh",
+    "Keys jingle",
+    "Car door",
+    "Crowd",
+    "Rise",
+    "Rain",
+    "Surf",
   ],
 };
 
@@ -248,7 +269,61 @@ export const choices = {
 const plain = (text) =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 export const actionRules = [
-  ["Dance", /\b(?:dance|dances|danced|dancing)\b/],
+  [
+    "Couple dance",
+    /\b(?:couple dance|slow[- ]danc\w*|danc\w* (?:together|with (?:him|her|each other)))\b/,
+  ],
+  [
+    "Hold hands",
+    /\b(?:hold\w* hands|held hands|takes? (?:his|her) hand|hand in hand)\b/,
+  ],
+  ["Hug", /\b(?:hug(?:ged|s|ging)?|embrace[sd]?|cuddle[sd]?)\b/],
+  [
+    "Selfie",
+    /\b(?:selfies?|(?:takes?|took|taking) (?:a |the )?(?:photo|picture)|snaps? (?:a |the )?(?:pic|picture|photo))\b/,
+  ],
+  [
+    "Hide phone",
+    /\b(?:hid|hides?|hiding|conceals?|pockets?) (?:his |her |the )?(?:phone|screen)\b/,
+  ],
+  [
+    "Check phone",
+    /\b(?:checks?|checked|checking|looks? at) (?:his |her |the )?(?:phone|screen|messages)\b/,
+  ],
+  [
+    "Enter car",
+    /\b(?:enters?|gets? in(?:to)?|got in(?:to)?|climbs? into) (?:the |a |his |her )?(?:car|taxi|cab)\b/,
+  ],
+  [
+    "Exit car",
+    /\b(?:exits?|gets? out of|stepped out of|got out of) (?:the |a |his |her )?(?:car|taxi|cab)\b/,
+  ],
+  [
+    "Lie down",
+    /\b(?:lies? down|lying down|lay down|lying (?:on|in) (?:the |a )?(?:bed|sofa|sand)|asleep|sleeping)\b/,
+  ],
+  [
+    "DJ",
+    /\b(?:djing|djs? (?:on|at|plays?|mix\w*|spins?|drops?)|mix\w* (?:the |some )?(?:tracks?|beats?))\b/,
+  ],
+  [
+    "Dance",
+    /\b(?:dance(?! floor| club| music| class| party| studio)|dances|danced|dancing)\b/,
+  ],
+  ["Clap", /\bclap(?:ping|ped|s)?\b/],
+  ["Cheer", /\b(?:cheer(?:ing|ed|s)?|celebrates?|celebrating)\b/],
+  ["Laugh", /\b(?:laugh\w*|chuckle\w*|giggle\w*)\b/],
+  ["Cry", /\b(?:cry|cries|crying|cried|sobbing|sobs)\b/],
+  ["Argue", /\b(?:argue|argues|argued|arguing|yells?|yelling)\b/],
+  ["Shrug", /\bshrug\w*\b/],
+  ["Fold arms", /\b(?:fold\w*|cross\w*) (?:his |her |their )?arms\b/],
+  ["Jump", /\b(?:jumps?|jumping|jumped|leaps?)\b/],
+  ["Crouch", /\b(?:crouch\w*|kneels?|ducks? down)\b/],
+  ["Pick up", /\bpick\w* up (?!the phone|his phone|her phone)/],
+  ["Reach", /\breach\w* (?:for|out)\b/],
+  ["Swim", /\b(?:swim|swims|swimming|swam)\b/],
+  ["Sprint", /\bsprint\w*\b/],
+  ["Stand", /\b(?:stands?|standing|stood) (?!up\b)/],
   [
     "Turn",
     /\b(?:turns?|turned|turning|looks?|looked) (?:around|back|over (?:his|her) shoulder)\b/,
@@ -274,29 +349,73 @@ export const actionRules = [
   ["Sit", /\b(?:sat|sits?|sitting)\b/],
   ["Read", /\b(?:read|reads|reading|studying)\b/],
   ["Point", /\bpoint(?:ed|ing|s)\b/],
-  ["Wave", /\bwav(?:e|es|ed|ing)\b/],
+  [
+    "Wave",
+    /\b(?:she|he|they|both|boy|girl|friend|we|i)\s+(?:(?:is|was|were|are|just) )?wav(?:e|es|ed|ing)\b|\bwav(?:e|es|ed|ing) (?:at|hello|goodbye|to|her hand|his hand)\b/,
+  ],
 ];
 const literal = (s, k) =>
-  choices[k].find((v) => new RegExp("\\b" + v.toLowerCase() + "\\b").test(s));
+  [...choices[k]]
+    .sort((a, b) => b.length - a.length)
+    .find((v) => new RegExp("\\b" + v.toLowerCase() + "\\b").test(s));
 const setting = (t) =>
-  literal(t, "place") ||
-  (/\b(house|apartment|living room)\b/.test(t)
-    ? "Home"
-    : /\broad\b/.test(t)
-      ? "Street"
-      : /\btrain\b/.test(t)
-        ? "Station"
-        : /\bcoffee shop\b/.test(t)
-          ? "Cafe"
-          : "");
+  locationsIn(t)[0] || (/\btrain\b/.test(t) ? "Station" : "");
+export function cleanAction(text) {
+  return text
+    .replace(/\b(?:ocean|sea|sound|the) waves?\b/g, "")
+    .replace(
+      /\b(?:waves? (?:crash|break|roll)|dance floor|dance music|dance club|dancing crowd|swimming pool|jump scare|dj booth|dj stage|running late|running out of|running joke|runs out of|running water|walk in closet|laugh track|sitting room|phone booth)\b/g,
+      "",
+    );
+}
 export function instructions(text) {
   const fields = {};
   for (const chunk of plain(text || "").split(/[|,]/)) {
+    const effect = chunk.trim().match(/^sfx\s*:\s*(.+)/);
+    if (effect) {
+      const sound = choices.sound.find(
+        (v) => v.toLowerCase() === effect[1].trim(),
+      );
+      if (sound) fields.sound = sound;
+      continue;
+    }
     for (const key of Object.keys(choices)) {
-      const match = literal(chunk, key);
+      const clean =
+        key === "action"
+          ? cleanAction(chunk).replace(/\b(?:dj set|dance party)\b/g, "")
+          : chunk;
+      const natural =
+        key === "action" &&
+        clean.trim().includes(" ") &&
+        !choices.action.some((a) => a.toLowerCase() === clean.trim())
+          ? actionRules.find(([, re]) => re.test(clean))?.[0]
+          : null;
+      const match =
+        natural ||
+        (key === "place"
+          ? locationsIn(chunk)[0]
+          : key === "sound"
+            ? choices.sound.find(
+                (v) =>
+                  v.toLowerCase() === chunk.trim() &&
+                  !["rain", "crowd"].includes(chunk.trim()),
+              )
+            : literal(clean, key));
       if (match) fields[key] = match;
     }
     if (!fields.place && setting(chunk)) fields.place = setting(chunk);
+    if (weatherIn(chunk)) fields.weather = weatherIn(chunk);
+    if (/\bclear weather\b/.test(chunk)) fields.weather = "Clear";
+    if (/\b(no crowd|empty|deserted)\b/.test(chunk)) fields.crowd = "Off";
+    else if (/\b(busy|packed|crowded|crowd)\b/.test(chunk))
+      fields.crowd = "Busy";
+    if (/\b(dancing crowd|party crowd)\b/.test(chunk)) fields.crowd = "Party";
+    if (/\blight crowd\b/.test(chunk)) fields.crowd = "Light";
+    if (/\b(sunset|golden hour|sunrise)\b/.test(chunk)) fields.light = "Warm";
+    if (!fields.action && /^\s*(?:she|he|boy|girl|they|both)\b/.test(chunk))
+      fields.action = actionRules.find(([, re]) =>
+        re.test(cleanAction(chunk)),
+      )?.[0];
   }
   return fields;
 }
@@ -360,7 +479,9 @@ export function readSetup(lines) {
 }
 export function shotsFor(story, recording, end, plan) {
   const shots = [],
-    lines = story.lines.filter((l, i) => recording.starts[i] < end),
+    // Hook time is rounded to milliseconds. Do not include a sub-ms
+    // fragment of the first kinetic caption in the animated opening.
+    lines = story.lines.filter((l, i) => recording.starts[i] < end - 0.0005),
     setup = readSetup(lines);
   if (plan) {
     setup.remote = plan.contact === "Phone";
@@ -373,7 +494,10 @@ export function shotsFor(story, recording, end, plan) {
   let subject = setup.lead;
   for (const [i, line] of lines.entries()) {
     const a = recording.starts[i],
-      b = Math.min(end, recording.starts[i + 1] ?? end);
+      b =
+        i === lines.length - 1
+          ? end
+          : Math.min(end, recording.starts[i + 1] ?? end);
     if (b <= a) continue;
     const tokens = line.text.split(/\s+/),
       spoken = recording.ends[i] - a;
@@ -412,6 +536,7 @@ export function shotsFor(story, recording, end, plan) {
       const words = points.slice(lo, hi).filter((w) => w.at < stop);
       const attr = plain(part);
       const fact = withoutClaims(attr);
+      const actionText = cleanAction(fact);
       if (narrator) {
         const who = attr.match(
           /^(?:(?:and |then |but |meanwhile,? )*)(she|the girl|her|he|the boy|his|they|both)\b/,
@@ -426,9 +551,9 @@ export function shotsFor(story, recording, end, plan) {
                   ? "Boy"
                   : setup.lead;
       }
-      const actor = explicit.actor || (narrator ? subject : line.who);
+      let actor = explicit.actor || (narrator ? subject : line.who);
       const moved =
-        /\b(?:enter\w*|left|arriv\w*|reached|walk\w* (?:in|into)|gets? to|sitting (?:in|at))\b/.test(
+        /\b(?:later|meanwhile|next stop|now at|now in|cut to|heads? to|drives? to|at the|walks? (?:along|to)|enter\w*|left|arriv\w*|reached|walk\w* (?:in|into)|gets? to|sitting (?:in|at))\b/.test(
           fact,
         );
       const place =
@@ -442,8 +567,9 @@ export function shotsFor(story, recording, end, plan) {
         setup.base = place;
         for (const id of ["Boy", "Girl", "Both"]) homes[id] = place;
       }
-      const location =
+      let location =
         explicit.place ||
+        plan?.forced ||
         homes[actor] ||
         (actor === setup.lead || !setup.remote
           ? setup.base
@@ -457,8 +583,37 @@ export function shotsFor(story, recording, end, plan) {
         explicit.action ||
         (physically &&
         !(setup.remote && location === "Cafe" && /study|read/.test(attr))
-          ? actionRules.find(([, re]) => re.test(withoutClaims(attr)))?.[0]
+          ? actionRules.find(([, re]) => re.test(actionText))?.[0]
           : null);
+      if (!explicit.place && !plan?.forced) {
+        if (
+          act === "Swim" &&
+          ![
+            "Beach",
+            "Sunset Beach",
+            "Island",
+            "Pool Party",
+            "Pool",
+            "Lake",
+            "River",
+            "Waterfall",
+            "Beach Party",
+          ].includes(location)
+        )
+          location = "Pool";
+        if (act === "DJ" && !location) location = "DJ Stage";
+        if (
+          ["Enter car", "Exit car"].includes(act) &&
+          (!location || location === "Car Interior")
+        )
+          location = "Parking";
+      }
+      if (
+        !explicit.actor &&
+        !setup.remote &&
+        ["Hold hands", "Couple dance", "Hug"].includes(act)
+      )
+        actor = "Both";
       if ((!explicit.action || plan) && (act === "Take seat" || act === "Sit"))
         moves[actor] = "Sit";
       if (
@@ -467,7 +622,10 @@ export function shotsFor(story, recording, end, plan) {
           act === "Walk" ||
           act === "Run" ||
           act === "Stand" ||
-          act === "Dance")
+          act === "Dance" ||
+          act === "Couple dance" ||
+          act === "Sprint" ||
+          act === "Jump")
       )
         moves[actor] = "Stand";
       shots.push({
@@ -481,10 +639,26 @@ export function shotsFor(story, recording, end, plan) {
         end: stop,
         context: {
           ...setup,
+          light:
+            plan?.timeOverride ||
+            (narrator && /\b(?:night|midnight|tonight)\b/.test(fact)
+              ? "Night"
+              : narrator && /\b(?:daytime|morning|daylight)\b/.test(fact)
+                ? "Day"
+                : null) ||
+            worldLight(location) ||
+            setup.light,
           actor,
           place: location,
           act,
           posture: moves[actor],
+          weather:
+            explicit.weather ||
+            plan?.weatherOverride ||
+            (narrator && weatherIn(fact)) ||
+            plan?.weather ||
+            "Auto",
+          crowd: explicit.crowd || plan?.crowd || "Auto",
           ordinal: shots.length,
         },
       });
@@ -495,6 +669,20 @@ export function shotsFor(story, recording, end, plan) {
 }
 export const soundFor = (a) =>
   ({
+    Selfie: "Shutter",
+    Laugh: "Laugh",
+    "Hide phone": "Snap",
+    "Check phone": "Buzz",
+    Clap: "Applause",
+    Cheer: "Crowd",
+    Jump: "Whoosh",
+    Swim: "Splash",
+    DJ: "Bass",
+    Sprint: "Steps",
+    "Enter car": "Car door",
+    "Exit car": "Car door",
+    "Pick up": "Keys jingle",
+    Hug: "Rise",
     Turn: "Chair",
     Toast: "Ice",
     Freeze: "Pulse",
@@ -505,6 +693,7 @@ export const soundFor = (a) =>
     "Open door": "Door",
     "Close door": "Door",
     Drive: "Engine",
+    Ride: "Keys jingle",
     Type: "Keys",
     Drink: "Cup",
     React: "Hit",
@@ -527,7 +716,9 @@ export function directShot(shot, pick = {}, prev) {
   const action =
     explicit.action ||
     c.act ||
-    (!shot.context ? actionRules.find(([, re]) => re.test(s))?.[0] : null) ||
+    (!shot.context
+      ? actionRules.find(([, re]) => re.test(cleanAction(s)))?.[0]
+      : null) ||
     (isRemote
       ? /silent|post|tag|photo|story|check/.test(s)
         ? "Phone"
@@ -560,7 +751,9 @@ export function directShot(shot, pick = {}, prev) {
   else if (narrator && !negative && /live music|guitar/.test(s) && c.hasMusic)
     focus = "Guitar";
   else if (
-    (narrator && /posting|tagged|selfie|uploaded/.test(s)) ||
+    (narrator &&
+      action !== "Selfie" &&
+      /posting|tagged|selfie|uploaded/.test(s)) ||
     /photo says|tagged you|just tagged/.test(s)
   )
     focus = "Story";
@@ -577,10 +770,25 @@ export function directShot(shot, pick = {}, prev) {
     focus = "Map";
   focus =
     explicit.focus ||
-    (hint.action || instructions(shot.note).action ? "Performance" : focus);
+    (hint.action || action === "Selfie" || instructions(shot.note).action
+      ? "Performance"
+      : focus);
   const mood =
     explicit.mood ||
     literal(plain(shot.moodHint || ""), "mood") ||
+    {
+      Laugh: "Laughing",
+      Cry: "Sad",
+      Argue: "Angry",
+      Selfie: "Happy",
+      "Hide phone": "Nervous",
+      Cheer: "Happy",
+      Dance: "Happy",
+      Hug: "Happy",
+      "Couple dance": "Happy",
+      Shrug: "Confused",
+      DJ: "Happy",
+    }[action] ||
     (/\b(?:why|really|are you sure|trust me)\b/.test(s)
       ? "Suspicious"
       : /\.{3}|…|excuse|stammer|hesitat/.test(s)
@@ -594,7 +802,7 @@ export function directShot(shot, pick = {}, prev) {
               : pick.mood || "Calm");
   const lens =
     explicit.lens ||
-    (["Walk", "Run", "Get up", "Take seat"].includes(action)
+    (["Walk", "Run", "Sprint", "Get up", "Take seat"].includes(action)
       ? "Track"
       : focus !== "Performance"
         ? "Close"
@@ -621,9 +829,17 @@ export function directShot(shot, pick = {}, prev) {
     action,
     mood,
     lens,
-    light: explicit.light || c.light || prev?.light || pick.light || "Warm",
+    light:
+      explicit.light ||
+      c.light ||
+      worldLight(place) ||
+      prev?.light ||
+      pick.light ||
+      "Warm",
+    weather: explicit.weather || c.weather || "Auto",
+    crowd: explicit.crowd || c.crowd || "Auto",
     focus,
     sound,
-    version: 3,
+    version: 4,
   };
 }

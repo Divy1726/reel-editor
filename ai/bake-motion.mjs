@@ -19,6 +19,11 @@ const names = {
   "Get up": "Action_stand_up_from_sitting",
   Talk: "Idle_talking",
   Dance: "Action_dance",
+  Reach: "Action_interact",
+  "Pick up": "Action_pick_up_from_a_table",
+  "Fold arms": "Idle_arms_folded_waiting",
+  Crouch: "Idle_crouching",
+  Sprint: "Run_sprint",
 };
 const output = {};
 for (const [action, key] of Object.entries(names)) {
@@ -46,7 +51,8 @@ for (const [action, key] of Object.entries(names)) {
       ].map((x) => Math.round(x * 1000)),
     );
   }
-  if (!["Get up", "Take seat"].includes(action)) track[count] = track[0];
+  if (!["Get up", "Take seat", "Reach", "Pick up"].includes(action))
+    track[count] = track[0];
   output[action] = track;
 }
 writeFileSync(
