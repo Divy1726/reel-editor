@@ -386,8 +386,33 @@ const parts = {
   stores: [86, 708, 635, 96],
   logo: [86, 1120, 300, 342],
 };
+const centeredParts = {
+  logo: [325, 210, 430, 390],
+  heading: [90, 710, 900, 60],
+  ios: [90, 830, 900, 156],
+  android: [90, 1014, 900, 172],
+  stores: [223, 1300, 634, 96],
+};
 export function partBox(c, w, h, key = c.part || "android") {
   const s = Math.min(w / 1080, h / 1560);
+  if (c.centerBrand) {
+    if (c.soloLogo) key = "logo";
+    const [x, y, width, height] = centeredParts[key] || centeredParts.logo;
+    const left = w / 2 + (x - 540) * s,
+      top = h / 2 + (y - 780) * s;
+    const pos = c.positions?.[key];
+    const bw = width * s,
+      bh = height * s;
+    return {
+      x: clamp(left + ((pos?.dx || 0) * w) / 100, 0, w - bw),
+      y: clamp(top + ((pos?.dy || 0) * h) / 100, 0, h - bh),
+      bw,
+      bh,
+      left,
+      top,
+      s,
+    };
+  }
   const [x, y, width, height] = parts[key];
   const pos = c.positions?.[key];
   const bw = c.soloLogo ? w * 0.5 : width * s,
@@ -404,7 +429,22 @@ export function partBox(c, w, h, key = c.part || "android") {
     s,
   };
 }
+function centeredLogo(ctx, p, c, w, h, t) {
+  const b = partBox(c, w, h, "logo");
+  const scale = c.logoScale || 1;
+  logo(
+    ctx,
+    p,
+    b.x + b.bw / 2,
+    b.y + b.bh / 2,
+    b.bw * scale,
+    b.bh * scale,
+    unit((t - (c.brandAt ?? c.start)) / 0.22),
+    true,
+  );
+}
 function slate(ctx, p, c, w, h, t) {
+  if (c.centerBrand) centeredLogo(ctx, p, c, w, h, t);
   const text = wordsOf(c);
   const available = text.findIndex((w) => /^available$/i.test(w));
   const branded =
@@ -417,6 +457,29 @@ function slate(ctx, p, c, w, h, t) {
     ? Math.min(0.72, c.wordStarts?.[available] ?? available / text.length)
     : 0;
   const from = c.start + (c.end - c.start) * intro;
+  // A single spoken [outro] may contain the logo, tagline and CTA. Keep
+  // the tagline visible while it is spoken, just as with separate cues.
+  if (c.centerBrand && t < from) {
+    const b = partBox(c, w, h, "heading");
+    const first = text.findIndex((w) => /^discover$/i.test(w));
+    ctx.save();
+    ctx.translate(b.x + b.bw / 2, b.y);
+    ctx.scale(b.s, b.s);
+    ctx.textAlign = "center";
+    ctx.font = '400 122px "Anton"';
+    for (const [i, label] of ["DISCOVER", "WHAT YOU", "MISS."].entries()) {
+      const j = first + [0, 1, 3][i];
+      const age =
+        t -
+        c.start -
+        (c.wordStarts?.[j] ?? j / text.length) * (c.end - c.start);
+      ctx.globalAlpha = unit(age * 9);
+      ctx.fillStyle = i === 2 ? p.brandColor || "#e00000" : "#fff";
+      ctx.fillText(label, 0, 125 + i * 150, 890);
+    }
+    ctx.restore();
+    return;
+  }
   if (t < from) {
     const b = partBox(c, w, h, "heading");
     ctx.save();
@@ -471,8 +534,23 @@ function slate(ctx, p, c, w, h, t) {
     piece(key, at, () => {
       ctx.fillStyle = color;
       ctx.font = "400 " + size + 'px "' + (c.slateFont || "Anton") + '"';
-      const width = parts[key][2];
-      ctx.fillText(c.labels?.[key] ?? text, 0, y, width);
+      const width = (c.centerBrand ? centeredParts : parts)[key][2];
+      const content = c.labels?.[key] ?? text;
+      if (c.centerBrand) {
+        ctx.textAlign = "center";
+        ctx.fillText(content, width / 2, y, width);
+        if (key === "android" && c.underline !== false) {
+          const extent = Math.min(width, ctx.measureText(content).width);
+          ctx.fillRect(
+            (width - extent) / 2,
+            y + 22,
+            extent * unit((u - android - 0.04) * 10),
+            6,
+          );
+        }
+        return;
+      }
+      ctx.fillText(content, 0, y, width);
       if (key === "android" && c.underline !== false) {
         ctx.fillRect(
           0,
@@ -498,9 +576,10 @@ function slate(ctx, p, c, w, h, t) {
       ctx.fillText(name, x + (302 - ctx.measureText(name).width) / 2, 64);
     }
   });
-  piece("logo", Math.max(0.48, android + 0.1), (opacity) =>
-    logo(ctx, p, 0, 0, 300, 342, opacity),
-  );
+  if (!c.centerBrand)
+    piece("logo", Math.max(0.48, android + 0.1), (opacity) =>
+      logo(ctx, p, 0, 0, 300, 342, opacity),
+    );
 }
 function paintRow(ctx, row, t, editing) {
   if (editing) t = row.clip.end + 1;
@@ -630,6 +709,10 @@ export function title(ctx, p, c, w, h, t, editing) {
     };
   }
   if (c.slate && !c.soloLogo) return slate(ctx, p, c, w, h, t);
+  if (c.centerBrand && p.logo) {
+    centeredLogo(ctx, p, c, w, h, t);
+    if (c.soloLogo) return;
+  }
   if (c.soloLogo && p.logo) {
     const b = partBox(c, w, h);
     return logo(

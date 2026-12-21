@@ -1,3 +1,4 @@
+import { applyTitleDirection } from "./titleDirection.js";
 import { id, clamp, animations, fonts, dimensions } from "./model.js";
 
 import { limitVisuals } from "./motion.js";
@@ -769,6 +770,7 @@ export function drafts(cut, context, decisions, layout, cues = []) {
       if (context.maximum && cut.autoVisuals !== false)
         storyboard(clips, index, cues, decisions, context);
       limitVisuals(cut, clips);
+      applyTitleDirection(cut, clips);
       const transition =
         context.pref.cut?.transition ??
         (target.transition === "Cut" || v === -1 ? "Cut" : cut.transition);

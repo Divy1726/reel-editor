@@ -1,3 +1,4 @@
+import { dressShot, wardrobePlan } from "./wardrobe.js";
 import { shotWorld } from "./worldCatalog.js";
 import { ArrayBufferTarget, Muxer } from "mp4-muxer";
 import { dimensions } from "./model.js";
@@ -47,6 +48,7 @@ export async function renderHook(shots, cast, pcm, d, signal, progress) {
     encoder.configure(config);
     let current, draw;
     const reports = [];
+    const wardrobe = wardrobePlan({ ...d, shots });
     // Keep a full guard frame. Some H.264 muxers round away the final partial
     // frame. The timeline still trims to the exact voice boundary.
     const frames = Math.ceil(duration * fps) + 1;
@@ -58,7 +60,10 @@ export async function renderHook(shots, cast, pcm, d, signal, progress) {
       const cut = current !== shot;
       if (cut) {
         current = shot;
-        draw = await view.load(shotWorld(shot, d), cast);
+        draw = await view.load(
+          dressShot(shotWorld(shot, d), d, wardrobe),
+          cast,
+        );
         reports.push(draw.metrics);
       }
       draw(at - shot.start, mouth(pcm, at));

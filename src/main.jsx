@@ -228,7 +228,15 @@ function App({ initial, problem, memory }) {
     const mode = preferences.settings.reviewMode;
     if (reviewModes.includes(mode) && mode !== "Off")
       openReview({ time: 0, auto: mode });
-    notify("Reel ready • Your previous timeline is available in Undo");
+    const checks = input.voiceChecks?.length;
+    notify(
+      checks
+        ? "Reel ready • Check " +
+            checks +
+            (checks === 1 ? " voice line" : " voice lines") +
+            " in Script to Reel → Scenes"
+        : "Reel ready • Your previous timeline is available in Undo",
+    );
   }
   async function buildQuick() {
     if (busy || stage) return;

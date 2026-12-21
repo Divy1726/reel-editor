@@ -1,3 +1,5 @@
+import { pronounce, verifySpeech } from "./speechQuality.js";
+export { pronounce } from "./speechQuality.js";
 import { deliveryFor, breathFor, shapeSpeech } from "./delivery.js";
 import { briefContext, briefPages } from "./briefReader.js";
 import { checkSequence } from "./acting.js";
@@ -97,27 +99,6 @@ export async function speak(lines, voices, signal, settings) {
   if (response.lines?.length !== lines.length)
     throw Error("Incomplete narration. Try generating again.");
   return response.lines.map(decode);
-}
-export function pronounce(text, dictionary) {
-  for (const rule of dictionary.split("\n")) {
-    const [key, value] = rule.split("=").map((s) => s.trim());
-    if (key && value)
-      text = text.replace(
-        new RegExp(
-          "(?<!\\w)" + key.replace(/[.*+?^$()|[\]\\]/g, "\\$&") + "(?!\\w)",
-          "gi",
-        ),
-        () => value,
-      );
-  }
-  return text
-    .replace(/\bTYP\b/g, "Tee Why Pee")
-    .replace(/\bT\.\s*Y\.\s*P\./gi, "Tee Why Pee.")
-    .replace(
-      /\b(\d{1,2}):([0-5]\d)\b/g,
-      (_, h, m) =>
-        h + (m === "00" ? " o'clock" : +m < 10 ? " oh " + Number(m) : " " + m),
-    );
 }
 export function assemble(lines, cache, gap) {
   let count = 0;
@@ -240,7 +221,8 @@ export async function narration(d, settings, signal, stage, redo) {
   }
   const cache = new Map((await store("turbo-cache")) || []),
     batch = [],
-    used = new Set();
+    checked = new Set(cache.get("checked") || []),
+    used = new Map();
   for (const [index, line] of lines.entries()) {
     const delivery = (line.delivery = deliveryFor(line, analysis.plan));
     const voice = d.map[line.who],
@@ -248,7 +230,10 @@ export async function narration(d, settings, signal, stage, redo) {
     if (voice !== "default" && !profile)
       throw Error("Select an available voice for " + line.who);
     for (const piece of line.pieces) {
-      const spoken = pronounce(piece.text, d.dictionary).trim();
+      const spoken = (piece.spoken = pronounce(
+        piece.text,
+        d.dictionary,
+      ).trim());
       if (spoken.length > 10000)
         throw Error("Check pronunciation on line " + (index + 1));
       const words = spoken.split(/\s+/);
@@ -270,39 +255,78 @@ export async function narration(d, settings, signal, stage, redo) {
           i,
           delivery,
         ]);
-        if (!used.has(key) && (!cache.has(key) || redo === index))
-          batch.push({ key, text, voice, speed: d.speed, delivery });
-        used.add(key);
+        if (!used.has(key)) {
+          const request = { key, text, voice, speed: d.speed, delivery };
+          used.set(key, request);
+          if (!cache.get(key)?.length || redo === index) {
+            checked.delete(key);
+            batch.push(request);
+          }
+        }
         return key;
       });
     }
   }
   if (lines.flatMap((l) => l.pieces).flatMap((p) => p.keys).length > 240)
     throw Error("Use fewer pauses or shorter dialogue.");
-  for (let j = 0; j < batch.length; j += 60) {
-    const group = batch.slice(j, j + 60);
-    stage(
-      "Chatterbox Turbo · recording " +
-        (j + 1) +
-        (group.length > 1 ? "–" + (j + group.length) : "") +
-        " of " +
-        batch.length,
-    );
-    const results = await speak(
-      group.map(({ key, ...l }) => l),
-      d.voices,
-      signal,
-      settings,
-    );
-    group.forEach((l, i) =>
-      cache.set(l.key, shapeSpeech(results[i], l.delivery)),
-    );
-    await store(
-      "turbo-cache",
-      [...cache].filter(([k]) => used.has(k)),
-    );
+  const save = () =>
+    store("turbo-cache", [
+      ...[...cache].filter(([k]) => used.has(k)),
+      ["checked", [...checked].filter((k) => used.has(k))],
+    ]);
+  async function synthesize(requests, output, retry = false) {
+    for (let j = 0; j < requests.length; j += 60) {
+      const group = requests.slice(j, j + 60);
+      if (!retry)
+        stage(
+          "Chatterbox Turbo · recording " +
+            (j + 1) +
+            (group.length > 1 ? "–" + (j + group.length) : "") +
+            " of " +
+            requests.length,
+        );
+      const results = await speak(
+        group.map(({ key, ...l }) => ({ ...l, retry })),
+        d.voices,
+        signal,
+        settings,
+      );
+      group.forEach((l, i) =>
+        output.set(l.key, shapeSpeech(results[i], l.delivery)),
+      );
+      // Save progress on long reels. Candidate audio is only saved after it
+      // beats the previous take on the actual words heard.
+      if (!retry) await save();
+    }
   }
-  const recording = assemble(lines, cache, d.gap);
+  await synthesize(batch, cache);
+  const recording = await verifySpeech({
+    lines,
+    clips: cache,
+    checked,
+    redo,
+    record: async (clips) => {
+      const r = assemble(lines, clips, d.gap);
+      await timeStory(story, r, settings, signal, stage);
+      return r;
+    },
+    retake: async (keys, output, n) => {
+      stage(
+        "Chatterbox Turbo · re-recording " +
+          n +
+          (n === 1 ? " unclear line" : " unclear lines"),
+      );
+      await synthesize(
+        keys.map((k) => used.get(k)),
+        output,
+        true,
+      );
+    },
+  });
+  if (!recording.transcript.words.length)
+    throw Error("No speech detected. Check the voice samples and try again.");
+  signal.throwIfAborted();
+  await save();
   return { story, recording, analysis };
 }
 // Reuse one local transcript for the storyboard, captions and the final cut.
@@ -329,8 +353,14 @@ export async function timeStory(story, r, settings, signal, stage) {
     lastTake?.key === key
       ? lastTake.transcript
       : await localRequest("voice", samples, signal, settings);
-  if (!transcript?.words?.length)
+  if (!transcript?.words?.length) {
+    if (r.starts) {
+      // Give a newly generated silent take one verified retry.
+      r.transcript = { words: [] };
+      return;
+    }
     throw Error("No speech detected in this recording.");
+  }
   lastTake = { key, transcript };
   r.audioKey = key;
   const lines = story.lines.map((l, i) => ({
@@ -426,6 +456,7 @@ export async function direct(
       plan: plan && {
         ...plan,
         cues: undefined,
+        timed: undefined,
         route: undefined,
         vehicles: undefined,
         reveal: plan.reveal + 1,
@@ -451,7 +482,8 @@ export async function direct(
 
 export async function storyboard(d, result, settings, signal, stage) {
   const { story, recording, analysis } = result;
-  await timeStory(story, recording, settings, signal, stage);
+  if (!recording.transcript)
+    await timeStory(story, recording, settings, signal, stage);
   const duration = hookTime(d, story, recording);
   if (d.mode === "Upload") return { duration, shots: [] };
   const plan = analysis.plan;
@@ -473,6 +505,8 @@ export async function storyboard(d, result, settings, signal, stage) {
           x.version === 5 &&
           x.moodHint === s.moodHint &&
           x.direction === s.direction &&
+          x.revealLine === s.revealLine &&
+          JSON.stringify(x.timing) === JSON.stringify(s.timing) &&
           JSON.stringify(x.context) === JSON.stringify(s.context)));
     const old = same(d.shots[i]) ? d.shots[i] : d.shots.find(same);
     available.delete(old);

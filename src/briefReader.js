@@ -166,6 +166,16 @@ export function bindBrief(plan, raw, lines) {
   const candidates = [];
   for (const sentence of parts) {
     const t = sentence.trim();
+    // A declared real set ("Girl location always Home") is stronger
+    // than a later line about what the other person claims on the call.
+    const location = t.match(
+      /\b(boy|girl|man|woman)(?:['’]s)?\s+(?:(?:real|actual)\s+)?(?:location|setting|set)\s*(?:[:=-]\s*)?(?:is\s+)?(?:always\s+)?([^.,;]+)/i,
+    );
+    if (location && !negative.test(t)) {
+      const owner = character(location[1]),
+        place = locationsIn(location[2])[0];
+      if (place) candidates.push({ owner, place, weight: 10 });
+    }
     const cam = t.match(
       /\b(?:keep|stay|hold|focus|remain|lock|follow)\b.{0,32}?\b(?:on|with|follow)\s+(?:the )?(boy|girl|man|woman|him|her|his)\b/i,
     );
@@ -278,7 +288,7 @@ export function bindBrief(plan, raw, lines) {
         quietLine = spokenIndex(lines, louder[1].replace(/\band\b/gi, " "));
     }
     if (
-      /\b(?:holiday clothes|vacation (?:outfit|clothes)|hawaiian shirt|beachwear|tropical shirt|beach outfit)\b/i.test(
+      /\b(?:holiday (?:clothes|shirt)|vacation (?:outfit|clothes)|hawaiian shirt|beachwear|tropical shirt|beach outfit)\b/i.test(
         t,
       )
     )
@@ -338,6 +348,15 @@ export function bindBrief(plan, raw, lines) {
         !reveal
       )
         actor.family = true;
+      if (
+        /\b(?:with|beside|next to) (?:his |her |the |their )?(?:mom|mother|mum)\b/i.test(
+          piece,
+        ) &&
+        !/\b(?:dad|father|family|parents)\b/i.test(piece)
+      ) {
+        actor.family = true;
+        actor.motherOnly = true;
+      }
       if (
         !/\b(when|while|then|until|after|before|mood|arc|says)\b/i.test(piece)
       ) {
@@ -457,14 +476,15 @@ export function bindBrief(plan, raw, lines) {
   return plan;
 }
 // Applied after model suggestions but before explicit line directions and locks.
-export function continuity(s, plan, previous) {
+export function continuity(s, plan, previous, manual = {}) {
   const st = plan.staging;
   if (!st) {
     emote(s, plan);
     return;
   }
   const { cast, wide, stay, hold, party, laugh, glasses, wardrobe, drink } = st;
-  const { lead, reveal, remote } = plan;
+  const { lead, remote } = plan;
+  const reveal = s.revealLine ?? plan.reveal;
   const secondary = opposite(lead);
   const after = plan.contact === "Hidden" && reveal >= 0 && s.line >= reveal;
   const dialogue = s.who !== "Narrator";
@@ -476,6 +496,7 @@ export function continuity(s, plan, previous) {
         ? s.who
         : previous?.actor || secondary;
   }
+  if (manual.actor) s.actor = manual.actor;
   const actor = cast[s.actor];
   if (!actor) return;
   const main = s.actor === lead;
@@ -504,6 +525,7 @@ export function continuity(s, plan, previous) {
   if (actor.seated && !s.context.act) s.context.posture = "Sit";
   if (actor.family && s.place === "Home" && !s.hidden) {
     s.family = true;
+    if (actor.motherOnly) s.motherOnly = true;
     s.crowd = "Off";
     s.lens = "Wide";
     s.focus = "Performance";
@@ -519,6 +541,16 @@ export function continuity(s, plan, previous) {
       if (party) s.lens = "Wide";
     }
   }
+  // A deadpan narrator is not a direction to reset a listener’s face.
+  if (
+    s.hidden &&
+    !dialogue &&
+    previous?.actor === s.actor &&
+    !actor.arc?.length &&
+    !actor.mood &&
+    !manual.mood
+  )
+    s.mood = previous.mood;
   emote(s, plan, actor);
   if (hold && s.hidden && s.line === reveal - 1) {
     s.holdReaction = true;

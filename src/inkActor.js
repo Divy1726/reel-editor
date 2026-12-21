@@ -1,3 +1,4 @@
+import { fabric, drawInkTop } from "./fabric.js";
 import { carPose } from "./vehicle.js";
 import { phonePose, phoneTarget, handPose, leanFor } from "./worldActions.js";
 import { speechPose, performancePose } from "./acting.js";
@@ -82,6 +83,9 @@ export function inkActor(k, root, c, s, chairPose) {
     line(color, size, ...ps);
   };
   const { skin, hair, shirt, jacket, style } = c;
+  const top = c.cut && c.cut !== "original" ? fabric(c) : null;
+  const short = ["tee", "polo", "tank", "dress"].includes(c.cut);
+  const sleeve = c.pattern === "varsity" ? shirt : jacket;
   const girl = ["bob", "bun", "braid"].includes(style),
     cap = style === "cap",
     bob = style === "bob";
@@ -92,7 +96,9 @@ export function inkActor(k, root, c, s, chairPose) {
     tense = ["Nervous", "Embarrassed"].includes(m);
   const direction = s.side === "Girl" ? -1 : 1;
   const driving = a === "Drive" || a === "Idle car" || a === "Parked car";
-  const call = a === "Call",
+  const call =
+      a === "Call" ||
+      (s.hidden && !s.context?.callEnded && (a === "Freeze" || a === "Turn")),
     look = phonePose(a) || a === "Read" || a === "Type";
   const phone = (x, y, theta) => {
     ctx.save();
@@ -347,7 +353,7 @@ export function inkActor(k, root, c, s, chairPose) {
       const x = chairPose ? q * 0.194 + 0.047 : proj(ankle);
       const kneeX = chairPose ? q * 0.177 + 0.054 + seat * 0.101 : proj(knee);
       limb(
-        q < 0 ? "#343453" : "#434665",
+        c.pants || (q < 0 ? "#343453" : "#434665"),
         0.192,
         walk ? 0 : 0.136 * q,
         hip,
@@ -362,7 +368,7 @@ export function inkActor(k, root, c, s, chairPose) {
       if (chairPose) ctx.scale(0.86, 1);
       rect(-0.133, -0.082, 0.364, 0.165, 0.073, dark);
       rect(-0.136, 0.034, 0.384, 0.056, 0.022, paper);
-      line(jacket, 0.023, 0.017, -0.055, 0.054, -0.03, 0.106, -0.064);
+      line(c.trim || jacket, 0.023, 0.017, -0.055, 0.054, -0.03, 0.106, -0.064);
       ctx.restore();
     }
     ctx.save();
@@ -397,7 +403,9 @@ export function inkActor(k, root, c, s, chairPose) {
         x = -0.261 + 0.3 * react;
         y = -0.408 - 0.396 * react;
       } else if (q > 0 && a === "Wave") {
-        x = 0.529 + 0.127 * sin(t * 13);
+        x = s.family
+          ? 0.695 + 0.055 * sin(t * 11)
+          : 0.529 + 0.127 * sin(t * 13);
         y = -1.168;
         ex = 0.603;
         ey = -0.736;
@@ -447,10 +455,32 @@ export function inkActor(k, root, c, s, chairPose) {
         rect(x - 0.094, y - 0.282, 0.23, 0.055, 0.014, "#ffd795", 0.012);
         oval(x - 0.08, y - 0.266, 0.068, 0.068, "#cbeb69", 0.012);
       }
-      limb(jacket, 0.164, walk ? 0 : q * 0.245, -0.562, ex, ey, x, y);
+      const sx = walk ? 0 : q * 0.245,
+        sy = -0.562;
+      limb(short ? skin : sleeve, 0.164, sx, sy, ex, ey, x, y);
+      if (short && c.cut !== "tank") {
+        const amount = c.cut === "dress" ? 0.23 : 0.63;
+        line(
+          sleeve,
+          0.17,
+          sx,
+          sy,
+          sx + (ex - sx) * amount,
+          sy + (ey - sy) * amount,
+        );
+      } else if (top && !short) {
+        line(
+          c.trim,
+          0.165,
+          x + (ex - x) * 0.27,
+          y + (ey - y) * 0.27,
+          x + (ex - x) * 0.35,
+          y + (ey - y) * 0.35,
+        );
+      }
       if (q < 0 && (call || phonePose(a)))
         phone(x, y - 0.126, call ? 0.18 : -0.12);
-      if (q < 0 && ["Drink", "Toast", "Freeze"].includes(a))
+      if (q < 0 && !call && ["Drink", "Toast", "Freeze"].includes(a))
         rect(x - 0.012, y - 0.17, 0.193, 0.203, 0.041, gold);
       if (q < 0 && a === "Pick up" && u >= 0.51) {
         oval(x, y + 0.109, 0.062, 0.062, gold);
@@ -460,19 +490,30 @@ export function inkActor(k, root, c, s, chairPose) {
       line("#9b5338", 0.013, x - 0.061, y + 0.026, x + 0.017, y + 0.024);
     };
     if (walk) arm(-1);
-    rect(-0.319, -0.733, 0.648, 0.744, 0.202, jacket, 0.026);
-    rect(-0.137, -0.708, 0.293, 0.702, 0.048, shirt);
-    line(paper, 0.026, -0.161, -0.624, -0.151, -0.421);
-    line(paper, 0.026, 0.179, -0.611, 0.172, -0.419);
-    if (s.vacation)
-      for (const q of [-1, 1])
-        for (let i = 0; i < 3; i++) {
-          const x = 0.213 * q,
-            y = -0.453 + i * 0.159;
-          oval(x, y, 0.03, 0.054, "#85ddc7", 0, q * 0.74);
-          oval(x + 0.029 * q, y + 0.023, 0.019, 0.029, "#ffe087", 0, -q * 0.86);
-        }
-    if (bob) rect(-0.307, -0.771, 0.601, 0.162, 0.071, gold);
+    if (top) drawInkTop(ctx, top, c, seat);
+    else {
+      rect(-0.319, -0.733, 0.648, 0.744, 0.202, jacket, 0.026);
+      rect(-0.137, -0.708, 0.293, 0.702, 0.048, shirt);
+      line(paper, 0.026, -0.161, -0.624, -0.151, -0.421);
+      line(paper, 0.026, 0.179, -0.611, 0.172, -0.419);
+      if (s.vacation)
+        for (const q of [-1, 1])
+          for (let i = 0; i < 3; i++) {
+            const x = 0.213 * q,
+              y = -0.453 + i * 0.159;
+            oval(x, y, 0.03, 0.054, "#85ddc7", 0, q * 0.74);
+            oval(
+              x + 0.029 * q,
+              y + 0.023,
+              0.019,
+              0.029,
+              "#ffe087",
+              0,
+              -q * 0.86,
+            );
+          }
+      if (bob) rect(-0.307, -0.771, 0.601, 0.162, 0.071, gold);
+    }
     ctx.save();
     ctx.translate(0.018, -1.168 + 0.017 * sin(beat * 3) + 0.037 * accent);
     ctx.rotate(

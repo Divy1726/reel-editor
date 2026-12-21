@@ -1,4 +1,10 @@
 import { carBeats, vehicleBeat, inCar, carSet } from "./vehicle.js";
+import {
+  bindSchedule,
+  splitSchedule,
+  scheduledShot,
+  familyFor,
+} from "./shotSchedule.js";
 import { bindBrief, continuity } from "./briefReader.js";
 import { locationsIn, weatherIn, worldLight } from "./worldCatalog.js";
 import {
@@ -7,6 +13,7 @@ import {
   choices,
   readSetup,
   instructions,
+  phoneEvent,
   directShot,
   soundFor,
 } from "./story.js";
@@ -25,7 +32,7 @@ export const planFields = {
 export const beats = ["Perform", "Reaction", "Detail", "Hold", "Reveal"];
 export const planKey = (d) =>
   JSON.stringify([
-    6,
+    7,
     d.script,
     d.brief?.trim() || "",
     d.world || "Auto",
@@ -50,9 +57,13 @@ const concealed =
 const together =
   /\b(?:face.to.face|sat together|sitting together|in person|across (?:a |the )?table|side by side|beside each other)\b/;
 export function makePlan(story, brief = "", prediction = {}, options = {}) {
-  const text = plain(brief).replace(/^\s*(?:@|line\s+)\d+\s*[:|-].*$/gm, ""),
-    lines = story.lines;
+  const lines = story.lines;
   const active = lines.filter((l) => !l.outro && (!story.marked || l.hook));
+  const schedule = splitSchedule(brief, active);
+  const text = plain(schedule.general).replace(
+    /^\s*(?:@|line\s+)\d+\s*[:|-].*$/gm,
+    "",
+  );
   const setup = readSetup(active);
   const chosen = (key) =>
     planFields[key].includes(prediction[key]) && prediction[key] !== "Auto"
@@ -166,7 +177,7 @@ export function makePlan(story, brief = "", prediction = {}, options = {}) {
   const room = /\b(?:table|drink|latte|coffee|cup|tea|cafe|espresso)s?\b/.test(
     text + " " + plain(active.map((l) => l.text).join(" ")),
   );
-  return bindBrief(
+  const plan = bindBrief(
     {
       vehicles: carBeats(text),
       lead: hero,
@@ -220,16 +231,46 @@ export function makePlan(story, brief = "", prediction = {}, options = {}) {
         }),
       ),
     },
-    brief,
+    schedule.general,
     active,
   );
+  return bindSchedule(plan, schedule, active);
 }
 
 export function planShots(shots, plan) {
-  let posture;
+  let posture,
+    previousTiming,
+    callEnded = false;
+  const revealLine =
+    plan.revealTime == null
+      ? plan.reveal
+      : (shots.find((s) => s.start >= plan.revealTime - 0.001)?.line ?? -1);
   return shots.map((s, i) => {
     const context = { ...s.context };
     const cue = plan.cues[s.line];
+    const timing = scheduledShot(plan.timed, s);
+    // Resolve the call before directing batches. A director split, a
+    // reaction or a wrapped caption cannot bring a finished call back.
+    const command = s.sceneStart
+      ? s.direction
+      : shots[i - 1]?.line !== s.line
+        ? cue
+        : null;
+    const narrated =
+      s.who === "Narrator" &&
+      !/\b(?:claims?|thought|said|says?|never|not|do[n]?['’]?t|didn['’]?t|doesn['’]?t|would|could|might|pretend\w*)\b|["“]/i.test(
+        s.text,
+      );
+    const event =
+      (command &&
+        (phoneEvent(command) ||
+          (instructions(command).action === "Call" && "answer"))) ||
+      (timing !== previousTiming && timing?.phone) ||
+      (narrated && phoneEvent(s.text));
+    previousTiming = timing;
+    if (event === "hangup" && !callEnded) context.hangUp = true;
+    if (event) callEnded = event !== "answer";
+    if (callEnded) context.callEnded = true;
     if (plan.route?.length) {
       const progress =
         shots.length === plan.route.length
@@ -245,10 +286,20 @@ export function planShots(shots, plan) {
       context.light =
         plan.timeOverride || worldLight(context.place) || context.light;
     }
+    if (timing) {
+      const preset = {
+        ...timing.fields,
+        ...instructions(cue),
+        ...instructions(s.direction),
+      };
+      if (preset.actor) context.actor = preset.actor;
+      if (preset.place) context.place = preset.place;
+      if (preset.action) context.act = preset.action;
+    }
     const hidden =
-      plan.contact === "Hidden" && (plan.reveal < 0 || s.line < plan.reveal);
+      plan.contact === "Hidden" && (revealLine < 0 || s.line < revealLine);
     const pivot = plan.pivot === s.line && reversal.test(plain(s.text));
-    const reveal = plan.reveal === s.line && shots[i - 1]?.line !== s.line;
+    const reveal = revealLine === s.line && shots[i - 1]?.line !== s.line;
     const listening = hidden && s.who !== plan.lead && s.who !== "Narrator";
     if (context.actor === plan.lead && context.posture)
       posture = context.posture;
@@ -262,11 +313,13 @@ export function planShots(shots, plan) {
       ...s,
       context,
       cue,
+      timing,
+      revealLine,
       hidden,
       pivot,
       reveal,
       nextText: shots[i + 1]?.text?.slice(0, 70),
-      revealPending: pivot && i === shots.length - 1 && plan.reveal === -1,
+      revealPending: pivot && i === shots.length - 1 && revealLine === -1,
       intent: plan.tone,
       pace: plan.pace,
     };
@@ -280,6 +333,7 @@ export function directBeat(shot, model, previous, plan) {
   const pick = validPick(model);
   const cue = instructions(shot.cue);
   const manual = {
+    ...shot.timing?.fields,
     ...cue,
     ...instructions(shot.direction),
     ...instructions(shot.note),
@@ -443,20 +497,61 @@ export function directBeat(shot, model, previous, plan) {
     ["Chime", "Hit", "Shutter", "Pulse", "Chair"].includes(s.sound)
   )
     s.sound = "None";
-  continuity(s, plan, previous);
+  continuity(s, plan, previous, manual);
   vehicleBeat(s, plan, previous);
   if (s.context.ordinal === 0 && plan.call && s.sound === "None")
     s.sound = "Buzz";
   const directed = shot.note ? { ...pick, ...manual } : manual;
+  if (
+    !shot.note &&
+    s.context.callEnded &&
+    (!directed.action || ["Call", "Hide phone"].includes(directed.action))
+  ) {
+    if (s.context.hangUp) directed.action = "Hide phone";
+    else if (
+      ["Call", "Phone", "Hide phone"].includes(directed.action || s.action)
+    ) {
+      directed.action = dialogue && s.who === s.actor ? "Talk" : "Listen";
+    }
+  }
+  // A reaction shot changes the camera, not the prop. A new action,
+  // a cut to a different person or a different set ends this carry.
+  if (
+    !s.context.callEnded &&
+    !directed.action &&
+    previous?.action === "Call" &&
+    previous.actor === (directed.actor || s.actor) &&
+    previous.place === (directed.place || s.place) &&
+    /\breaction\b/i.test(shot.direction || shot.cue)
+  )
+    directed.action = "Call";
   if (directed.action && !directed.focus) s.focus = "Performance";
-  if (directed.focus || directed.action)
-    s.sound = soundFor(directed.focus || directed.action);
+  if (directed.action === "Call")
+    s.sound = s.context.ordinal === 0 ? "Buzz" : "None";
+  else if (
+    directed.action ||
+    (directed.focus && directed.focus !== "Performance")
+  )
+    s.sound = soundFor(directed.action || directed.focus);
   Object.assign(s, directed);
   s.place =
     directed.place ||
     (plan.remote && s.actor !== lead && plan.staging?.cast?.[s.actor]?.place) ||
     plan.forced ||
     s.place;
+  if (s.place === "Home") {
+    const family = familyFor(
+      [shot.direction, shot.cue, shot.note].filter(Boolean).join(" "),
+    );
+    if (family.family || shot.timing?.family) {
+      s.family = true;
+      s.motherOnly = family.motherOnly ?? shot.timing?.motherOnly;
+      if (!directed.crowd) s.crowd = "Off";
+      if (!directed.lens) s.lens = "Wide";
+      s.focus = "Performance";
+    }
+  }
+  if (s.action === "Sit") s.context.posture = "Sit";
   if (inCar(s.action) && !directed.place && !plan.forced)
     s.place = carSet(s.action, s.place);
   if (directed.place && !directed.light)

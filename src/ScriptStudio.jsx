@@ -1,4 +1,7 @@
 import { carSet, inCar } from "./vehicle.js";
+import { dressShot, wardrobePlan } from "./wardrobe.js";
+import { Wardrobe } from "./Wardrobe.jsx";
+import "./wardrobe.css";
 import { partners } from "./worldActions.js";
 import { effects } from "./audioTools.js";
 import { soundLayers } from "./worldAudio.js";
@@ -42,6 +45,7 @@ import {
   direct,
 } from "./narration.js";
 import { planKey } from "./scenePlan.js";
+import { timingWarning } from "./shotSchedule.js";
 import { stage } from "./clayStage.js";
 import { mouth, renderHook } from "./hookMovie.js";
 import { RoleLibrary, VoicePreview } from "./RoleLibrary.jsx";
@@ -88,6 +92,7 @@ const initial = {
   linked: {},
   map: { Boy: "default", Girl: "default", Narrator: "default" },
   cast: { Boy: "boy", Girl: "girl" },
+  wardrobe: {},
   speed: 1,
   gap: 0.13,
   dictionary: "",
@@ -249,7 +254,12 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
   }, [error, tab]);
   const update = (fields) => {
     setSaved(false);
-    set((old) => ({ ...old, ...fields }));
+    set((old) => {
+      const next = { ...old, ...fields };
+      if (old?.voiceChecks?.length && voiceKey(old) !== voiceKey(next))
+        delete next.voiceChecks;
+      return next;
+    });
   };
   const people = [...originals, ...guestCast, ...d.people];
   const cast = Object.fromEntries(
@@ -262,6 +272,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
   const person = cast[role];
   const tryingCast = tab === "Create" && showCast && !!person;
   const changed = !!d.shots.length && d.analysis?.key !== planKey(d);
+  const conflict = React.useMemo(() => timingWarning(d.brief), [d.brief]);
   const shot = d.shots[index];
   const plan = changed ? null : d.analysis?.plan;
   const browsing = tab === "World Library";
@@ -274,11 +285,56 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
   const audition =
     browsing ||
     (tab === "Create" &&
+      !tryingCast &&
       d.mode !== "Upload" &&
       d.world !== "Auto" &&
       (!shot || changed));
   const chosen = d.world === "Auto" ? "Beach Party" : d.world;
-  const scene = React.useMemo(() => {
+  const wardrobeRules = React.useMemo(
+    () =>
+      wardrobePlan({
+        brief: d.brief,
+        analysis: changed ? null : d.analysis,
+        shots: changed ? [] : d.shots,
+      }),
+    [d.brief, d.shots, changed, d.analysis],
+  );
+  // Preview the actual role's set. A phone listener never borrows the
+  // caller's clothing, props or location just because that shot was selected.
+  const fittingShot = React.useCallback(
+    (r) => {
+      const visible = (s) =>
+        s &&
+        (s.actor === r || s.actor === "Both") &&
+        (!s.focus || s.focus === "Performance");
+      const sameSet =
+        shot?.locked &&
+        !shot.lockedOutfits &&
+        !shot.hidden &&
+        !shot.context?.remote &&
+        !shot.family &&
+        !plan?.remote &&
+        (!shot.focus || shot.focus === "Performance");
+      const saved = sameSet
+        ? shot
+        : !changed && (visible(shot) ? shot : d.shots.find(visible));
+      const place =
+        saved?.place ||
+        plan?.staging?.cast?.[r]?.place ||
+        (d.world !== "Auto" ? d.world : inspect ? "Home" : "Cafe");
+      return {
+        ...demo,
+        ...(saved || {}),
+        place,
+        actor: r,
+        who: r,
+        locked: !!(sameSet && !d.wardrobe?.[r]),
+        wardrobe: undefined,
+      };
+    },
+    [d.shots, shot, changed, d.world, plan, inspect, d.wardrobe],
+  );
+  const setup = React.useMemo(() => {
     if (audition) {
       const action =
         browsing && trial.action !== "Auto"
@@ -317,31 +373,29 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
         d,
       );
     }
-    if (inspect)
+    if (inspect || tryingCast) {
+      const fitted = fittingShot(role);
+      if (tryingCast && fitted.locked) return shotWorld(fitted, d);
       return {
-        ...demo,
-        actor: role,
-        place: "Home",
+        ...shotWorld(fitted, d),
         action: "Stand",
-        mood: "Happy",
         lens: "Wide",
-        look: d.look === "Facet" ? "Facet" : "Clay",
+        focus: "Performance",
+        mood: "Happy",
+        family: false,
+        hidden: false,
+        drink: false,
+        offscreen: false,
+        context: { lead: fitted.context?.lead },
+        mouthCues: [],
+        words: [],
+        marks: false,
+        ...(inspect
+          ? { look: d.look === "Facet" ? "Facet" : "Clay", crowd: "Off" }
+          : {}),
       };
-    // Audition the selected role in the current setup, even if a saved shot
-    // belongs to the other actor. Never change shot direction or dialogue.
-    const cutaway = shot?.focus && shot.focus !== "Performance";
-    const preview =
-      tryingCast && (cutaway || d.mode === "Upload") ? demo : shot || demo;
-    return {
-      ...shotWorld(preview, d),
-      ...(tryingCast
-        ? {
-            actor: role,
-            who: role,
-            lens: preview.lens === "Reveal" ? "Medium" : preview.lens,
-          }
-        : {}),
-    };
+    }
+    return shotWorld(shot || demo, d);
   }, [
     role,
     shot,
@@ -358,7 +412,13 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     d.weather,
     d.crowd,
     d.environments,
+    fittingShot,
   ]);
+  const scene = React.useMemo(
+    () => dressShot(setup, d, wardrobeRules),
+    [setup, d.wardrobe, d.analysis, wardrobeRules],
+  );
+  const wardrobeFields = { d, cast, rules: wardrobeRules, scene: fittingShot };
   const active = activeProfile(studio);
   const recording = preview?.key === voiceKey(d) ? preview.recording : null;
   let story;
@@ -603,6 +663,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
       const next = {
         ...d,
         analysis,
+        voiceChecks: r.speechReview,
         shots:
           d.mode === "Upload"
             ? d.shots.filter(
@@ -632,7 +693,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
           shots,
           cast,
           r.pcm,
-          d,
+          next,
           signal,
           stageText,
         );
@@ -676,6 +737,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
         generatedHookFps: d.mode === "Upload" ? undefined : 30,
         storyBrief: d.brief?.trim() || undefined,
         storyTone: analysis.plan.tone,
+        voiceChecks: r.speechReview,
         pinLabels: analysis.plan.staging?.pins,
         sceneSounds: shots.map(
           ({
@@ -857,6 +919,11 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                   location. For a timed reveal, write{" "}
                   <b>Reveal after “exact dialogue”.</b>
                 </div>
+                {conflict && (
+                  <p role="note" className="sr-warning">
+                    {conflict}
+                  </p>
+                )}
                 <label>
                   Voiceover script <small>{lines.length} / 80 lines</small>
                   <textarea
@@ -910,9 +977,11 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                   </p>
                   <p>
                     For precise staging, put [scene: Boy | Cafe | Call | Close]
-                    on its own line before the words. It directs the next line
-                    only. Try [scene: Girl | Park | Run | Track] or [scene:
-                    Espresso]. Directions stay silent.
+                    before the dialogue. It stays active for that speaker’s
+                    lines until the next speaker, scene or [scene: Auto]. Use @2
+                    in the brief to change just line 2. Time ranges follow
+                    matching dialogue when the recording is shorter or longer
+                    than planned. Directions stay silent.
                   </p>
                   <p>
                     In the brief, use an arrow to plan a route like Sunset Beach
@@ -977,6 +1046,17 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                   </div>
                 )}
                 {castFields}
+                {!uploads && (
+                  <Wardrobe
+                    {...wardrobeFields}
+                    roles={["Boy", "Girl"]}
+                    update={update}
+                    preview={(r) => {
+                      setRole(r);
+                      showCharacter(true);
+                    }}
+                  />
+                )}
                 {!uploads &&
                   d.look === "Ink" &&
                   Object.values(cast).some((c) => c.model) && (
@@ -1084,6 +1164,14 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 settings={() => go("Settings")}
               />
             )}
+            {inspect && !adding && person && (
+              <Wardrobe
+                {...wardrobeFields}
+                roles={[role]}
+                update={update}
+                expanded
+              />
+            )}
             {tab === "Scenes" && (
               <>
                 <h2>Scene direction</h2>
@@ -1097,6 +1185,14 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                     The script, brief or world changed. Update scenes to see the
                     new direction. Matching locked shots stay in place.
                   </div>
+                )}
+                {!recording && !!d.voiceChecks?.length && (
+                  <p className="sr-warning">
+                    Check the voice on{" "}
+                    {d.voiceChecks.length === 1 ? "line " : "lines "}
+                    {d.voiceChecks.join(", ")}. Build the preview to listen and
+                    retry in Dialogue.
+                  </p>
                 )}
                 {!uploads && plan && (
                   <div className="sr-plan">
@@ -1186,7 +1282,14 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                         </button>
                       )}
                       <button
-                        onClick={() => changeShot({ locked: !shot.locked })}
+                        onClick={() =>
+                          changeShot({
+                            locked: !shot.locked,
+                            lockedOutfits: shot.locked
+                              ? undefined
+                              : scene.costumes,
+                          })
+                        }
                       >
                         {shot.locked ? (
                           <Unlock size={14} />
@@ -1300,6 +1403,18 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                           </React.Fragment>
                         ))}
                       </div>
+                      {(!shot.focus || shot.focus === "Performance") && (
+                        <Wardrobe
+                          {...wardrobeFields}
+                          roles={
+                            shot.actor === "Both"
+                              ? ["Boy", "Girl"]
+                              : [shot.actor]
+                          }
+                          shot={shot}
+                          update={changeShot}
+                        />
+                      )}
                       <label>
                         Direct this shot
                         <input
@@ -1339,10 +1454,24 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 )}
                 {recording && (
                   <details>
-                    <summary>Dialogue · {lines.length} lines</summary>
+                    <summary>
+                      Dialogue · {lines.length} lines
+                      {!!recording.speechReview?.length &&
+                        " · " + recording.speechReview.length + " to check"}
+                    </summary>
+                    {!!recording.speechReview?.length && (
+                      <p className="sr-warning">
+                        Whisper heard some words differently. Listen to the
+                        marked lines and regenerate them if needed. For names,
+                        use Pronunciation rules in Settings.
+                      </p>
+                    )}
                     {lines.map((l, i) => (
                       <div key={i} className="sr-row sr-line">
                         <span>
+                          {recording.speechReview?.includes(i + 1) && (
+                            <strong>Check · </strong>
+                          )}
                           {l.who} · {l.text}
                         </span>
                         <button
@@ -1495,6 +1624,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                   onClick={() =>
                     run("Clearing generated dialogue", async () => {
                       await store("turbo-cache", null);
+                      update({ voiceChecks: undefined });
                       setPreview(null);
                     })
                   }

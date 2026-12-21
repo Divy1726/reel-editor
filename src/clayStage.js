@@ -1,3 +1,4 @@
+import { wear } from "./wardrobe.js";
 import { recoverShotAction } from "./story.js";
 import { inCar, carPose } from "./vehicle.js";
 import { roadster } from "./roadster.js";
@@ -571,6 +572,7 @@ export function stage(canvas, width, height, shadows = true) {
           light: s.light,
           who: lead,
           portrait: true,
+          costumes: s.costumes && { [lead]: s.costumes[lead] },
           look: s.look,
           place: s.context?.base || s.place,
           focus: "Performance",
@@ -663,6 +665,7 @@ export function stage(canvas, width, height, shadows = true) {
         const transition = ["Take seat", "Get up"].includes(shot.action);
         const seat =
           !carMove &&
+          !s.family &&
           !auto &&
           !["Drive", "Ride"].includes(s.action) &&
           (transition || seated(shot))
@@ -670,11 +673,18 @@ export function stage(canvas, width, height, shadows = true) {
             : null;
         const ink = s.look === "Ink" && !cast[role].model;
         if (s.subtle) shot.marks = false;
-        const costume = s.vacation
-          ? { ...cast[role], jacket: "#008079", shirt: "#ffe1a8" }
-          : cast[role];
+        const outfit = s.costumes?.[role];
+        const costume = outfit
+          ? wear(cast[role], outfit, role)
+          : s.vacation
+            ? { ...cast[role], jacket: "#008079", shirt: "#ffe1a8" }
+            : cast[role];
+        if (outfit) {
+          shot.sunglasses = outfit.sunglasses;
+          shot.vacation = outfit.style === "tropical";
+        }
         const pose = ink
-          ? inkActor(k, root, costume, shot, !!seat || hood)
+          ? inkActor(k, root, costume, shot, !!seat || hood || s.family)
           : await puppet(k, root, costume, shot);
         if (disposed) {
           dispose(root);
@@ -694,10 +704,15 @@ export function stage(canvas, width, height, shadows = true) {
     // Silent supporting cast use their own rigs, never either caller's voice.
     const family = [];
     if (s.family && !cut && s.place === "Home" && !pair) {
-      for (const q of [-1, 1]) {
-        const root = k.group(scene, q * 1.116, 0.002, -1.033);
-        root.scale.setScalar(0.926);
-        root.rotation.y = -q * 0.137;
+      for (const q of s.motherOnly ? [-1] : [-1, 1]) {
+        const root = k.group(
+          scene,
+          q * (s.motherOnly ? 0.607 : 1.116),
+          0.002,
+          -1.152,
+        );
+        root.scale.setScalar(0.946);
+        root.rotation.y = s.look === "Ink" ? 0 : -q * 0.137;
         const relative = {
           style: q < 0 ? "bob" : "curly",
           skin: q < 0 ? "#c68858" : "#ab6239",
@@ -721,6 +736,7 @@ export function stage(canvas, width, height, shadows = true) {
           hidden: false,
           drink: false,
           sunglasses: false,
+          vacation: false,
         };
         family.push(
           s.look === "Ink"
@@ -744,7 +760,12 @@ export function stage(canvas, width, height, shadows = true) {
         offscreen: true,
       };
       if (s.look !== "Ink" || cast[role].model) {
-        const pose = await puppet(k, root, cast[role], extra);
+        const pose = await puppet(
+          k,
+          root,
+          wear(cast[role], s.costumes?.[role], role),
+          extra,
+        );
         foreground = { root, pose };
       }
       focusPass = depthLens(engine, width, height, camera);
@@ -823,13 +844,16 @@ export function stage(canvas, width, height, shadows = true) {
               ? 0.716 + 0.042 * Math.sin((t + s.start) * 6.283)
               : 0.656;
         root.position.set(
-          x + (pair ? q * gap : 0) + (lying ? 1.23 : 0),
+          x +
+            (pair ? q * gap : s.family && s.motherOnly ? 0.607 : 0) +
+            (lying ? 1.23 : 0),
           lying
             ? 1.142
             : swim
               ? -1.238 + 0.048 * Math.sin(5 * t)
               : lift(s.action, u) - 0.26 * car,
           z -
+            (s.family && !pair ? 1.098 : 0) -
             car * 0.8 +
             (hug ? 0.293 * q * embrace : 0) +
             (changing ? seatedReach * (1 - seated(s, u)) : 0),
@@ -887,7 +911,9 @@ export function stage(canvas, width, height, shadows = true) {
             ? 1.865
             : 2.982
         : s.family && wide
-          ? 3.514
+          ? s.motherOnly
+            ? 2.86
+            : 3.514
           : s.lift && wide
             ? 3.038 - 0.59 * push
             : s.place === "Beach Party" && wide
@@ -1008,7 +1034,7 @@ export function stage(canvas, width, height, shadows = true) {
                 : 0.131),
         z + distance * Math.cos(yaw) + (auto ? (hood ? 1.561 : 0.42) : 0),
       );
-      camera.lookAt(target, y, hood ? 1.66 : z);
+      camera.lookAt(target, y, hood ? 1.66 : s.family ? -1.1 : z);
       for (const { root, ink, seat } of actors) {
         if (ink) root.rotation.y = yaw;
         if (seat) {

@@ -1,0 +1,122 @@
+import { sections, anchor } from "./shotSchedule.js";
+// Apply explicit post-hook directions after automatic styling. Dialogue quoted
+// in the brief is never a layout instruction, nor a source of caption copy.
+export function titleDirection(brief = "") {
+  const rules = {};
+  for (const line of brief.split(/\r?\n/)) {
+    const visual = line
+      .replace(/["“][^"”]*["”]/g, "")
+      .split(/\b(?:narrator|voiceover|boy|girl)\b[^.!?:;\n]{0,36}:\s+/i)[0];
+    for (const t of visual.toLowerCase().split(/[.!?;]+/)) {
+      const center =
+        /\bcent(?:er|re)(?:d|ed)?\b/.test(t) &&
+        !/\b(?:not|never|don't|do not)\s+cent/.test(t);
+      const end = /\b(?:logo|outro|end card|end slate|closing card)\b/.test(t);
+      if (end && center && !/\b(?:no|without) (?:\w+ )?logo\b/.test(t))
+        rules.centerBrand = true;
+      if (
+        /\b(?:no|without|skip|never show|omit|do not show)\s+(?:the |a |any )?(?:location )?(?:map|pins?)\b/.test(
+          t,
+        )
+      )
+        rules.noMap = true;
+      if (
+        end ||
+        !/\b(?:type|typography|text|titles?)\b/.test(t) ||
+        /\b(?:before the hook|during the hook|hook (?:text|captions?))\b/.test(
+          t,
+        )
+      )
+        continue;
+      if (
+        /\b(?:only (?:kinetic |animated )?(?:type|typography|text|titles?)|(?:type|text|typography|titles?)[ -]only)\b/.test(
+          t,
+        ) &&
+        !/\b(?:not|avoid|don't use) (?:only |kinetic )?(?:type|text|typography|titles?)\b/.test(
+          t,
+        )
+      )
+        rules.typeOnly = true;
+      if (center) rules.center = true;
+      if (/\bblack\b/.test(t)) rules.black = true;
+    }
+  }
+  return rules;
+}
+
+export function applyTitleDirection(project, clips = project.clips) {
+  if (!project.sceneAsset || !project.storyBrief) return;
+  const { general, rows: timed } = sections(project.storyBrief);
+  const base = titleDirection(general);
+  const rows = clips.filter(
+    (c) => c.track === "text" && !c.hookText && !c.beforeCut,
+  );
+  if (!rows.length) return;
+  // Match complete caption lines before falling back to clock ranges. This
+  // also handles a shorter recording. An outro belongs to the final card.
+  const cues = rows.map((c) => ({ text: c.text }));
+  const perLine = new Map();
+  let from = 0;
+  for (const row of timed) {
+    const rules = titleDirection(row.visual);
+    if (rules.centerBrand) {
+      base.centerBrand = true;
+      delete rules.centerBrand;
+    }
+    if (!Object.keys(rules).length) continue;
+    const match = row.words && anchor({ ...row, who: null }, cues, from);
+    if (match) from = match.last + 1;
+    for (const [i, c] of rows.entries()) {
+      if (
+        match
+          ? i >= match.first && i <= match.last
+          : c.start >= row.start && c.start < row.end
+      )
+        perLine.set(i, { ...perLine.get(i), ...rules });
+    }
+  }
+  if (!perLine.size && !Object.keys(base).length) return;
+  const last = rows.at(-1);
+  const logo = rows.findLastIndex((c) => c.soloLogo);
+  const start =
+    logo >= 0 && last.slate && rows.length - logo <= 4 ? logo : rows.length - 1;
+  for (const [i, c] of rows.entries()) {
+    if (c.explicitScene) continue;
+    const r = perLine.has(i) ? { ...base, ...perLine.get(i) } : base;
+    const centered =
+      r.centerBrand &&
+      project.logo &&
+      ((i >= start && last.slate) || c.soloLogo);
+    if (!centered && (c.slate || c.soloLogo)) continue;
+    const removeMap = r.noMap && c.scene === "location";
+    if (r.typeOnly || centered || removeMap) {
+      delete c.scene;
+      delete c.sceneLock;
+      delete c.verdict;
+      delete c.stampBox;
+      delete c.framing;
+      c.anim = "Voice build";
+      c.group = undefined;
+      c.logoReveal = false;
+    }
+    if (centered || r.black) c.plain = true;
+    if (centered || r.center) {
+      c.align = "center";
+      c.topAnchor = false;
+      c.x = 0;
+      c.y = centered ? 58 : 50;
+      c.dx = c.dy = 0;
+    }
+    if (centered) {
+      c.centerBrand = true;
+      c.brandAt = rows[c.soloLogo ? i : start].start;
+      if (!c.slate && !c.soloLogo) {
+        c.size = Math.min(115, c.size || 105);
+        c.focusBoost = 1;
+        c.underline = false;
+        c.redWords = [];
+        c.highlight = false;
+      }
+    }
+  }
+}

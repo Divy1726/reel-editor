@@ -21,6 +21,7 @@ export function parseStory(script) {
     emotion = "",
     pending = 0,
     direction = "",
+    scenePending = false,
     lines = [],
     section = 0;
   const pause = (seconds) => {
@@ -49,6 +50,8 @@ export function parseStory(script) {
       const tag = token.slice(1, -1).trim().toLowerCase(),
         [name, ...moods] = tag.split(/,\s*/);
       if (name === "hook" || name === "/hook" || name === "outro") {
+        direction = "";
+        scenePending = false;
         if (name !== "outro") marked = true;
         hook = name === "hook";
         outro = name === "outro";
@@ -56,9 +59,15 @@ export function parseStory(script) {
       }
       if (/^scene\s*:/i.test(tag)) {
         direction = tag.slice(tag.indexOf(":") + 1).trim();
+        if (direction === "auto") direction = "";
+        scenePending = true;
         continue;
       }
       if (speaker[name]) {
+        // A [scene:] covers the speaker's whole block, including wrapped
+        // captions. A new speaker tag starts a fresh block unless it follows
+        // a pending direction of its own.
+        if (!scenePending) direction = "";
         who = speaker[name];
         emotion = moods.join(", ");
         continue;
@@ -97,12 +106,13 @@ export function parseStory(script) {
         emotion,
         pieces,
         direction,
+        sceneStart: scenePending && !!direction,
         hook,
         outro,
         section,
         lead: pending,
       }),
-        (direction = ""),
+        (scenePending = false),
         (pending = 0));
     else if (pieces.length) {
       if (lines.length) lines.at(-1).pieces.push(...pieces);
@@ -339,7 +349,7 @@ export const actionRules = [
   ["Type", /\b(?:laptop|keyboard|typing|typed)\b/],
   [
     "Call",
-    /\b(?:answers? (?:his |her |the )?phone|calls?|calling|called|rang)\b/,
+    /\b(?:answers? (?:his |her |the )?phone|calls?|calling|called|rang|phone (?:reaction|to (?:his |her |the )?ear|at (?:his |her |the )?ear)|on (?:the |a )?phone)\b/,
   ],
   [
     "Phone",
@@ -370,8 +380,33 @@ export function cleanAction(text) {
       "",
     );
 }
+// Calls are stateful. Lowering a handset is a single gesture, whereas
+// "no phone" is an immediate cut with the handset already out of frame.
+export function phoneEvent(text = "") {
+  if (
+    /\b(?:no|without|not on|off|away from)\s+(?:(?:a|the|his|her)\s+)?(?:phone|call)\b|\b(?:phone|call)\s+(?:is )?(?:off|over|gone)\b/i.test(
+      text,
+    )
+  )
+    return "off";
+  if (
+    /\b(?:hang(?:s|ing)? up|hung up|end(?:s|ing|ed)? (?:the |his |her )?call|call (?:ends?|ended|drops?|dropped)|phone (?:down|away)|(?:puts?|putting|sets?|setting) (?:down|away) (?:the |his |her )?phone|(?:hides?|hiding|pockets?|pocketed) (?:the |his |her )?phone)\b/i.test(
+      text,
+    )
+  )
+    return "hangup";
+  if (
+    /\b(?:calls? (?:back|again)|answers? (?:the |his |her )?phone|phone (?:call|reaction|to (?:his |her |the )?ear)|on (?:the |a )?(?:phone|call)|(?:starts?|resumes?) (?:the |a )?call)\b/i.test(
+      text,
+    ) ||
+    /^call$/i.test(text.trim())
+  )
+    return "answer";
+}
+
 export function instructions(text) {
   const fields = {};
+  if (typeof text !== "string") return fields;
   for (const chunk of plain(text || "").split(/[|,]/)) {
     const effect = chunk.trim().match(/^sfx\s*:\s*(.+)/);
     if (effect) {
@@ -405,6 +440,14 @@ export function instructions(text) {
             : literal(clean, key));
       if (match) fields[key] = match;
     }
+    const event = phoneEvent(chunk);
+    if (event === "hangup" || event === "off") {
+      if (
+        !fields.action ||
+        ["Call", "Phone", "Hide phone"].includes(fields.action)
+      )
+        fields.action = event === "hangup" ? "Hide phone" : "Listen";
+    }
     if (!fields.place && setting(chunk)) fields.place = setting(chunk);
     if (weatherIn(chunk)) fields.weather = weatherIn(chunk);
     if (/\bclear weather\b/.test(chunk)) fields.weather = "Clear";
@@ -428,11 +471,14 @@ export function instructions(text) {
 // Old drafts can contain an incomplete shot saved before hook encoding failed.
 // Preserve locks, timing and every other choice when recovering it.
 export function recoverShotAction(shot) {
-  if (typeof shot.action === "string" && shot.action.trim()) return shot;
-  const action =
+  if (choices.action.includes(shot.action)) return shot;
+  let action =
+    instructions(shot.action).action ||
     instructions(shot.note).action ||
     instructions(shot.direction).action ||
     instructions(shot.cue).action ||
+    (choices.action.includes(shot.timing?.fields?.action) &&
+      shot.timing.fields.action) ||
     (choices.action.includes(shot.context?.act) && shot.context.act) ||
     (shot.context?.remote && shot.actor !== "Both"
       ? "Call"
@@ -441,6 +487,8 @@ export function recoverShotAction(shot) {
         : shot.offscreen || shot.who === "Narrator"
           ? "Listen"
           : "Talk");
+  if (shot.context?.callEnded && action === "Call")
+    action = shot.context.hangUp ? "Hide phone" : "Listen";
   return { ...shot, action };
 }
 
@@ -660,6 +708,7 @@ export function shotsFor(story, recording, end, plan) {
         text: part,
         moodHint: line.emotion,
         direction: line.direction,
+        sceneStart: lo === 0 && line.sceneStart,
         words,
         start,
         end: stop,

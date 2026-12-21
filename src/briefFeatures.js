@@ -12,7 +12,12 @@ export function features(text) {
         t,
       ),
   );
-  return [...new Set(words)];
+  // Keep adjacent pairs as well as individual words. "Never show" and
+  // "show only" should offer different evidence even with the same cast.
+  const features = new Set(words);
+  for (let i = 1; i < words.length; i++)
+    features.add(words[i - 1] + ":" + words[i]);
+  return [...features];
 }
 export function classify(weights, text) {
   const values = weights.bias.slice();

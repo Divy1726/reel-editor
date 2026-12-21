@@ -1,3 +1,4 @@
+import { applyTitleDirection } from "./titleDirection.js";
 import { active, clamp, id, scriptCues } from "./model.js";
 import { actions } from "./reviewActions.js";
 import { scenes, motionAllowed, visualEnabled, percent } from "./motion.js";
@@ -346,7 +347,9 @@ export function remembered(p, rules = []) {
         ),
         targets: clips.filter((c) => roleOf(c) === r.role).map((c) => c.id),
       }));
-    return applyProposals({ ...p, clips }, notes).clips;
+    const result = applyProposals({ ...p, clips }, notes).clips;
+    applyTitleDirection(p, result);
+    return result;
   };
   return {
     ...p,

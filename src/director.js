@@ -1,3 +1,4 @@
+import { applyTitleDirection } from "./titleDirection.js";
 import { briefContext } from "./briefReader.js";
 import {
   activeProfile,
@@ -376,7 +377,8 @@ export function directedPlan(p, levels, timing, decisions) {
     c.wordStarts = src.wordStarts.map((f) =>
       Math.min(0.97, (f * (src.end - src.start)) / (c.end - c.start)),
     );
-    c.review = src.review;
+    if (src.sceneHint) c.explicitScene = true;
+    c.review = src.review || p.voiceChecks?.includes(i + 1);
     c.voiceAt = p.textOnly ? undefined : c.start;
     c.role = choice.role;
     if (/^discover what you miss/i.test(c.text)) c.role = "close";
@@ -605,6 +607,7 @@ export function directedPlan(p, levels, timing, decisions) {
     }
   }
   cut.clips = cut.clips.filter((c) => !c.hookText || p.hookCaptions !== false);
+  applyTitleDirection(cut);
   return {
     ...cut,
     inserts: p.inserts,

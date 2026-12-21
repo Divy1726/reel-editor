@@ -7,7 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
-    "test:script": "node tests/cast.mjs && node tests/script-studio.mjs && node tests/audio-clock.mjs",
+    "test:script": "node tests/cast.mjs && node tests/wardrobe.mjs && node tests/speech-retry.mjs && node tests/script-studio.mjs && node tests/audio-clock.mjs",
     "test:browser": "node tests/editor.mjs && node tests/studio.mjs && node tests/create.mjs && node tests/versions.mjs && node tests/captions.mjs && node tests/ai-studio.mjs && node tests/motion.mjs && node tests/review.mjs && node tests/performance.mjs"
   },
   "dependencies": {

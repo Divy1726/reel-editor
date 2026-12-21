@@ -38,6 +38,50 @@ const mood = {
     "laughing|giggling|laughs|chuckling|chuckles|cracking up|hysterical|laughter|amused laugh|laughing out loud|burst of laughter|giggles|chuckled|laugh|hilarious",
   Calm: "calm|neutral|soft|quiet|soft spoken|gentle|softly|gently|peaceful|composed|casual|natural|serene|reflective|thoughtful",
 };
+// Role-neutral production notes. Keep positive and negative examples paired
+// across venues so a location name alone cannot dictate what is on screen.
+const staging = {
+  real: "fixed location *|permanent set *|always in *|always at *|location always *|the location remains *|single setting *|stay in * throughout|never leaves *|remains on location in *|place the speaker inside *|show only the listener in *|this scene takes place at *|actual surroundings *|the real backdrop is *|she sits in * with relatives|still at * on the call|inside * when we finally see him|base location *|in * the entire time|every scene takes place in *|camera stays at *|real set is *|is physically standing near *|the opening location is *|the location stays the same in *|we cut back to *|her current setting is *|keep the shot in *",
+  claim:
+    "just a line about *|they joke about being in *|the supposed location is *|the false location is *|the location is a lie about *|sarcastically calls this *|his description of * is fictional|does not mean it when he says *|only mentions * in the conversation|dialogue only mentions *|the reference to * is only a joke|speaks about *|names * in the dialogue|mentions * over the phone|named in dialogue *|he is joking when he calls it *|says * on the phone|the claim is *|he pretends this is *|she jokes about *|the words refer to *|untrue excuse about *|* is only mentioned|telling a story about *|a location mentioned in speech *|talks about being inside *|the speaker is lying about *",
+  avoid:
+    "never render *|never show her at *|never show him inside *|do not put the speaker in *|do not cut back to *|no cutaway to *|not at *|do not display *|never display the *|no location change to *|no views of *|not visible in *|no glimpse of *|not a single shot of *|not on screen at *|the forbidden location is *|keep * out of the shot|leave * out of frame|keep * hidden until later|skip any view of *|no footage of *|* must stay unseen|do not reveal * on camera|never let us see *|* should never be visible|we must never see *|avoid showing the location *|do not switch locations to *|do not render *",
+  direction:
+    "voice only|heard on speaker only|stay on the listener|only in the audio|first appears after the pause|show her for the first time|voice over the phone|show his expression|keep the call going|keep the receiver at his ear|hold silence then reveal|start wide then move in|listens while the other speaks|no character swap|remain on the current speaker|match the camera to the dialogue|establishing angle|changes in expression|medium shot|no background crowd|open on a wide shot of *|a reaction shot|lock the camera on him|audio only until the twist|the caller remains hidden|the speaker is not visible|silent listener|no one else is visible|cut to black type|show the title alone",
+};
+const performances = {
+  Happy:
+    "easy smile|broad grin|bright confident smile|at ease|full of confidence|grins happily|feels great|big smile|enjoying the moment|beams with joy",
+  Smirk:
+    "cheeky grin|a sly half smile|holding back a smile|stifling a grin|one corner of the mouth lifts|quietly amused|playful grin|suppresses a laugh|mischievous little smile|crooked smile|smiles to herself|a hint of a grin|smirks",
+  Confused:
+    "confused look|unclear what is happening|struggling to understand|did not get it|does not get it|has no idea|cannot follow|wait what|doesnt understand|not sure what to say|trying to make sense of it|looks lost|tilts their head in confusion",
+  Nervous:
+    "panic|starting to panic|trying to hide panic|fake smile|forcing a smile|strained smile|a forced smile|nervous grin|showing nerves|getting jumpy|visibly sweating|voice trembles|smile fading|smile starts to fade|fidgets|eyes dart around|fearful|pleading|begging",
+  Shocked:
+    "shocked into silence|in disbelief|eyes wide in shock|freezes in place|stops smiling|smile gone|caught out|caught red handed|caught off guard|taken by surprise|no smile left|frozen in shock|face goes blank|stares in disbelief|jaw drops|goes completely still",
+  Deadpan:
+    "no change in expression|delivers flatly|stone faced|without a smile|unblinking stare|blank expression|emotionless face",
+  Sad: "on the verge of tears|close to tears|holds back tears|looks down sadly|misses home|tears well up",
+  Angry:
+    "loses patience|yelling in anger|raises voice in anger|grits teeth|glares|seething",
+  Sarcastic:
+    "feigned surprise|ironic smile|says the opposite|mock amazement|mock admiration|biting irony|sarcastic grin|dry joke",
+  Suspicious:
+    "one brow raised|does not believe it|narrowed eyes|suspicious look|a doubtful glance|hard to believe",
+  Embarrassed:
+    "red faced|blushes|face turning red|looks away in shame|caught blushing|sheepish grin",
+  Laughing:
+    "breaks into laughter|laughs loudly|laughs out loud|starts to giggle|laughing hard|in stitches",
+  Calm: "even tone|keeps cool|breathes slowly|fully at ease|gentle voice|no rush|matter of fact",
+};
+for (const [groups, more] of [
+  [intent, staging],
+  [mood, performances],
+]) {
+  for (const [label, phrases] of Object.entries(more))
+    groups[label] += "|" + phrases;
+}
 const extra = process.argv[2]
   ? JSON.parse(fs.readFileSync(process.argv[2], "utf8"))
   : [];

@@ -1,0 +1,55 @@
+"""Run with ReelForge's installed Turbo Python. No model or GPU is loaded."""
+import base64
+import importlib.util
+from pathlib import Path
+import unittest
+from unittest.mock import Mock
+
+spec = importlib.util.spec_from_file_location(
+    "speech", Path(__file__).resolve().parents[1] / "ai" / "speech.py")
+speech = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(speech)
+np = speech.np
+
+
+def result(samples):
+    tensor = Mock()
+    tensor.flatten().cpu().numpy.return_value = samples
+    return tensor
+
+
+class SpeechTest(unittest.TestCase):
+    def test_ignore_click_preserve_soft_onset_and_release(self):
+        wave = np.zeros(speech.RATE)
+        wave[4] = .94
+        wave[6000:18000] = .003
+        wave[9000:14000] = .10
+        trimmed = speech.trim_take(wave)
+        self.assertAlmostEqual(trimmed.max(), .10)
+        self.assertGreater(len(trimmed), 12000)
+        self.assertEqual(np.sum(trimmed == .003), 7000)
+
+    def test_silent_retry_and_peak_headroom(self):
+        model = Mock()
+        wave = np.zeros(speech.RATE)
+        wave[4000:9500] = 1.4
+        model.generate.side_effect = [result(wave * 0), result(wave)]
+        payload = dict(voices=[], lines=[dict(text="Hello.", voice=0)])
+        output = speech.synthesize(model, payload)
+        clip = np.frombuffer(base64.b64decode(output["lines"][0]), dtype="<i2")
+        self.assertEqual(model.generate.call_count, 2)
+        self.assertEqual(clip[0], 0)
+        self.assertEqual(clip[-1], 0)
+        self.assertTrue(28000 < clip.max() < 30000)
+        self.assertLess(model.generate.call_args.kwargs["temperature"], .7)
+
+    def test_sustained_silence_and_nonfinite_values_fail_cleanly(self):
+        model = Mock()
+        model.generate.return_value = result(np.full(4800, np.nan))
+        with self.assertRaisesRegex(ValueError, "No speech"):
+            speech.take(model, "Hello.", .7, False)
+        self.assertEqual(model.generate.call_count, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

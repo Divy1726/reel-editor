@@ -43,6 +43,25 @@ Reveal after “I can see your boarding pass.” Hold silence.
 Finish with two map pins, one in Paris and one at home.
 ```
 
+**Timed briefs and reveals**
+
+Write each time range on its own line. Include the intended action, then the speaker and the exact words from the script. The times are estimates. The editor anchors matching dialogue to the recording and falls back to shot times for unmatched rows. It flags conflicting reveal times in Create. A fixed duration requires a recording or a delivery paced to that duration.
+
+```text
+Girl only on screen until the reveal. Boy is voice only. Stay on her during his lines.
+0-4s: Girl at Airport, wide, on the phone, denim jacket. Girl: Just leaving work.
+4-7s: Girl listening, close, smile gone. Boy: Then who is boarding?
+7-11s: Reveal. Boy at Home on the sofa with his mother. Narrator: He already knew.
+11-15s: Black screen, centered kinetic text only. Narrator: The map gave it away.
+15-19s: Black outro, original logo centered, text centered below.
+```
+
+A scene tag stays active for the spoken block. A speaker change, a new scene, `[scene: Auto]` or the end of the hook releases it. To hold the shot on a listener, put `[scene: Girl | Airport | Phone reaction | Close]` before the boy’s lines. Use `@3` in the brief for a one-line direction. When updating an existing draft, unlock any shots that should follow the new direction. The automatic director cannot override a locked shot.
+
+**Dialogue checks**
+
+Turbo reads a spoken version of the line, including expansions for common initials, times and custom pronunciations. Captions keep the original wording and case. Use **Settings → Pronunciation rules** for unusual names, one spelling per line, such as `Ari = Ah ree`. Whisper checks synthesized takes, including older cached takes. A suspect line gets at most one automatic retry. The new audio must improve the score and match all expected words in order. Remaining differences are marked under **Scenes → Dialogue**. Choose **Build preview** after reopening a saved draft to listen and regenerate a single line. Recognition can miss a pronunciation or flag a correct take. Uploaded recordings are aligned as supplied.
+
 **Car scenes**
 
 Choose the action under **Scenes** or use one of these silent tags before a line. The car is a two-seat convertible. Use Wide for the exterior and Close for a face. Idle car keeps the wheels stationary with a running engine. Parked car cuts the engine. Drive animates the steering, wheel rotation, suspension and passing road markings. Passenger sits on the other side. Sit on hood also recognizes “sit on the bonnet”. Enter car and Exit car use the side view. For exact cuts, use one scene tag per spoken line.
@@ -59,7 +78,7 @@ Choose the action under **Scenes** or use one of these silent tags before a line
 
 Two small text classifiers help separate facts, claims, exclusions and direction, and infer delivery from emotion words. Their weights ship with the app. They use synthetic English examples and run in the browser alongside the local director. This does not update Qwen, Turbo or Whisper. No prompts or media are collected for training.
 
-Run `node ai/train-brief.mjs` to reproduce the default weights, or pass a local JSON file with additional examples such as `[{"task":"mood","label":"Smirk","text":"a knowing look"}]`. The label names are in the training script. The command replaces `src/briefWeights.json`. Its vocabulary can include training words, so keep private material out of committed weights. Run `npm test` after training.
+Run `node ai/train-brief.mjs` to reproduce the default weights, or pass a local JSON file with additional examples such as `[{"task":"mood","label":"Smirk","text":"a knowing look"}]`. The label names are in the training script. The command replaces `src/briefWeights.json`. Its vocabulary can include training words, so keep private material out of committed weights. Run `npm test` after training. Use `node ai/evaluate-brief.mjs` to inspect errors on 30 separate sample phrases. This is a development check for the two small classifiers. Full story generation is exercised separately.
 
 Example brief
 
@@ -195,6 +214,12 @@ T. Y. P. Discover what you miss. Available on iOS and Android.
 
 ## Cast and visual style
 
+**Wardrobe**
+
+Leave both roles on **Auto** in **Create → Wardrobe**. The built-in cast has 30 outfit presets plus the original character clothes. Auto uses local rules on the planned location, clothing directions and the visible actor. Give each person their own sentence, for example “Boy wears a blue blazer. Girl wears a red evening dress.” The clothing stays with the person on camera during an offscreen reply. Imported GLB files keep their own clothing meshes and materials.
+
+For a fixed look, use **Create** or **Characters** to set an outfit, colors or sunglasses by role. **Scenes → Wardrobe** overrides one shot. Choose **Reel setting** to restore inheritance. A locked shot keeps its selected outfit. The standard Ink, Clay and Low poly renderers share the same outfit choices.
+
 **Create → Visual style** changes the opening. Clay 3D uses warm textured materials. Ink draws the cast with vector shapes in a 3D set and has a separate **Comic reactions** switch. Low poly 3D uses faceted surfaces. A custom GLB stays in 3D. Character inspection always shows the rotatable model. The selected look appears in Create, Scenes and export. Change the look without discarding the shot plan.
 
 Choose **Arlo** (blue cap, round frames), **Nia** (bob, clips, scarf), **Kian** (fade, teal jacket) or **Mira** (braid, gold hoops) from the character selectors. The original pair remains available. The audio profile is independent of appearance. For separate speakers, assign separate voice profiles or provide the finished recording. Built-in character designs export as ReelForge/1 JSON. The additional style values are `cap` and `bob`.
@@ -226,6 +251,8 @@ The following projects informed independent implementations in ReelForge. They a
 | [Anil Matcha · beat layer](https://github.com/Anil-matcha/zack-d-films-ai-video-generator) | Plan story beats within spoken lines. Separate camera and action cues from the script. |
 | [mromidev · animated shorts](https://github.com/mromidev/claude-animated-shorts) | Camera-facing illustrated actors, painted layers and a foreground kept sharp against a softer set |
 | [Artem Novitckii · animation skills](https://github.com/artemnovitckii/claude-animation-skills) | A shared scene plan for alternative renderers, low-poly geometry and articulated drawn characters |
+
+The dialogue check uses ReelForge's installed Whisper and a local ordered word comparison. The [Chatterbox short-segment discussion](https://github.com/resemble-ai/chatterbox/issues/97) describes verification of multiple takes. [WhisperX alignment](https://github.com/m-bain/whisperX) provides further background on word timing. Neither requires an additional install for this feature.
 
 ## Local components and credits
 

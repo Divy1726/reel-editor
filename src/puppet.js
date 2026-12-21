@@ -1,3 +1,4 @@
+import { clayTop } from "./fabric.js";
 import { carPose } from "./vehicle.js";
 import { phonePose, phoneTarget, handPose, leanFor } from "./worldActions.js";
 import { speechPose, performancePose } from "./acting.js";
@@ -106,7 +107,8 @@ export async function puppet(k, root, c, s) {
   const walk = a === "Walk" || a === "Run" || a === "Sprint",
     run = a === "Run" || a === "Sprint",
     reading = phonePose(a),
-    onPhone = s.hidden && (a === "Turn" || a === "Freeze"),
+    onPhone =
+      s.hidden && !s.context?.callEnded && (a === "Turn" || a === "Freeze"),
     call = a === "Call" || onPhone,
     drinking = ["Drink", "Toast", "Freeze"].includes(a);
   const body = group(root),
@@ -131,76 +133,96 @@ export async function puppet(k, root, c, s) {
     }
   }
   ball(body, skin, 0, 1.59, 0, 0.159, 0.26, 0.163);
-  ball(body, "#252433", 0, 0.866, 0, 0.298, 0.173, 0.197);
-  box(body, shirt, 0, 1.244, 0, 0.592, 0.738, 0.423, 0.194);
-  box(body, jacket, 0, 1.229, -0.067, 0.729, 0.789, 0.372, 0.178);
+  const tailored = c.cut && c.cut !== "original";
+  const short = ["tee", "tank", "polo", "dress"].includes(c.cut);
+  const sleeve =
+    c.pattern === "varsity" ? shirt : c.cut === "tank" ? skin : jacket;
+  ball(body, c.pants || "#252433", 0, 0.866, 0, 0.298, 0.173, 0.197);
+  if (tailored) clayTop(k, body, c, s.look === "Facet");
+  else {
+    box(body, shirt, 0, 1.244, 0, 0.592, 0.738, 0.423, 0.194);
+    box(body, jacket, 0, 1.229, -0.067, 0.729, 0.789, 0.372, 0.178);
+  }
   const arms = [],
     legs = [];
-  if (c.style === "fade") {
-    curve(
-      body,
-      shirt,
-      0.067,
-      [-0.32, 1.462, 0.215],
-      [0, 1.274, 0.244],
-      [0.32, 1.462, 0.215],
-    );
-    for (let i = 0; i < 3; i++)
-      ring(body, shirt, 0, 1.48 - i * 0.03, 0.018, 0.226, 0.021).rotation.x =
-        1.46;
+  if (!tailored) {
+    if (c.style === "fade") {
+      curve(
+        body,
+        shirt,
+        0.067,
+        [-0.32, 1.462, 0.215],
+        [0, 1.274, 0.244],
+        [0.32, 1.462, 0.215],
+      );
+      for (let i = 0; i < 3; i++)
+        ring(body, shirt, 0, 1.48 - i * 0.03, 0.018, 0.226, 0.021).rotation.x =
+          1.46;
+    }
+    if (c.style === "braid") {
+      curve(
+        body,
+        gold,
+        0.016,
+        [-0.172, 1.52, 0.178],
+        [0, 1.32, 0.254],
+        [0.172, 1.52, 0.178],
+      );
+      ball(body, gold, 0, 1.292, 0.26, 0.037, 0.053, 0.024);
+    }
+    if (c.style === "bob")
+      ring(body, shirt, 0, 1.567, 0.023, 0.237, 0.074).rotation.x = 1.52;
   }
-  if (c.style === "braid") {
-    curve(
-      body,
-      gold,
-      0.016,
-      [-0.172, 1.52, 0.178],
-      [0, 1.32, 0.254],
-      [0.172, 1.52, 0.178],
-    );
-    ball(body, gold, 0, 1.292, 0.26, 0.037, 0.053, 0.024);
-  }
-  if (c.style === "bob")
-    ring(body, shirt, 0, 1.567, 0.023, 0.237, 0.074).rotation.x = 1.52;
   const trim =
-    c.style === "cap" || c.style === "bob"
+    c.trim ||
+    (c.style === "cap" || c.style === "bob"
       ? shirt
       : girl
         ? "#94dac4"
-        : "#fc6c43";
+        : "#fc6c43");
   for (const sign of [-1, 1]) {
     const x = (n) => sign * n;
-    ball(body, jacket, x(0.243), 1.227, 0.018, 0.159, 0.406, 0.239).rotation.z =
-      sign * 0.13;
-    curve(
-      body,
-      jacket,
-      0.069,
-      [x(0.279), 1.568, -0.085],
-      [x(0.218), 1.527, 0.158],
-      [x(0.111), 1.441, 0.241],
-    );
-    curve(
-      body,
-      gold,
-      0.011,
-      [x(0.11), 1.431, 0.224],
-      [x(0.091), 1.205, 0.236],
-      [x(0.097), 0.92, 0.194],
-    );
-    for (let i = 0; i < 11; i++)
-      box(
+    if (!tailored) {
+      ball(
         body,
-        "#ffba80",
-        x(0.113),
-        1.41 - 0.045 * i,
-        0.233 - 0.24 * (i / 11 - 0.37) ** 2,
-        0.024,
-        0.015,
-        0.012,
+        jacket,
+        x(0.243),
+        1.227,
+        0.018,
+        0.159,
+        0.406,
+        0.239,
+      ).rotation.z = sign * 0.13;
+      curve(
+        body,
+        jacket,
+        0.069,
+        [x(0.279), 1.568, -0.085],
+        [x(0.218), 1.527, 0.158],
+        [x(0.111), 1.441, 0.241],
       );
-    const upper = ball(body, jacket, 0, 0, 0, 1),
-      lower = ball(body, jacket, 0, 0, 0, 1);
+      curve(
+        body,
+        gold,
+        0.011,
+        [x(0.11), 1.431, 0.224],
+        [x(0.091), 1.205, 0.236],
+        [x(0.097), 0.92, 0.194],
+      );
+      for (let i = 0; i < 11; i++)
+        box(
+          body,
+          "#ffba80",
+          x(0.113),
+          1.41 - 0.045 * i,
+          0.233 - 0.24 * (i / 11 - 0.37) ** 2,
+          0.024,
+          0.015,
+          0.012,
+        );
+    }
+    const upper = ball(body, sleeve, 0, 0, 0, 1),
+      lower = ball(body, short ? skin : sleeve, 0, 0, 0, 1);
     const hand = group(body),
       holding =
         (sign < 0 && (reading || call || drinking)) ||
@@ -219,29 +241,30 @@ export async function puppet(k, root, c, s) {
       ).rotation.z = sign * 0.08;
     ball(hand, skin, -x(0.074), 0.059, -0.046, 0.056, 0.082, 0.041).rotation.z =
       -sign * 0.38;
-    const elbowCap = ball(body, jacket, 0, 0, 0, 0.112),
-      cuff = ball(body, trim, 0, 0, 0, 0.109, 0.056, 0.109);
-    for (let i = 0; i < 7; i++)
-      ball(
-        body,
-        trim,
-        x(0.279 + 0.008 * i),
-        1.463 - i * 0.051,
-        0.235 - i * 0.001,
-        0.006,
-        0.016,
-        0.008,
-      );
+    const elbowCap = ball(body, short ? skin : sleeve, 0, 0, 0, 0.112),
+      cuff = ball(body, short ? skin : trim, 0, 0, 0, 0.109, 0.056, 0.109);
+    if (!tailored)
+      for (let i = 0; i < 7; i++)
+        ball(
+          body,
+          trim,
+          x(0.279 + 0.008 * i),
+          1.463 - i * 0.051,
+          0.235 - i * 0.001,
+          0.006,
+          0.016,
+          0.008,
+        );
     arms.push({ upper, lower, hand, sign, elbowCap, cuff });
     const shoe = group(root);
     box(shoe, "#1c1924", 0, 0, 0.06, 0.211, 0.159, 0.34, 0.071);
-    box(shoe, "#d2b493", 0, -0.068, 0.06, 0.212, 0.049, 0.34, 0.021);
+    box(shoe, c.trim || "#d2b493", 0, -0.068, 0.06, 0.212, 0.049, 0.34, 0.021);
     for (let i = 0; i < 3; i++)
       box(shoe, "#f9deb6", 0, 0.068, 0.06 + i * 0.042, 0.141, 0.011, 0.018);
     legs.push({
-      kneeCap: ball(root, "#302d39", 0, 0, 0, 0.105),
-      thigh: ball(root, "#322e39", 0, 0, 0, 1),
-      calf: ball(root, "#2a2532", 0, 0, 0, 1),
+      kneeCap: ball(root, c.pants || "#302d39", 0, 0, 0, 0.105),
+      thigh: ball(root, c.pants || "#322e39", 0, 0, 0, 1),
+      calf: ball(root, c.pants || "#2a2532", 0, 0, 0, 1),
       shoe,
       sign,
     });
@@ -412,7 +435,14 @@ export async function puppet(k, root, c, s) {
         goal.set(q * 0.271, 1.322 + q * 0.038 * breath, 0.512);
       if (a === "Turn") goal.set(q * 0.34, seat ? 1.22 : 1.02, 0.36);
       if (q < 0) {
-        if (a === "Wave") goal.set(-0.589 + 0.094 * sin(13 * t), 1.95, 0.241);
+        if (a === "Wave")
+          goal.set(
+            s.family
+              ? -0.713 + 0.058 * sin(11 * t)
+              : -0.589 + 0.094 * sin(13 * t),
+            1.95,
+            0.241,
+          );
         if (a === "Point") goal.set(-0.382, 1.264, 0.615 * emphasis);
         if (a.endsWith("door")) {
           const angle = doorAngle(a, u);

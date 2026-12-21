@@ -17,15 +17,42 @@ if sys.prefix == sys.base_prefix:
     site.addsitedir(str(ROOT/"venv"/"Lib"/"site-packages"))
 import numpy as np
 import soundfile as sf
-import torch
-torch.set_num_threads(min(8, max(1, int(os.getenv("FORGE_THREADS", "4")))))
-from chatterbox.tts_turbo import ChatterboxTurboTTS
 
 RATE = 24000
 
 
+def trim_take(wave):
+    """Measure 10 ms blocks so a single click cannot anchor a whole clip."""
+    if wave.size < RATE // 20 or not np.isfinite(wave).all():
+        return None
+    frame = RATE // 100
+    blocks = np.pad(wave, (0, -len(wave) % frame)).reshape(-1, frame)
+    rms = np.sqrt(np.mean(blocks ** 2, axis=1))
+    # Preserve quiet consonants and soft deliveries. Require adjacent energy
+    # instead of trimming on a single sample above a fixed amplitude.
+    active = rms > np.clip(rms.max() * .018, .0008, .005)
+    voiced = np.flatnonzero(active[:-1] & active[1:])
+    if voiced.size < 2:
+        return None
+    start = max(0, voiced[0] * frame - int(.04 * RATE))
+    end = (voiced[-1] + 2) * frame + int(.075 * RATE)
+    return wave[start:end].copy()
+
+
+def take(model, text, temperature, retry):
+    for attempt in range(2):
+        careful = retry or attempt > 0
+        speech = model.generate(
+            text, temperature=min(temperature, .62) if careful else temperature,
+            repetition_penalty=1.26 if careful else 1.2,
+        )
+        wave = trim_take(speech.flatten().cpu().numpy())
+        if wave is not None:
+            return wave
+    raise ValueError("No speech")
+
+
 def synthesize(model, payload):
-    from librosa.effects import time_stretch
     speaker = [model.conds]
     lines = payload["lines"]
     if not 1 <= len(lines) <= 240 or len(payload["voices"]) > 3:
@@ -51,18 +78,19 @@ def synthesize(model, payload):
         note = line.get("delivery") or {}
         temp = {"Deadpan": .64, "Calm": .68, "Sad": .69, "Sarcastic": .73,
                 "Happy": .81, "Laughing": .82, "Nervous": .79}.get(note.get("style"), .76)
-        audio = model.generate(text, temperature=temp).flatten().cpu().numpy()
-        audible = np.flatnonzero(np.abs(audio) > .009)
-        if not len(audible) or not np.isfinite(audio).all():
-            raise ValueError("No speech")
-        audio = audio[max(0, audible[0]-960):audible[-1]+1800]
+        audio = take(model, text, temp, line.get("retry", False))
         speed = max(.75, min(1.25, float(line.get("speed", 1))))
         if speed != 1:
+            from librosa.effects import time_stretch
             audio = time_stretch(audio, rate=speed)
         total += len(audio)
         if total > RATE * 600:
             raise ValueError("Reel exceeds ten minutes")
-        audio = np.clip(audio, -1, 1)
+        # Leave headroom for the later expression curve without clipping
+        # peaks to a flat line. Preserve lower-level delivery.
+        peak = np.max(np.abs(audio))
+        if peak > .89:
+            audio *= .89 / peak
         ramp = np.linspace(0, 1, min(144, len(audio)//2))
         audio[:len(ramp)] *= ramp
         audio[-len(ramp):] *= ramp[::-1]
@@ -71,6 +99,10 @@ def synthesize(model, payload):
 
 
 if __name__ == "__main__":
+    import torch
+    torch.set_num_threads(min(8, max(1, int(os.getenv("FORGE_THREADS", "4")))))
+    from chatterbox.tts_turbo import ChatterboxTurboTTS
+
     model = ChatterboxTurboTTS.from_local(ROOT/"model", "cpu")
     if "--check" in sys.argv:
         (ROOT/"ready").write_text("0.1.7")

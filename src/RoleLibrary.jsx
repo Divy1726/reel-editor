@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { id } from "./model.js";
 import { characterFile, readCharacter } from "./characters.js";
-import { voiceSample, speak } from "./narration.js";
+import { voiceSample, speak, pronounce } from "./narration.js";
 import {
   castRoles,
   speakerRoles,
@@ -546,7 +546,13 @@ export function VoicePreview({
                 onClick={() =>
                   run("Generating English preview", async (signal) => {
                     const [pcm] = await speak(
-                      [{ voice: v.id, text: sample, speed: d.speed }],
+                      [
+                        {
+                          voice: v.id,
+                          text: pronounce(sample, d.dictionary),
+                          speed: d.speed,
+                        },
+                      ],
                       d.voices,
                       signal,
                       settings,
