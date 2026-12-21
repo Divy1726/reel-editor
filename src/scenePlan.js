@@ -1,3 +1,5 @@
+import { carBeats, vehicleBeat, inCar, carSet } from "./vehicle.js";
+import { bindBrief, continuity } from "./briefReader.js";
 import { locationsIn, weatherIn, worldLight } from "./worldCatalog.js";
 import {
   actionRules,
@@ -23,7 +25,7 @@ export const planFields = {
 export const beats = ["Perform", "Reaction", "Detail", "Hold", "Reveal"];
 export const planKey = (d) =>
   JSON.stringify([
-    4,
+    6,
     d.script,
     d.brief?.trim() || "",
     d.world || "Auto",
@@ -44,7 +46,7 @@ const appearance =
 const phone =
   /\b(?:phone call|on (?:the |a )?(?:phone|call)|over (?:the )?phone|texting|video call|facetime|long.distance)\b/;
 const concealed =
-  /\b(?:hid(?:e|ing|den)|unseen|out of (?:sight|frame)|off.screen|off camera|behind (?:him|her|them|the)|keep .{0,16}hidden|surprise entrance)\b/;
+  /\b(?:hid(?:e|ing|den)|unseen|out of (?:sight|frame)|off.screen|off camera|(?:he|she|boy|girl) (?:is |stands? |waits? )?(?:right )?behind (?:him|her|them|the)|keep .{0,16}hidden|surprise entrance)\b/;
 const together =
   /\b(?:face.to.face|sat together|sitting together|in person|across (?:a |the )?table|side by side|beside each other)\b/;
 export function makePlan(story, brief = "", prediction = {}, options = {}) {
@@ -164,57 +166,63 @@ export function makePlan(story, brief = "", prediction = {}, options = {}) {
   const room = /\b(?:table|drink|latte|coffee|cup|tea|cafe|espresso)s?\b/.test(
     text + " " + plain(active.map((l) => l.text).join(" ")),
   );
-  return {
-    lead: hero,
-    location,
-    forced,
-    route,
-    timeOverride:
-      (options.worldTime !== "Auto" && options.worldTime) ||
-      (!route.length && hints.light) ||
-      null,
-    weatherOverride: (options.weather !== "Auto" && options.weather) || null,
-    weather:
-      (options.weather !== "Auto" && options.weather) ||
-      weatherIn(text) ||
-      "Auto",
-    crowd: (options.crowd !== "Auto" && options.crowd) || hints.crowd || "Auto",
-    other: chosen("other"),
-    contact,
-    tone,
-    light,
-    pace: /slow|lingering/.test(text)
-      ? "Slow"
-      : /snappy|fast.paced/.test(text)
-        ? "Quick"
-        : chosen("pace") || "Balanced",
-    reveal,
-    pivot,
-    room,
-    call:
-      contact === "Phone" ||
-      (hidden && (phone.test(text) || !!dialogue.length)),
-    actions: actionRules
-      .filter(([, re]) => re.test(actionText))
-      .map(([name]) => name),
-    fixed: !!(
-      place ||
-      hidden ||
-      /\b(?:lie|lies|lying|excuse|bluff|pretend\w*)\b/.test(text) ||
-      active.some((l) =>
-        /\b(?:lie|lied|excuse|pretend\w*)\b/.test(plain(l.text)),
-      )
-    ),
-    two: new Set(dialogue.map((l) => l.who)).size > 1,
-    cues: Object.fromEntries(
-      brief.split(/\r?\n/).flatMap((t) => {
-        const m = t.match(/^\s*(?:@|line\s+)(\d+)\s*[:|-]\s*(.+)$/i);
-        return m && +m[1] > 0 && +m[1] <= lines.length
-          ? [[+m[1] - 1, m[2].trim()]]
-          : [];
-      }),
-    ),
-  };
+  return bindBrief(
+    {
+      vehicles: carBeats(text),
+      lead: hero,
+      location,
+      forced,
+      route,
+      timeOverride:
+        (options.worldTime !== "Auto" && options.worldTime) ||
+        (!route.length && hints.light) ||
+        null,
+      weatherOverride: (options.weather !== "Auto" && options.weather) || null,
+      weather:
+        (options.weather !== "Auto" && options.weather) ||
+        weatherIn(text) ||
+        "Auto",
+      crowd:
+        (options.crowd !== "Auto" && options.crowd) || hints.crowd || "Auto",
+      other: chosen("other"),
+      contact,
+      tone,
+      light,
+      pace: /slow|lingering/.test(text)
+        ? "Slow"
+        : /snappy|fast.paced/.test(text)
+          ? "Quick"
+          : chosen("pace") || "Balanced",
+      reveal,
+      pivot,
+      room,
+      call:
+        contact === "Phone" ||
+        (hidden && (phone.test(text) || !!dialogue.length)),
+      actions: actionRules
+        .filter(([, re]) => re.test(actionText))
+        .map(([name]) => name),
+      fixed: !!(
+        place ||
+        hidden ||
+        /\b(?:lie|lies|lying|excuse|bluff|pretend\w*)\b/.test(text) ||
+        active.some((l) =>
+          /\b(?:lie|lied|excuse|pretend\w*)\b/.test(plain(l.text)),
+        )
+      ),
+      two: new Set(dialogue.map((l) => l.who)).size > 1,
+      cues: Object.fromEntries(
+        brief.split(/\r?\n/).flatMap((t) => {
+          const m = t.match(/^\s*(?:@|line\s+)(\d+)\s*[:|-]\s*(.+)$/i);
+          return m && +m[1] > 0 && +m[1] <= lines.length
+            ? [[+m[1] - 1, m[2].trim()]]
+            : [];
+        }),
+      ),
+    },
+    brief,
+    active,
+  );
 }
 
 export function planShots(shots, plan) {
@@ -284,7 +292,7 @@ export function directBeat(shot, model, previous, plan) {
   const beverage =
     plan.room && ["Cafe", "Restaurant", "Kitchen", "Home"].includes(s.place);
   const warm = plan.tone === "Playful" || plan.tone === "Tender";
-  const remote = plan.contact === "Phone";
+  const remote = plan.remote || plan.contact === "Phone";
   const listener = shot.hidden && dialogue && shot.who !== lead;
   const reaction =
     dialogue &&
@@ -435,6 +443,8 @@ export function directBeat(shot, model, previous, plan) {
     ["Chime", "Hit", "Shutter", "Pulse", "Chair"].includes(s.sound)
   )
     s.sound = "None";
+  continuity(s, plan, previous);
+  vehicleBeat(s, plan, previous);
   if (s.context.ordinal === 0 && plan.call && s.sound === "None")
     s.sound = "Buzz";
   const directed = shot.note ? { ...pick, ...manual } : manual;
@@ -442,7 +452,13 @@ export function directBeat(shot, model, previous, plan) {
   if (directed.focus || directed.action)
     s.sound = soundFor(directed.focus || directed.action);
   Object.assign(s, directed);
-  s.place = directed.place || plan.forced || s.place;
+  s.place =
+    directed.place ||
+    (plan.remote && s.actor !== lead && plan.staging?.cast?.[s.actor]?.place) ||
+    plan.forced ||
+    s.place;
+  if (inCar(s.action) && !directed.place && !plan.forced)
+    s.place = carSet(s.action, s.place);
   if (directed.place && !directed.light)
     s.light = plan.timeOverride || worldLight(s.place) || s.light;
   if (

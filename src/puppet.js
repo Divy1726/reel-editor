@@ -1,3 +1,4 @@
+import { carPose } from "./vehicle.js";
 import { phonePose, phoneTarget, handPose, leanFor } from "./worldActions.js";
 import { speechPose, performancePose } from "./acting.js";
 import { sculpt } from "./sculpt.js";
@@ -112,6 +113,23 @@ export async function puppet(k, root, c, s) {
     head = group(body, 0, 2.087, 0.006);
   root.userData.faceAnchor = head;
   const face = sculpt(k, head, c, s, moods[m]);
+  if (s.sunglasses) {
+    const glasses = group(head, 0, 0.372, 0.461);
+    box(glasses, gold, 0, 0.046, 0, 0.714, 0.024, 0.024);
+    for (const q of [-1, 1]) {
+      box(glasses, "#101b38", q * 0.181, 0, 0, 0.31, 0.19, 0.058, 0.028);
+      box(
+        glasses,
+        "#82d5de",
+        q * 0.181 - 0.044,
+        0.021,
+        0.031,
+        0.109,
+        0.021,
+        0.01,
+      ).rotation.z = 0.58;
+    }
+  }
   ball(body, skin, 0, 1.59, 0, 0.159, 0.26, 0.163);
   ball(body, "#252433", 0, 0.866, 0, 0.298, 0.173, 0.197);
   box(body, shirt, 0, 1.244, 0, 0.592, 0.738, 0.423, 0.194);
@@ -231,7 +249,10 @@ export async function puppet(k, root, c, s) {
 
   const prop =
     reading || call ? phone(body) : drinking ? cup(body, 0, 0, 0) : null;
-  const secondCup = onPhone && a === "Freeze" ? cup(body, 0, 0, 0) : null;
+  const secondCup =
+    (onPhone && a === "Freeze") || (call && s.drink)
+      ? cup(body, 0, 0, 0)
+      : null;
   if (reading) prop.add(new T.PointLight("#a5dafa", 0.18, 1));
   if (a === "Pick up") root.userData.pickHand = arms[0].hand;
   root.userData.feet = legs.map((x) => x.shoe);
@@ -332,7 +353,10 @@ export async function puppet(k, root, c, s) {
         0.064 * sin(beat * 2.1) +
         (m === "Nervous" ? 0.083 * sin(t * 6) : 0) -
         body.rotation.y * 0.59,
-      tilt * (0.4 + 0.63 * react) + 0.027 * breath + (call ? 0.147 : 0),
+      acting.tilt +
+        tilt * (0.4 + 0.63 * react) +
+        0.027 * breath +
+        (call ? 0.147 : 0),
     );
     face(
       t,
@@ -381,7 +405,10 @@ export async function puppet(k, root, c, s) {
       } else if (seat) goal.set(q * 0.334, 1.203, 0.497);
       if (a === "Type")
         goal.set(q * 0.162, 1.22 + 0.024 * sin(19 * t + q), 0.581);
-      if (a === "Drive" || a === "Ride")
+      if (a === "Drive" || a === "Idle car" || a === "Parked car") {
+        const steer = carPose(a, (s.start || 0) + t).steering;
+        goal.set(q * 0.285 * cos(steer), 1.352 + q * 0.285 * sin(steer), 0.49);
+      } else if (a === "Ride")
         goal.set(q * 0.271, 1.322 + q * 0.038 * breath, 0.512);
       if (a === "Turn") goal.set(q * 0.34, seat ? 1.22 : 1.02, 0.36);
       if (q < 0) {
@@ -471,7 +498,9 @@ export async function puppet(k, root, c, s) {
       }
       // Keep the IK target reachable without detaching a held prop.
       if (q > 0 && secondCup) {
-        const lift = ease(u * 3.1) * (1 - ease((u - 0.68) * 3.4));
+        const lift = s.drink
+          ? 0.04 * Math.sin(2 * t)
+          : ease(u * 3.1) * (1 - ease((u - 0.68) * 3.4));
         secondCup.position.set(
           0.431 - 0.2 * lift,
           1.183 + 0.417 * lift,

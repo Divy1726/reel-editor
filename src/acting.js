@@ -76,25 +76,97 @@ export function performancePose(s, t, u) {
   const dart =
     (ease((u - 0.21) * 18) - ease((u - 0.52) * 12)) * (stunned ? 0.32 : 0.11);
   const emotion = s.pace === "Quick" ? 1.22 : s.pace === "Slow" ? 0.77 : 1;
+  const glanceBack = s.holdReaction
+    ? ease((u - 0.22) * 5) - 1.63 * ease((u - 0.66) * 5.2)
+    : 0;
   const drift = 0.033 * Math.sin(time * 4.17) + 0.026 * Math.sin(time * 1.831);
+  // Delay a listener's response until the stressed word. Vocal delivery
+  // belongs to the speaker, while the reaction belongs to the person in shot.
+  const style =
+    s.expression === "Sarcastic" && s.mood === "Smirk" ? "Sarcastic" : s.mood;
+  const emphasis = listen
+    ? Math.min(trigger, Math.max(0.05, (s.end - s.start) * 0.46))
+    : 0.02;
+  const react = ease((t - emphasis + 0.055) * 4.1);
+  const release = 1 - 0.33 * ease((u - 0.81) * 5.2);
+  const lift = react * release;
+  const ironic = style === "Sarcastic";
+  const raised =
+    ironic ||
+    style === "Confused" ||
+    style === "Suspicious" ||
+    style === "Smirk";
+  const dry = style === "Deadpan";
+  const embarrassed = style === "Embarrassed";
+  const anxious = style === "Nervous";
+  const laugh = style === "Laughing";
+  const narrow = dry
+    ? 0.33
+    : ironic
+      ? 0.29
+      : style === "Angry"
+        ? 0.16
+        : style === "Smirk"
+          ? 0.15
+          : laugh
+            ? 0.43
+            : 0;
+  const bob = laugh ? 0.052 * Math.sin(17 * time) : 0;
+  const squint = narrow * (0.62 + 0.38 * react);
+  const oneBrow = raised ? 0.021 + lift * 0.042 : 0;
+  const smileShift = s.holdReaction
+    ? 0.057 - 0.086 * ease((u - 0.04) * 2.41)
+    : ironic
+      ? 0.022 * lift - 0.013
+      : dry
+        ? -0.012
+        : anxious
+          ? -0.027 * react
+          : embarrassed
+            ? -0.012 * react
+            : style === "Happy"
+              ? 0.011 * lift
+              : 0;
+  const tilt = ironic
+    ? -0.098 * lift
+    : raised
+      ? 0.074 * lift
+      : style === "Sad"
+        ? 0.058
+        : 0;
   return {
+    squint,
+    oneBrow,
+    smileShift,
+    tilt,
     torso: side * torso * 0.87,
-    head: side * head * 0.93,
-    gaze: side * (glance * 0.46 - dart + drift),
+    head:
+      side * head * 0.93 +
+      glanceBack * 0.47 +
+      (ironic ? 0.147 * lift : anxious ? 0.053 * Math.sin(9 * time) : 0),
+    gaze:
+      side * (glance * 0.46 - dart + drift) +
+      glanceBack * 0.53 +
+      (ironic ? -0.21 * lift : anxious ? 0.149 * Math.sin(10 * time) : 0),
     lower:
-      s.action === "Freeze"
+      (embarrassed ? 0.175 * lift : 0) +
+      (s.action === "Freeze"
         ? 0.24 * (1 - ease((u - 0.56) * 9))
         : stunned
           ? 0.11 * dart
-          : 0,
+          : 0),
     nod:
-      listen && !stunned
+      bob +
+      (ironic ? -0.052 * lift : 0) +
+      (listen && !stunned
         ? 0.056 * Math.sin(Math.PI * ease((t - 0.13) * emotion * 2.8))
-        : 0,
+        : 0),
     hit: stunned ? surprise * (1 - ease((u - 0.74) * 4)) : 0,
-    blink:
+    blink: Math.max(
+      ironic || dry ? Math.exp(-(((u - 0.68) / 0.054) ** 2)) : 0,
       Math.exp(-(((t - stop - 0.17) / 0.042) ** 2)) *
-      (s.action === "Turn" ? 1 : 0),
+        (s.action === "Turn" ? 1 : 0),
+    ),
     gesture: 0.5 - 0.5 * Math.cos(Math.PI * 2 * ease((u - 0.045) * 1.17)),
   };
 }

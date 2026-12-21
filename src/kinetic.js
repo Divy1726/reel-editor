@@ -294,6 +294,18 @@ export function kinetic(
           ctx.beginPath();
           ctx.arc(0, -0.098, 0.026, 0, Math.PI * 2);
           ctx.fill();
+          const label = p.pinLabels?.[x < 0 ? 0 : 1];
+          if (label) {
+            ctx.fillStyle = "#0a0a0dec";
+            ctx.beginPath();
+            ctx.roundRect(-0.191, 0.022, 0.382, 0.095, 0.02);
+            ctx.fill();
+            ctx.font = "bold 0.056px Arial";
+            ctx.fillStyle = white;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label.toUpperCase(), 0, 0.072, 0.352);
+          }
           ctx.restore();
         }
         ctx.restore();

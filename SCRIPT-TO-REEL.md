@@ -23,11 +23,43 @@ Discover what you miss.
 Available on iOS and Android.
 ```
 
-Role tags persist until changed. Use [short pause], [long pause], [pause 0.5s] or a performance tag such as [laugh] or [chuckle]. Emotions direct the face. Turbo may interpret vocal cues differently across takes. In **Settings**, write pronunciation substitutions one per line, for example `TYP = Tee Why Pee`. Substitutions only affect speech.
+Role tags persist until changed. Use [short pause], [long pause], [pause 0.5s] or a performance tag such as [laugh] or [chuckle]. For a restrained ironic delivery, try [girl, soft, sarcastic]. Use [boy, nervous] and [narrator, deadpan] for contrasting reactions. Tags direct the face and apply small performance changes to newly synthesized takes. Turbo can interpret the same cue differently across takes. Imported audio keeps its performance. In Ink, **Comic reactions** adds ! or ? on some expressions. It can stay off while faces and lip sync continue. In **Settings**, write pronunciation substitutions one per line, for example `TYP = Tee Why Pee`. Substitutions only affect speech.
 
 ## Direct a reel in two fields
 
-In **Creative brief**, write up to 2,400 characters of English production notes. Explain the real location, what each person knows, how the scene should feel and the point at which the audience may see a surprise. The brief is local to the draft. It is also carried into the generated project to guide the edit. Qwen reads it with the entire script before voice generation. Only the spoken script supplies words to Turbo, Whisper alignment and the caption timeline. A brief edit reuses cached voice takes and replans unlocked shots. **Preview scenes** lets you inspect the interpretation before encoding.
+In **Creative brief**, write English production notes. The brief has no fixed character or word limit. The separate voiceover limits still apply. Explain the real location, what each person knows, how the scene should feel and the point at which the audience may see a surprise. The brief is local to the draft. It is also carried into the generated project to guide the edit. Qwen reads long briefs in sections against the numbered script before voice generation. A reconciliation pass combines the decisions. Each shot group receives relevant notes plus the plan. A very large script can require a shorter outline per pass. Each additional section takes local inference time. Only the spoken script supplies words to Turbo, Whisper alignment and the caption timeline. A brief edit reuses unchanged voice takes and replans unlocked shots. Changing voice direction can invalidate the corresponding takes. **Preview scenes** lets you inspect the interpretation before encoding.
+
+**Keeping the camera on the listener**
+
+Describe what is true for each actor in a separate sentence, then explain any excuse. Quote the words exactly for the reveal. “Reveal on” cuts at that line, and “Reveal after” waits for the next spoken line, including the pause. For repeated words, use a line number. The planner looks for these cues throughout the full brief. English phrases are interpreted best when they name the actor. Check **Scenes** for the locations, on-camera role and reveal line. Unsupported settings or ambiguous instructions may need a scene tag.
+
+```text
+The girl is at the airport. She claims to be at work.
+The boy is sitting at home with his parents.
+They are on a phone call. Keep him offscreen until the reveal.
+Stay on her face while he speaks. Start with a wide establishing shot.
+Her mood changes from happy, then confused, then nervous.
+Reveal after “I can see your boarding pass.” Hold silence.
+Finish with two map pins, one in Paris and one at home.
+```
+
+**Car scenes**
+
+Choose the action under **Scenes** or use one of these silent tags before a line. The car is a two-seat convertible. Use Wide for the exterior and Close for a face. Idle car keeps the wheels stationary with a running engine. Parked car cuts the engine. Drive animates the steering, wheel rotation, suspension and passing road markings. Passenger sits on the other side. Sit on hood also recognizes “sit on the bonnet”. Enter car and Exit car use the side view. For exact cuts, use one scene tag per spoken line.
+
+```text
+[scene: Girl | Parking | Parked car | Wide]
+[scene: Girl | Parking | Idle car | Medium]
+[scene: Girl | Highway | Drive | Wide]
+[scene: Boy | Street | Passenger | Close]
+[scene: Girl | Parking | Sit on hood | Wide]
+```
+
+**Local training**
+
+Two small text classifiers help separate facts, claims, exclusions and direction, and infer delivery from emotion words. Their weights ship with the app. They use synthetic English examples and run in the browser alongside the local director. This does not update Qwen, Turbo or Whisper. No prompts or media are collected for training.
+
+Run `node ai/train-brief.mjs` to reproduce the default weights, or pass a local JSON file with additional examples such as `[{"task":"mood","label":"Smirk","text":"a knowing look"}]`. The label names are in the training script. The command replaces `src/briefWeights.json`. Its vocabulary can include training words, so keep private material out of committed weights. Run `npm test` after training.
 
 Example brief
 
@@ -110,7 +142,7 @@ For an exact shot, add `@2: Both | Beach Party | Couple dance | Wide | Party cro
 
 **Sound and motion**
 
-- Clay, Facet and Ink have 47 action choices. Custom rigged actors still need matching clips. Pair actions use the built-in Boy and Girl roles. Extras are lightweight background figures with up to twelve performers.
+- Clay, Facet and Ink have 51 action choices. Custom rigged actors still need matching clips. Pair actions use the built-in Boy and Girl roles. Extras are lightweight background figures with up to twelve performers. Dancers blend six moves on the hook clock with individual timing, footwork and gestures. Party sound can lift under a line described in the brief, such as “party music gets louder when he says all quiet”. A requested silent reaction lowers generated backing audio. Music already baked into an imported recording cannot be isolated.
 - **Location sounds** controls ambient layers, including surf, rain and a 120 BPM club beat. The editor mixes the layers with the scene cues, voice and optional music. Set a shot's **Sound effect** to **None** to remove its action cue. Disable **Scene and text sound effects** to mute both cues and ambience. The already-mixed narration option also suppresses extra layers.
 - **Import GLB** accepts a static local backdrop up to 32 MiB, with a single embedded buffer, optional embedded PNG/JPEG textures and up to 600,000 displayed vertices. Check scale and rotation in the preview. The app does not infer door hinges, seats, collisions or interactive components from imported scenery. Change shots that reference a custom backdrop before removing it.
 
@@ -132,7 +164,7 @@ For an exact shot, add `@2: Both | Beach Party | Couple dance | Wide | Party cro
 - The wave shader adapts the [Water Studio octave basis](https://github.com/MalikAhed/water-studio/blob/fd796a9bd9810adff047d1ab0a8386034cc08b3d/src/waves.js). The cone lights adapt [THREEx volumetric spotlight](https://github.com/jeromeetienne/threex.volumetricspotlight/blob/3bf43f2749ff208ef486165954845ee3cc3fbc31/threex.volumetricspotlightmaterial.js). The MIT notices ship as `WATER-MIT.txt` and `LIGHTS-MIT.txt`.
 - The KinemIQ sampler now also bakes sprint, crouch, folded arms, reach and pickup curves. The built-in action rigs blend motion samples with procedural gestures and foot placement. Ambience and effects use Web Audio synthesis.
 
-With the local server running, `node tests/worlds.mjs` exercises the picker, local import, draft recall, audio and mute controls in a disposable Chrome profile. Run `node tests/world-render.mjs` for all sets or add `--portrait` for a small 9:16 sample. Use `--actions` to exercise all 47 actions in Clay, Ink and Low poly at three points in each shot. Contact sheets are saved in `.local`. Use `--update` only when intentionally rebuilding the shipped thumbnails.
+With the local server running, `node tests/worlds.mjs` exercises the picker, local import, draft recall, audio and mute controls in a disposable Chrome profile. Run `node tests/world-render.mjs` for all sets or add `--portrait` for a small 9:16 sample. Use `--actions` to exercise all 51 actions in Clay, Ink and Low poly at three points in each shot. Contact sheets are saved in `.local`. Use `--update` only when intentionally rebuilding the shipped thumbnails.
 
 ## Stage the opening
 

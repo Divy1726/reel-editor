@@ -204,11 +204,21 @@ try {
     assert.deepEqual(briefReads, [silentBrief]);
     assert.ok(!JSON.stringify(batches).includes("paper crane"));
     await click("Create");
-    await label("Creative brief").fill(silentBrief + " Make it playful.");
+    const longBrief =
+      silentBrief +
+      " " +
+      "Keep the props consistent. ".repeat(710) +
+      "\nMake it playful. End on a distant skyline.";
+    assert.equal(await label("Creative brief").getAttribute("maxlength"), null);
+    await label("Creative brief").fill(longBrief);
+    assert.equal(await label("Creative brief").inputValue(), longBrief);
     await click("Preview scenes");
     await wait();
     assert.equal(batches.length, 2);
-    assert.equal(briefReads.length, 2);
+    assert.ok(briefReads.length > 4);
+    assert.equal(briefReads.slice(1, -1).join(""), longBrief);
+    assert.ok(briefReads.at(-1).includes("distant skyline"));
+    assert.ok(!JSON.stringify(batches).includes("distant skyline"));
     assert.equal(shotCount, 1);
     assert.equal(await label("Camera").inputValue(), "Push");
   }

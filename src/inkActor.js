@@ -1,3 +1,4 @@
+import { carPose } from "./vehicle.js";
 import { phonePose, phoneTarget, handPose, leanFor } from "./worldActions.js";
 import { speechPose, performancePose } from "./acting.js";
 import * as T from "three";
@@ -90,6 +91,7 @@ export function inkActor(k, root, c, s, chairPose) {
     suspicious = ["Suspicious", "Angry"].includes(m),
     tense = ["Nervous", "Embarrassed"].includes(m);
   const direction = s.side === "Girl" ? -1 : 1;
+  const driving = a === "Drive" || a === "Idle car" || a === "Parked car";
   const call = a === "Call",
     look = phonePose(a) || a === "Read" || a === "Type";
   const phone = (x, y, theta) => {
@@ -101,14 +103,21 @@ export function inkActor(k, root, c, s, chairPose) {
     oval(0, 0.148, 0.013, 0.013, paper, 0);
     ctx.restore();
   };
-  function head(t, u, vol, beat, accent) {
-    const blink = Math.pow(Math.max(0, cos(beat * 2.23 + 2.7)), 62);
-    const gaze =
-      a === "Turn"
+  function head(t, u, vol, beat, accent, acting, rounding) {
+    const blink = Math.max(
+      acting.blink,
+      Math.pow(
+        Math.max(0, cos(beat * 2.23 + 2.7 + 0.54 * sin(beat * 1.17))),
+        62,
+      ),
+    );
+    const gaze = s.holdReaction
+      ? acting.gaze * 0.103
+      : a === "Turn"
         ? 0.066 * ease(u * 3)
         : look
           ? -0.042
-          : 0.036 + 0.012 * sin(beat * 3);
+          : 0.026 + 0.011 * sin(beat * 3) + acting.gaze * 0.061;
     if (bob || girl) oval(-0.026, 0.055, 0.532, bob ? 0.64 : 0.532, hair);
     if (style === "braid")
       for (let j = 0; j < 8; j++)
@@ -162,12 +171,42 @@ export function inkActor(k, root, c, s, chairPose) {
         line(paper, 0.031, -0.38, -0.196, -0.279, -0.285);
       }
     }
-    const lid = Math.max(0.04, (1 - blink) * (suspicious ? 0.76 : 1));
+    if (s.sunglasses) {
+      ctx.save();
+      ctx.translate(0.04, -0.378);
+      ctx.rotate(0.089);
+      line(gold, 0.031, -0.39, -0.036, 0.386, -0.036);
+      for (const q of [-1, 1]) {
+        rect(q * 0.186 - 0.157, -0.105, 0.314, 0.206, 0.086, "#122039", 0.021);
+        line(
+          "#88e1db",
+          0.026,
+          q * 0.186 - 0.075,
+          -0.031,
+          q * 0.186 - 0.012,
+          -0.068,
+        );
+        line(
+          "#3281a4",
+          0.014,
+          q * 0.186 - 0.026,
+          0.013,
+          q * 0.186 + 0.059,
+          -0.04,
+        );
+      }
+      ctx.restore();
+    }
+    const lid = Math.max(
+      0.04,
+      (1 - blink) * (1 - acting.squint) * (suspicious ? 0.76 : 1),
+    );
     for (const q of [-1, 1]) {
       const x = 0.093 + q * 0.173;
       const y = -0.015;
-      oval(x, y, 0.11, 0.136 * lid, paper, 0.016);
-      if (lid > 0.21) {
+      if (lid < 0.31) line(dark, 0.018, x - 0.094, y, x + 0.088, y);
+      else oval(x, y, 0.11, 0.136 * lid, paper, 0.016);
+      if (lid >= 0.31) {
         oval(
           x + gaze,
           y + (look ? 0.052 : 0.018) * lid,
@@ -194,8 +233,25 @@ export function inkActor(k, root, c, s, chairPose) {
             -0.121 * lid,
           );
       }
-      const slope = tense ? -0.053 : suspicious ? 0.05 : 0.009;
-      const by = -0.19 - 0.045 * accent + (q > 0 && suspicious ? -0.034 : 0);
+      const slope =
+        tense || m === "Sad"
+          ? -0.052
+          : m === "Angry"
+            ? 0.076
+            : suspicious
+              ? 0.035
+              : m === "Deadpan"
+                ? 0
+                : m === "Confused"
+                  ? -0.024
+                  : 0.009;
+      const by =
+        -0.19 -
+        0.036 * accent +
+        0.058 * acting.squint -
+        (q > 0 ? acting.oneBrow : 0) -
+        (shock ? 0.042 : 0) +
+        0.012 * acting.lower;
       line(
         hair,
         0.033,
@@ -211,19 +267,34 @@ export function inkActor(k, root, c, s, chairPose) {
     }
     if (cap) line(dark, 0.023, 0.074, -0.03, 0.115, -0.03);
     line("#9e4c31", 0.022, 0.106, 0.066, 0.133, 0.113, 0.095, 0.121);
-    const width = shock ? 0.085 : 0.135;
+    const width = (shock ? 0.099 : 0.135) * (1 - 0.34 * rounding);
     const smile =
-      tense || suspicious || m === "Sad"
-        ? -0.034
-        : m === "Happy" || m === "Smirk"
-          ? 0.058
-          : 0.018;
-    if (vol > 0.057 || shock) {
+      acting.smileShift +
+      (s.holdReaction
+        ? 0
+        : tense || suspicious || m === "Sad"
+          ? -0.034
+          : m === "Happy" || m === "Smirk"
+            ? 0.058
+            : m === "Laughing"
+              ? 0.075
+              : m === "Deadpan"
+                ? 0
+                : 0.018);
+    if (
+      vol > 0.057 ||
+      (shock && !s.holdReaction && (!s.offscreen || (u > 0.44 && u < 0.69)))
+    ) {
       const f = (shock ? 0.057 : 0.02) + vol * 0.089;
+      ctx.save();
+      ctx.translate(0.103, 0.254);
+      ctx.rotate(m === "Smirk" ? -0.17 : 0);
+      ctx.translate(-0.103, -0.254);
       oval(0.103, 0.254, width, f, dark, 0.012);
       oval(0.102, 0.254 + f * 0.54, width * 0.56, f * 0.313, "#f57685", 0);
       if (vol > 0.33)
         oval(0.102, 0.254 - f * 0.589, width * 0.62, f * 0.19, paper, 0);
+      ctx.restore();
     } else {
       ctx.beginPath();
       ctx.moveTo(-0.014, 0.24 - smile);
@@ -255,9 +326,10 @@ export function inkActor(k, root, c, s, chairPose) {
     legDepth(seat);
     const react = ease((u - 0.12) * 5) * (1 - ease((u - 0.81) * 6));
     const word = s.words?.findLast((w) => w.at <= t + s.start);
-    const accent = word
-      ? Math.exp(-(((s.start + t - word.at - 0.08) / 0.114) ** 2))
-      : 0;
+    const accent =
+      word && !s.offscreen && s.who !== "Narrator"
+        ? Math.exp(-(((s.start + t - word.at - 0.08) / 0.114) ** 2))
+        : 0;
     const acting = performancePose(s, t, u);
     const side = walk ? 1 : direction;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -334,7 +406,11 @@ export function inkActor(k, root, c, s, chairPose) {
         y = -0.49;
         ex = 0.592;
         ey = -0.444;
-      } else if (a === "Drive" || a === "Ride" || a === "Type") {
+      } else if (driving) {
+        const steering = carPose(a, t + (s.start || 0)).steering;
+        x = q * 0.257 * Math.cos(steering);
+        y = -0.41 - q * 0.257 * Math.sin(steering);
+      } else if (a === "Ride" || a === "Type") {
         x = q * 0.239;
         y = -0.41 + 0.019 * sin(t * 13 + q);
       } else if (["Talk", "React", "Call"].includes(a) && q > 0) {
@@ -351,6 +427,25 @@ export function inkActor(k, root, c, s, chairPose) {
         if (a === "Reach" || a === "Pick up") x -= 0.325;
         ex = q * 0.44 + 0.26 * x;
         ey = y * 0.58 - 0.154;
+      }
+      if (q > 0 && s.drink && call) {
+        x = 0.464;
+        y = -0.318 + 0.018 * sin(beat * 2.45);
+        ex = 0.429;
+        ey = -0.119;
+        line(
+          paper,
+          0.026,
+          x - 0.009,
+          y - 0.139,
+          x + 0.046,
+          y - 0.421,
+          x + 0.117,
+          y - 0.439,
+        );
+        rect(x - 0.081, y - 0.273, 0.204, 0.326, 0.036, "#fc7453", 0.016);
+        rect(x - 0.094, y - 0.282, 0.23, 0.055, 0.014, "#ffd795", 0.012);
+        oval(x - 0.08, y - 0.266, 0.068, 0.068, "#cbeb69", 0.012);
       }
       limb(jacket, 0.164, walk ? 0 : q * 0.245, -0.562, ex, ey, x, y);
       if (q < 0 && (call || phonePose(a)))
@@ -369,6 +464,14 @@ export function inkActor(k, root, c, s, chairPose) {
     rect(-0.137, -0.708, 0.293, 0.702, 0.048, shirt);
     line(paper, 0.026, -0.161, -0.624, -0.151, -0.421);
     line(paper, 0.026, 0.179, -0.611, 0.172, -0.419);
+    if (s.vacation)
+      for (const q of [-1, 1])
+        for (let i = 0; i < 3; i++) {
+          const x = 0.213 * q,
+            y = -0.453 + i * 0.159;
+          oval(x, y, 0.03, 0.054, "#85ddc7", 0, q * 0.74);
+          oval(x + 0.029 * q, y + 0.023, 0.019, 0.029, "#ffe087", 0, -q * 0.86);
+        }
     if (bob) rect(-0.307, -0.771, 0.601, 0.162, 0.071, gold);
     ctx.save();
     ctx.translate(0.018, -1.168 + 0.017 * sin(beat * 3) + 0.037 * accent);
@@ -378,12 +481,25 @@ export function inkActor(k, root, c, s, chairPose) {
         (suspicious ? -0.134 : tense ? 0.081 : 0) * react,
     );
     ctx.translate(acting.head * 0.16, acting.nod);
-    ctx.rotate(acting.head * 0.26);
-    head(t, u, speechPose(s, t, volume).volume, beat, accent);
+    ctx.rotate(acting.head * 0.26 + acting.tilt);
+    const speech = speechPose(s, t, volume);
+    head(t, u, speech.volume, beat, accent, acting, speech.round);
     ctx.restore();
+    if (driving) {
+      ctx.save();
+      ctx.translate(0, -0.41);
+      ctx.rotate(-carPose(a, t + (s.start || 0)).steering);
+      oval(0, 0, 0.259, 0.234, null, 0.064);
+      oval(0, 0, 0.255, 0.232, null, 0.045);
+      line("#6e7d91", 0.022, -0.17, -0.163, 0, -0.224, 0.17, -0.163);
+      line(dark, 0.052, -0.254, 0, 0.254, 0);
+      line(dark, 0.054, 0, 0, 0, 0.219);
+      oval(0, 0, 0.084, 0.087, "#535369", 0.021);
+      ctx.restore();
+    }
     if (!walk) arm(-1);
     arm(1);
-    if (s.marks && react > 0.1 && (shock || suspicious || tense)) {
+    if (s.marks && !s.subtle && react > 0.1 && (shock || suspicious || tense)) {
       ctx.save();
       ctx.translate(0.499, -1.61);
       ctx.scale(react * side, react);

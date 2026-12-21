@@ -1,3 +1,5 @@
+import { deliveryFor, breathFor, shapeSpeech } from "./delivery.js";
+import { briefContext, briefPages } from "./briefReader.js";
 import { checkSequence } from "./acting.js";
 import { audio, store } from "./media.js";
 import { syncWords } from "./alignVoice.js";
@@ -137,7 +139,8 @@ export function assemble(lines, cache, gap) {
       ends[i] = count / rate;
       pause(p.pause);
     }
-    if (!l.pieces.at(-1).pause) pause(i === lines.length - 1 ? 0.35 : gap);
+    if (!l.pieces.at(-1).pause)
+      pause(i === lines.length - 1 ? 0.35 : gap + breathFor(l.delivery));
   });
   if (count > 600 * rate) throw Error("Keep the reel under ten minutes.");
   const pcm = new Int16Array(count);
@@ -174,24 +177,54 @@ export async function understand(d, story, settings, signal, stage) {
   const key = planKey(d);
   if (d.analysis?.key === key) return d.analysis;
   const brief = (d.brief || "").trim();
-  stage("Qwen · reading the brief and full story");
-  const { plan } = await localRequest(
-    "director",
-    JSON.stringify({
-      task: "brief",
-      brief,
-      lines: story.lines.map((l, i) => [
-        i + 1,
-        l.who,
-        l.hook ? "hook" : l.outro ? "end" : "story",
-        l.text,
-      ]),
-      temperature: 0,
-    }),
-    signal,
-    settings,
-  );
-  return { key, plan: makePlan(story, brief, plan, d), model: !!plan };
+  const pages = briefPages(brief);
+  const lines = story.lines.map((l, i) => [
+    i + 1,
+    l.who,
+    l.hook ? "hook" : l.outro ? "end" : "story",
+    l.text,
+  ]);
+  const read = async (text, sections) =>
+    (
+      await localRequest(
+        "director",
+        JSON.stringify({
+          task: "brief",
+          brief: text,
+          lines,
+          sections,
+          temperature: 0,
+        }),
+        signal,
+        settings,
+      )
+    ).plan;
+  const results = [];
+  for (const [i, page] of pages.entries()) {
+    stage(
+      pages.length === 1
+        ? "Qwen · reading the brief and full story"
+        : "Qwen · reading brief section " + (i + 1) + " of " + pages.length,
+    );
+    results.push(await read(page));
+  }
+  let plan = results[0];
+  if (results.length > 1) {
+    stage("Qwen · reconciling cast, locations and reveal");
+    const choices = [
+      ...new Set(results.filter(Boolean).map((p) => JSON.stringify(p))),
+    ];
+    plan = await read(
+      briefContext(brief),
+      briefContext(choices.join("\n"), "", 1400),
+    );
+  }
+  return {
+    key,
+    plan: makePlan(story, brief, plan, d),
+    model: !!plan,
+    sections: pages.length,
+  };
 }
 export async function narration(d, settings, signal, stage, redo) {
   const story = parseStory(d.script),
@@ -209,6 +242,7 @@ export async function narration(d, settings, signal, stage, redo) {
     batch = [],
     used = new Set();
   for (const [index, line] of lines.entries()) {
+    const delivery = (line.delivery = deliveryFor(line, analysis.plan));
     const voice = d.map[line.who],
       profile = d.voices.find((v) => v.id === voice);
     if (voice !== "default" && !profile)
@@ -227,9 +261,17 @@ export async function narration(d, settings, signal, stage, redo) {
         else chunks[chunks.length - 1] += " " + word;
       }
       piece.keys = chunks.map((text, i) => {
-        const key = JSON.stringify([text, profile?.version, d.speed, index, i]);
+        const key = JSON.stringify([
+          text,
+          voice,
+          profile?.version,
+          d.speed,
+          index,
+          i,
+          delivery,
+        ]);
         if (!used.has(key) && (!cache.has(key) || redo === index))
-          batch.push({ key, text, voice, speed: d.speed });
+          batch.push({ key, text, voice, speed: d.speed, delivery });
         used.add(key);
         return key;
       });
@@ -252,7 +294,9 @@ export async function narration(d, settings, signal, stage, redo) {
       signal,
       settings,
     );
-    group.forEach((l, i) => cache.set(l.key, results[i]));
+    group.forEach((l, i) =>
+      cache.set(l.key, shapeSpeech(results[i], l.delivery)),
+    );
     await store(
       "turbo-cache",
       [...cache].filter(([k]) => used.has(k)),
@@ -366,7 +410,9 @@ export async function direct(
     dialogue: s.text,
     speaker: s.who,
     emotion: s.moodHint,
-    direction: s.note || s.direction || s.cue,
+    direction:
+      briefContext(s.note || s.direction || s.cue || "", s.text, 340) ||
+      undefined,
     staging: s.context && [s.context.actor, s.context.place, s.context.act],
     hideOther: s.hidden || undefined,
   }));
@@ -376,8 +422,14 @@ export async function direct(
       task: "shots",
       lines,
       previous: previous && [previous.actor, previous.place, previous.action],
-      brief,
-      plan: plan && { ...plan, cues: undefined },
+      brief: briefContext(brief, shots.map((s) => s.text).join(" ")),
+      plan: plan && {
+        ...plan,
+        cues: undefined,
+        route: undefined,
+        vehicles: undefined,
+        reveal: plan.reveal + 1,
+      },
       outline,
       temperature: 0.12,
     }),
@@ -418,7 +470,7 @@ export async function storyboard(d, result, settings, signal, stage) {
       x.who === s.who &&
       (x.locked ||
         (d.analysis?.key === analysis.key &&
-          x.version === 4 &&
+          x.version === 5 &&
           x.moodHint === s.moodHint &&
           x.direction === s.direction &&
           JSON.stringify(x.context) === JSON.stringify(s.context)));

@@ -1,3 +1,4 @@
+import { dancePose } from "./dance.js";
 import * as T from "three";
 import { worldInfo } from "./worldCatalog.js";
 import { coast } from "./coast.js";
@@ -15,7 +16,7 @@ function backgroundCast(k, scene, mode, info) {
   const mesh = new T.InstancedMesh(
     new T.SphereGeometry(1, 9, 7),
     new T.MeshStandardMaterial({ roughness: 0.88 }),
-    count * 15,
+    count * (dance ? 21 : 15),
   );
   mesh.frustumCulled = false;
   mesh.castShadow = true;
@@ -25,7 +26,9 @@ function backgroundCast(k, scene, mode, info) {
     shirts = ["#ff7e53", "#058b8a", "#684fce", "#efcb76", "#ae4d83", "#2b5569"];
   const group = Array.from({ length: count }, (_, i) => ({
     offset: k.random() * 6.283,
-    scale: 0.65 + k.random() * 0.185,
+    scale: dance
+      ? 0.61 + 0.146 * (0.5 + 0.5 * Math.sin(i * 4.37))
+      : 0.65 + k.random() * 0.185,
     skin: skins[i % skins.length],
     shirt: shirts[(i * 5) % shirts.length],
   }));
@@ -48,16 +51,109 @@ function backgroundCast(k, scene, mode, info) {
         !dance && ["city", "classic", "nature"].includes(info?.kind);
       const row = Math.floor(i / 6),
         col = (i >> 1) % 3;
-      const x = crossing
-        ? ((((i * 13) / count + t * 0.64) % 13) - 6.5) * dir + travel
-        : dir * (0.86 + col * 0.74 + 0.413 * row) + 0.092 * Math.sin(beat);
+      const x = dance
+        ? dir * (1.065 + col * 0.87 + 0.496 * row)
+        : crossing
+          ? ((((i * 13) / count + t * 0.64) % 13) - 6.5) * dir + travel
+          : dir * (0.86 + col * 0.74 + 0.413 * row) + 0.092 * Math.sin(beat);
       const z =
         info?.kind === "shore"
           ? -0.719 - row * 0.733 - 0.077 * col
           : info?.kind === "city"
             ? -3.73
             : -1.06 - row * 0.756 - 0.121 * col;
-      const dip = 0.04 * Math.sin(dance ? beat * 2 : t * 2 + offset);
+      if (dance) {
+        const { shift, dip, swivel, limbs } = dancePose(i, t);
+        const h = 1.19 + dip;
+        const hair = ["#381d2b", "#482238", "#8f4026", "#251b31", "#67341b"][
+          i % 5
+        ];
+        const joint = (dx, dy, dz, w, ht, d, ang, c) =>
+          part(x + dx * a, dy * a, z + dz * a, w * a, ht * a, d * a, ang, c);
+        const bone = (x1, y1, z1, x2, y2, w, c) =>
+          joint(
+            (x1 + x2) / 2,
+            (y1 + y2) / 2,
+            z1,
+            w,
+            Math.hypot(y2 - y1, x2 - x1) * 0.55 + 0.021,
+            w,
+            Math.atan2(x2 - x1, y1 - y2),
+            c,
+          );
+        const hx = shift * 1.25;
+        joint(shift, h, 0, 0.305, 0.47, 0.198, -shift, shirt);
+        joint(hx, h + 0.749, 0, 0.346, 0.365, 0.337, swivel, skin);
+        joint(hx, h + 0.916, -0.063, 0.374, 0.286, 0.361, swivel, hair);
+        joint(
+          hx + 0.156 * dir,
+          h + 1.091,
+          -0.088,
+          0.18,
+          i % 2 ? 0.17 : 0.098,
+          0.181,
+          0.17,
+          hair,
+        );
+        joint(
+          hx + swivel * 0.31,
+          h + 0.645,
+          0.319,
+          0.079,
+          0.037,
+          0.021,
+          swivel,
+          "#66283b",
+        );
+        for (const { q, lift, step, upper, lower } of limbs) {
+          const foot = 0.179 * q + step,
+            ankle = 0.092 + 0.119 * lift,
+            knee = 0.147 * q + shift * 0.68 + 0.074 * lift;
+          bone(foot, ankle, 0, knee, 0.504, 0.109, "#272638");
+          bone(knee, 0.504, 0, shift + 0.116 * q, h - 0.313, 0.124, "#302e4b");
+          joint(
+            foot,
+            ankle,
+            0.049,
+            0.137,
+            0.089,
+            0.195,
+            0.13 * lift,
+            "#1d1c31",
+          );
+          const sx = shift + q * 0.234,
+            sy = h + 0.207;
+          const ex = sx + Math.sin(upper) * 0.336,
+            ey = sy - Math.cos(upper) * 0.336;
+          const hand = ex + Math.sin(lower) * 0.306,
+            hy = ey - Math.cos(lower) * 0.306;
+          bone(sx, sy, 0.078, ex, ey, 0.099, shirt);
+          bone(ex, ey, 0.126, hand, hy, 0.081, skin);
+          joint(hand, hy, 0.136, 0.101, 0.114, 0.113, lower, skin);
+          joint(
+            hx + 0.121 * q + swivel * 0.31,
+            h + 0.771 + q * 0.1 * swivel,
+            0.318,
+            0.031,
+            0.046,
+            0.031,
+            swivel,
+            "#211627",
+          );
+          joint(
+            hx + 0.287 * q,
+            h + 0.754,
+            -0.012,
+            0.097,
+            0.109,
+            0.093,
+            0,
+            skin,
+          );
+        }
+        continue;
+      }
+      const dip = 0.04 * Math.sin(t * 2 + offset);
       const h = 1.24 + dip;
       const person = (dx, y, dz, w, ht, d, angle, c) =>
         part(x + dx * a, y * a, z + dz * a, w * a, ht * a, d * a, angle, c);
@@ -96,9 +192,7 @@ function backgroundCast(k, scene, mode, info) {
           0,
           "#20202b",
         );
-        const angle = dance
-          ? q * (1.91 + 0.81 * Math.cos(beat + q))
-          : 0.24 * q + 0.18 * Math.sin(beat);
+        const angle = 0.24 * q + 0.18 * Math.sin(beat);
         person(
           q * 0.267 + 0.31 * Math.sin(angle),
           h + 0.23 - 0.31 * Math.cos(angle),

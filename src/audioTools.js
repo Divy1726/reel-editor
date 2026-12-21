@@ -242,8 +242,20 @@ export function automateMusic(ctx, gain, c, b, project, voice, t) {
   const pauses =
     opening && !opening.fxMuted && project.sfx && !project.mute.visual
       ? (project.sceneSounds || [])
-          .filter((s) => ["Turn", "Freeze"].includes(s.action))
+          .filter(
+            (s) => s.holdReaction || ["Turn", "Freeze"].includes(s.action),
+          )
           .map((s) => {
+            if (s.holdReaction) {
+              const origin = opening.start - (opening.offset || 0);
+              return [
+                Math.max(
+                  opening.start,
+                  origin + (s.speechEnd ?? s.start) - 0.09,
+                ),
+                Math.min(opening.end, origin + s.end),
+              ];
+            }
             const at =
               opening.start -
               (opening.offset || 0) +

@@ -1,3 +1,4 @@
+import { carSet, inCar } from "./vehicle.js";
 import { partners } from "./worldActions.js";
 import { effects } from "./audioTools.js";
 import { soundLayers } from "./worldAudio.js";
@@ -108,6 +109,7 @@ const example =
 const voiceKey = (d) =>
   JSON.stringify([
     d.script,
+    d.track ? null : d.brief,
     d.track?.id,
     d.map,
     d.voices.map((v) => v.version),
@@ -673,6 +675,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
         generatedHookFps: d.mode === "Upload" ? undefined : 30,
         storyBrief: d.brief?.trim() || undefined,
         storyTone: analysis.plan.tone,
+        pinLabels: analysis.plan.staging?.pins,
         sceneSounds: shots.map(
           ({
             start,
@@ -683,8 +686,16 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
             speechEnd,
             place,
             weather,
+            party,
+            laughter,
+            lift,
+            holdReaction,
             crowd,
           }) => ({
+            party,
+            laughter,
+            lift,
+            holdReaction,
             place,
             weather,
             crowd,
@@ -823,12 +834,17 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 </p>
                 <label className="sr-brief">
                   Creative brief{" "}
-                  <small>Optional · {d.brief.length} / 2400</small>
+                  <small>
+                    Optional ·{" "}
+                    {(d.brief.match(/\S+/g) || []).length.toLocaleString(
+                      "en-US",
+                    )}{" "}
+                    words
+                  </small>
                   <textarea
                     aria-label="Creative brief"
                     aria-describedby="sr-brief-help"
                     rows={3}
-                    maxLength={2400}
                     placeholder="What's really happening? Describe the mood, setting, who is on screen and when to reveal the twist."
                     value={d.brief}
                     onChange={(e) => update({ brief: e.target.value })}
@@ -836,6 +852,9 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 </label>
                 <div className="sr-hint" id="sr-brief-help">
                   <span>Direction only</span>Never spoken or shown in captions.
+                  Long briefs are read in sections. Give each person a real
+                  location. For a timed reveal, write{" "}
+                  <b>Reveal after “exact dialogue”.</b>
                 </div>
                 <label>
                   Voiceover script <small>{lines.length} / 80 lines</small>
@@ -874,10 +893,13 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 <details>
                   <summary>Script tags &amp; scene tips</summary>
                   <p>
-                    Use the brief for the real location, genre, relationships
-                    and emotions. For example, “Setting: Office. Lead: Girl. A
-                    tense call. She says she is home. Show his reaction only
-                    after the surprise.”
+                    Use tags like <b>[girl, soft, sarcastic]</b> or{" "}
+                    <b>[boy, nervous]</b> for facial expressions and Turbo
+                    delivery. Imported audio keeps its original performance. Use
+                    the brief for the real location, genre, relationships and
+                    emotions. For example, “Setting: Office. Lead: Girl. A tense
+                    call. She says she is home. Show his reaction only after the
+                    surprise.”
                   </p>
                   <p>
                     For extra control, add a brief line like{" "}
@@ -897,6 +919,11 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                     [scene: Both | Beach Party | Couple dance | Wide | Party
                     crowd] and [scene: Girl | Nightclub | Selfie | Medium]. Use
                     “no crowd” for an empty set.
+                  </p>
+                  <p>
+                    Car actions include Parked car, Idle car, Drive, Passenger
+                    and Sit on hood. Try{" "}
+                    <code>[scene: Girl | Parking | Sit on hood | Wide]</code>.
                   </p>
                   <p>
                     Use [boy], [girl] and [narrator] to switch voices. Try
@@ -939,10 +966,11 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                       <label className="sr-check">
                         <input
                           type="checkbox"
+                          aria-label="Comic reactions"
                           checked={d.marks}
                           onChange={(e) => update({ marks: e.target.checked })}
                         />
-                        Comic reactions
+                        Comic reactions · ! / ?
                       </label>
                     )}
                   </div>
@@ -1076,13 +1104,24 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                         plan.tone,
                         plan.route?.length
                           ? plan.route.join(" → ")
-                          : worldName(d, plan.location),
+                          : plan.remote && plan.other
+                            ? plan.lead +
+                              " at " +
+                              worldName(d, plan.location) +
+                              " · " +
+                              (plan.lead === "Boy" ? "Girl" : "Boy") +
+                              " at " +
+                              worldName(d, plan.other)
+                            : worldName(d, plan.location),
                         plan.contact !== "Auto" && plan.contact,
                       ]
                         .filter(Boolean)
                         .join(" · ")}
                     </strong>
                     <span>
+                      {d.analysis?.sections > 1
+                        ? d.analysis.sections + " brief sections · "
+                        : ""}
                       {plan.pace} pacing
                       {plan.reveal >= 0
                         ? " · Reveal on line " + (plan.reveal + 1)
@@ -1218,6 +1257,16 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                               (value) =>
                                 changeShot({
                                   [k]: value,
+                                  ...(k === "mood"
+                                    ? { expression: value }
+                                    : {}),
+                                  ...(k === "action" && inCar(value)
+                                    ? {
+                                        place: carSet(value, shot.place),
+                                        family: false,
+                                        lens: "Wide",
+                                      }
+                                    : {}),
                                   ...(k === "action" &&
                                   [
                                     "Hug",

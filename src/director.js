@@ -1,3 +1,4 @@
+import { briefContext } from "./briefReader.js";
 import {
   activeProfile,
   original,
@@ -258,7 +259,16 @@ export async function autoBuild(
       lines,
       assets,
       direction:
-        [p.storyBrief, context?.prompt].filter(Boolean).join("\n") || undefined,
+        [
+          briefContext(
+            p.storyBrief || "",
+            "ending logo title text animation style punch typography map graphic colors music cut rhythm",
+            1650,
+          ),
+          context?.prompt,
+        ]
+          .filter(Boolean)
+          .join("\n") || undefined,
       maximum: context?.maximum && p.autoVisuals !== false,
       temperature: context?.temperature,
       format: p.directorFormat || "Auto",

@@ -27,6 +27,33 @@ function synth(kind) {
       breeze = 0.64 + 0.19 * sin(phase * 2) + 0.17 * sin(phase * 5);
     let value = 0;
     switch (kind) {
+      case "Laughter": {
+        // Three distant voices in separate bursts. Breath and pitch decay
+        // independently so they do not form a unison electronic trill.
+        for (const [at, hz, period] of [
+          [0.296, 207, 0.157],
+          [0.535, 161, 0.192],
+          [3.777, 245, 0.149],
+        ]) {
+          const dt = t - at;
+          if (dt < 0 || dt >= 4 * period) continue;
+          const u = (dt % period) / period;
+          const phase =
+            cycle *
+            hz *
+            (dt % period) *
+            (1.14 - 0.17 * u - 0.024 * Math.floor(dt / period));
+          const breath =
+            Math.sin(u * Math.PI) ** 2 * (1 - 0.18 * Math.floor(dt / period));
+          value +=
+            breath *
+            (0.015 * sin(phase) +
+              0.012 * sin(phase * 2) +
+              0.012 * sin(phase * 3) +
+              0.033 * sand);
+        }
+        break;
+      }
       case "Club": {
         const beat = t % 0.5;
         const kick =
@@ -68,6 +95,12 @@ function synth(kind) {
           low * 0.116 +
           0.207 * sand * Math.exp(-(t % 0.375) * 51) +
           0.009 * sin(cycle * 146 * t);
+        break;
+      case "Idle":
+        value =
+          0.021 * sin(cycle * 37 * t + 1.15 * sin(2 * phase)) +
+          0.009 * sin(cycle * 74 * t) +
+          0.059 * low;
         break;
       case "Engine":
         value =
@@ -116,12 +149,20 @@ function synth(kind) {
 export function soundLayers(event) {
   if (event.ambience === "Off") return [];
   const layers = new Set([ambienceFor(event)]);
+  if (event.action === "Idle car") {
+    layers.delete("Engine");
+    layers.add("Idle");
+  }
+  if (event.action === "Drive") layers.add("Engine");
+  if (event.action === "Parked car" || event.action === "Sit on hood")
+    layers.delete("Engine");
   const crowd =
     event.crowd && event.crowd !== "Auto"
       ? event.crowd
       : worldInfo(event.place)?.crowd;
   if (event.weather === "Rain") layers.add("Rain");
-  if (crowd === "Party") layers.add("Club");
+  if (crowd === "Party" || event.party) layers.add("Club");
+  if (event.laughter && crowd !== "Off") layers.add("Laughter");
   if (crowd === "Busy" || crowd === "Party") layers.add("Murmur");
   if (crowd === "Off")
     for (const key of ["Crowd", "Murmur"]) layers.delete(key);
@@ -134,15 +175,19 @@ export function soundRegions(p, opening, t) {
   const origin = opening.start - (opening.offset || 0);
   for (const ev of p.sceneSounds || []) {
     const from = Math.max(t, opening.start, origin + ev.start);
-    const to = Math.min(opening.end, origin + ev.end);
+    const to = Math.min(
+      opening.end,
+      origin + (ev.holdReaction ? (ev.speechEnd ?? ev.end) : ev.end),
+    );
     if (!(to > from)) continue;
     for (const kind of soundLayers(ev)) {
       const last = prev.get(kind);
-      if (last && from - last.to < 0.045) {
+      if (last && last.lift === ev.lift && from - last.to < 0.045) {
         last.to = Math.max(to, last.to);
         continue;
       }
       const region = { kind, from, to, offset: (from - origin) % duration };
+      if (ev.lift) region.lift = true;
       prev.set(kind, region);
       regions.push(region);
     }
@@ -151,7 +196,7 @@ export function soundRegions(p, opening, t) {
 }
 export function atmosphere(p, opening, ctx, t, sources, bus, now, level) {
   const buffers = new Map();
-  for (const { kind, from, to, offset } of soundRegions(p, opening, t)) {
+  for (const { kind, from, to, offset, lift } of soundRegions(p, opening, t)) {
     if (!buffers.has(kind)) {
       const data = synth(kind),
         buffer = ctx.createBuffer(1, data.length, rate);
@@ -165,7 +210,8 @@ export function atmosphere(p, opening, ctx, t, sources, bus, now, level) {
     const start = now + from - t,
       end = now + to - t,
       fade = Math.min(0.075, (end - start) * 0.3);
-    const gain = level * (kind === "Club" && p.bed ? 0.34 : 0.79);
+    const gain =
+      level * (kind === "Club" && p.bed ? 0.34 : 0.79) * (lift ? 2.18 : 1);
     amp.gain.setValueAtTime(0, start);
     amp.gain.linearRampToValueAtTime(gain, start + fade);
     amp.gain.setValueAtTime(gain, end - fade);

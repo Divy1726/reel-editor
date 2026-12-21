@@ -390,11 +390,15 @@ export function sculpt(k, head, c, s, mood) {
     for (const { q, eye, pivot, brow, closed } of eyes) {
       eye.visible = blink < 0.66;
       closed.visible = !eye.visible;
-      eye.scale.y = Math.max(0.14, (lid + accent * 0.074) * (1 - blink * 0.86));
+      eye.scale.y = Math.max(
+        0.14,
+        (lid + accent * 0.074) * (1 - acting.squint * 0.6) * (1 - blink * 0.86),
+      );
       pivot.rotation.set(down, look * 0.9 - q * 0.061, 0);
       brow.position.y =
         0.214 +
         rise +
+        (q > 0 ? acting.oneBrow * 0.55 : 0) +
         (q > 0 && ["Suspicious", "Smirk", "Confused"].includes(s.mood)
           ? 0.046
           : 0) +
@@ -402,20 +406,21 @@ export function sculpt(k, head, c, s, mood) {
         acting.hit * (q === 1 ? 0.052 : 0.022);
       brow.rotation.z = -q * slope + 0.045 * sin(elapsed * 2.71);
     }
-    const width = (girl ? 0.148 : 0.163) * (1 + smile * 2 - 0.3 * rounding);
+    const curl = smile + acting.smileShift;
+    const width = (girl ? 0.148 : 0.163) * (1 + curl * 2 - 0.3 * rounding);
     const open = 0.014 + (s.offscreen ? 0.18 : 1) * jaw + level * 0.125;
-    lips(width, open, 0, smile);
+    lips(width, open, 0, curl);
     teeth(
       width * 0.86,
       Math.max(0, Math.min(0.032, open * 0.31 - 0.009)),
       open * 0.213,
-      smile * 0.8,
+      curl * 0.8,
     );
     tongue(
       width * 0.68,
       Math.max(0, open * 0.27 - 0.012),
       -open * 0.38,
-      smile * 0.5,
+      curl * 0.5,
     );
   };
 }

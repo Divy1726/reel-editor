@@ -104,6 +104,33 @@ export function festival(k, scene, info, open = false, shot = {}) {
     tile.castShadow = tile.receiveShadow = false;
   }
   const booth = k.group(scene, open ? -1.74 : 0, 0, open ? -2.94 : -3.15);
+  if (open) {
+    booth.scale.setScalar(0.579);
+    booth.position.set(-1.716, 0, -1.542);
+    booth.rotation.y = 0.259;
+    for (let i = -11; i < 11; i++) {
+      const h = (x) => 2.996 + 0.007 * x * x;
+      const link = box(
+        scene,
+        "#473237",
+        (i + 0.5) * 0.32,
+        (h(i) + h(i + 1)) / 2,
+        -1.15,
+        0.335,
+        0.016,
+        0.017,
+      );
+      link.rotation.z = Math.atan2(h(i + 1) - h(i), 0.32);
+      ball(
+        scene,
+        i % 3 === 0 ? "!#ff8b5e" : "!#ffe489",
+        i * 0.32,
+        h(i) - 0.039,
+        -1.15,
+        0.045,
+      );
+    }
+  }
   const lights = [];
   const visual = [];
   if (p === "house") {
@@ -321,7 +348,7 @@ export function festival(k, scene, info, open = false, shot = {}) {
           karaoke: "SING",
           roof: "SKYLINE",
           house: "HOUSE",
-          party: "SUNSET",
+          party: "DJ  /  LIVE",
           "pool party": "POOL CLUB",
         }[p] || "LIVE",
         0,
@@ -332,7 +359,7 @@ export function festival(k, scene, info, open = false, shot = {}) {
         navy,
         "#ffe58e",
       );
-    if (light || open)
+    if (light && !open)
       for (let j = -9; j <= 9; j++)
         ball(
           scene,

@@ -46,7 +46,12 @@ def synthesize(model, payload):
         if not text or len(text) > 300:
             raise ValueError("Invalid phrase")
         model.conds = speaker[line["voice"]]
-        audio = model.generate(text, temperature=0.76).flatten().cpu().numpy()
+        # Sampling controls take variation. Timing and inflection are shaped
+        # on the returned PCM, never by reading stage directions aloud.
+        note = line.get("delivery") or {}
+        temp = {"Deadpan": .64, "Calm": .68, "Sad": .69, "Sarcastic": .73,
+                "Happy": .81, "Laughing": .82, "Nervous": .79}.get(note.get("style"), .76)
+        audio = model.generate(text, temperature=temp).flatten().cpu().numpy()
         audible = np.flatnonzero(np.abs(audio) > .009)
         if not len(audible) or not np.isfinite(audio).all():
             raise ValueError("No speech")

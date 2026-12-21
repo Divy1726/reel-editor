@@ -172,9 +172,11 @@ export async function coast(k, scene, s, info) {
     ? "#a06038"
     : pool
       ? "#f2ded4"
-      : night
-        ? "#9f675d"
-        : "#fcd692";
+      : party
+        ? "#e6a966"
+        : night
+          ? "#9f675d"
+          : "#fcd692";
   if (deck) {
     for (let i = -13; i <= 13; i++)
       k.box(
@@ -238,7 +240,7 @@ export async function coast(k, scene, s, info) {
           palm(
             k,
             rig,
-            q * (1.92 + j * 3.47),
+            q * ((party ? 1.43 : 1.92) + j * 3.47),
             -1.54 + j * 0.32,
             3.2 + 0.39 * Math.sin(j + q),
             -q,

@@ -1,3 +1,4 @@
+import { inCar } from "./vehicle.js";
 import { tracks } from "./motionTracks.js";
 import { Vector3 } from "three";
 export const ease = (x) => {
@@ -16,6 +17,7 @@ export function sampleMotion(action, phase) {
 }
 export function seated(s, u = 0.5) {
   const a = s.action;
+  if (inCar(a)) return 1;
   if (a === "Enter car" || a === "Exit car")
     return ease((a === "Enter car" ? u : 1 - u) * 1.41 - 0.26);
   if (a === "Take seat" || a === "Get up") {

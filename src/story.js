@@ -1,3 +1,4 @@
+import { carRules } from "./vehicle.js";
 import {
   locationsIn,
   locationNames,
@@ -46,7 +47,7 @@ export function parseStory(script) {
         continue;
       }
       const tag = token.slice(1, -1).trim().toLowerCase(),
-        [name, mood] = tag.split(/,\s*/);
+        [name, ...moods] = tag.split(/,\s*/);
       if (name === "hook" || name === "/hook" || name === "outro") {
         if (name !== "outro") marked = true;
         hook = name === "hook";
@@ -59,7 +60,7 @@ export function parseStory(script) {
       }
       if (speaker[name]) {
         who = speaker[name];
-        emotion = mood || "";
+        emotion = moods.join(", ");
         continue;
       }
       if (
@@ -163,7 +164,7 @@ export const choices = {
     "Drink",
     "Open door",
     "Close door",
-    "Drive",
+    ...carRules.map(([action]) => action),
     "Ride",
     "Wave",
     "Read",
@@ -206,6 +207,7 @@ export const choices = {
     "Nervous",
     "Confused",
     "Smirk",
+    "Sarcastic",
     "Laughing",
     "Embarrassed",
   ],
@@ -269,6 +271,7 @@ export const choices = {
 const plain = (text) =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 export const actionRules = [
+  ...carRules,
   [
     "Couple dance",
     /\b(?:couple dance|slow[- ]danc\w*|danc\w* (?:together|with (?:him|her|each other)))\b/,
@@ -332,7 +335,6 @@ export const actionRules = [
   ["Take seat", /\b(?:sits? down|sat down|takes? a seat)\b/],
   ["Open door", /\bopen\w* .*door/],
   ["Close door", /\b(?:clos|shut|slam)\w* .*door/],
-  ["Drive", /\b(?:drove|driv(?:ing|es?)|got into .*car|gets? into .*car)\b/],
   ["Ride", /\b(?:bik(?:es|ing)|cycl(?:es|ing)|rides?|rode)\b/],
   ["Type", /\b(?:laptop|keyboard|typing|typed)\b/],
   [
@@ -484,7 +486,7 @@ export function shotsFor(story, recording, end, plan) {
     lines = story.lines.filter((l, i) => recording.starts[i] < end - 0.0005),
     setup = readSetup(lines);
   if (plan) {
-    setup.remote = plan.contact === "Phone";
+    setup.remote = plan.remote || plan.contact === "Phone";
     setup.lead = plan.lead;
     if (plan.location) setup.base = plan.location;
     if (plan.light) setup.light = plan.light;
@@ -520,6 +522,7 @@ export function shotsFor(story, recording, end, plan) {
             )));
       if (
         !(i === 0 && setup.time && line.text.includes(setup.time) && j <= 1) &&
+        !(plan?.remote && plan.staging?.stay) &&
         (boundary || duration > 3.6) &&
         duration >= 0.83 &&
         b - points[j].at >= 0.76 &&
@@ -840,6 +843,6 @@ export function directShot(shot, pick = {}, prev) {
     crowd: explicit.crowd || c.crowd || "Auto",
     focus,
     sound,
-    version: 4,
+    version: 5,
   };
 }
