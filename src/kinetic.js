@@ -239,6 +239,68 @@ export function kinetic(
       block(n, 0.49, 0.62, 0.78, "#ffffff0b", { decor: true });
   }
   switch (mode) {
+    case "location": {
+      if (!measure) {
+        const diameter = Math.min(w * 0.84, h * 0.405);
+        ctx.save();
+        ctx.translate(w * 0.5, h * 0.32);
+        ctx.scale(diameter, diameter);
+        ctx.beginPath();
+        ctx.roundRect(-0.5, -0.445, 1, 0.89, 0.07);
+        ctx.clip();
+        ctx.fillStyle = "#14131a";
+        ctx.fillRect(-0.5, -0.445, 1, 0.89);
+        ctx.save();
+        ctx.rotate(-0.35);
+        ctx.translate(0.05 * (1 - pop), f * 0.058);
+        for (let j = -7; j <= 7; j++) {
+          ctx.fillStyle = j % 3 === 0 ? "#36333e" : "#26232c";
+          ctx.fillRect(j * 0.138, -1, 0.014, 2);
+          ctx.fillRect(-1, j * 0.177, 2, 0.014);
+        }
+        ctx.restore();
+        ctx.lineCap = "round";
+        ctx.lineWidth = 0.012;
+        ctx.strokeStyle = red;
+        ctx.beginPath();
+        ctx.moveTo(-0.275, 0.164);
+        ctx.lineTo(-0.115, 0.107);
+        ctx.lineTo(-0.173, -0.038);
+        ctx.lineTo(0.204, -0.177);
+        ctx.setLineDash([0.88, 0.88]);
+        ctx.lineDashOffset = 0.88 * (1 - ease((f - 0.14) / 0.38));
+        ctx.stroke();
+        ctx.setLineDash([]);
+        for (const [x, y, color, delay] of [
+          [-0.275, 0.164, white, 0.14],
+          [0.204, -0.177, red, 0.52],
+        ]) {
+          if (f < delay) continue;
+          const intro = ease((f - delay) / 0.11);
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.fillStyle = color;
+          ctx.globalAlpha = 0.21 * (1 - (f - delay));
+          ctx.beginPath();
+          ctx.arc(0, 0, 0.044 + (f - delay) * 0.18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.translate(0, -0.083 * (1 - intro));
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(-0.168, -0.208, 0.168, -0.208, 0, 0);
+          ctx.fill();
+          ctx.fillStyle = ink;
+          ctx.beginPath();
+          ctx.arc(0, -0.098, 0.026, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+      block(text, 0.696, 0.276, 0.127, white, { build: true, accent: red });
+      break;
+    }
     case "confidence":
     case "stamp": {
       const answer = history.findLastIndex((x) =>

@@ -162,6 +162,10 @@ export const choices = {
     "Talk",
     "Listen",
     "React",
+    "Turn",
+    "Dance",
+    "Toast",
+    "Freeze",
     "Walk",
     "Run",
     "Sit",
@@ -201,6 +205,7 @@ export const choices = {
     "Close",
     "Extreme",
     "Shoulder",
+    "Reveal",
     "Pan",
     "Push",
     "Track",
@@ -221,6 +226,10 @@ export const choices = {
     "None",
     "Chime",
     "Steps",
+    "Buzz",
+    "Chair",
+    "Ice",
+    "Pulse",
     "Door",
     "Engine",
     "Keys",
@@ -238,7 +247,12 @@ export const choices = {
 // and remote dialogue do not teleport a character to the place being discussed.
 const plain = (text) =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-const actionRules = [
+export const actionRules = [
+  ["Dance", /\b(?:dance|dances|danced|dancing)\b/],
+  [
+    "Turn",
+    /\b(?:turns?|turned|turning|looks?|looked) (?:around|back|over (?:his|her) shoulder)\b/,
+  ],
   ["Get up", /\b(?:stood up|stands? up|gets? up|rises? from)\b/],
   ["Take seat", /\b(?:sits? down|sat down|takes? a seat)\b/],
   ["Open door", /\bopen\w* .*door/],
@@ -291,7 +305,7 @@ const withoutClaims = (t) =>
     /(?:\b(?:told|said|says?|claims?|pretend\w*|lies?|lied|supposedly|thought|thinks?|guess\w*)\b|["“]).*$/,
     "",
   );
-function readSetup(lines) {
+export function readSetup(lines) {
   const narration = lines
     .filter((l) => l.who === "Narrator")
     .map((l) => plain(l.text));
@@ -344,10 +358,16 @@ function readSetup(lines) {
           : null,
   };
 }
-export function shotsFor(story, recording, end) {
+export function shotsFor(story, recording, end, plan) {
   const shots = [],
     lines = story.lines.filter((l, i) => recording.starts[i] < end),
     setup = readSetup(lines);
+  if (plan) {
+    setup.remote = plan.contact === "Phone";
+    setup.lead = plan.lead;
+    if (plan.location) setup.base = plan.location;
+    if (plan.light) setup.light = plan.light;
+  }
   const homes = {},
     moves = {};
   let subject = setup.lead;
@@ -413,12 +433,21 @@ export function shotsFor(story, recording, end) {
         );
       const place =
         explicit.place ||
-        (narrator && (!setup.remote || moved) ? setting(fact) : "");
+        (narrator && (moved || (!setup.remote && !plan?.fixed))
+          ? setting(fact)
+          : "");
       if (place && !explicit.place) homes[actor] = place;
+      // A real arrival moves the scene. A location named inside an excuse does not.
+      if (plan && place && moved && !setup.remote && !explicit.place) {
+        setup.base = place;
+        for (const id of ["Boy", "Girl", "Both"]) homes[id] = place;
+      }
       const location =
         explicit.place ||
         homes[actor] ||
-        (actor === setup.lead || !setup.remote ? setup.base : "Home");
+        (actor === setup.lead || !setup.remote
+          ? setup.base
+          : plan?.other || "Home");
       const physically =
         narrator &&
         !/\b(?:never|don.t|not|didn.t|won.t|would|could|no|wouldn.t)\b/.test(
@@ -430,11 +459,15 @@ export function shotsFor(story, recording, end) {
         !(setup.remote && location === "Cafe" && /study|read/.test(attr))
           ? actionRules.find(([, re]) => re.test(withoutClaims(attr)))?.[0]
           : null);
-      if (!explicit.action && (act === "Take seat" || act === "Sit"))
+      if ((!explicit.action || plan) && (act === "Take seat" || act === "Sit"))
         moves[actor] = "Sit";
       if (
-        !explicit.action &&
-        (act === "Get up" || act === "Walk" || act === "Run")
+        (!explicit.action || plan) &&
+        (act === "Get up" ||
+          act === "Walk" ||
+          act === "Run" ||
+          act === "Stand" ||
+          act === "Dance")
       )
         moves[actor] = "Stand";
       shots.push({
@@ -462,6 +495,9 @@ export function shotsFor(story, recording, end) {
 }
 export const soundFor = (a) =>
   ({
+    Turn: "Chair",
+    Toast: "Ice",
+    Freeze: "Pulse",
     Phone: "Chime",
     Call: "Chime",
     Walk: "Steps",
@@ -588,6 +624,6 @@ export function directShot(shot, pick = {}, prev) {
     light: explicit.light || c.light || prev?.light || pick.light || "Warm",
     focus,
     sound,
-    version: 2,
+    version: 3,
   };
 }

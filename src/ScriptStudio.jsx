@@ -36,8 +36,10 @@ import {
   speak,
   wav,
   storyboard,
+  outlineFor,
   direct,
 } from "./narration.js";
+import { planKey } from "./scenePlan.js";
 import { stage } from "./clayStage.js";
 import { mouth, renderHook } from "./hookMovie.js";
 import "./script-studio.css";
@@ -64,6 +66,7 @@ const initial = {
   ratio: "9:16",
   profile: "default",
   script: "",
+  brief: "",
   voices: [],
   people: [],
   linked: {},
@@ -83,8 +86,10 @@ const initial = {
   captions: true,
   ending: true,
 };
+const briefExample =
+  "Dry romantic comedy. The boy is at a warm café, lying about being home. They're on a call. Keep the camera on him when she catches him. Let his smile fade.";
 const example =
-  "[hook]\n[scene: Boy | Cafe | Call | Close]\n[boy, nervous] I'm already home.\n[girl, suspicious] Then why are you at a café?\n[/hook]\n[narrator] His excuse was creative.\nThe map was more creative.\n\n[outro]\nT. Y. P.\nDiscover what you miss.\nAvailable on iOS and Android.";
+  "[hook]\n[boy, nervous] I'm already home.\n[girl, suspicious] Then why are you at a café?\n[/hook]\n[narrator] His excuse was creative.\nThe map was more creative.\n\n[outro]\nT. Y. P.\nDiscover what you miss.\nAvailable on iOS and Android.";
 const voiceKey = (d) =>
   JSON.stringify([
     d.script,
@@ -288,8 +293,10 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     ]),
   );
   const inspect = tab === "Characters",
-    slot = ["bob", "bun"].includes(person.style) ? "Girl" : "Boy";
+    slot = ["bob", "bun", "braid"].includes(person.style) ? "Girl" : "Boy";
+  const changed = !!d.shots.length && d.analysis?.key !== planKey(d);
   const shot = d.shots[index];
+  const plan = changed ? null : d.analysis?.plan;
   const scene = React.useMemo(
     () =>
       inspect
@@ -520,7 +527,17 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
   }
   function changeShot(fields) {
     update({
-      shots: d.shots.map((s, i) => (i === index ? { ...s, ...fields } : s)),
+      shots: d.shots.map((s, i) =>
+        i === index
+          ? {
+              ...s,
+              ...fields,
+              ...("locked" in fields
+                ? {}
+                : { edited: true, metrics: undefined, checks: [] }),
+            }
+          : s,
+      ),
     });
   }
 
@@ -540,10 +557,10 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
         redo,
       );
       signal.throwIfAborted();
-      const { recording: r, story } = result;
+      const { recording: r, story, analysis } = result;
 
       const { duration, shots } = await storyboard(
-        d,
+        { ...d, mouthReady: status.mouth },
         result,
         studio.settings,
         signal,
@@ -551,7 +568,16 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
       );
       signal.throwIfAborted();
       setPreview({ key: voiceKey(d), recording: r });
-      const next = { ...d, shots: d.mode === "Upload" ? d.shots : shots };
+      const next = {
+        ...d,
+        analysis,
+        shots:
+          d.mode === "Upload"
+            ? d.shots.filter(
+                (s) => s.locked || d.analysis?.key === analysis.key,
+              )
+            : shots,
+      };
       set(next);
       select(
         redo != null
@@ -580,6 +606,11 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
         );
         signal.throwIfAborted();
         hook = await importFile(movie);
+        const checked = shots.map((s, i) => ({
+          ...s,
+          metrics: movie.shotReports?.[i],
+        }));
+        await store(draftKey, { ...next, shots: checked });
       }
       const voice = await importFile(
         d.track
@@ -610,12 +641,19 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
         ending: d.ending,
         anchors: { ...r.starts },
         sceneAsset: hook.id,
-        sceneSounds: shots.map(({ start, end, sound, action }) => ({
-          start,
-          end,
-          sound,
-          action,
-        })),
+        generatedHookFps: d.mode === "Upload" ? undefined : 30,
+        storyBrief: d.brief?.trim() || undefined,
+        storyTone: analysis.plan.tone,
+        sceneSounds: shots.map(
+          ({ start, end, sound, action, pace, speechEnd }) => ({
+            pace,
+            speechEnd,
+            start,
+            end,
+            sound,
+            action,
+          }),
+        ),
       };
       await build(project, { ...studio, active: d.profile }, signal, stageText);
     });
@@ -721,10 +759,26 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
               <>
                 <h2>Start with a script</h2>
                 <p>
-                  English voiceover, a 3D opening and your usual ReelForge edit.
+                  Describe the story, then paste the words you want to hear.
                 </p>
+                <label className="sr-brief">
+                  Creative brief{" "}
+                  <small>Optional · {d.brief.length} / 2400</small>
+                  <textarea
+                    aria-label="Creative brief"
+                    aria-describedby="sr-brief-help"
+                    rows={3}
+                    maxLength={2400}
+                    placeholder="What's really happening? Describe the mood, setting, who is on screen and when to reveal the twist."
+                    value={d.brief}
+                    onChange={(e) => update({ brief: e.target.value })}
+                  />
+                </label>
+                <div className="sr-hint" id="sr-brief-help">
+                  <span>Direction only</span>Never spoken or shown in captions.
+                </div>
                 <label>
-                  Full script <small>{lines.length} / 80 lines</small>
+                  Voiceover script <small>{lines.length} / 80 lines</small>
                   <textarea
                     aria-label="Full script"
                     rows={8}
@@ -743,7 +797,14 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                     </button>
                   )}
                   {!d.script && (
-                    <button onClick={() => update({ script: example })}>
+                    <button
+                      onClick={() =>
+                        update({
+                          script: example,
+                          brief: d.brief || briefExample,
+                        })
+                      }
+                    >
                       Try example
                     </button>
                   )}
@@ -751,9 +812,16 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 <details>
                   <summary>Script tags &amp; scene tips</summary>
                   <p>
-                    Describe what really happens in narration. Put an excuse in
-                    dialogue. A speaker tag can sit on its own line or before
-                    the words.
+                    Use the brief for the real location, genre, relationships
+                    and emotions. For example, “Setting: Office. Lead: Girl. A
+                    tense call. She says she is home. Show his reaction only
+                    after the surprise.”
+                  </p>
+                  <p>
+                    For extra control, add a brief line like{" "}
+                    <code>@2: Girl | Office | Turn | Close</code>. Count spoken
+                    lines only. Use “Reveal on line 5” to introduce a hidden
+                    character. Keep the reveal inside the hook.
                   </p>
                   <p>
                     For precise staging, put [scene: Boy | Cafe | Call | Close]
@@ -1150,6 +1218,35 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                     ? "Your uploaded clip replaces the 3D opening."
                     : "Direct the opening here. The main editor handles captions and everything after the hook."}
                 </p>
+                {changed && (
+                  <div className="sr-notice">
+                    The brief or script changed. Update scenes to see the new
+                    direction. Matching locked shots stay in place.
+                  </div>
+                )}
+                {!uploads && plan && (
+                  <div className="sr-plan">
+                    <strong>
+                      {[
+                        plan.tone,
+                        plan.location,
+                        plan.contact !== "Auto" && plan.contact,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </strong>
+                    <span>
+                      {plan.pace} pacing
+                      {plan.reveal >= 0
+                        ? " · Reveal on line " + (plan.reveal + 1)
+                        : ""}{" "}
+                      ·{" "}
+                      {d.shots.some((x) => x.mouthCues?.length)
+                        ? "Rhubarb lip sync"
+                        : "Word timing"}
+                    </span>
+                  </div>
+                )}
                 <div className="sr-row">
                   <button
                     disabled={!lines.length || !ready}
@@ -1213,6 +1310,35 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                       </button>
                     </div>
                     <blockquote>{shot.text}</blockquote>
+                    <div className="sr-hint">
+                      <span>{shot.who} voice</span>
+                      {shot.focus === "Performance"
+                        ? shot.actor === "Both"
+                          ? "Both on camera"
+                          : shot.actor + " on camera"
+                        : shot.focus + " insert"}
+                      {shot.who !== "Narrator" &&
+                      shot.actor !== "Both" &&
+                      shot.actor !== shot.who
+                        ? " · Offscreen dialogue"
+                        : ""}
+                    </div>
+                    {shot.checks?.length > 0 && (
+                      <div className="sr-notice">{shot.checks.join(" · ")}</div>
+                    )}
+                    {shot.metrics && (
+                      <p>
+                        {shot.metrics.frames} frames checked
+                        {shot.metrics.reframed ? " · Framing adjusted" : ""}
+                        {shot.metrics.slip > 0.01
+                          ? " · Review foot contact"
+                          : ""}
+                        {shot.metrics.grip > 0.008
+                          ? " · Review hand contact"
+                          : ""}
+                        {shot.metrics.spike > 1 ? " · Review camera speed" : ""}
+                      </p>
+                    )}
                     {recording?.review?.includes(shot.line + 1) && (
                       <p className="sr-warning">
                         Check the timing on line {shot.line + 1}. Some spoken
@@ -1267,7 +1393,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                         />
                       </label>
                       <button
-                        disabled={!status.director}
+                        disabled={!status.director || changed}
                         onClick={() =>
                           run("Directing this shot", async (signal) => {
                             const [pick] = await direct(
@@ -1275,6 +1401,9 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                               d.shots[index - 1],
                               signal,
                               studio.settings,
+                              outlineFor(story),
+                              d.brief,
+                              plan,
                             );
                             signal.throwIfAborted();
                             changeShot(pick);
@@ -1434,7 +1563,9 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 : uploads
                   ? "Uploaded opening"
                   : shot
-                    ? "Shot " + (index + 1) + " · " + shot.place
+                    ? changed
+                      ? "Previous direction"
+                      : "Shot " + (index + 1) + " · " + shot.place
                     : "Clay cast preview"}
             </strong>
             <b />

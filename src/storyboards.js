@@ -64,11 +64,12 @@ export function storyboard(clips, v, cues, decisions, context) {
     if (c.end - c.start < 0.62 && !natural) scene = "impact";
     if (scene === "red" && previous?.scene === "red") scene = "paper";
     if (src.sceneHint) scene = src.sceneHint;
+    if (c.scene === "location" && c.sceneLock) scene = "location";
     // Use distinct framing even when the script locks the same action on every cut.
     c.framing = v;
     c.scene = scene;
     // Explicit tags and unambiguous script beats are locked across reviews.
-    c.sceneLock = !!(natural || src.sceneHint);
+    c.sceneLock = !!(natural || src.sceneHint || scene === "location");
     previous = c;
   }
 }

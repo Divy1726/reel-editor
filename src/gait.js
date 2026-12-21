@@ -1,13 +1,34 @@
+import { tracks } from "./motionTracks.js";
 import { Vector3 } from "three";
 export const ease = (x) => {
   x = Math.max(0, Math.min(1, x));
   return x * x * (3 - 2 * x);
 };
+// KinemIQ tracks supply weight transfer and wrist timing. The foot clock
+// stays analytic so a different leg length never changes planted contacts.
+export function sampleMotion(action, phase) {
+  const rows = tracks[action];
+  if (!rows) return null;
+  const index = Math.min(1, Math.max(0, phase)) * (rows.length - 1);
+  const i = Math.floor(index),
+    w = index - i;
+  return rows[i].map((v, j) => (v + ((rows[i + 1]?.[j] ?? v) - v) * w) / 1000);
+}
 export function seated(s, u = 0.5) {
   const a = s.action;
-  if (a === "Take seat") return ease((u - 0.12) / 0.75);
-  if (a === "Get up") return 1 - ease((u - 0.12) / 0.75);
-  if (["Walk", "Run", "Stand", "Open door", "Close door"].includes(a)) return 0;
+  if (a === "Take seat" || a === "Get up") {
+    const track = tracks[a],
+      first = track[0][0],
+      last = track.at(-1)[0];
+    const progress = Math.max(
+      0,
+      Math.min(1, (sampleMotion(a, u)[0] * 1000 - first) / (last - first)),
+    );
+    const transfer = 0.68 * progress + 0.32 * ease((u - 0.09) / 0.79);
+    return a === "Take seat" ? transfer : 1 - transfer;
+  }
+  if (["Walk", "Run", "Dance", "Stand", "Open door", "Close door"].includes(a))
+    return 0;
   if (["Sit", "Drive", "Ride", "Drink", "Type", "Read"].includes(a)) return 1;
   if (s.context?.posture) return Number(s.context.posture === "Sit");
   return Number(
@@ -28,14 +49,20 @@ export function gait(action, t, seat = 0) {
   const bob = run
     ? 0.865 - 0.071 * Math.cos(2 * cycle - duty * TAU)
     : 0.915 - 0.024 * Math.sin(2 * cycle + 0.45);
-  const height = moving ? bob : 0.941 - 0.3 * seat;
+  const sample = moving ? sampleMotion(action, (phase + 0.5) % 1) : null;
+  const height = moving
+    ? bob * 0.72 + (run ? 0.854 + (sample[0] - 0.855) * 0.61 : sample[0]) * 0.28
+    : 0.941 - 0.3 * seat;
   return {
     moving,
     run,
+    sample,
     travel: moving ? phase * stride : 0,
     height,
     shift: moving ? -0.034 * Math.sin(cycle) : 0,
-    twist: moving ? Math.cos(cycle - 0.34) * (run ? 0.28 : 0.148) : 0,
+    twist: moving
+      ? Math.cos(cycle - 0.34) * (run ? 0.28 : 0.148) + sample[2] * 0.48
+      : 0,
     foot(side) {
       const p = (phase + (side > 0 ? 0.5 : 0)) % 1;
       const swing = p >= duty;
@@ -48,9 +75,9 @@ export function gait(action, t, seat = 0) {
       const angle = swing ? arc * ((run ? 1.24 : 0.55) - f * 0.95) : 0;
       return {
         lift: moving
-          ? arc * (run ? 0.373 : 0.116) + Math.abs(angle) * 0.083
+          ? arc * (run ? 0.373 : 0.116) + Math.abs(Math.sin(angle)) * 0.13
           : 0,
-        z: moving ? z : seat * (0.39 + side * 0.055) + 0.019 * side,
+        z: moving ? z : seat * 0.39 + 0.034 * side,
         angle: moving ? angle : 0,
         arm: moving ? -Math.cos(TAU * p + 0.028) : 0,
       };

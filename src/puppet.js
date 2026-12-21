@@ -1,5 +1,6 @@
+import { speechPose, performancePose } from "./acting.js";
 import { sculpt } from "./sculpt.js";
-import { gait, leg, joint, ease, seated } from "./gait.js";
+import { gait, leg, joint, ease, seated, sampleMotion } from "./gait.js";
 import * as T from "three";
 import { modelData } from "./characters.js";
 const v = (...p) => new T.Vector3(...p),
@@ -37,27 +38,46 @@ async function imported(k, root, c, s) {
       asset.animations.find(
         (a) => a.name === (c.animations[s.action] || s.action),
       ) || asset.animations.find((a) => a.name === "Idle");
-  if (clip) mixer.clipAction(clip).play();
+  const prior = asset.animations.find(
+    (a) => a.name === (c.animations[s.previousAction] || s.previousAction),
+  );
+  const action = clip && mixer.clipAction(clip).play();
+  const blend =
+    prior && prior !== clip && action ? mixer.clipAction(prior).play() : null;
   const head = model.getObjectByName(c.bones.head),
     rot = head.rotation.clone();
+  root.userData.faceAnchor = head;
   const shapes = [];
   model.traverse((o) => {
     o.castShadow = true;
     if (o.morphTargetDictionary) shapes.push(o);
   });
   return (t, u, level) => {
-    if (clip) mixer.setTime(t);
-    else
+    const acting = performancePose(s, t, u),
+      speech = speechPose(s, t, level);
+    if (clip) {
+      if (blend) {
+        const amt = ease(t / Math.min(0.22, (s.end - s.start) * 0.42));
+        blend.setEffectiveWeight(1 - amt);
+        action.setEffectiveWeight(amt);
+      }
+      head.rotation.copy(rot);
+      mixer.setTime(t);
+    } else
       head.rotation.set(
         rot.x + sin(t * 3) * 0.045,
         rot.y + sin(t * 2) * 0.13,
         rot.z + moods[s.mood][4],
       );
+    if (clip?.name !== (c.animations.Turn || "Turn"))
+      head.rotation.y += acting.head;
+    head.rotation.x += acting.nod;
     for (const m of shapes) {
       for (const [name, value] of Object.entries({
         [s.mood]: 0.8,
-        blink: blink(t),
-        mouth: level,
+        blink: Math.max(blink(t), acting.blink),
+        mouth: speech.volume,
+        round: speech.round,
       })) {
         const i = m.morphTargetDictionary[c.expressions[name] || name];
         if (i != null) m.morphTargetInfluences[i] = value;
@@ -74,7 +94,7 @@ export async function puppet(k, root, c, s) {
   if (c.model) return imported(k, root, c, s);
   const { group, ball, box, curve, ring, bone, cup, phone } = k;
   const { skin, hair, jacket, shirt } = c,
-    girl = ["bun", "bob"].includes(c.style),
+    girl = ["bun", "bob", "braid"].includes(c.style),
     dark = "#27171b",
     gold = "#dfaa64",
     white = "#ffefdb";
@@ -84,10 +104,12 @@ export async function puppet(k, root, c, s) {
   const walk = a === "Walk" || a === "Run",
     run = a === "Run",
     reading = a === "Phone",
-    call = a === "Call",
-    drinking = a === "Drink";
+    onPhone = s.hidden && (a === "Turn" || a === "Freeze"),
+    call = a === "Call" || onPhone,
+    drinking = ["Drink", "Toast", "Freeze"].includes(a);
   const body = group(root),
     head = group(body, 0, 2.087, 0.006);
+  root.userData.faceAnchor = head;
   const face = sculpt(k, head, c, s, moods[m]);
   ball(body, skin, 0, 1.59, 0, 0.159, 0.26, 0.163);
   ball(body, "#252433", 0, 0.866, 0, 0.298, 0.173, 0.197);
@@ -95,6 +117,30 @@ export async function puppet(k, root, c, s) {
   box(body, jacket, 0, 1.229, -0.067, 0.729, 0.789, 0.372, 0.178);
   const arms = [],
     legs = [];
+  if (c.style === "fade") {
+    curve(
+      body,
+      shirt,
+      0.067,
+      [-0.32, 1.462, 0.215],
+      [0, 1.274, 0.244],
+      [0.32, 1.462, 0.215],
+    );
+    for (let i = 0; i < 3; i++)
+      ring(body, shirt, 0, 1.48 - i * 0.03, 0.018, 0.226, 0.021).rotation.x =
+        1.46;
+  }
+  if (c.style === "braid") {
+    curve(
+      body,
+      gold,
+      0.016,
+      [-0.172, 1.52, 0.178],
+      [0, 1.32, 0.254],
+      [0.172, 1.52, 0.178],
+    );
+    ball(body, gold, 0, 1.292, 0.26, 0.037, 0.053, 0.024);
+  }
   if (c.style === "bob")
     ring(body, shirt, 0, 1.567, 0.023, 0.237, 0.074).rotation.x = 1.52;
   const trim =
@@ -137,7 +183,9 @@ export async function puppet(k, root, c, s) {
     const upper = ball(body, jacket, 0, 0, 0, 1),
       lower = ball(body, jacket, 0, 0, 0, 1);
     const hand = group(body),
-      holding = sign < 0 && (reading || call || drinking);
+      holding =
+        (sign < 0 && (reading || call || drinking)) ||
+        (sign > 0 && onPhone && a === "Freeze");
     ball(hand, skin, 0, 0, 0, 0.102, 0.123, 0.082);
     for (let j = 0; j < 4; j++)
       ball(
@@ -182,52 +230,74 @@ export async function puppet(k, root, c, s) {
 
   const prop =
     reading || call ? phone(body) : drinking ? cup(body, 0, 0, 0) : null;
+  const secondCup = onPhone && a === "Freeze" ? cup(body, 0, 0, 0) : null;
   if (reading) prop.add(new T.PointLight("#a5dafa", 0.18, 1));
+  root.userData.feet = legs.map((x) => x.shoe);
+  root.userData.grips = [prop, secondCup].flatMap((object, i) =>
+    object
+      ? [
+          {
+            object,
+            hand: arms[i].hand,
+            maxDistance: i === 1 ? 0.125 : call ? 0.153 : 0.121,
+          },
+        ]
+      : [],
+  );
   const question = s.text?.includes("?"),
     direction = s.side === "Girl" ? -1 : 1;
-  const levelAt = (t, level) => {
-    const at = s.start + t,
-      words = s.words || [],
-      i = words.findLastIndex((w) => w.at <= at + 0.035);
-    if (i < 0) return { accent: level * 0.44, round: 0, volume: level };
-    const w = words[i],
-      span = (words[i + 1]?.at ?? s.end) - w.at;
-    const u = Math.max(0, Math.min(1, (at - w.at) / Math.max(0.045, span)));
-    const round = /o|u|wh/i.test(w.word) ? sin(u * PI) : 0;
-    const volume = level * (/^[pbm]/i.test(w.word) ? ease(u * 6) : 1);
-    return {
-      accent:
-        Math.exp(-(((at - w.at - 0.104) / 0.104) ** 2)) *
-        (w.word.length > 4 ? 1 : 0.5),
-      round,
-      volume,
-    };
-  };
+  if (a === "Toast" && prop) {
+    const straw = k.drum(prop, "#e8d5ba", 0.041, 0.193, 0, 0.012, 0.222);
+    straw.rotation.z = -0.16;
+    for (const dx of [-0.043, 0.028])
+      box(prop, "#fff6da", dx, 0.094, 0.018, 0.049, 0.035, 0.052, 0.009);
+  }
   return (t, u, level) => {
     const seat = seated(s, u),
       g = gait(a, t, seat),
-      { accent, round, volume } = levelAt(t, level);
+      { accent, round, volume } = speechPose(s, t, level),
+      acting = performancePose(s, t, u);
     const beat = (s.start || 0) + t + (girl ? 1.1 : 0),
       breath = sin(beat * 2.9);
+    const track =
+      g.sample ||
+      sampleMotion(
+        a,
+        a === "Dance" ? beat % 1 : a === "Talk" ? (beat / 2.933) % 1 : u,
+      );
     const emphasis = sin(u * PI),
-      sip = drinking ? emphasis ** 3 : 0,
+      sip = a === "Drink" ? emphasis ** 3 : 0,
       change = seat * (1 - seat) * 4;
     const react = ease((u - 0.16) * 4) * (1 - ease((u - 0.78) * 6));
     const startled = m === "Shocked" || m === "Confused",
       sceptic = m === "Suspicious";
     const lean =
       (run ? 0.244 : walk ? 0.077 : seat * 0.061) +
-      change * 0.284 +
+      (a === "Take seat" || a === "Get up"
+        ? Math.max(0, track[1] - 0.184) * 0.49
+        : change * 0.284) +
+      (a === "Dance"
+        ? track[1] * 0.55
+        : walk
+          ? (track[1] - (run ? 0.5 : 0.21)) * 0.22
+          : 0) +
       (a === "Type" ? 0.097 : 0) +
       (startled ? -0.1 * react : sceptic ? 0.105 * react : 0.0);
     body.rotation.set(
       lean,
-      g.twist * 0.64 + 0.025 * breath,
-      walk ? g.shift * 0.93 : 0.018 * cos(beat * 2.12),
+      acting.torso + g.twist * 0.64 + 0.025 * breath,
+      a === "Dance"
+        ? -track[2] * 1.4
+        : walk
+          ? g.shift * 0.93
+          : 0.018 * cos(beat * 2.12),
     );
     body.position.set(
       g.shift + 0.87 * body.rotation.z,
-      g.height - 0.87 + 0.006 * breath,
+      g.height -
+        0.87 +
+        0.006 * breath * (1 - seat) +
+        (a === "Dance" ? track[0] - 0.92 : 0),
       -0.87 * sin(lean) + change * 0.104,
     );
     const glance = reading
@@ -239,13 +309,18 @@ export async function puppet(k, root, c, s) {
       direction *
       (call ? 0.22 : reading ? 0.11 - 0.37 * glance : walk ? 0 : 0.117);
     head.rotation.set(
-      0.25 * glance -
+      acting.nod +
+        acting.lower -
+        acting.hit * 0.081 +
+        0.25 * glance -
         0.66 * lean -
         0.062 * accent +
         0.031 * breath -
         0.211 * sip +
         (question ? -0.057 * react : 0),
       turn +
+        acting.head +
+        acting.torso * 0.59 +
         0.064 * sin(beat * 2.1) +
         (m === "Nervous" ? 0.083 * sin(t * 6) : 0) -
         body.rotation.y * 0.59,
@@ -257,10 +332,13 @@ export async function puppet(k, root, c, s) {
       volume,
       glance
         ? -0.29 * glance
-        : direction * (0.11 + 0.128 * react) + 0.086 * sin(beat * 2.17),
-      0.33 * glance - 0.04 * breath,
+        : acting.gaze +
+            direction * (0.11 + 0.128 * react) +
+            0.086 * sin(beat * 2.17),
+      acting.lower + 0.33 * glance - 0.04 * breath,
       Math.max(accent * 0.58, react * 0.67),
       round,
+      acting,
     );
     for (const { thigh, calf, kneeCap, shoe, sign: q } of legs) {
       const { hip, ankle, knee, angle } = leg(g, q);
@@ -268,6 +346,8 @@ export async function puppet(k, root, c, s) {
       bone(thigh, hip, knee, 0.124);
       bone(calf, knee, ankle, 0.101);
       shoe.position.copy(ankle);
+      shoe.userData.planted =
+        (walk || a === "Take seat" || a === "Get up") && !g.foot(q).lift;
       shoe.rotation.x = angle;
     }
     for (const { upper, lower, hand, sign: q, elbowCap, cuff } of arms) {
@@ -295,6 +375,7 @@ export async function puppet(k, root, c, s) {
         goal.set(q * 0.162, 1.22 + 0.024 * sin(19 * t + q), 0.581);
       if (a === "Drive" || a === "Ride")
         goal.set(q * 0.271, 1.322 + q * 0.038 * breath, 0.512);
+      if (a === "Turn") goal.set(q * 0.34, seat ? 1.22 : 1.02, 0.36);
       if (q < 0) {
         if (a === "Wave") goal.set(-0.589 + 0.094 * sin(13 * t), 1.95, 0.241);
         if (a === "Point") goal.set(-0.382, 1.264, 0.615 * emphasis);
@@ -314,45 +395,88 @@ export async function puppet(k, root, c, s) {
               1.37 + 0.16 * glance + 0.03 * breath,
               0.572,
             );
-          if (call)
-            prop.position.set(
-              -0.53 + 0.015 * breath,
-              1.992,
-              0.14 + 0.061 * react,
-            );
-          if (drinking)
+          if (call) {
+            // A phone follows the ear through a turn. Solve the wrist last.
+            prop.position
+              .set(-0.536, -0.101, 0.052)
+              .applyQuaternion(head.quaternion)
+              .add(head.position);
+          }
+          if (drinking && !onPhone)
             prop.position.set(
               -0.256 + 0.264 * sip,
               1.306 + 0.462 * sip,
               0.631 - 0.078 * sip,
             );
+          if (a === "Toast" || (a === "Freeze" && !onPhone)) {
+            const toast = a === "Toast";
+            const lift = toast
+              ? ease((u - 0.13) * 2.92) * (1 - 0.27 * ease((u - 0.78) * 5))
+              : ease(u * 3.1) * (1 - 0.45 * ease((u - 0.8) * 5));
+            prop.position.set(
+              -0.295 - (toast ? 0.12 : 0.018) * lift,
+              1.24 + lift * (toast ? 0.499 : 0.307),
+              0.546 - 0.044 * lift,
+            );
+          }
           prop.rotation.set(
             drinking ? -sip * 0.72 : reading ? 0.217 : 0.092,
-            call ? -1.32 : -0.23,
+            call ? -1.51 + head.rotation.y : -0.23,
             call ? -0.17 : 0.064,
           );
           goal
             .copy(prop.position)
             .add(
               v(
-                drinking ? -0.089 : call ? -0.058 : -0.082,
-                drinking ? 0 : call ? -0.107 : -0.081,
+                drinking && !onPhone ? -0.089 : call ? -0.058 : -0.082,
+                drinking && !onPhone ? 0 : call ? -0.107 : -0.081,
                 call ? 0.067 : 0.011,
               ),
             );
         }
       } else if (["React", "Talk", "Call", "Listen"].includes(a)) {
         const lift =
-          (sceptic || startled ? 0.6 : 0.41) * react + 0.056 * accent;
+          (sceptic || startled ? 0.41 : 0.32) *
+            acting.gesture *
+            (s.offscreen ? 0.35 : 1) +
+          0.065 * accent;
         goal.set(
           0.348 + 0.082 * react + 0.029 * breath,
           (seat ? 1.211 : 0.977) + lift,
           seat ? 0.485 : 0.298 + emphasis * 0.174,
         );
-        if (m === "Nervous" && react > 0.0)
+        if (m === "Nervous" && !s.offscreen && react > 0.0)
           goal.lerp(v(0.514, 1.815, 0.17), react);
       }
-      const elbow = joint(shoulder, goal, v(q * 0.694, -1, -0.781), 0.367);
+      if (track && (walk || a === "Dance" || a === "Talk")) {
+        const col = q < 0 ? 3 : 6;
+        const pos = v(
+          track[col] * 1.25,
+          0.88 + track[col + 1] * 1.35,
+          track[col + 2] * 1.2,
+        );
+        if (walk) goal.lerp(pos, run ? 0.38 : 0.58);
+        else if (a === "Dance") goal.copy(pos);
+        else if (!seat || q > 0) goal.lerp(pos, seat ? 0.24 : 0.49);
+      }
+      // Keep the IK target reachable without detaching a held prop.
+      if (q > 0 && secondCup) {
+        const lift = ease(u * 3.1) * (1 - ease((u - 0.68) * 3.4));
+        secondCup.position.set(
+          0.431 - 0.2 * lift,
+          1.183 + 0.417 * lift,
+          0.639 - 0.078 * lift,
+        );
+        goal.copy(secondCup.position).add(v(0.111, 0, 0.02));
+      }
+      const held = q < 0 ? prop : secondCup;
+      const grip = held ? goal.clone().sub(held.position) : null;
+      const arm = goal.clone().sub(shoulder);
+      if (arm.length() > 0.762 && !a.endsWith("door")) {
+        goal.copy(shoulder).add(arm.setLength(0.762));
+        if (grip) held.position.copy(goal).sub(grip);
+      }
+      const elbow = joint(shoulder, goal, v(q * 0.694, -1, -0.781), 0.384);
       elbowCap.position.copy(elbow);
       bone(upper, shoulder, elbow, 0.132);
       bone(lower, elbow, goal, 0.113);

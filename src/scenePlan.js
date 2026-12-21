@@ -1,0 +1,445 @@
+import {
+  actionRules,
+  choices,
+  readSetup,
+  instructions,
+  directShot,
+  soundFor,
+} from "./story.js";
+
+// The director can select from a closed vocabulary. No free text from the
+// brief or the model can become dialogue, a caption or executable code.
+export const planFields = {
+  lead: ["Boy", "Girl"],
+  location: ["Auto", ...choices.place],
+  other: ["Auto", ...choices.place],
+  contact: ["Auto", "Together", "Phone", "Hidden", "Solo"],
+  tone: ["Natural", "Playful", "Tense", "Tender", "Dry", "Energetic", "Somber"],
+  light: ["Auto", ...choices.light],
+  pace: ["Balanced", "Slow", "Quick"],
+};
+export const beats = ["Perform", "Reaction", "Detail", "Hold", "Reveal"];
+export const planKey = (d) =>
+  JSON.stringify([3, d.script, d.brief?.trim() || ""]);
+const plain = (t) =>
+  String(t || "")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase();
+const other = (a) => (a === "Girl" ? "Boy" : "Girl");
+const reversal =
+  /\b(?:turn (?:a?round|back)|look (?:behind you|back|over your shoulder)|right behind you)\b/;
+const appearance =
+  /\b(?:right |standing |sitting |seated |just |tables? |steps? )behind (?:him|her|them|me|you)\b|\b(?:from behind|came into view|there (?:he|she) was|appeared|emerged|stepped out|walked in)\b/;
+const phone =
+  /\b(?:phone call|on (?:the |a )?(?:phone|call)|over (?:the )?phone|texting|video call|facetime|long.distance)\b/;
+const concealed =
+  /\b(?:hid(?:e|ing|den)|unseen|out of (?:sight|frame)|off.screen|off camera|behind (?:him|her|them|the)|keep .{0,16}hidden|surprise entrance)\b/;
+const together =
+  /\b(?:face.to.face|sat together|sitting together|in person|across (?:a |the )?table|side by side|beside each other)\b/;
+export function makePlan(story, brief = "", prediction = {}) {
+  const text = plain(brief).replace(/^\s*(?:@|line\s+)\d+\s*[:|-].*$/gm, ""),
+    lines = story.lines;
+  const active = lines.filter((l) => !l.outro && (!story.marked || l.hook));
+  const setup = readSetup(active);
+  const chosen = (key) =>
+    planFields[key].includes(prediction[key]) && prediction[key] !== "Auto"
+      ? prediction[key]
+      : null;
+  const dialogue = active.filter((l) => l.who !== "Narrator");
+  const find = (re) => active.findIndex((l) => re.test(plain(l.text)));
+  const pivot = find(reversal),
+    entrance = find(appearance);
+  const multiple =
+    new Set(dialogue.map((l) => l.who)).size > 1 ||
+    (/\b(?:boy|he|him)\b/.test(text) && /\b(?:girl|she|her)\b/.test(text));
+  const hidden =
+    concealed.test(text) ||
+    /\breveal (?:on )?(?:line |#)\d+/.test(text) ||
+    (multiple &&
+      (pivot >= 0 || entrance >= 0 || chosen("contact") === "Hidden"));
+  const places = choices.place
+    .map((v) => [v, text.search(new RegExp("\\b" + v.toLowerCase() + "\\b"))])
+    .filter(([, j]) => j >= 0)
+    .sort((a, b) => a[1] - b[1]);
+  const actual = text.match(
+    /(?:real (?:location|setting)|actual (?:location|setting)|location|setting|actually (?:at|in)|takes place (?:at|in)|set (?:at|in)|really (?:at|in))\s*[:=-]?\s*([^.,;\n]{1,52})/,
+  )?.[1];
+  const place =
+    (actual && instructions(actual).place) ||
+    (places.length === 1 &&
+    !/\b(?:claims?|lies?|lying|pretend\w*|says?)\b/.test(text)
+      ? places[0][0]
+      : null);
+  const location =
+    place ||
+    (brief.trim() && chosen("location")) ||
+    setup.base ||
+    chosen("location") ||
+    places[0]?.[0] ||
+    null;
+  const lead = text.match(/\b(?:lead|protagonist)\s*[:=-]\s*(boy|girl)/)?.[1];
+  const female = /\b(girl|woman|she|her|hers)\b/.test(text);
+  const male = /\b(boy|man|he|his|him)\b/.test(text);
+  const narrated = active
+    .filter((l) => l.who === "Narrator")
+    .map((l) => plain(l.text))
+    .join(" ");
+  const stated = /\b(he|she|the boy|the girl)\b/.test(narrated);
+  const hero = lead
+    ? lead === "boy"
+      ? "Boy"
+      : "Girl"
+    : pivot >= 0 && active[pivot].who !== "Narrator"
+      ? other(active[pivot].who)
+      : female !== male
+        ? female
+          ? "Girl"
+          : "Boy"
+        : stated || dialogue.length
+          ? setup.lead
+          : chosen("lead") || setup.lead;
+  const contact = hidden
+    ? "Hidden"
+    : together.test(text)
+      ? "Together"
+      : phone.test(text)
+        ? "Phone"
+        : setup.remote
+          ? "Phone"
+          : chosen("contact") === "Hidden"
+            ? "Auto"
+            : chosen("contact") || "Auto";
+  const specified = +(
+    text.match(/(?:reveal|show)\s+(?:on\s+)?(?:line\s*|#)(\d+)/)?.[1] || 0
+  );
+  const boundary =
+    specified ||
+    (pivot >= 0
+      ? pivot + 2
+      : entrance >= 0
+        ? entrance + 1
+        : Number(prediction.reveal));
+  const reveal =
+    hidden && boundary >= 1 && boundary <= active.length ? boundary - 1 : -1;
+  const tone = /(?:thriller|suspense|tense|tension)/.test(text)
+    ? "Tense"
+    : /playful|flirty|cheeky/.test(text)
+      ? "Playful"
+      : /deadpan|dry comedy/.test(text)
+        ? "Dry"
+        : /tender|romantic/.test(text)
+          ? "Tender"
+          : chosen("tone") || "Natural";
+  const light = instructions(text).light || chosen("light") || setup.light;
+  const room = /\b(?:table|drink|latte|coffee|cup|tea|cafe|espresso)s?\b/.test(
+    text + " " + plain(active.map((l) => l.text).join(" ")),
+  );
+  return {
+    lead: hero,
+    location,
+    other: chosen("other"),
+    contact,
+    tone,
+    light,
+    pace: /slow|lingering/.test(text)
+      ? "Slow"
+      : /snappy|fast.paced/.test(text)
+        ? "Quick"
+        : chosen("pace") || "Balanced",
+    reveal,
+    pivot,
+    room,
+    call:
+      contact === "Phone" ||
+      (hidden && (phone.test(text) || !!dialogue.length)),
+    actions: actionRules
+      .filter(([, re]) => re.test(text))
+      .map(([name]) => name),
+    fixed: !!(
+      place ||
+      hidden ||
+      /\b(?:lie|lies|lying|excuse|bluff|pretend\w*)\b/.test(text) ||
+      active.some((l) =>
+        /\b(?:lie|lied|excuse|pretend\w*)\b/.test(plain(l.text)),
+      )
+    ),
+    two: new Set(dialogue.map((l) => l.who)).size > 1,
+    cues: Object.fromEntries(
+      brief.split(/\r?\n/).flatMap((t) => {
+        const m = t.match(/^\s*(?:@|line\s+)(\d+)\s*[:|-]\s*(.+)$/i);
+        return m && +m[1] > 0 && +m[1] <= lines.length
+          ? [[+m[1] - 1, m[2].trim()]]
+          : [];
+      }),
+    ),
+  };
+}
+
+export function planShots(shots, plan) {
+  let posture;
+  return shots.map((s, i) => {
+    const context = { ...s.context };
+    const cue = plan.cues[s.line];
+    const hidden =
+      plan.contact === "Hidden" && (plan.reveal < 0 || s.line < plan.reveal);
+    const pivot = plan.pivot === s.line && reversal.test(plain(s.text));
+    const reveal = plan.reveal === s.line && shots[i - 1]?.line !== s.line;
+    const listening = hidden && s.who !== plan.lead && s.who !== "Narrator";
+    if (context.actor === plan.lead && context.posture)
+      posture = context.posture;
+    if (hidden && (listening || context.actor !== plan.lead)) {
+      context.actor = plan.lead;
+      context.place = plan.location || context.place;
+      context.posture = posture;
+      context.act = null;
+    }
+    return {
+      ...s,
+      context,
+      cue,
+      hidden,
+      pivot,
+      reveal,
+      nextText: shots[i + 1]?.text?.slice(0, 70),
+      revealPending: pivot && i === shots.length - 1 && plan.reveal === -1,
+      intent: plan.tone,
+      pace: plan.pace,
+    };
+  });
+}
+const validPick = (p) =>
+  Object.fromEntries(
+    Object.entries(p || {}).filter(([k, v]) => choices[k]?.includes?.(v)),
+  );
+export function directBeat(shot, model, previous, plan) {
+  const pick = validPick(model);
+  const cue = instructions(shot.cue);
+  const manual = {
+    ...cue,
+    ...instructions(shot.direction),
+    ...instructions(shot.note),
+  };
+  const s = directShot({ ...shot, note: "" }, pick, previous);
+  const text = plain(shot.text),
+    narrator = shot.who === "Narrator";
+  const dialogue = !narrator;
+  const lead = plan.lead;
+  const beverage =
+    plan.room && ["Cafe", "Restaurant", "Kitchen", "Home"].includes(s.place);
+  const warm = plan.tone === "Playful" || plan.tone === "Tender";
+  const remote = plan.contact === "Phone";
+  const listener = shot.hidden && dialogue && shot.who !== lead;
+  const reaction =
+    dialogue &&
+    plan.two &&
+    !remote &&
+    !shot.hidden &&
+    !shot.reveal &&
+    (model?.beat === "Reaction" ||
+      (/\b(?:what|really|you sure|seriously)\b.*\?/.test(text) &&
+        previous?.who === other(shot.who))) &&
+    !previous?.offscreen &&
+    !shot.context.act;
+  const supported =
+    plan.actions?.includes(pick.action) &&
+    !["Call", "Phone", "Turn"].includes(pick.action);
+  if (
+    !shot.context.act &&
+    supported &&
+    !listener &&
+    !shot.pivot &&
+    !shot.reveal &&
+    !reaction
+  ) {
+    s.action = pick.action;
+    s.focus = "Performance";
+    s.sound = soundFor(pick.action);
+    if (["Walk", "Run", "Dance", "Take seat", "Get up"].includes(s.action))
+      s.lens = "Track";
+  }
+  const soft = !shot.context.act && !supported && s.focus === "Performance";
+  if (!shot.moodHint && s.mood === "Calm" && plan.tone !== "Natural")
+    s.mood =
+      {
+        Playful: "Smirk",
+        Dry: "Deadpan",
+        Tense: "Nervous",
+        Tender: "Happy",
+        Somber: "Sad",
+        Energetic: "Happy",
+      }[plan.tone] || s.mood;
+  if (
+    narrator &&
+    soft &&
+    shot.context.ordinal === 0 &&
+    !shot.hidden &&
+    plan.contact === "Together" &&
+    plan.two
+  )
+    s.actor = "Both";
+  if (
+    narrator &&
+    !shot.context.act &&
+    !shot.hidden &&
+    plan.contact === "Auto" &&
+    pick.actor &&
+    !/\b(he|his|him|she|her|boy|girl)\b/.test(text)
+  )
+    s.actor = pick.actor;
+  if (plan.contact === "Solo" && !shot.hidden)
+    s.actor = dialogue
+      ? s.who
+      : /\b(he|she|boy|girl)\b/.test(text)
+        ? shot.context.actor
+        : lead;
+  if (
+    narrator &&
+    plan.fixed &&
+    s.focus === "Book" &&
+    !["Library", "Classroom"].includes(s.place) &&
+    (/options|choices|chances|move|escape|excuses|odds/.test(
+      plain(shot.nextText),
+    ) ||
+      !/\b(book|read\w*)\b/.test(text))
+  ) {
+    Object.assign(s, {
+      actor: lead,
+      action: "React",
+      focus: "Performance",
+      lens: "Push",
+      mood: "Nervous",
+      sound: "None",
+    });
+  }
+  if (soft && shot.hidden && plan.call && dialogue && shot.who === lead)
+    Object.assign(s, { action: "Call", sound: "None" });
+  if (
+    soft &&
+    dialogue &&
+    beverage &&
+    /\b(?:bitter|sip|tastes?|delicious|cheers|too (?:hot|cold)|sweet enough)\b/.test(
+      text,
+    )
+  )
+    Object.assign(s, { action: "Freeze", lens: "Close", sound: "Cup" });
+  if (soft && model?.beat === "Hold") s.lens = "Push";
+  if (reaction || listener) {
+    const target = listener ? lead : other(shot.who);
+    Object.assign(s, {
+      actor: target,
+      action: plan.call ? "Call" : "Listen",
+      focus: "Performance",
+      mood: /\?|really|actually|never/.test(text)
+        ? "Nervous"
+        : warm
+          ? "Happy"
+          : "Confused",
+      sound: "None",
+      lens: previous?.lens === "Reaction" ? "Push" : "Reaction",
+    });
+  }
+  if (shot.pivot)
+    Object.assign(s, {
+      actor: shot.hidden ? lead : s.actor,
+      action: "Turn",
+      mood: "Shocked",
+      lens: "Push",
+      sound: ["Cafe", "Restaurant", "Office", "Library", "Classroom"].includes(
+        s.place,
+      )
+        ? "Chair"
+        : "Whoosh",
+      focus: "Performance",
+    });
+  if (shot.reveal) {
+    Object.assign(s, {
+      actor: other(lead),
+      place: s.place || plan.location,
+      action: beverage ? "Toast" : plan.tone === "Tense" ? "Listen" : "Wave",
+      mood: warm ? "Smirk" : plan.tone === "Tense" ? "Suspicious" : "Happy",
+      lens: "Reveal",
+      sound: beverage ? "Ice" : "Pulse",
+      focus: "Performance",
+    });
+  }
+  if (!shot.reveal && s.lens === "Reveal") s.lens = "Medium";
+  if (
+    !shot.pivot &&
+    !shot.reveal &&
+    s.focus === "Performance" &&
+    previous?.actor === s.actor &&
+    previous?.lens === s.lens &&
+    ["Close", "Medium", "Reaction"].includes(s.lens) &&
+    plan.pace !== "Slow"
+  )
+    s.lens = s.lens === "Close" ? "Medium" : "Close";
+  if (
+    previous?.sound === s.sound &&
+    ["Chime", "Hit", "Shutter", "Pulse", "Chair"].includes(s.sound)
+  )
+    s.sound = "None";
+  if (s.context.ordinal === 0 && plan.call && s.sound === "None")
+    s.sound = "Buzz";
+  const directed = shot.note ? { ...pick, ...manual } : manual;
+  if (directed.action && !directed.focus) s.focus = "Performance";
+  if (directed.focus || directed.action)
+    s.sound = soundFor(directed.focus || directed.action);
+  Object.assign(s, directed);
+  s.directed = Object.keys(manual).length > 0;
+  s.offscreen = dialogue && s.actor !== shot.who && s.actor !== "Both";
+  s.note = shot.note;
+  s.beat =
+    s.lens === "Reveal"
+      ? "Reveal"
+      : s.offscreen
+        ? "Reaction"
+        : s.focus !== "Performance"
+          ? "Detail"
+          : s.action === "Turn"
+            ? "Turn"
+            : "Performance";
+  return s;
+}
+// On a long silent reaction, show the reveal inside the original hook.
+// Both shots reference one spoken caption, with no change to its audio.
+export function useReactionPause(shots, recording, plan) {
+  const last = shots.at(-1);
+  if (
+    !last?.revealPending ||
+    !last.hidden ||
+    !plan.two ||
+    last.direction ||
+    last.cue
+  )
+    return shots;
+  const speechEnd = recording.ends?.[last.line];
+  if (
+    !Number.isFinite(speechEnd) ||
+    last.end - speechEnd < 0.8 ||
+    speechEnd - last.start < 0.55
+  )
+    return shots;
+  const cut = speechEnd + 0.21;
+  const reveal = {
+    ...last,
+    words: [],
+    start: cut,
+    hidden: false,
+    pivot: false,
+    reveal: true,
+    revealPending: false,
+    silentReveal: true,
+    context: {
+      ...last.context,
+      ordinal: last.context.ordinal + 1,
+      actor: other(plan.lead),
+      act: null,
+    },
+  };
+  return [
+    ...shots.slice(0, -1),
+    { ...last, end: cut, revealPending: false },
+    reveal,
+  ];
+}

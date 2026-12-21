@@ -1,3 +1,4 @@
+import { turnClock } from "./acting.js";
 // 20 ms frames with zero padding. Cache spectral features when a slider moves.
 function spectrum(pcm, rate) {
   const hop = Math.round(0.02 * rate),
@@ -234,6 +235,27 @@ export function automateMusic(ctx, gain, c, b, project, voice, t) {
   const speech = activity(voice, project.noiseDb ?? 12) || [];
   const vo = project.clips.find((x) => x.track === "voice");
   const logos = project.clips.filter((x) => x.soloLogo || x.logoReveal);
+  const opening = project.clips.find(
+    (x) => x.isHook && x.asset === project.sceneAsset,
+  );
+  const pauses =
+    opening && !opening.fxMuted && project.sfx && !project.mute.visual
+      ? (project.sceneSounds || [])
+          .filter((s) => ["Turn", "Freeze"].includes(s.action))
+          .map((s) => {
+            const at =
+              opening.start -
+              (opening.offset || 0) +
+              s.start +
+              (s.action === "Turn"
+                ? turnClock(s).stop
+                : 0.33 * (s.end - s.start));
+            return [
+              Math.max(opening.start, at - 0.11),
+              Math.min(opening.end, at + 0.45),
+            ];
+          })
+      : [];
   let prev = NaN;
   for (let sec = start; sec < c.end; sec += 0.02) {
     const idx = Math.floor((sec - (vo?.start || 0) + (vo?.offset || 0)) * 50);
@@ -242,6 +264,7 @@ export function automateMusic(ctx, gain, c, b, project, voice, t) {
     const accent = c.accents?.some((at) => sec >= at && sec < at + 0.16);
     const value =
       base *
+      (pauses.some(([a, b]) => sec >= a && sec < b) ? 0.12 : 1) *
       (accent && !swell ? 1.16 : 1) *
       (duck ? 10 ** (-(project.duckDb || 8) / 20) : 1) *
       (swell ? 1.35 : 1);
@@ -314,8 +337,39 @@ export function effects(p, ctx, t, sources) {
       const start = opening.start + event.start - (opening.offset || 0);
       if (start < opening.start || start >= opening.end) continue;
       const span = Math.min(opening.end - start, event.end - event.start);
-      const at = start + span * 0.24;
+      const at =
+        start +
+        (event.action === "Turn"
+          ? turnClock(event).stop
+          : span * (event.sound === "Ice" ? 0.45 : 0.24));
       switch (event.sound) {
+        case "Buzz":
+          for (const lag of [0, 0.17]) {
+            tone(start + lag, 123, 112, 0.13, 0.063);
+            whoosh(start + lag, 0.108, 0.056, 430, 196);
+          }
+          break;
+        case "Pulse":
+          tone(at, 98, 49, 0.31, 0.067);
+          tone(at + 0.13, 220, 215, 0.25, 0.016);
+          break;
+        case "Chair":
+          whoosh(at, 0.22, 0.114, 278, 659);
+          tone(at + 0.045, 232, 155, 0.15, 0.027);
+          tone(at + 0.105, 368, 313, 0.127, 0.014);
+          break;
+        case "Ice":
+          for (const [j, hz] of [2360, 1844, 2880].entries()) {
+            tone(
+              at + j * 0.053,
+              hz,
+              hz * 0.993,
+              0.175 - j * 0.025,
+              0.034 - j * 0.006,
+            );
+            whoosh(at + j * 0.053, 0.026, 0.113, 4320, 2190);
+          }
+          break;
         case "Steam":
           whoosh(start, span * 0.77, 0.142, 1470, 5240);
           tone(at, 84, 122, span * 0.54, 0.033);

@@ -1,8 +1,16 @@
+import { checkSequence } from "./acting.js";
 import { audio, store } from "./media.js";
 import { syncWords } from "./alignVoice.js";
 import { localRequest, mono } from "./director.js";
 import { id } from "./model.js";
-import { directShot, shotsFor, hookTime, parseStory } from "./story.js";
+import {
+  directBeat,
+  makePlan,
+  planKey,
+  planShots,
+  useReactionPause,
+} from "./scenePlan.js";
+import { shotsFor, hookTime, parseStory } from "./story.js";
 
 const rate = 24000;
 function encode(samples) {
@@ -161,16 +169,41 @@ export async function readNarration(file) {
   );
   return { id: id(), name: file.name, pcm: new Blob([pcm]) };
 }
+// A single whole-story read happens before TTS. Reuse it across take and timing edits.
+export async function understand(d, story, settings, signal, stage) {
+  const key = planKey(d);
+  if (d.analysis?.key === key) return d.analysis;
+  const brief = (d.brief || "").trim();
+  stage("Qwen · reading the brief and full story");
+  const { plan } = await localRequest(
+    "director",
+    JSON.stringify({
+      task: "brief",
+      brief,
+      lines: story.lines.map((l, i) => [
+        i + 1,
+        l.who,
+        l.hook ? "hook" : l.outro ? "end" : "story",
+        l.text,
+      ]),
+      temperature: 0,
+    }),
+    signal,
+    settings,
+  );
+  return { key, plan: makePlan(story, brief, plan), model: !!plan };
+}
 export async function narration(d, settings, signal, stage, redo) {
   const story = parseStory(d.script),
     { lines } = story;
   if (!lines.length || lines.length > 80 || d.script.length > 10000)
     throw Error("Use 1–80 spoken lines and up to 10,000 characters.");
+  const analysis = await understand(d, story, settings, signal, stage);
   if (d.track) {
     stage("Reading the uploaded soundtrack");
     if (!d.track.pcm) throw Error("Choose the narration again.");
     const pcm = new Int16Array(await d.track.pcm.arrayBuffer());
-    return { story, recording: { pcm, duration: pcm.length / rate } };
+    return { story, analysis, recording: { pcm, duration: pcm.length / rate } };
   }
   const cache = new Map((await store("turbo-cache")) || []),
     batch = [],
@@ -226,7 +259,7 @@ export async function narration(d, settings, signal, stage, redo) {
     );
   }
   const recording = assemble(lines, cache, d.gap);
-  return { story, recording };
+  return { story, recording, analysis };
 }
 // Reuse one local transcript for the storyboard, captions and the final cut.
 let lastTake;
@@ -255,6 +288,7 @@ export async function timeStory(story, r, settings, signal, stage) {
   if (!transcript?.words?.length)
     throw Error("No speech detected in this recording.");
   lastTake = { key, transcript };
+  r.audioKey = key;
   const lines = story.lines.map((l, i) => ({
     text: l.text,
     start: r.starts?.[i],
@@ -278,13 +312,63 @@ export async function timeStory(story, r, settings, signal, stage) {
   );
   r.review = rows.flatMap((row, i) => (row.review ? [i + 1] : []));
 }
-export async function direct(shots, previous, signal, settings, outline) {
+let lastCues;
+async function lipTrack(
+  d,
+  recording,
+  story,
+  shots,
+  end,
+  settings,
+  signal,
+  stage,
+) {
+  if (
+    !d.mouthReady ||
+    !shots.some((s) => s.who !== "Narrator" && s.focus === "Performance")
+  )
+    return [];
+  const words = story.lines
+    .filter((l, i) => recording.starts[i] < end)
+    .map((l) => pronounce(l.text, d.dictionary))
+    .join(" ");
+  const key = JSON.stringify([recording.audioKey, words, end]);
+  try {
+    stage("Rhubarb · timing English mouth shapes");
+    if (lastCues?.key === key) return lastCues.cues;
+    const payload = new Blob([
+      JSON.stringify(words) + "\n",
+      recording.pcm.subarray(0, Math.ceil(end * rate)),
+    ]);
+    const { cues } = await localRequest("mouth", payload, signal, settings);
+    if (!cues?.length) return [];
+    lastCues = { key, cues };
+    return cues;
+  } catch (e) {
+    signal.throwIfAborted();
+    console.warn("Mouth timing unavailable. Using word timing.", e.message);
+    return [];
+  }
+}
+export const outlineFor = (story) =>
+  story.lines.map((l) => l.who + ": " + l.text).join("\n");
+export async function direct(
+  shots,
+  previous,
+  signal,
+  settings,
+  outline,
+  brief = "",
+  plan,
+) {
   const lines = shots.map((s) => ({
+    line: s.line + 1,
     dialogue: s.text,
     speaker: s.who,
     emotion: s.moodHint,
-    direction: s.note || s.direction,
+    direction: s.note || s.direction || s.cue,
     staging: s.context && [s.context.actor, s.context.place, s.context.act],
+    hideOther: s.hidden || undefined,
   }));
   const { shots: picks } = await localRequest(
     "director",
@@ -292,6 +376,8 @@ export async function direct(shots, previous, signal, settings, outline) {
       task: "shots",
       lines,
       previous: previous && [previous.actor, previous.place, previous.action],
+      brief,
+      plan: plan && { ...plan, cues: undefined },
       outline,
       temperature: 0.12,
     }),
@@ -300,33 +386,49 @@ export async function direct(shots, previous, signal, settings, outline) {
   );
   if (picks?.length !== shots.length)
     throw Error("Incomplete shots. Retry scene direction.");
-  return shots.map((s, i) => (previous = directShot(s, picks[i], previous)));
+  return shots.map(
+    (s, i) =>
+      (previous = directBeat(
+        s,
+        picks[i],
+        previous,
+        plan || makePlan({ lines: shots }, brief),
+      )),
+  );
 }
+
 export async function storyboard(d, result, settings, signal, stage) {
-  const { story, recording } = result;
+  const { story, recording, analysis } = result;
   await timeStory(story, recording, settings, signal, stage);
   const duration = hookTime(d, story, recording);
   if (d.mode === "Upload") return { duration, shots: [] };
-  const shots = shotsFor(story, recording, duration);
+  const plan = analysis.plan;
+  const shots = useReactionPause(
+    planShots(shotsFor(story, recording, duration, plan), plan),
+    recording,
+    plan,
+  );
   const available = new Set(d.shots);
   const matches = shots.map((s, i) => {
     const same = (x) =>
       x &&
-      (x.locked ||
-        (x.version === 2 &&
-          x.direction === s.direction &&
-          JSON.stringify(x.context) === JSON.stringify(s.context))) &&
       available.has(x) &&
+      !!s.silentReveal === !!x.silentReveal &&
       x.text === s.text &&
       x.who === s.who &&
-      x.moodHint === s.moodHint;
-    const existing = same(d.shots[i]) ? d.shots[i] : d.shots.find(same);
-    available.delete(existing);
-    return existing;
+      (x.locked ||
+        (d.analysis?.key === analysis.key &&
+          x.version === 3 &&
+          x.moodHint === s.moodHint &&
+          x.direction === s.direction &&
+          JSON.stringify(x.context) === JSON.stringify(s.context)));
+    const old = same(d.shots[i]) ? d.shots[i] : d.shots.find(same);
+    available.delete(old);
+    return old;
   });
   for (let i = 0; i < shots.length;) {
     if (matches[i]) {
-      shots[i] = { ...matches[i], ...shots[i] };
+      shots[i] = { ...matches[i], ...shots[i], metrics: undefined };
       i++;
       continue;
     }
@@ -338,14 +440,35 @@ export async function storyboard(d, result, settings, signal, stage) {
       shots[i - 1],
       signal,
       settings,
-      story.lines
-        .filter((l, i) => recording.starts[i] < duration)
-        .map((l) => l.who + ": " + l.text)
-        .join("\n")
-        .slice(0, 3600),
+      outlineFor(story),
+      d.brief,
+      plan,
     );
     shots.splice(i, j - i, ...group);
     i = j;
   }
-  return { duration, shots };
+  const cues = await lipTrack(
+    d,
+    recording,
+    story,
+    shots,
+    duration,
+    settings,
+    signal,
+    stage,
+  );
+  for (const [i, s] of shots.entries()) {
+    s.mouthCues =
+      s.who === "Narrator"
+        ? []
+        : cues.filter(([a, b]) => a < s.end && b > s.start);
+    s.offscreen =
+      s.who !== "Narrator" && s.actor !== s.who && s.actor !== "Both";
+    s.previousAction =
+      i && shots[i - 1].actor === s.actor && shots[i - 1].place === s.place
+        ? shots[i - 1].action
+        : null;
+    s.speechEnd = Math.min(s.end, recording.ends[s.line] || s.end);
+  }
+  return { duration, shots: checkSequence(shots) };
 }

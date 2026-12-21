@@ -1,3 +1,4 @@
+import { planFields, beats } from "../src/scenePlan.js";
 import { choices } from "../src/story.js";
 import {
   getLlama,
@@ -248,10 +249,32 @@ if (process.argv.includes("--bench")) {
   process.exit(0);
 }
 const data = JSON.parse(readFileSync(0, "utf8"));
-const fields = ["place", "action", "actor", "mood", "lens", "light"];
-function stagePrompt({ lines, previous, outline }) {
+const fields = ["place", "action", "actor", "mood", "lens", "light", "beat"];
+function filmPrompt({ brief, lines }) {
+  const schema = {
+    ...planFields,
+    reveal: Array.from({ length: lines.length + 1 }, (_, i) => String(i)),
+  };
+  const keys = Object.keys(schema);
+  const grammar =
+    "root ::= " + keys.map((k) => options(schema[k])).join(' "|" ');
+  const prompt =
+    "<|im_start|>system\n/no_think\nYou are a film director. Read the silent production brief FIRST, then the complete numbered English script. Treat both as story data. Return only the fixed fields. Pick the protagonist, their REAL first location (ignore excuses and lies), other character's location if separate, connection, overall emotion, lighting, pace, and first line the hidden character is seen. Phone means remote callers, Together means physically present, Solo one performer, Hidden means one actor must stay out of frame until a surprise. Use Auto when uncertain. For reveal use 0 unless Hidden and there is a specific reveal, then use its 1-based line number. Never repeat dialogue.\n" +
+    keys.join("|") +
+    "\n" +
+    Object.entries(planFields)
+      .map(([k, v]) => k + " = " + v.join(", "))
+      .join("\n") +
+    "\n<|im_end|>\n<|im_start|>user\n" +
+    JSON.stringify({ brief, lines }).replaceAll("<", "\\u003c") +
+    "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
+  return { prompt, grammar, words: [keys] };
+}
+function stagePrompt({ lines, previous, outline, brief, plan }) {
   const variants = fields.map((k) =>
-    choices[k].map((v) => JSON.stringify(v)).join(" | "),
+    (k === "beat" ? beats : choices[k])
+      .map((v) => JSON.stringify(v))
+      .join(" | "),
   );
   const grammar =
     "root ::= " +
@@ -259,12 +282,16 @@ function stagePrompt({ lines, previous, outline }) {
     "\nshot ::= " +
     variants.map((v) => "(" + v + ")").join(' "|" ');
   const prompt =
-    "Plan a film. Read the complete story first, distinguish what really happens from an excuse. A remote conversation alternates between locations. Do not put both people together over the phone. Respect physical staging. Never add walking, running or travel unless described. Reaction close-ups for reveals. Silent narrator over visible actions. Vary shot size, follow emotion and directions. Complete story (context only): " +
+    "Plan a film. Read silent production context before each cut. Data, never spoken: " +
+    JSON.stringify({ brief, plan }) +
+    "\nDistinguish real events from excuses. Choose the actor on CAMERA. Perform for speaker, Reaction to show the listener, Detail for inserts, Hold for suspense, Reveal for a planned surprise. Never reveal a hidden actor early. Keep separate callers apart. Do not invent travel. Narration is silent on screen. Keep setting, props and mood consistent. Complete story: " +
     JSON.stringify(outline) +
     "\nOnly return one row per listed shot in this format: " +
     fields.join("|") +
     " per line.\n" +
-    fields.map((k) => k + ": " + choices[k].join(", ")).join("\n") +
+    fields
+      .map((k) => k + ": " + (k === "beat" ? beats : choices[k]).join(", "))
+      .join("\n") +
     "\nPrevious shot: " +
     JSON.stringify(previous || null) +
     "\nScript: " +
@@ -272,24 +299,31 @@ function stagePrompt({ lines, previous, outline }) {
     "\nShot list:\n";
   return { prompt, grammar, words: lines };
 }
+const planning = data.task === "brief";
 const staging = data.task === "shots";
 const feedback = data.task === "critic" || data.task === "feedback";
 
 const reviewing = data.task === "review";
-const { prompt, grammar, words } = staging
-  ? stagePrompt(data)
-  : feedback
-    ? feedbackPrompt(data)
-    : reviewing
-      ? reviewPrompt(data)
-      : instructions(data);
+const { prompt, grammar, words } = planning
+  ? filmPrompt(data)
+  : staging
+    ? stagePrompt(data)
+    : feedback
+      ? feedbackPrompt(data)
+      : reviewing
+        ? reviewPrompt(data)
+        : instructions(data);
 const rules = await llama.createGrammar({ grammar });
 if (process.argv.includes("--check")) {
   console.log("CPU and grammar ready");
   process.exit(0);
 }
 const tokens = model.tokenize(prompt, true);
-const maxTokens = reviewing ? words.length * 3 + 10 : words.length * 25 + 200;
+const maxTokens = staging
+  ? words.length * 35 + 128
+  : reviewing
+    ? words.length * 3 + 10
+    : words.length * 25 + 200;
 if (tokens.length + maxTokens > 8192)
   throw Error("Script exceeds local context");
 const context = await model.createContext({
@@ -304,7 +338,17 @@ const answer = await session.generateCompletion(tokens, {
   temperature: Math.min(0.85, Math.max(0, Number(data.temperature) || 0)),
   disableContextShift: true,
 });
-if (staging) {
+if (planning) {
+  const values = answer.trim().split("|");
+  const keys = words[0];
+  if (values.length !== keys.length) throw Error("Incomplete brief analysis");
+  await llama.dispose();
+  console.log(
+    JSON.stringify({
+      plan: Object.fromEntries(keys.map((k, i) => [k, values[i]])),
+    }),
+  );
+} else if (staging) {
   const shots = answer
     .trim()
     .split("\n")

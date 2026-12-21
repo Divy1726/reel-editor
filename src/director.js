@@ -257,7 +257,8 @@ export async function autoBuild(
     JSON.stringify({
       lines,
       assets,
-      direction: context?.prompt,
+      direction:
+        [p.storyBrief, context?.prompt].filter(Boolean).join("\n") || undefined,
       maximum: context?.maximum && p.autoVisuals !== false,
       temperature: context?.temperature,
       format: p.directorFormat || "Auto",
@@ -452,6 +453,14 @@ export function directedPlan(p, levels, timing, decisions) {
         redWords.unshift(focus - 1);
       }
     }
+    // A whole uppercase sentence needs contrast. Reserve red for its ending.
+    if (
+      p.sceneAsset &&
+      caps.length === words.length &&
+      words.length > 3 &&
+      !answer
+    )
+      redWords.splice(0, redWords.length, words.length - 2, words.length - 1);
     if (role === "product" && p.logo && /^typ\b/i.test(c.text))
       c.logoReveal = true;
     const size =
@@ -517,6 +526,22 @@ export function directedPlan(p, levels, timing, decisions) {
     const image = cut.clips.find(
       (x) => x.insert && x.start < c.end && x.end > Math.max(c.start, until),
     );
+    if (
+      p.sceneAsset &&
+      !image &&
+      motionAllowed(c) &&
+      !c.scene &&
+      !timed[c.scriptIndex]?.sceneHint &&
+      /\b(?:map|locations?|gps|pin drops?)\b/i.test(c.text) &&
+      !/\b(?:no|never|without|off|disabled|not)\b/i.test(c.text) &&
+      c.end - c.start >= 0.96 &&
+      words.length <= 12 &&
+      !cues.some((x) => x.scene === "location")
+    ) {
+      c.scene = "location";
+      c.sceneLock = true;
+      c.redWords = words.flatMap((w, i) => (i >= words.length - 2 ? [i] : []));
+    }
     if (p.sceneAsset && !image && words.length > 9) {
       c.paced = true;
       c.size = Math.max(c.size, 116);
@@ -548,6 +573,8 @@ export function directedPlan(p, levels, timing, decisions) {
       a.beforeCut ||
       b.beforeCut ||
       a.group ||
+      a.scene ||
+      b.scene ||
       a.slate ||
       b.slate ||
       a.logoReveal ||

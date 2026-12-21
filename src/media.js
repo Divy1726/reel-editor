@@ -243,7 +243,17 @@ export async function videoAt(p, t, playing, exact = false) {
   if (v !== current) pauseVideo();
   if (!(v instanceof HTMLVideoElement) || p.mute.visual) return;
   current = v;
-  const pos = clamp(c.offset + t - c.start, 0, Math.max(0, v.duration - 0.04));
+  const time = (c.offset || 0) + t - c.start;
+  // Generated hooks are CFR at 30 fps. At exact frame boundaries Chrome
+  // can select the previous sample after MP4 timescale rounding. Seek into
+  // the intended sample, including when the editor exports at 60 fps.
+  const generated =
+    exact && c.asset === p.sceneAsset && p.generatedHookFps === 30;
+  const pos = clamp(
+    generated ? (Math.floor(time * 30 + 1e-6) + 0.5) / 30 : time,
+    0,
+    Math.max(0, v.duration - (generated ? 0.001 : 0.04)),
+  );
   if (!playing || pos >= v.duration - 0.04) v.pause();
   if (Math.abs(v.currentTime - pos) > (playing ? 0.075 : 0.0005))
     v.currentTime = pos;

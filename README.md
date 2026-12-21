@@ -2,6 +2,8 @@
 
 Make an editable reel from a full narration, its script and an opening clip. Create and the timeline editor share the same local storage, preview and MP4 renderer. No account, paid inference API or cloud upload is required.
 
+For a generated 3D opening, open **Script to Reel**. Use **Creative brief** for silent story and emotion notes and **Voiceover script** for the spoken lines. See the [two-field example, setup and character guide](SCRIPT-TO-REEL.md).
+
 ## Start on Windows
 
 Use Node.js 24 and desktop Chrome. Double-click **Start ReelForge.cmd** and keep the window open. The first run installs project dependencies. The equivalent commands are `npm ci` and `npm run dev`. Use [127.0.0.1:5173](http://127.0.0.1:5173/) so your browser finds the same autosave.

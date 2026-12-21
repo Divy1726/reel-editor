@@ -6,6 +6,7 @@ import { worker } from "./worker.mjs";
 
 const names = {
   speech: "Chatterbox Turbo",
+  mouth: "Rhubarb lip sync",
   director: "Qwen Director",
   visual: "Qwen Vision",
   voice: "Whisper",

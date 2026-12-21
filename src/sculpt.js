@@ -6,7 +6,7 @@ const { sin, cos, PI } = Math;
 export function sculpt(k, head, c, s, mood) {
   const { ball, group, curve, ring, mesh, random } = k;
   const { skin, hair } = c,
-    girl = ["bun", "bob"].includes(c.style),
+    girl = ["bun", "bob", "braid"].includes(c.style),
     gold = "#e1a557";
   const [rise, slope, lid, smile, , jaw] = mood;
   const sections = [
@@ -226,6 +226,58 @@ export function sculpt(k, head, c, s, mood) {
       [0, 0.056, 0.534],
       [0.037, 0.036, 0.521],
     );
+  } else if (c.style === "fade") {
+    ball(head, hair, 0, 0.283, -0.139, 0.497, 0.344, 0.442);
+    for (let i = -4; i <= 4; i++) {
+      const x = i * 0.099,
+        h = 0.54 - 0.013 * i * i;
+      strand(
+        0.09,
+        [x, h - 0.16, -0.28],
+        [x + 0.022, h + 0.015, -0.06],
+        [x - 0.062, h + 0.072, 0.14],
+        [x - 0.113, h - 0.006, 0.285],
+      );
+    }
+    for (let i = 0; i < 2; i++)
+      curve(
+        head,
+        skin,
+        0.012,
+        [0.43, 0.21 + 0.055 * i, 0.135],
+        [0.46, 0.23 + 0.055 * i, 0.049],
+        [0.47, 0.265 + 0.055 * i, -0.012],
+      );
+    ball(head, gold, 0.493, -0.073, 0.088, 0.031);
+  } else if (c.style === "braid") {
+    ball(head, hair, 0, 0.12, -0.208, 0.522, 0.57, 0.378);
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 4; i++) {
+        const z = 0.29 - i * 0.05;
+        strand(
+          0.076,
+          [-0.114, 0.484 + i * 0.034, z - 0.158],
+          [side * 0.225, 0.403 + i * 0.04, z],
+          [side * 0.405, 0.204, z - 0.133],
+          [side * 0.441, 0.032, -0.028],
+        );
+      }
+      ring(head, gold, side * 0.476, -0.146, 0.049, 0.091, 0.014);
+    }
+    for (let i = 0; i < 10; i++) {
+      const x = 0.415 + 0.069 * Math.cos(i * 2.83);
+      ball(
+        head,
+        hair,
+        x,
+        0.253 - i * 0.103,
+        -0.264 + i * 0.049,
+        0.147 - i * 0.005,
+        0.142,
+        0.127,
+      );
+    }
+    ring(head, gold, 0.456, -0.68, 0.173, 0.075, 0.017).rotation.x = 1.52;
   } else if (c.style === "bob") {
     ball(head, hair, 0, -0.013, -0.245, 0.524, 0.648, 0.357);
     ball(head, hair, 0, 0.339, -0.058, 0.502, 0.291, 0.429);
@@ -326,11 +378,14 @@ export function sculpt(k, head, c, s, mood) {
       [-0.171, 0.303, 0.442],
     );
   }
-  return (t, u, level, look, down, accent, rounding) => {
+  return (t, u, level, look, down, accent, rounding, acting) => {
     const elapsed = t + (s.start || 0) + (girl ? 0.33 : 0);
-    const blink = Math.pow(
-      Math.max(0, cos(elapsed * 2.17 + 0.52 * sin(elapsed * 0.89))),
-      65,
+    const blink = Math.max(
+      acting.blink,
+      Math.pow(
+        Math.max(0, cos(elapsed * 2.17 + 0.52 * sin(elapsed * 0.89))),
+        65,
+      ),
     );
     for (const { q, eye, pivot, brow, closed } of eyes) {
       eye.visible = blink < 0.66;
@@ -343,11 +398,12 @@ export function sculpt(k, head, c, s, mood) {
         (q > 0 && ["Suspicious", "Smirk", "Confused"].includes(s.mood)
           ? 0.046
           : 0) +
-        accent * 0.03;
+        accent * 0.03 +
+        acting.hit * (q === 1 ? 0.052 : 0.022);
       brow.rotation.z = -q * slope + 0.045 * sin(elapsed * 2.71);
     }
     const width = (girl ? 0.148 : 0.163) * (1 + smile * 2 - 0.3 * rounding);
-    const open = 0.019 + jaw + level * 0.121;
+    const open = 0.014 + (s.offscreen ? 0.18 : 1) * jaw + level * 0.125;
     lips(width, open, 0, smile);
     teeth(
       width * 0.86,

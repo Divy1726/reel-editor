@@ -53,6 +53,7 @@ try {
     "White background",
     "Red background",
     "Wrong stamp",
+    "Map pins",
   ])
     await page.getByLabel(label, { exact: true }).uncheck();
   await master.uncheck();

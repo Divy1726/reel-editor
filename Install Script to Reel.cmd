@@ -18,6 +18,7 @@ if exist ".local\ai\speech\ready" (
 python ai\speech_models.py || goto fail
 "%P%" ai\speech.py --check || goto fail
 :ready
+python ai\install_mouth.py || echo Optional lip sync unavailable. Using voice and word timing.
 echo English Turbo is ready.
 if "%~1"=="" pause
 exit /b 0

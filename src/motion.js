@@ -2,6 +2,7 @@
 // so editing a quote also edits the later stamp/strike.
 export const scenes = {
   build: "Word build",
+  location: "Map pins",
   impact: "Impact",
   strike: "Strike & reply",
   stamp: "Verdict stamp",
@@ -210,6 +211,10 @@ export function soundEvents(c) {
   const events = [];
   const hit = (kind, f = 0) => events.push({ kind, at: c.start + f * span });
   switch (type) {
+    case "location":
+      hit("tick", 0.14);
+      hit("lock", 0.52);
+      break;
     case "rate":
       for (let i = 0; i < 9; i++) hit("tick", rateLock(c) * (i / 9) ** 1.48);
       hit("lock", rateLock(c));

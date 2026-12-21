@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { join } from "node:path";
+import { mouthJob } from "./mouth.mjs";
 import { vision } from "./visual.mjs";
 
 // One short-lived process per task. Only Director can be started before its prompt arrives.
@@ -7,26 +8,31 @@ export function worker(root, task, config, hw, body, beam = 4) {
   const { layers, threads } = config;
   const director = task === "director" || task === "benchmark";
   const opts =
-    task === "visual"
-      ? vision(root, body, layers, threads)
-      : {
-          command: director
-            ? process.execPath
-            : join(
-                root,
-                task === "speech"
-                  ? "../py/cpython-3.12-windows-x86_64-none/python.exe"
-                  : "runtime/python.exe",
-              ),
-          args: director
-            ? ["ai/director.mjs", ...(task === "benchmark" ? ["--bench"] : [])]
-            : task === "speech"
-              ? ["-I", "ai/speech.py"]
-              : task === "align"
-                ? ["ai/voice.py", "--align"]
-                : ["ai/" + task + ".py"],
-          parse: (stdout) => JSON.parse(stdout.trim().split("\n").at(-1)),
-        };
+    task === "mouth"
+      ? mouthJob(root, body, threads)
+      : task === "visual"
+        ? vision(root, body, layers, threads)
+        : {
+            command: director
+              ? process.execPath
+              : join(
+                  root,
+                  task === "speech"
+                    ? "../py/cpython-3.12-windows-x86_64-none/python.exe"
+                    : "runtime/python.exe",
+                ),
+            args: director
+              ? [
+                  "ai/director.mjs",
+                  ...(task === "benchmark" ? ["--bench"] : []),
+                ]
+              : task === "speech"
+                ? ["-I", "ai/speech.py"]
+                : task === "align"
+                  ? ["ai/voice.py", "--align"]
+                  : ["ai/" + task + ".py"],
+            parse: (stdout) => JSON.parse(stdout.trim().split("\n").at(-1)),
+          };
   const env = {
     ...process.env,
     HF_HUB_OFFLINE: "1",
@@ -62,7 +68,10 @@ export function worker(root, task, config, hw, body, beam = 4) {
     },
     feed(input) {
       if (input?.pipe) input.pipe(child.stdin);
-      else child.stdin.end(task === "visual" ? undefined : input);
+      else
+        child.stdin.end(
+          task === "visual" || task === "mouth" ? undefined : input,
+        );
     },
   };
   job.result = new Promise((resolve, reject) => {
@@ -91,7 +100,6 @@ export function worker(root, task, config, hw, body, beam = 4) {
       clearTimeout(timer);
       done = true;
       try {
-        opts.clean?.();
         if (reason) throw Error(reason);
         if (code !== 0)
           throw Error(
@@ -106,6 +114,8 @@ export function worker(root, task, config, hw, body, beam = 4) {
         resolve(opts.parse(stdout));
       } catch (e) {
         reject(e);
+      } finally {
+        opts.clean?.();
       }
     });
   });

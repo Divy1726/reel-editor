@@ -45,6 +45,7 @@ export async function renderHook(shots, cast, pcm, d, signal, progress) {
   try {
     encoder.configure(config);
     let current, draw;
+    const reports = [];
     // Keep a full guard frame. Some H.264 muxers round away the final partial
     // frame. The timeline still trims to the exact voice boundary.
     const frames = Math.ceil(duration * fps) + 1;
@@ -57,6 +58,7 @@ export async function renderHook(shots, cast, pcm, d, signal, progress) {
       if (cut) {
         current = shot;
         draw = await view.load({ ...shot, look: d.look, marks: d.marks }, cast);
+        reports.push(draw.metrics);
       }
       draw(at - shot.start, mouth(pcm, at));
       const frame = new VideoFrame(canvas, {
@@ -79,7 +81,11 @@ export async function renderHook(shots, cast, pcm, d, signal, progress) {
     }
     await encoder.flush();
     muxer.finalize();
-    return new File([target.buffer], "Clay opening.mp4", { type: "video/mp4" });
+    const movie = new File([target.buffer], "Clay opening.mp4", {
+      type: "video/mp4",
+    });
+    movie.shotReports = reports;
+    return movie;
   } finally {
     if (encoder.state !== "closed") encoder.close();
     view.close();

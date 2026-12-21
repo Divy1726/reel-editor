@@ -1,5 +1,6 @@
+import { speechPose, performancePose } from "./acting.js";
 import * as T from "three";
-import { ease, gait, leg, seated } from "./gait.js";
+import { ease, gait, leg, seated, sampleMotion } from "./gait.js";
 
 // Original vector puppets. Every limb, face, accessory and expression is drawn
 // from the pose, not a warped sprite. World depth occludes the cards normally.
@@ -65,7 +66,7 @@ export function inkActor(k, root, c, s) {
     line(color, size, ...ps);
   };
   const { skin, hair, shirt, jacket, style } = c;
-  const girl = ["bob", "bun"].includes(style),
+  const girl = ["bob", "bun", "braid"].includes(style),
     cap = style === "cap",
     bob = style === "bob";
   const a = s.action,
@@ -87,8 +88,25 @@ export function inkActor(k, root, c, s) {
   };
   function head(t, u, vol, beat, accent) {
     const blink = Math.pow(Math.max(0, cos(beat * 2.23 + 2.7)), 62);
-    const gaze = look ? -0.042 : 0.036 + 0.012 * sin(beat * 3);
+    const gaze =
+      a === "Turn"
+        ? 0.066 * ease(u * 3)
+        : look
+          ? -0.042
+          : 0.036 + 0.012 * sin(beat * 3);
     if (bob || girl) oval(-0.026, 0.055, 0.532, bob ? 0.64 : 0.532, hair);
+    if (style === "braid")
+      for (let j = 0; j < 8; j++)
+        oval(
+          -0.455 + 0.04 * sin(j * 2.81),
+          -0.146 + j * 0.114,
+          0.113,
+          0.115,
+          hair,
+        );
+    if (style === "fade")
+      for (let i = -3; i <= 3; i++)
+        oval(i * 0.119, -0.485 + 0.019 * i * i, 0.12, 0.123, hair);
     if (style === "bun") {
       oval(-0.189, -0.487, 0.239, 0.219, hair);
       line(gold, 0.067, -0.298, -0.421, -0.083, -0.456);
@@ -224,12 +242,14 @@ export function inkActor(k, root, c, s) {
     const accent = word
       ? Math.exp(-(((s.start + t - word.at - 0.08) / 0.114) ** 2))
       : 0;
+    const acting = performancePose(s, t, u);
     const side = walk ? 1 : direction;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.setTransform(320 * side, 0, 0, 320, 352, 1043);
     ctx.lineCap = ctx.lineJoin = "round";
     oval(0, 0, 0.468, 0.044, "#240d363d", 0);
+    const dance = a === "Dance" && sampleMotion("Dance", beat % 1);
     const hip = -g.height;
     for (const q of [-1, 1]) {
       const { ankle, knee, angle } = leg(g, q);
@@ -270,12 +290,17 @@ export function inkActor(k, root, c, s) {
         ey = -0.239;
         x = ex + (run ? 0.32 : 0.212) + 0.164 * swing;
         y = run ? -0.331 - 0.144 * swing : -0.032 - 0.143 * Math.abs(swing);
+      } else if (dance) {
+        const j = q < 0 ? 3 : 6;
+        x = dance[j] * 1.4;
+        y = -dance[j + 1] * 1.45;
+        ex = q * 0.5;
       } else if (q < 0 && (call || look)) {
         x = call ? -0.497 : -0.379;
         y = call ? -1.01 : -0.567;
         ey = -0.437;
         ex = -0.601;
-      } else if (q < 0 && a === "Drink") {
+      } else if (q < 0 && ["Drink", "Toast", "Freeze"].includes(a)) {
         x = -0.261 + 0.3 * react;
         y = -0.408 - 0.396 * react;
       } else if (q > 0 && a === "Wave") {
@@ -301,7 +326,7 @@ export function inkActor(k, root, c, s) {
       limb(jacket, 0.164, walk ? 0 : q * 0.245, -0.562, ex, ey, x, y);
       if (q < 0 && (call || a === "Phone"))
         phone(x, y - 0.126, call ? 0.18 : -0.12);
-      if (q < 0 && a === "Drink")
+      if (q < 0 && ["Drink", "Toast", "Freeze"].includes(a))
         rect(x - 0.012, y - 0.17, 0.193, 0.203, 0.041, gold);
       oval(x, y, 0.102, 0.106, skin);
       line("#9b5338", 0.013, x - 0.061, y + 0.026, x + 0.017, y + 0.024);
@@ -319,7 +344,9 @@ export function inkActor(k, root, c, s) {
         (look ? 0.179 : call ? -0.116 : 0) +
         (suspicious ? -0.134 : tense ? 0.081 : 0) * react,
     );
-    head(t, u, volume, beat, accent);
+    ctx.translate(acting.head * 0.16, acting.nod);
+    ctx.rotate(acting.head * 0.26);
+    head(t, u, speechPose(s, t, volume).volume, beat, accent);
     ctx.restore();
     if (!walk) arm(-1);
     arm(1);

@@ -1,7 +1,9 @@
+import { frameGuard } from "./frameCheck.js";
+import { depthLens, roomLife } from "./depthLens.js";
 import { inkActor } from "./inkActor.js";
 import { dressWorld } from "./world.js";
 import { setDetails, insert } from "./cutaways.js";
-import { seated, gait } from "./gait.js";
+import { seated, gait, ease as smooth } from "./gait.js";
 import * as T from "three";
 import { workshop } from "./workshop.js";
 import { puppet, doorAngle } from "./puppet.js";
@@ -252,7 +254,7 @@ function setDress(k, scene, s) {
       box(scene, steel, 0, 1.03, 0.543, 0.746, 0.068, 0.081);
     }
   } else {
-    box(scene, blue, 0, 2.395, -3.57, 18, 5, 0.196);
+    box(scene, blue, 0, 4.395, -3.57, 24, 9, 0.196);
     // Night windows with miniature city lights
     for (let i = -4; i <= 4; i++) {
       const x = i * 1.374;
@@ -357,10 +359,12 @@ function setDress(k, scene, s) {
   }
   const desk =
     !["Take seat", "Get up"].includes(a) &&
+    (s.context?.posture !== "Stand" ||
+      ["Read", "Drink", "Type", "Sit"].includes(a)) &&
     (["Type", "Drink", "Read"].includes(a) ||
       (["Cafe", "Restaurant", "Classroom", "Office", "Library"].includes(p) &&
         !door &&
-        !["Walk", "Run", "Stand", "Drive", "Ride"].includes(a)));
+        !["Walk", "Run", "Dance", "Stand", "Drive", "Ride"].includes(a)));
   if (
     desk ||
     ["Sit", "Take seat", "Get up"].includes(a) ||
@@ -377,7 +381,8 @@ function setDress(k, scene, s) {
     box(scene, wood, 0, 0.81, 0.875, 3.59, 0.123, 1.077, 0.046);
     for (const x of [-1.26, 1.26])
       drum(scene, steel, x, 0.413, 0.868, 0.079, 0.827);
-    if (a !== "Drink") cup(scene, 0.525, 0.961, 0.868);
+    if (!["Drink", "Toast", "Freeze"].includes(a))
+      cup(scene, 0.525, 0.961, 0.868);
     if (a === "Type" || p === "Office") {
       box(scene, "#99999e", 0, 0.896, 0.709, 0.824, 0.038, 0.513);
       box(
@@ -414,13 +419,16 @@ export function stage(canvas, width, height, shadows = true) {
   engine.shadowMap.type = T.PCFShadowMap;
   engine.toneMapping = T.ACESFilmicToneMapping;
   engine.toneMappingExposure = 1.19;
-  const camera = new T.PerspectiveCamera(36, width / height, 0.03, 55);
+  const camera = new T.PerspectiveCamera(36, width / height, 0.05, 55);
 
   let scene,
     plate,
+    focusPass,
     disposed = false;
   function clear() {
     plate?.dispose();
+    focusPass?.dispose();
+    focusPass = null;
     if (scene) dispose(scene);
     plate = scene = null;
   }
@@ -522,6 +530,9 @@ export function stage(canvas, width, height, shadows = true) {
         scene,
         cut ? { ...s, action: "Stand", context: {} } : s,
       );
+    const reveal =
+      !inspection && !cut && s.lens === "Reveal" && s.actor !== "Both";
+    const life = roomLife(k, scene, s);
     const pair = s.actor === "Both",
       moving = !cut && ["Walk", "Run"].includes(s.action);
     const actors = [],
@@ -530,7 +541,9 @@ export function stage(canvas, width, height, shadows = true) {
       for (const role of pair ? ["Boy", "Girl"] : [s.actor]) {
         const root = k.group(scene);
         const active =
-          !pair || s.who === role || (s.who === "Narrator" && role === "Boy");
+          !pair ||
+          s.who === role ||
+          (s.who === "Narrator" && role === (s.context?.lead || "Boy"));
         const shot = { ...s, side: role };
         if (!active && !moving)
           Object.assign(shot, {
@@ -545,31 +558,62 @@ export function stage(canvas, width, height, shadows = true) {
           dispose(root);
           return () => {};
         }
-        actors.push({ pose, root, active, ink, side: role === "Boy" ? -1 : 1 });
+        actors.push({
+          role,
+          pose,
+          root,
+          active,
+          ink,
+          side: role === "Boy" ? -1 : 1,
+        });
       }
+    let foreground;
+    if (reveal) {
+      const role = s.actor === "Girl" ? "Boy" : "Girl";
+      const root = k.group(scene);
+      const extra = {
+        ...s,
+        side: role,
+        who: "Narrator",
+        mood: "Confused",
+        action: seated(s) ? "Sit" : "Listen",
+        words: [],
+        mouthCues: [],
+        offscreen: true,
+      };
+      if (s.look !== "Ink" || cast[role].model) {
+        const pose = await puppet(k, root, cast[role], extra);
+        foreground = { root, pose };
+      }
+      focusPass = depthLens(engine, width, height, camera);
+    }
     const lens = s.lens,
       transition = ["Get up", "Take seat"].includes(s.action);
     const wide =
       lens === "Wide" ||
+      s.action === "Dance" ||
       moving ||
       transition ||
       inspection ||
       s.action.endsWith("door");
     const close = ["Close", "Reaction", "Extreme"].includes(lens);
     const blur =
-      cut ||
-      (!moving &&
-        !wide &&
-        !["Drive", "Ride"].includes(s.action) &&
-        s.place !== "Station");
+      !reveal &&
+      (cut ||
+        (!moving &&
+          !wide &&
+          !["Drive", "Ride"].includes(s.action) &&
+          s.place !== "Station"));
     const span = Math.max(0.01, s.end - s.start),
       side = s.actor === "Girl" ? -1 : 1;
-    return (sec, level = 0, orbit = 0) => {
+    const guard = frameGuard();
+    const draw = (sec, level = 0, orbit = 0) => {
       if (disposed) return;
       const t = Math.min(span, Math.max(0, sec)),
         u = t / span,
         ease = u * u * (3 - 2 * u);
       room(t, ease);
+      life(t);
       const motion = gait(s.action, t);
       const heading = 1.19;
       const travel = moving
@@ -578,7 +622,7 @@ export function stage(canvas, width, height, shadows = true) {
       const x = Math.sin(heading) * travel,
         z = Math.cos(heading) * travel;
       keyFollow(scene, x, z);
-      for (const { pose, root, active, side: q } of actors) {
+      for (const { role, pose, root, active, side: q } of actors) {
         root.position.set(
           x + (pair ? q * 0.656 : 0),
           0,
@@ -587,25 +631,29 @@ export function stage(canvas, width, height, shadows = true) {
         root.rotation.y = inspection
           ? orbit
           : pair && !moving
-            ? -q * (s.portrait ? 0.24 : 0.501)
+            ? -q * (s.portrait ? 0.24 : 0.394)
             : moving
               ? heading
               : s.action.endsWith("door") || transition
                 ? 0
                 : side * 0.095;
-        pose(t, u, active && s.who !== "Narrator" ? level : 0);
+        pose(t, u, s.who === role ? level : 0);
       }
+      const rate = s.pace === "Quick" ? 1.35 : s.pace === "Slow" ? 0.79 : 1;
+      const push = smooth(Math.min(1, u * rate));
       const shotWidth = pair
         ? lens === "Shoulder"
           ? 2.364
           : 2.759
         : wide
-          ? 2.22
+          ? transition
+            ? 2.68
+            : 2.47
           : {
               Extreme: 1.276,
               Close: 1.515,
               Reaction: 1.47,
-              Push: 1.704 - 0.281 * ease,
+              Push: 1.745 - (s.intent === "Tense" ? 0.395 : 0.296) * push,
               Shoulder: 1.813,
             }[lens] || 1.778;
       const frameHeight = Math.max(
@@ -620,9 +668,9 @@ export function stage(canvas, width, height, shadows = true) {
         : transition && s.look !== "Ink"
           ? 0.97
           : lens === "Pan"
-            ? (ease - 0.5) * 0.56
+            ? (push - 0.5) * 0.56
             : lens === "Shoulder"
-              ? -side * 0.926
+              ? -side * (pair ? 0.674 : 0.828)
               : moving
                 ? 0.225
                 : -side *
@@ -632,7 +680,7 @@ export function stage(canvas, width, height, shadows = true) {
       const target =
         x +
         (transition && s.look !== "Ink"
-          ? -0.323
+          ? -0.614
           : s.action.endsWith("door")
             ? -0.25
             : moving
@@ -666,9 +714,35 @@ export function stage(canvas, width, height, shadows = true) {
         );
         camera.lookAt(0, aim, 0.41);
       }
+      if (reveal) {
+        const pan = smooth(u * 1.45);
+        const heightAtSubject = Math.max(
+          3.14,
+          (3.14 - 1.31 * pan) / camera.aspect,
+        );
+        const focusY = 1.87 - 0.3 * sitting;
+        const offset = side * (0.56 - 0.49 * pan);
+        camera.position.set(offset, focusY + 0.69 - 0.54 * pan, 8.4);
+        camera.lookAt(side * (0.34 - 0.24 * pan), focusY, 0);
+        camera.zoom = (8.4 * Math.tan(Math.PI / 10) * 2) / heightAtSubject;
+        if (foreground) {
+          foreground.root.position.set(side * 0.908, 0, 4.48);
+          foreground.root.rotation.y = Math.PI + side * 0.47;
+          foreground.pose(t, u, 0);
+        }
+      } else camera.zoom = 1;
+      camera.updateProjectionMatrix();
+      guard.check(camera, actors, t, inspection);
       if (blur && !plate) backdrop();
-      engine.render(scene, camera);
+      if (reveal)
+        focusPass.render(
+          scene,
+          foreground ? 4.27 + 3.87 * smooth((u - 0.035) * 2.65) : 8.14,
+        );
+      else engine.render(scene, camera);
     };
+    draw.metrics = guard.measurements;
+    return draw;
   }
   return {
     load,

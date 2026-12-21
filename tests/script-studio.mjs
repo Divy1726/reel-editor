@@ -22,7 +22,11 @@ p.on("response", (res) => {
   if (res.url().includes("/__forge/"))
     console.log(res.url().split("/").pop(), res.status());
 });
-const batches = [];
+const batches = [],
+  briefReads = [],
+  stages = [];
+const silentBrief =
+  "A quiet mystery. Setting: Office. Midnight. A paper crane is a secret visual clue.";
 let shotCount = 0,
   transcriptions = 0;
 const script =
@@ -31,6 +35,7 @@ try {
   if (!live)
     await p.route("**/__forge/**", async (route) => {
       const name = route.request().url().split("/").pop();
+      stages.push(name);
       const send = (json) => route.fulfill({ json });
       if (name === "references") return send([]);
       if (name === "status")
@@ -66,7 +71,24 @@ try {
         });
       if (name === "director") {
         const data = JSON.parse(route.request().postData());
+        if (data.task === "brief") {
+          briefReads.push(data.brief);
+          assert.equal(data.lines.length, 3);
+          assert.ok(!JSON.stringify(data.lines).includes("paper crane"));
+          return send({
+            plan: {
+              lead: "Boy",
+              contact: "Phone",
+              location: "Office",
+              tone: "Tense",
+              pace: "Slow",
+              light: "Night",
+            },
+          });
+        }
         if (data.task === "shots") {
+          assert.ok(data.brief.includes("paper crane"));
+          assert.equal(data.plan.location, "Office");
           shotCount++;
           return send({
             shots: data.lines.map(() => ({
@@ -95,6 +117,7 @@ try {
   await click("Script to Reel");
   await label("Full script").fill(script);
   if (!live) {
+    await label("Creative brief").fill(silentBrief);
     await label("Visual style").selectOption("Ink");
     await label("Boy character").selectOption("arlo");
     await label("Girl character").selectOption("nia");
@@ -136,6 +159,7 @@ try {
     await click("Done");
     await click("Script to Reel");
     assert(await mixed.isChecked());
+    assert.equal(await label("Creative brief").inputValue(), silentBrief);
     assert.equal(await label("Visual style").inputValue(), "Ink");
     assert.equal(await label("Girl character").inputValue(), "nia");
     assert.equal(await label("Boy character").inputValue(), "arlo");
@@ -144,6 +168,9 @@ try {
     await wait();
     assert.equal(batches.length, 0);
     assert.equal(transcriptions, 1);
+    assert.deepEqual(briefReads, [silentBrief]);
+    assert.ok(stages.indexOf("director") < stages.indexOf("voice"));
+    assert.equal(await label("Location").inputValue(), "Office");
     assert(await label("Regenerate line 1").isDisabled());
     await label("Cutaway").selectOption("Guitar");
     assert.equal(await label("Sound effect").inputValue(), "Strum");
@@ -165,6 +192,16 @@ try {
       batches.map((v) => v.length),
       [3, 1],
     );
+    assert.equal(shotCount, 1);
+    assert.equal(await label("Camera").inputValue(), "Push");
+    assert.deepEqual(briefReads, [silentBrief]);
+    assert.ok(!JSON.stringify(batches).includes("paper crane"));
+    await click("Create");
+    await label("Creative brief").fill(silentBrief + " Make it playful.");
+    await click("Preview scenes");
+    await wait();
+    assert.equal(batches.length, 2);
+    assert.equal(briefReads.length, 2);
     assert.equal(shotCount, 1);
     assert.equal(await label("Camera").inputValue(), "Push");
   }
