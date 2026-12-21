@@ -6,6 +6,8 @@ Make an editable reel from a full narration, its script and an opening clip. Cre
 
 Use Node.js 24 and desktop Chrome. Double-click **Start ReelForge.cmd** and keep the window open. The first run installs project dependencies. The equivalent commands are `npm ci` and `npm run dev`. Use [127.0.0.1:5173](http://127.0.0.1:5173/) so your browser finds the same autosave.
 
+Double-click **Stop ReelForge.cmd** in the same folder to stop the local launcher and cancel active or queued AI jobs. Wait for **Saved locally** and finish any MP4 export first. The editor tries to save pending edits and close a fresh tab. If the browser keeps the tab open, close it normally. Running Stop again is safe. Use **Start ReelForge.cmd** to reopen the editor.
+
 ### Optional local AI installation
 
 On Windows x64 with Python 3.11+ and pip, run **Install Local AI.cmd** once before using AI Powered. The installer downloads a portable Python 3.12 runtime, [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Whisper Small](https://huggingface.co/Systran/faster-whisper-small), [node-llama-cpp](https://github.com/withcatai/node-llama-cpp) and [Qwen3 4B Q4_K_M](https://huggingface.co/Qwen/Qwen3-4B-GGUF). The installer also sets up OpenCV, CLIP and RapidOCR for AI Studio. Rerun it when upgrading an earlier installation. Allow about 7 GB free for setup. Reopen the installer to resume an interrupted download. Weights are checked against the pinned releases. Restart the local server if it was running before this upgrade.

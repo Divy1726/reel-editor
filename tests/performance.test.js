@@ -190,3 +190,23 @@ test("CPU Only queues two jobs instead of running both at once", async () => {
   assert.deepEqual(await pending, [1, 2]);
   engine.close();
 });
+
+test("shutdown drains the voice job, preloaded GPU worker and queue without retry", async () => {
+  const { jobs, engine } = fixture();
+  const voice = task(engine, "voice", { ...options(), prepare: true });
+  await wait(5);
+  const waiting = task(engine, "voice");
+  const results = Promise.allSettled([voice, waiting]);
+  assert.equal(jobs.length, 2);
+  assert.equal((await engine.report()).queued, 1);
+  const stop = engine.close();
+  assert.equal(engine.close(), stop);
+  const stopped = await stop;
+  assert.equal(stopped.length, 2);
+  assert.ok(stopped.every((x) => x.status === "rejected"));
+  assert.ok((await results).every((x) => x.status === "rejected"));
+  assert.equal((await engine.report()).active.length, 0);
+  assert.equal((await engine.report()).queued, 0);
+  await assert.rejects(task(engine, "director"));
+  assert.equal(jobs.length, 2);
+});

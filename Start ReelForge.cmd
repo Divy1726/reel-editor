@@ -20,6 +20,7 @@ if not exist "node_modules\.bin\vite.cmd" (
   )
 )
 echo Starting ReelForge. Leave this window open while editing.
+echo Double-click Stop ReelForge.cmd to stop ReelForge and local AI.
 call npm.cmd run dev -- --open
 if errorlevel 1 pause
 

@@ -824,14 +824,52 @@ function App({ initial, problem, memory }) {
   }
   useEffect(() => {
     setStatus("Saving…");
-    const save = setTimeout(
-      () =>
-        store("project", p)
-          .then(() => setStatus("Saved locally"))
-          .catch(() => setStatus("Save failed")),
-      240,
-    );
-    return () => clearTimeout(save);
+    let saving;
+    function flush() {
+      return (saving ??= store("project", p)
+        .then(() => {
+          setStatus("Saved locally");
+          return true;
+        })
+        .catch(() => {
+          setStatus("Save failed");
+          return false;
+        }));
+    }
+    const timer = setTimeout(flush, 240);
+    async function shutdown() {
+      clearTimeout(timer);
+      task.current?.abort();
+      cancel.current?.abort();
+      stop();
+      const saved = await flush();
+      root.unmount();
+      void audio.close().catch(() => {});
+      const message = saved
+        ? "ReelForge is off."
+        : "ReelForge is off. The last project save failed.";
+      if (saved && window.history.length === 1) window.close();
+      // A normal browser tab can refuse window.close(). Unload the editor
+      // and Vite's reconnect loop so an old tab won't wake up on restart.
+      if (!window.closed) {
+        const page = new Blob(
+          [
+            '<!doctype html><meta charset="utf-8"><title>ReelForge is off</title>',
+            '<body style="margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#101012;color:white;font:16px system-ui">',
+            "<strong>",
+            message,
+            '</strong><p style="color:#aaa9b3">You can close this tab.</p>',
+          ],
+          { type: "text/html" },
+        );
+        window.location.replace(URL.createObjectURL(page));
+      }
+    }
+    import.meta.hot?.on("reelforge:stop", shutdown);
+    return () => {
+      clearTimeout(timer);
+      import.meta.hot?.off("reelforge:stop", shutdown);
+    };
   }, [p]);
   useLayoutEffect(() => {
     const el = space.current;

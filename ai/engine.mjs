@@ -181,7 +181,7 @@ export function createEngine(root, sample = monitor(root), start = worker) {
       reason: "CPU baseline",
     });
     const next = await sample(true);
-    if (entry.signal.aborted) throw Error("Cancelled");
+    if (stopped || entry.signal.aborted) throw Error("Cancelled");
     if (
       shouldStop(next) ||
       next.gpu?.load >= 75 ||
@@ -362,12 +362,18 @@ export function createEngine(root, sample = monitor(root), start = worker) {
       pump();
     });
   }
+  let closing;
   function close() {
+    if (closing) return closing;
     stopped = true;
+    const jobs = [...active].map((e) => e.job);
+    if (warm) jobs.push(warm.job);
+    closing = Promise.allSettled(jobs.filter(Boolean).map((job) => job.result));
     clearInterval(timer);
     dropWarm();
     for (const e of active) e.job?.kill();
     for (const e of waiting.splice(0)) e.reject(Error("Server closing"));
+    return closing;
   }
   return { queue, report, close };
 }

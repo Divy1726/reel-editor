@@ -1,3 +1,4 @@
+import { installStop } from "./ai/shutdown.mjs";
 import { createEngine } from "./ai/engine.mjs";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -36,9 +37,10 @@ function status() {
       present("node_modules/@node-llama-cpp/win-x64/package.json"),
   };
 }
-function configure(server) {
+function configure(server, kind) {
   const engine = createEngine(dir);
   server.httpServer?.once("close", engine.close);
+  installStop(server, engine, kind);
   server.middlewares.use("/__forge", async (req, res) => {
     res.setHeader("Content-Type", "application/json");
     res.setHeader("Cache-Control", "no-store");
@@ -186,8 +188,8 @@ export default defineConfig({
   plugins: [
     {
       name: "local-reel-director",
-      configureServer: configure,
-      configurePreviewServer: configure,
+      configureServer: (server) => configure(server, "dev"),
+      configurePreviewServer: (server) => configure(server, "preview"),
     },
   ],
 });
