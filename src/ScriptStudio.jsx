@@ -30,7 +30,14 @@ import {
   ArrowRight,
   LoaderCircle,
 } from "lucide-react";
-import { audio, importFile, prepare, cache, store } from "./media.js";
+import {
+  audio,
+  importFile,
+  prepare,
+  cache,
+  store,
+  flushOnExit,
+} from "./media.js";
 import { empty, ratios, dimensions } from "./model.js";
 import { activeProfile, original } from "./learning.js";
 import { localRequest, rememberTranscript } from "./director.js";
@@ -557,21 +564,27 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
       player.current?.stop();
     };
   }, []);
-  useEffect(() => {
+  React.useLayoutEffect(() => {
     if (!draft || saved) return;
-    let stale = false;
-    const task = setTimeout(
-      () =>
-        store(draftKey, d)
-          .then(() => {
-            if (!stale) setSaved(true);
-          })
-          .catch(() => fail("Draft storage full. Free space before closing.")),
-      500,
-    );
+    let stale = false,
+      saving;
+    const flush = () =>
+      (saving ??= store(draftKey, d)
+        .then(() => {
+          if (!stale) setSaved(true);
+        })
+        .catch(() => {
+          if (!stale) fail("Draft storage full. Free space before closing.");
+          saving = undefined;
+        }));
+    const task = setTimeout(flush, 500);
+    const unsubscribe = flushOnExit(flush);
+    import.meta.hot?.on("reelforge:stop", flush);
     return () => {
       stale = true;
       clearTimeout(task);
+      unsubscribe();
+      import.meta.hot?.off("reelforge:stop", flush);
     };
   }, [draft, saved]);
   async function run(label, fn) {

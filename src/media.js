@@ -23,10 +23,27 @@ export async function store(key, value) {
         : value === null
           ? s.delete(key)
           : s.put(value, key);
+    // A page can terminate before request callbacks run. Commit as soon as
+    // the write is queued rather than relying on an idle event loop.
+    if (value !== undefined) tx.commit?.();
     tx.oncomplete = () => resolve(req.result);
     tx.onabort = () => reject(tx.error);
   });
 }
+// Debounced edits should survive a quick refresh or a switch to another app.
+// Start the transaction while the document can still schedule IndexedDB work.
+export function flushOnExit(flush) {
+  const onVisibility = () => {
+    if (document.hidden) flush();
+  };
+  document.addEventListener("visibilitychange", onVisibility);
+  window.addEventListener("pagehide", flush);
+  return () => {
+    document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("pagehide", flush);
+  };
+}
+
 // Saved cuts share media records. Only update snapshot metadata, atomically,
 // so a second open tab cannot restore a deleted copy by saving another one.
 export async function editVersions(transform) {
@@ -138,56 +155,82 @@ function gifReader(data) {
       pictures.find((f) => f.end > t % end)?.image || pictures[0].image,
   };
 }
+// Several previews can request the same asset before its first decode ends.
+// Share the in-flight work, and let a failed decode be retried.
+const preparing = new Map();
 export async function prepare(a, blob) {
   if (cache.has(a.id)) return cache.get(a.id);
+  if (preparing.has(a.id)) return preparing.get(a.id);
+  const job = decodeAsset(a, blob);
+  preparing.set(a.id, job);
+  try {
+    return await job;
+  } finally {
+    preparing.delete(a.id);
+  }
+}
+async function decodeAsset(a, blob) {
   if (!a.builtin && !blob) blob = await store(a.id);
   if (!a.builtin && !blob) throw Error("Missing media: " + a.name);
-  let r = { url: a.url || (blob && URL.createObjectURL(blob)) };
-  if (a.type === "audio" || a.type === "video") {
-    if (a.type === "video") {
-      const v = document.createElement("video");
-      v.playsInline = true;
-      v.muted = true;
-      v.preload = "auto";
-      const ready = waitFor(v, "loadeddata");
-      v.src = r.url;
-      await ready;
-      if (!v.videoWidth || !Number.isFinite(v.duration))
-        throw Error("Invalid video");
-      r.el = v;
-      r.duration = v.duration;
-    }
-    try {
-      r.buffer =
-        a.id === "drift"
-          ? drift()
-          : await audio.decodeAudioData(await blob.arrayBuffer());
-    } catch {
-      if (a.type === "audio") throw Error("Audio format not supported");
-    }
-    if (r.buffer) {
-      r.duration ??= r.buffer.duration;
-      // Include speech recorded on either stereo channel, without phase cancellation.
-      r.levels = envelope(r.buffer.getChannelData(0), r.buffer.sampleRate);
-      for (let channel = 1; channel < r.buffer.numberOfChannels; channel++) {
-        const other = envelope(
-          r.buffer.getChannelData(channel),
-          r.buffer.sampleRate,
-        );
-        for (let i = 0; i < r.levels.length; i++)
-          r.levels[i] = Math.max(r.levels[i], other[i]);
+  const objectUrl =
+    !a.url && a.type !== "audio" && blob
+      ? URL.createObjectURL(blob)
+      : undefined;
+  const r = { url: a.url || objectUrl };
+  try {
+    if (a.type === "audio" || a.type === "video") {
+      if (a.type === "video") {
+        const v = document.createElement("video");
+        v.playsInline = true;
+        v.muted = true;
+        v.preload = "auto";
+        const ready = waitFor(v, "loadeddata");
+        r.el = v;
+        v.src = r.url;
+        await ready;
+        if (!v.videoWidth || !Number.isFinite(v.duration))
+          throw Error("Invalid video");
+        r.duration = v.duration;
       }
+      try {
+        r.buffer =
+          a.id === "drift"
+            ? drift()
+            : await audio.decodeAudioData(await blob.arrayBuffer());
+      } catch {
+        if (a.type === "audio") throw Error("Audio format not supported");
+      }
+      if (r.buffer) {
+        r.duration ??= r.buffer.duration;
+        // Include speech recorded on either stereo channel, without phase cancellation.
+        r.levels = envelope(r.buffer.getChannelData(0), r.buffer.sampleRate);
+        for (let channel = 1; channel < r.buffer.numberOfChannels; channel++) {
+          const other = envelope(
+            r.buffer.getChannelData(channel),
+            r.buffer.sampleRate,
+          );
+          for (let i = 0; i < r.levels.length; i++)
+            r.levels[i] = Math.max(r.levels[i], other[i]);
+        }
+      }
+    } else if (a.type === "gif")
+      Object.assign(r, gifReader(await blob.arrayBuffer()));
+    else {
+      const im = new Image();
+      im.src = r.url;
+      await im.decode();
+      r.el = im;
     }
-  } else if (a.type === "gif")
-    Object.assign(r, gifReader(await blob.arrayBuffer()));
-  else {
-    const im = new Image();
-    im.src = r.url;
-    await im.decode();
-    r.el = im;
+    cache.set(a.id, r);
+    return r;
+  } catch (error) {
+    if (r.el instanceof HTMLVideoElement) {
+      r.el.removeAttribute("src");
+      r.el.load();
+    }
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    throw error;
   }
-  cache.set(a.id, r);
-  return r;
 }
 export async function importFile(file) {
   const type = file.type.includes("gif") ? "gif" : file.type.split("/")[0];
@@ -195,7 +238,13 @@ export async function importFile(file) {
     throw Error("Unsupported format: " + file.name);
   const a = { id: id(), type, name: file.name };
   const r = await prepare(a, file);
-  await store(a.id, file);
+  try {
+    await store(a.id, file);
+  } catch (error) {
+    cache.delete(a.id);
+    if (r.url) URL.revokeObjectURL(r.url);
+    throw error;
+  }
   return { ...a, duration: r.duration };
 }
 export function schedule(p, context, t = 0) {

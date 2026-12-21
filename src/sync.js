@@ -56,10 +56,13 @@ function matchSection(cues, start, end, scan, levels) {
   const gaps = scan.pauses.filter((g) => g.from >= lo && g.to < hi);
   const active = hi - lo - gaps.reduce((sum, g) => sum + g.to - g.from, 0);
   if (active < 0.04 * n) return;
+  const minSpan = Math.min(0.15, (active / n) * 0.24);
   // A recording with one distinct phrase per line can follow its real
   // onsets even if two phrases are read at very different speeds.
   if (
     gaps.length === n - 1 &&
+    // A restart just before a pin may belong to the next section.
+    hi - gaps.at(-1).to >= minSpan &&
     gaps.every((g) => g.to - g.from >= 0.18 - 1e-6)
   ) {
     for (let i = 1; i < n; i++) {
@@ -78,7 +81,6 @@ function matchSection(cues, start, end, scan, levels) {
     skipped += g.to - g.from;
     return point;
   });
-  const minSpan = Math.min(0.15, (active / n) * 0.24);
   let previous = [{ time: start, score: 0 }];
   const tolerance = Math.max(0.34, Math.min(1.65, (active / n) * 0.68));
   skipped = 0;
@@ -257,7 +259,7 @@ export function syncVoice(cues, seconds, levels, baseline, options = {}) {
         i === 0 &&
         cues[0].start == null &&
         scan.first < end &&
-        scan.last - scan.first >= 0.04 * j
+        Math.min(scan.last, end) - scan.first >= 0.04 * j
       ) {
         timed[0].start = scan.first;
         timed[0].source = "Onset";

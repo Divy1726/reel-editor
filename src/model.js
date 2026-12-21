@@ -368,7 +368,11 @@ export function align(cues, seconds, levels = []) {
             }
           }
         }
-        times[i] = round(clamp(at, times[i - 1] + gap, end - gap * (r - i)));
+        // A short pinned caption can contain more words than milliseconds.
+        // Rounding must never move two word boundaries onto the same time.
+        const lower = times[i - 1] + gap,
+          upper = end - gap * (r - i);
+        times[i] = clamp(round(at), lower, upper);
       }
     }
     l = r;

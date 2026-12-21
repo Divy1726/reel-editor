@@ -188,9 +188,13 @@ MP4 export uses WebCodecs for H.264 and AAC, with Opus as the audio fallback whe
 
 ## Development checks
 
-- `npm test` runs the deterministic timing tests.
+- `npm test` runs the JavaScript unit and regression tests.
 - `npm run build` creates the local static build in `dist`.
 - With the dev server running, `npm run test:browser` uses disposable Chrome profiles to check editor controls, snapping, the TYP preset, saved projects Create in both modes, deletion and decoded MP4 exports. The AI interface test supplies fixed responses so it also works without weights.
+
+- With the dev server running, `npm run test:script` checks casting, wardrobe, speech retries, Script to Reel and audio timing over a minute. It uses simulated model responses.
+- `npm run test:stress` runs 1,000 seeded timelines and 60 storyboards. It then uses disposable Chrome profiles to check rapid reloads, concurrent and corrupt media loads, MP4 encoding, cancellation, locations and character actions. Start `npm run dev` first and keep it running at `http://127.0.0.1:5173`.
+- With the local models and dev server running, `node tests/script-studio.mjs --live` generates a short reel using real inference, decodes the export and saves it to `.local/Script-to-Reel-test.mp4`. This can take several minutes.
 
 ## Media credits
 

@@ -66,6 +66,7 @@ import {
   cache,
   store,
   editVersions,
+  flushOnExit,
   prepare,
   importFile,
   audio,
@@ -862,21 +863,23 @@ function App({ initial, problem, memory }) {
       setProgress(null);
     }
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     setStatus("Saving…");
-    let saving;
+    let saving,
+      stale = false;
     function flush() {
       return (saving ??= store("project", p)
         .then(() => {
-          setStatus("Saved locally");
+          if (!stale) setStatus("Saved locally");
           return true;
         })
         .catch(() => {
-          setStatus("Save failed");
+          if (!stale) setStatus("Save failed");
           return false;
         }));
     }
     const timer = setTimeout(flush, 240);
+    const unsubscribe = flushOnExit(flush);
     async function shutdown() {
       clearTimeout(timer);
       task.current?.abort();
@@ -907,6 +910,8 @@ function App({ initial, problem, memory }) {
     }
     import.meta.hot?.on("reelforge:stop", shutdown);
     return () => {
+      stale = true;
+      unsubscribe();
       clearTimeout(timer);
       import.meta.hot?.off("reelforge:stop", shutdown);
     };

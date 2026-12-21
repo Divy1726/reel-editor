@@ -21,6 +21,38 @@ function windows(ranges, seconds = 6) {
     ranges.some(([a, b]) => i / 50 >= a && i / 50 < b) ? 0.2 : 0.0005,
   );
 }
+test("A restart just before an anchor cannot consume the last automatic line", () => {
+  const p = project("First line\nKeep this whole line readable\nPinned line");
+  p.anchors = { 2: 2.001 };
+  const levels = windows([
+    [0, 1.75],
+    [2, 5],
+  ]);
+  const { timed } = analyzeTiming(p, levels);
+  assert.equal(timed[2].start, 2.001);
+  assert.ok(timed[1].end - timed[1].start > 0.1);
+  assert.equal(timed[1].end, 2.001);
+});
+test("Sub-millisecond word spacing preserves a deliberately short pinned line", () => {
+  const p = project("This is a short cue\nNext");
+  p.anchors = { 0: 0, 1: 0.001 };
+  const clips = plan(p).clips.filter((c) => c.track === "text");
+  assert.equal(clips[0].end, 0.001);
+  assert.equal(clips[1].start, 0.001);
+  const starts = clips[0].wordStarts;
+  assert.equal(starts.length, 5);
+  assert.ok(
+    starts.every((x, i) => x >= 0 && x < 1 && (!i || x > starts[i - 1])),
+  );
+});
+test("A late first onset cannot cross an earlier manual boundary", () => {
+  const p = project("First line\nSecond line\nPinned line");
+  p.anchors = { 2: 2.001 };
+  const { timed } = analyzeTiming(p, windows([[2, 5]]));
+  assert.ok(timed[0].start < timed[1].start);
+  assert.equal(timed[2].start, 2.001);
+});
+
 test("uneven speech spans and leading silence set the cue starts", () => {
   const levels = windows([
     [0.44, 1],
