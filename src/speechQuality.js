@@ -1,17 +1,45 @@
 // Caption casing carries visual emphasis. Turbo sees the original text tokens,
 // so "THAILAND" can be read as a series of letters. Never touch the captions.
 const names = {
-  TYP: "Tee Why Pee",
+  TYP: "T Y P",
   DJ: "Dee Jay",
   IOS: "eye oh ess",
   TV: "tee vee",
-  AI: "ay eye",
+  AI: "A I",
   GPS: "gee pee ess",
   USA: "you ess ay",
   UK: "you kay",
-  CEO: "see ee oh",
+  CEO: "C E O",
   PM: "pee em",
 };
+// Spell only known initialisms. Capitalized punch words remain ordinary speech.
+for (const code of "CFO CTO CMO COO CIO HR PR IPO GPU CPU PC USB SSD API URL PDF HTML CSS SMS OTP UPI ATM FBI CIA NYC BBC CNN DNA VPN VR AR ML GPT LLM FAQ ID VIP".split(
+  " ",
+))
+  names[code] = [...code].join(" ");
+const separators = String.raw`(?:[.-]\s*|\s+)`;
+const spelled = Object.keys(names).filter((k) => k.length >= 3 || k === "AI");
+const initials = new RegExp(
+  "\\b(?:" + spelled.map((k) => [...k].join(separators)).join("|") + ")\\b",
+  "gi",
+);
+function standardize(text) {
+  return text
+    .replace(initials, (m) => m.replace(/[.\s-]/g, "").toUpperCase())
+    .replace(/\b(?:typ|ceo|cfo|cto|coo|gpu|cpu|llm|gpt)\b/gi, (m) =>
+      m.toUpperCase(),
+    );
+}
+// A different reading for a failed take, without changing the caption.
+export function carefulReading(text) {
+  return text.replace(
+    /\b(?:T Y P|C E O|A I)\b/g,
+    (code) =>
+      ({ "T Y P": "Tee, why, pee", "C E O": "see, ee, oh", "A I": "ay, eye" })[
+        code
+      ],
+  );
+}
 const units =
   "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(
     " ",
@@ -25,7 +53,6 @@ function number(n) {
 function normalize(text) {
   return text
     .replace(/^aww+\.\s+/i, "Aw, ")
-    .replace(/\bT(?:\.\s*|\s+)Y(?:\.\s*|\s+)P\b/gi, "Tee Why Pee")
     .replace(/\b(\d{1,2}):([0-5]\d)(?:\s*(am|pm))?\b/gi, (time, h, m, zone) =>
       +h > 23
         ? time
@@ -40,6 +67,8 @@ function normalize(text) {
     .replace(/\biOS\b/g, names.IOS)
     .replace(/\b[A-Z]{2,}(?:'[A-Z]+)?\b/g, (word, offset, line) => {
       if (names[word]) return names[word];
+      if (word.endsWith("'S") && names[word.slice(0, -2)])
+        return names[word.slice(0, -2)] + "'s";
       // Keep conventional short initialisms, including unfamiliar ones.
       if (word.length <= 4 && !/[AEIOUY]/.test(word)) return word;
       const prefix = line.slice(0, offset);
@@ -57,14 +86,15 @@ export function pronounce(text, dictionary = "") {
   const rules = new Map();
   for (const entry of dictionary.split("\n")) {
     const [key, value] = entry.split("=").map((s) => s.trim());
-    if (key && value) rules.set(clean(key).toLowerCase(), value);
+    if (key && value) rules.set(standardize(clean(key)).toLowerCase(), value);
   }
   // Explicit spellings are final, not fed through automatic substitutions.
-  if (!rules.size) return normalize(clean(text));
+  const input = standardize(clean(text));
+  if (!rules.size) return normalize(input);
   const keys = [...rules.keys()]
     .sort((a, b) => b.length - a.length)
     .map((k) => k.replace(/[.*+?^$()|[\]\\]/g, "\\$&"));
-  const parts = clean(text).split(
+  const parts = input.split(
     new RegExp("(?<!\\w)(" + keys.join("|") + ")(?!\\w)", "gi"),
   );
   return parts
@@ -77,9 +107,11 @@ export function pronounce(text, dictionary = "") {
 // cannot distinguish a stutter from a missing or substituted word.
 function tokens(text) {
   return (
-    normalize(text.replace(/\[[^\]]*]/g, " "))
+    normalize(standardize(text.replace(/\[[^\]]*]/g, " ")))
       .toLowerCase()
-      .replace(/\b(typ|t\.?\s+y\.?\s+p)\b/g, "tee why pee")
+      .replace(/\b(?:tee[, -]+why[, -]+pee|t[., -]*y[., -]*p)\b/g, "t y p")
+      .replace(/\b(?:see[, -]+ee[, -]+oh|c[., -]*e[., -]*o)\b/g, "c e o")
+      .replace(/\bay[, -]+eye\b/g, "a i")
       .replace(/\bd\.?\s*j\b/g, "dee jay")
       .replace(/\bi\.?\s*o\.?\s*s\b/g, "eye oh ess")
       .replace(/\bneighbour/g, "neighbor")

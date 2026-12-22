@@ -16,9 +16,11 @@ export function styleOf(tag) {
 export function castingNotes(brief) {
   const notes = {};
   for (const clause of brief.split(/[.!?;\n]+/)) {
-    const match = clause.match(
-      /^\s*(?:the\s+)?(narrator|voiceover|boy|girl|he|she|woman|man)(?:['’]s)?\s*(?:(?:voice|delivery|tone|speaks?|sounds?|says?|talks?|is|should be)\s*)+(?:[:=-]\s*)?(.+)$/i,
-    );
+    const match = clause
+      .replace(/^\s*[-*•]?\s*(narrator|voiceover)\s*:/i, "$1 voice:")
+      .match(
+        /^\s*(?:[-*•]\s*)?(?:the\s+)?(narrator|voiceover|boy|girl|he|she|woman|man)(?:['’]s)?\s*(?:(?:voice(?![ -]only)|delivery|tone|speaks?|sounds?|says?|talks?|is|should be)\s*)+(?:[:=-]\s*)?(.+)$/i,
+      );
     if (!match) continue;
     const [, role, desc] = match;
     const who = /narrator|voiceover/i.test(role)
@@ -26,6 +28,12 @@ export function castingNotes(brief) {
       : /girl|she|woman/i.test(role)
         ? "Girl"
         : "Boy";
+    if (/^voice[- ]only/i.test(desc) && who !== "Narrator") continue;
+    const arc = desc
+      .split(/\s*(?:->|→|\bthen\b)\s*/i)
+      .map((x) => styleOf(x.split(",")[0].trim()))
+      .filter(Boolean);
+    if (arc.length > 1) (notes[who] ??= {}).arc = arc;
     const words = desc
       .split(/[,:]|\b(?:then|and|but)\b/i)
       .filter(
@@ -35,7 +43,8 @@ export function castingNotes(brief) {
           ),
       );
     for (const part of words) {
-      const style = styleOf(part);
+      const style = styleOf(part.trim());
+      if (!style && /\bsoft\b/i.test(part)) (notes[who] ??= {}).soft = true;
       if (!style) continue;
       const voice = (notes[who] ??= {});
       if (style !== "Calm" || !voice.style) voice.style = style;
@@ -48,7 +57,7 @@ export function castingNotes(brief) {
 export function deliveryFor(line, plan) {
   const role = plan?.voices?.[line.who];
   const hint = line.emotion || "";
-  const style = styleOf(hint) || role?.style;
+  const style = styleOf(hint) || plan?.delivery?.[line.first] || role?.style;
   const soft =
     /\b(soft|softly|gentle|quietly|hushed|whisper\w*)\b/i.test(hint) ||
     !!role?.soft;

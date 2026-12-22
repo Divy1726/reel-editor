@@ -1,3 +1,4 @@
+import { playBeat } from "./shotPerformance.js";
 import { carBeats, vehicleBeat, inCar, carSet } from "./vehicle.js";
 import {
   bindSchedule,
@@ -32,7 +33,7 @@ export const planFields = {
 export const beats = ["Perform", "Reaction", "Detail", "Hold", "Reveal"];
 export const planKey = (d) =>
   JSON.stringify([
-    8,
+    9,
     d.script,
     d.brief?.trim() || "",
     d.world || "Auto",
@@ -158,19 +159,22 @@ export function makePlan(story, brief = "", prediction = {}, options = {}) {
         : Number(prediction.reveal));
   const reveal =
     hidden && boundary >= 1 && boundary <= active.length ? boundary - 1 : -1;
-  const tone = /(?:thriller|suspense|tense|tension)/.test(text)
-    ? "Tense"
-    : /playful|flirty|cheeky/.test(text)
-      ? "Playful"
-      : /deadpan|dry comedy/.test(text)
-        ? "Dry"
-        : /tender|romantic/.test(text)
-          ? "Tender"
-          : chosen("tone") || "Natural";
+  const tone = /\b(?:satir(?:e|ical)|parody|dry sarcasm)\b/.test(text)
+    ? "Dry"
+    : /(?:thriller|suspense|tense|tension)/.test(text)
+      ? "Tense"
+      : /playful|flirty|cheeky/.test(text)
+        ? "Playful"
+        : /deadpan|dry comedy/.test(text)
+          ? "Dry"
+          : /tender|romantic/.test(text)
+            ? "Tender"
+            : chosen("tone") || "Natural";
   const hints = instructions(text);
   const actionText = cleanAction(text);
   const light =
     (options.worldTime !== "Auto" && options.worldTime) ||
+    (schedule.timed[0]?.block && schedule.timed[0].fields.light) ||
     hints.light ||
     setup.light ||
     worldLight(location) ||
@@ -187,6 +191,7 @@ export function makePlan(story, brief = "", prediction = {}, options = {}) {
       route,
       timeOverride:
         (options.worldTime !== "Auto" && options.worldTime) ||
+        (schedule.timed[0]?.block && schedule.timed[0].fields.light) ||
         (!route.length && hints.light) ||
         null,
       weatherOverride: (options.weather !== "Auto" && options.weather) || null,
@@ -547,6 +552,25 @@ export function directBeat(shot, model, previous, plan) {
   if (s.context.ordinal === 0 && plan.call && s.sound === "None")
     s.sound = "Buzz";
   const directed = shot.note ? { ...pick, ...manual } : manual;
+  if (shot.timing?.block && !shot.note && !shot.direction && !shot.cue) {
+    if (shot.hidden) directed.actor = lead;
+    if (!directed.place && shot.hidden)
+      directed.place = plan.location || s.place;
+    if (
+      !directed.action &&
+      !shot.timing.phone &&
+      plan.remote &&
+      shot.who === "Narrator"
+    )
+      directed.action = "Listen";
+    if (!directed.light && plan.timeOverride)
+      directed.light = plan.timeOverride;
+    if (
+      previous?.timing?.first === shot.timing.first &&
+      shot.timing.first != null
+    )
+      directed.sound = "None";
+  }
   if (
     !shot.note &&
     s.context.callEnded &&
@@ -677,6 +701,7 @@ export function directBeat(shot, model, previous, plan) {
           : s.action === "Turn"
             ? "Turn"
             : "Performance";
+  playBeat(s, previous);
   return s;
 }
 // On a long silent reaction, show the reveal inside the original hook.

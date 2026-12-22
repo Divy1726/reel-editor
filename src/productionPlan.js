@@ -24,6 +24,60 @@ export function readScript(d) {
   return story;
 }
 
+export function reviewNotes(d, plan) {
+  if (!plan || d.mode === "Upload") return {};
+  const timed = plan.timed || [];
+  const matching = timed.filter((row) => row.first != null);
+  const unmatched = timed.filter((row) => row.quoted && row.first == null);
+  const style = d.brief
+    ?.match(/\b(?:style|look)\s*[:=-]\s*(?:3d\s+)?(clay|ink|low poly)\b/i)?.[1]
+    ?.toLowerCase();
+  const preferred = { clay: "Clay", ink: "Ink", "low poly": "Facet" }[style];
+  const mismatch = preferred && preferred !== d.look && preferred;
+  const cues = new Map();
+  for (const shot of matching) {
+    const f = shot.fields;
+    const description = [
+      f.actor,
+      f.place,
+      f.action,
+      f.lens,
+      f.mood,
+      shot.stamp,
+      shot.musicCut && "Music cut",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    if (description) cues.set(shot.first, description);
+  }
+  return {
+    mismatch,
+    cues,
+    coverage: timed.length
+      ? matching.length +
+        " of " +
+        timed.length +
+        " timed scenes matched to dialogue." +
+        (matching.length < timed.length
+          ? " Other scenes use the brief clock."
+          : "")
+      : null,
+    warning: [
+      mismatch &&
+        "The brief asks for " +
+          (mismatch === "Facet" ? "low poly" : mismatch) +
+          ". The selected style is " +
+          d.look +
+          ".",
+      unmatched.length > 0 &&
+        "Check dialogue at " +
+          unmatched.map((row) => row.start + "s").join(", ") +
+          ". The quoted words did not match the script.",
+    ]
+      .filter(Boolean)
+      .join(" "),
+  };
+}
 export function describePlan(d, story, plan) {
   const other = plan.lead === "Boy" ? "Girl" : "Boy";
   const lines = story.lines;

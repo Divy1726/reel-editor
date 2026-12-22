@@ -12,11 +12,46 @@ const speaker = {
   voiceover: "Narrator",
   boy: "Boy",
   girl: "Girl",
+  wife: "Girl",
+  girlfriend: "Girl",
+  woman: "Girl",
+  husband: "Boy",
+  boyfriend: "Boy",
+  man: "Boy",
 };
 export function parseStory(script) {
+  // A named co-star beside one explicitly cast partner uses the free slot.
+  // Never reinterpret an emotion, pause or sound tag as a name.
+  const aliases = new Map(Object.entries(speaker));
+  const tags = [
+    ...script.matchAll(/^\s*\[([A-Z][A-Z'-]{1,24})(?:,.*?)?\]\s*$/gm),
+  ].map((m) => m[1].toLowerCase());
+  const named = [
+    ...new Set(
+      tags.filter(
+        (x) =>
+          !aliases.has(x) &&
+          !/^(?:hook|outro|pause|beat|scene|laugh|chuckle|cough|sigh|gasp|sniff|groan|shush|sad|soft|happy|smirk|nervous|deadpan|shocked|confused|calm|angry|sarcastic|whisper|laughing|excited|suspicious|embarrassed)$/.test(
+            x,
+          ),
+      ),
+    ),
+  ];
+  const partner = script.match(
+    /^\s*\[(wife|husband|boyfriend|girlfriend)(?:,.*?)?\]/im,
+  );
+  if (
+    partner &&
+    named.length === 1 &&
+    !/^\s*\[(boy|girl)(?:,.*?)?\]/im.test(script)
+  )
+    aliases.set(
+      named[0],
+      speaker[partner[1].toLowerCase()] === "Girl" ? "Boy" : "Girl",
+    );
   let who = "Narrator",
     marked = false,
-    hook = false,
+    hook = !/\[hook\]/i.test(script) && /\[\/hook\]/i.test(script),
     outro = false,
     emotion = "",
     pending = 0,
@@ -63,12 +98,12 @@ export function parseStory(script) {
         scenePending = true;
         continue;
       }
-      if (speaker[name]) {
+      if (aliases.has(name)) {
         // A [scene:] covers the speaker's whole block, including wrapped
         // captions. A new speaker tag starts a fresh block unless it follows
         // a pending direction of its own.
         if (!scenePending) direction = "";
-        who = speaker[name];
+        who = aliases.get(name);
         emotion = moods.join(", ");
         continue;
       }

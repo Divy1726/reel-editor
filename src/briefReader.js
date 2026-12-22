@@ -181,6 +181,18 @@ function performanceBeats(raw, lines) {
 export function bindBrief(plan, raw, lines) {
   if (!raw.trim()) return plan;
   plan.voices = castingNotes(raw);
+  for (const [role, note] of Object.entries(plan.voices)) {
+    if (!note.arc) continue;
+    const turns = lines.flatMap((line, i) => (line.who === role ? [i] : []));
+    turns.forEach((i, k) => {
+      (plan.delivery ??= {})[i] =
+        note.arc[
+          Math.round(
+            (k * (note.arc.length - 1)) / Math.max(1, turns.length - 1),
+          )
+        ];
+    });
+  }
   const parts = raw
     .replace(/^\s*(?:@|line\s+)\d+\s*[:|-].*$/gim, "")
     .split(clauseBreak);
@@ -657,7 +669,9 @@ export function continuity(s, plan, previous, manual = {}) {
 
 function emote(s, plan, actor = {}) {
   const role = plan.voices?.[s.actor];
-  const style = (s.who === s.actor && styleOf(s.moodHint)) || role?.style;
+  const style =
+    (s.who === s.actor && (styleOf(s.moodHint) || plan.delivery?.[s.line])) ||
+    role?.style;
   if (style) s.expression = style;
   if (style && s.actor === s.who) s.mood = faceFor(style);
   else if (actor.arc?.length) {

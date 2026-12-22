@@ -115,6 +115,33 @@ export function draw(canvas, p, seconds, editing) {
   )
     if (image || !kinetic(ctx, p, text, w, h, t, text.id === editing))
       title(ctx, p, text, w, h, t, text.id === editing);
+  if (
+    isHook &&
+    image?.asset === p.sceneAsset &&
+    !p.mute.visual &&
+    !p.mute.text &&
+    !blank &&
+    !outro
+  ) {
+    const local = t - image.start + (image.offset || 0);
+    const stamp = p.sceneSounds?.find(
+      (s) => s.stamp && local >= s.start && local < s.end,
+    );
+    if (stamp) {
+      ctx.save();
+      const size = Math.min(w, h) * 0.035;
+      ctx.globalAlpha =
+        unit((local - stamp.start) / 0.16) * unit((stamp.end - local) / 0.14);
+      ctx.font = "bold " + size + "px monospace";
+      ctx.fillStyle = "#ff5156";
+      ctx.shadowColor = "#000";
+      ctx.shadowBlur = 5;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(stamp.stamp, w * 0.075, h * 0.095);
+      ctx.restore();
+    }
+  }
   if (text?.verdict) {
     const mark = text.verdict;
     const age = t - text.start - mark.at * (text.end - text.start);

@@ -77,3 +77,18 @@ test("explicit scene choices beat automatic layouts, blank briefs and non-story 
   applyTitleDirection(q);
   assert.deepEqual(q.clips, copy.clips);
 });
+test("Directed red words and underlines span hook and body without changing captions", () => {
+  const p = project(
+    'Captions: white with red punch words: STATION, THE MAP.\n30–42s | Black screen kinetic text\nRed underline under GAVE IT AWAY.\nNarrator: "Gave it away."',
+  );
+  const before = p.clips.map((c) => c.text);
+  applyTitleDirection(p);
+  assert.deepEqual(p.clips[0].redWords, [2]);
+  assert.deepEqual(p.clips[1].redWords, [0, 1]);
+  assert.equal(p.clips[2].underline, true);
+  assert.deepEqual(p.clips[2].lineWords, [0, 1, 2]);
+  assert.deepEqual(
+    p.clips.map((c) => c.text),
+    before,
+  );
+});

@@ -11,7 +11,7 @@ const walnut = "#754335",
 const rooms = {
   bath: ["#9adcd3", "#5b8087", ""],
   garage: ["#434357", "#483b3c", "SERVICE"],
-  hall: ["#af5847", "#59313b", "08"],
+  hall: ["#332936", "#211f2e", ""],
   lift: ["#465571", "#44354f", "↑ 12"],
   reception: ["#402e42", "#9a6154", "GRAND  HOTEL"],
   suite: ["#174253", "#845134", ""],
@@ -202,35 +202,59 @@ export async function interior(k, scene, s, info) {
         else k.cup(scene, x, 1.16, -1.66);
       }
     }
-  } else if (p === "lift" || p === "hall") {
+  } else if (p === "hall") {
+    // A continuous runner, brass trim and pool lights give the actor a
+    // readable silhouette without repeating room labels across the frame.
+    const gold = "#bc884f";
+    box(scene, "#671a31", 0, 0.005, 0, 1.94, 0.014, 12);
+    for (const q of [-1, 1]) {
+      box(scene, gold, q * 0.89, 0.015, 0, 0.018, 0.01, 12);
+      box(scene, "#191a28", q * 2.48, 2.25, -0.91, 0.18, 4.5, 5.1);
+      for (const y of [0.14, 1.06, 3.38])
+        box(scene, gold, q * 2.369, y, -0.92, 0.04, 0.045, 5.03);
+      for (const z of [-2.7, -1.23, 0.24, 1.71]) {
+        box(scene, walnut, q * 2.353, 1.55, z, 0.075, 3.1, 1.19);
+        box(scene, gold, q * 2.306, 1.27, z - 0.43, 0.045, 0.21, 0.07);
+        box(scene, "!#ffca78", q * 2.26, 2.47, z + 0.67, 0.113, 0.56, 0.079);
+      }
+      box(scene, "#151926", q * 0.515, 1.56, -3.18, 1.02, 3.12, 0.14);
+      box(scene, "#514254", q * 0.5, 1.55, -3.076, 0.976, 3.06, 0.04);
+      box(scene, gold, q * 1.04, 1.58, -3.06, 0.052, 3.16, 0.056);
+      box(scene, gold, q * 1.437, 2.09, -3.14, 0.25, 0.82, 0.092, 0.035);
+      box(scene, "!#ffd38a", q * 1.437, 2.09, -3.047, 0.146, 0.61, 0.121, 0.04);
+      for (let n = 0; n < 8; n++)
+        box(
+          scene,
+          "#594051",
+          q * (1.69 + n * 0.09),
+          1.8,
+          -3.24,
+          0.046,
+          3.6,
+          0.09,
+        );
+    }
+    box(scene, gold, 0, 3.17, -3.066, 2.13, 0.06, 0.08);
+    box(scene, "!#ffcb7e", 0, 3.35, -3.09, 0.35, 0.045, 0.06);
+    for (let j = 0; j < 4; j++)
+      box(scene, "!#f6ba78", 0, 3.83, -2.8 + j * 1.5, 3.94, 0.042, 0.066);
+  } else if (p === "lift") {
     for (let j = -2; j <= 2; j++) {
       const x = j * 2.34;
       box(scene, steel, x, 1.49, -3.18, 2.22, 2.99, 0.17);
       for (const sign of [-1, 1])
-        box(
-          scene,
-          p === "lift" ? chrome : walnut,
-          x + sign * 0.496,
-          1.457,
-          -3,
-          0.966,
-          2.867,
-          0.16,
-        );
+        box(scene, chrome, x + sign * 0.496, 1.457, -3, 0.966, 2.867, 0.16);
       box(scene, amber, x, 2.81, -2.91, 1.631, 0.05, 0.052);
-      if (p === "hall") ball(scene, "#d9b763", x + 0.23, 1.21, -2.834, 0.083);
     }
-    if (p === "lift")
-      for (let i = 0; i < 6; i++)
-        ball(
-          scene,
-          i === 3 ? amber : ivory,
-          1.31,
-          1.367 + i * 0.125,
-          -2.837,
-          0.05,
-        );
-    else box(scene, red, 0, 0.004, 0, 1.6, 0.011, 11);
+    for (let i = 0; i < 6; i++)
+      ball(
+        scene,
+        i === 3 ? amber : ivory,
+        1.31,
+        1.367 + i * 0.125,
+        -2.837,
+        0.05,
+      );
   } else if (p === "theatre") {
     screen(0, 2.32, -3.21, 4.1, "#705dba");
     for (const side of [-1, 1])

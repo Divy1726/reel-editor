@@ -11,6 +11,16 @@ Use **Start ReelForge.cmd** and open **Script to Reel** beside AI Studio. On a n
 5. Read the synopsis and script breakdown. Use **Correct the direction** to add a silent note, **Fine-tune the plan** to set specific choices, or **Edit brief and script** to replace contradictory text. Click **Update summary** after changes. Check the cast, real location and reveal against your script before choosing **Approve & generate**. This is the only required approval.
 6. Leave Production alone for automatic handoff to the regular editor. Interacting with Voice or Animation keeps the workspace open for inspection as processing continues. Choose **Open timeline** once the cut is ready. Play the result, use Ask AI if needed, and choose **Export** for MP4. Undo restores the previous timeline.
 
+### Directing a conversation
+
+Try [the phone call example](examples/Phone-Call.txt). Copy each section into its matching field without the headings. Assign separate voices for the three roles if you want different speakers.
+
+- Begin a shot with a time range, the person visible and the camera framing separated by pipes. Put short action notes and a speaker label with exact dialogue on the following lines. Leave a blank line between shots.
+- Story Review shows how many opening scenes matched spoken lines. Matching dialogue follows the recorded voice even if a planned ten seconds takes four. Unmatched shots fall back to the planned clock. Review these before generating. The rendering style comes from the dropdown. Use the suggested style in Story Review if the brief asks for a different one.
+- Use [boy], [girl] and [narrator] for reliable casting. [wife] and [husband] use the Girl and Boy voice slots. A voice-only character can speak while the visible character reacts. Explicit scene tags and locked shots take priority.
+- Separate a role's changing delivery with arrows, for example `Boy voice: confident -> nervous -> panicked`. A local emotion tag on a spoken line overrides the voice default. Camera and acting cues use the available rigs and actions. The renderer cannot create arbitrary new character models or sets from prose.
+- Known initialisms such as TYP, CEO, GPU and AI are spelled out for English speech. To override a reading, enter a rule such as `TYP = Tee, why, pee` under **Settings → Pronunciation rules**. Captions keep the original text. Listen in **Voice** and retake a line if needed.
+
 ### Review while generating
 
 - **Voice** shows completed batches first. Whisper checks timing and can trigger an automatic retake. Play a take or click the waveform to mark a word. After alignment, change its voice or spoken spelling and choose **Regenerate take**. The original caption text stays intact. A single spoken sentence can span several caption lines. The whole take is then recorded together. **Regenerate all voices** requests every take again. A prerecorded track can be previewed and replaced in Settings.

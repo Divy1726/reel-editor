@@ -58,14 +58,81 @@ export function titleDirection(brief = "") {
   return rules;
 }
 
+// Match a brief's explicit word list against the existing caption tokens.
+// This also works when a phrase straddles two caption breaks.
+const wordKey = (word) =>
+  word
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+function markWords(project, clips, visual) {
+  const requests = [];
+  for (const line of visual.split(/[\n|]/)) {
+    const match = line.match(
+      /\bred (punch words?|underline (?:under|on))\s*:?\s+([^.;!?|]+)/i,
+    );
+    if (
+      !match ||
+      /\b(?:no|not|never|avoid|without|do not|don't)\s+(?:a\s+)?$/i.test(
+        line.slice(0, match.index),
+      )
+    )
+      continue;
+    for (const phrase of match[2].split(",")) {
+      const words = phrase.trim().split(/\s+/).map(wordKey).filter(Boolean);
+      if (words.length)
+        requests.push({ words, underline: /underline/i.test(match[1]) });
+    }
+  }
+  if (!requests.length) return;
+  const tokens = clips
+    .filter((c) => c.track === "text")
+    .flatMap((c) =>
+      c.text
+        .trim()
+        .split(/\s+/)
+        .map((word, index) => ({ word: wordKey(word), index, c })),
+    );
+  const marks = new Map();
+  for (const { words, underline } of requests) {
+    for (let i = 0; i <= tokens.length - words.length; i++) {
+      if (!words.every((word, j) => tokens[i + j].word === word)) continue;
+      for (const { index, c } of tokens.slice(i, i + words.length)) {
+        if (c.slate || c.soloLogo || c.explicitScene || c.beforeCut) continue;
+        if (!marks.has(c)) marks.set(c, { red: new Set(), line: new Set() });
+        const mark = marks.get(c);
+        mark.red.add(index);
+        if (underline) mark.line.add(index);
+      }
+    }
+  }
+  for (const [c, mark] of marks) {
+    c.accent = project.brandColor || "#ed161f";
+    c.redWords = [...mark.red].sort((a, b) => a - b);
+    c.highlight = true;
+    c.lineWords = mark.line.size
+      ? [...mark.line].sort((a, b) => a - b)
+      : c.redWords;
+    if (mark.line.size) c.underline = true;
+  }
+}
 export function applyTitleDirection(project, clips = project.clips) {
   if (!project.sceneAsset || !project.storyBrief) return;
   const { general, rows: timed } = sections(project.storyBrief);
   const base = titleDirection(general);
+  const explicitWords = [
+    general
+      .replace(/["“][^"”]*["”]/g, "")
+      .replace(
+        /^\s*(?:boy|girl|wife|husband|voiceover|narrator)\s*:.*$/gim,
+        "",
+      ),
+    ...timed.map((r) => r.visual),
+  ].join("\n");
   const rows = clips.filter(
     (c) => c.track === "text" && !c.hookText && !c.beforeCut,
   );
-  if (!rows.length) return;
+  if (!rows.length) return markWords(project, clips, explicitWords);
   // Match complete caption lines before falling back to clock ranges. This
   // also handles a shorter recording. An outro belongs to the final card.
   const cues = rows.map((c) => ({ text: c.text }));
@@ -89,7 +156,8 @@ export function applyTitleDirection(project, clips = project.clips) {
         perLine.set(i, { ...perLine.get(i), ...rules });
     }
   }
-  if (!perLine.size && !Object.keys(base).length) return;
+  if (!perLine.size && !Object.keys(base).length)
+    return markWords(project, clips, explicitWords);
   const last = rows.at(-1);
   const logo = rows.findLastIndex((c) => c.soloLogo);
   const start =
@@ -157,4 +225,5 @@ export function applyTitleDirection(project, clips = project.clips) {
       }
     }
   }
+  markWords(project, clips, explicitWords);
 }

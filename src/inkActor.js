@@ -429,6 +429,17 @@ export function inkActor(k, root, c, s, chairPose) {
       } else if (a === "Ride" || a === "Type") {
         x = q * 0.239;
         y = -0.41 + 0.019 * sin(t * 13 + q);
+      } else if (
+        acting.gestureCue &&
+        q > 0 &&
+        ["Talk", "Call", "React", "Listen", "Stand"].includes(a)
+      ) {
+        const raise = acting.gesture;
+        const adjust = s.performance.lapel;
+        x = 0.36 + (adjust ? -0.23 : 0.23) * raise;
+        y = -0.02 - (adjust ? 0.59 : 0.48) * raise - 0.055 * accent;
+        ex = 0.49 + 0.035 * raise;
+        ey = -0.23 + 0.13 * raise;
       } else if (["Talk", "React", "Call"].includes(a) && q > 0) {
         x = 0.447 + 0.101 * react;
         y = -0.216 - 0.506 * react - 0.061 * accent;
@@ -535,7 +546,10 @@ export function inkActor(k, root, c, s, chairPose) {
         (look ? 0.179 : call ? -0.116 : 0) +
         (suspicious ? -0.134 : tense ? 0.081 : 0) * react,
     );
-    ctx.translate(acting.head * 0.16, acting.nod);
+    ctx.translate(
+      acting.head * 0.16,
+      acting.nod + (acting.gestureCue?.lean || 0) * 0.63,
+    );
     ctx.rotate(acting.head * 0.26 + acting.tilt);
     const speech = speechPose(s, t, volume);
     head(t, u, speech.volume, beat, accent, acting, speech.round);

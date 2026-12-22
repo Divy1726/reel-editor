@@ -1,5 +1,5 @@
 import { speechGroups, restoreCaptions } from "./speechGroups.js";
-import { pronounce, verifySpeech } from "./speechQuality.js";
+import { pronounce, verifySpeech, carefulReading } from "./speechQuality.js";
 export { pronounce } from "./speechQuality.js";
 import { deliveryFor, breathFor, shapeSpeech } from "./delivery.js";
 import { briefContext, briefPages } from "./briefReader.js";
@@ -275,7 +275,15 @@ export async function narration(d, settings, signal, stage, redo, onTakes) {
           ...(d.speed !== 1 || delivery ? ["natural-v2"] : []),
         ]);
         if (!used.has(key)) {
-          const request = { key, text, voice, speed: d.speed, delivery };
+          const request = {
+            key,
+            text,
+            voice,
+            speed: d.speed,
+            delivery,
+            retryText:
+              !d.dictionary?.trim() && !override ? carefulReading(text) : text,
+          };
           used.set(key, request);
           if (
             !cache.get(key)?.length ||
@@ -310,7 +318,11 @@ export async function narration(d, settings, signal, stage, redo, onTakes) {
             requests.length,
         );
       const results = await speak(
-        group.map(({ key, ...l }) => ({ ...l, retry })),
+        group.map(({ key, retryText, ...l }) => ({
+          ...l,
+          text: retry ? retryText : l.text,
+          retry,
+        })),
         d.voices,
         signal,
         settings,
@@ -485,8 +497,11 @@ export async function direct(
     speaker: s.who,
     emotion: s.moodHint,
     direction:
-      briefContext(s.note || s.direction || s.cue || "", s.text, 340) ||
-      undefined,
+      briefContext(
+        s.note || s.direction || s.cue || s.timing?.notes || "",
+        s.text,
+        340,
+      ) || undefined,
     staging: s.context && [s.context.actor, s.context.place, s.context.act],
     hideOther: s.hidden || undefined,
   }));
@@ -501,6 +516,7 @@ export async function direct(
         ...plan,
         cues: undefined,
         timed: undefined,
+        delivery: undefined,
         route: undefined,
         vehicles: undefined,
         reveal: plan.reveal + 1,

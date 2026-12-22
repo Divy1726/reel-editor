@@ -79,6 +79,18 @@ export function pedal(side, t) {
 // real-time speech clock independent from changes in movement cadence.
 export function strideTime(shot, t) {
   const rate = Math.min(1.5, Math.max(0.55, Number(shot.cadence) || 1));
+  if (shot.action === "Walk" && shot.performance?.kind === "stop") {
+    // Stop at double support, easing the last fraction of the step.
+    const offset = shot.strideOffset || 0;
+    const end = Math.max(
+      0.535,
+      Math.round((offset + (shot.end - shot.start) * 0.61 * rate) / 0.535) *
+        0.535,
+    );
+    const time = offset + t * rate;
+    const d = Math.max(0, Math.min(1, (time - end + 0.15) / 0.3));
+    return time < end - 0.15 ? time : end - 0.15 * (1 - d) ** 2;
+  }
   return (shot.strideOffset || 0) + t * rate;
 }
 export function gait(action, t, seat = 0, u = 0.5) {

@@ -23,7 +23,12 @@ import {
   outlineFor,
 } from "./narration.js";
 import { planFields, planKey } from "./scenePlan.js";
-import { readScript, describePlan, addRange } from "./productionPlan.js";
+import {
+  readScript,
+  describePlan,
+  reviewNotes,
+  addRange,
+} from "./productionPlan.js";
 import { timingWarning } from "./shotSchedule.js";
 import { compileReel } from "./compileReel.js";
 import { VoiceReview, MotionReview } from "./ProductionReview.jsx";
@@ -81,7 +86,10 @@ function StoryCheck({
   const story = analysis?.story;
   const plan = analysis?.plan;
   const summary = plan && describePlan(draft, story, plan);
-  const warning = timingWarning(draft.brief);
+  const review = reviewNotes(draft, plan);
+  const warning = [timingWarning(draft.brief), review.warning]
+    .filter(Boolean)
+    .join(" ");
   const dirty = !current || !!correct.trim();
   const facts = summary && [
     ["Tone", plan.tone],
@@ -100,8 +108,10 @@ function StoryCheck({
       plan.other &&
         draft.mode !== "Upload" &&
         plan.remote &&
+        !(plan.contact === "Hidden" && plan.reveal < 0) &&
         summary.other + " is at " + plan.other + ".",
       summary.arc && "Emotion changes from " + summary.arc + ".",
+      review.coverage,
     ]
       .filter(Boolean)
       .join(" ");
@@ -139,7 +149,7 @@ function StoryCheck({
           l.who,
           lineInfo(l),
           l.text,
-          l.sceneStart && l.direction,
+          l.sceneStart ? l.direction : review.cues?.get(i),
         ]
           .filter(Boolean)
           .join(" · "),
@@ -264,6 +274,16 @@ function StoryCheck({
                   </small>
                 </details>
                 {warning && <p className="sr-warning">{warning}</p>}
+                {review.mismatch && (
+                  <button
+                    type="button"
+                    onClick={() => change({ look: review.mismatch })}
+                  >
+                    Use{" "}
+                    {review.mismatch === "Facet" ? "low poly" : review.mismatch}{" "}
+                    for this reel
+                  </button>
+                )}
                 {draft.shots.some((s) => s.locked) && (
                   <small>
                     Matching locked shots keep their existing direction.
@@ -352,7 +372,11 @@ function StoryCheck({
             <div>
               <strong>{l.who}</strong> <small>{lineInfo(l)}</small>
               <p>{l.text}</p>
-              {l.sceneStart && <small>{l.direction}</small>}
+              {l.sceneStart ? (
+                <small>{l.direction}</small>
+              ) : (
+                review.cues?.has(i) && <small>{review.cues.get(i)}</small>
+              )}
             </div>
           </div>
         ))}

@@ -914,6 +914,14 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 <details>
                   <summary>Script tags &amp; scene tips</summary>
                   <p>
+                    For a timed brief, write{" "}
+                    <code>0–5s | Boy listening | Close-up</code>. Add a camera
+                    or action note below, then{" "}
+                    <code>Girl: “Where are you?”</code> using the exact script
+                    words. Use [boy], [girl] and [narrator] for reliable
+                    casting. The selected visual style controls the render.
+                  </p>
+                  <p>
                     Use tags like <b>[girl, soft, sarcastic]</b> or{" "}
                     <b>[boy, nervous]</b> for facial expressions and Turbo
                     delivery. Imported audio keeps its original performance. Use
@@ -1548,7 +1556,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                   <textarea
                     rows={4}
                     value={d.dictionary}
-                    placeholder={"TYP = Tee Why Pee\nOne spelling per line"}
+                    placeholder={"TYP = T Y P\nOne spelling per line"}
                     onChange={(e) => update({ dictionary: e.target.value })}
                   />
                 </label>

@@ -243,9 +243,20 @@ export function automateMusic(ctx, gain, c, b, project, voice, t) {
     opening && !opening.fxMuted && project.sfx && !project.mute.visual
       ? (project.sceneSounds || [])
           .filter(
-            (s) => s.holdReaction || ["Turn", "Freeze"].includes(s.action),
+            (s) =>
+              s.musicCut ||
+              s.holdReaction ||
+              ["Turn", "Freeze"].includes(s.action),
           )
           .map((s) => {
+            if (s.musicCut) {
+              const origin = opening.start - (opening.offset || 0);
+              return [
+                Math.max(opening.start, origin + s.start),
+                Math.min(opening.end, origin + s.end),
+                true,
+              ];
+            }
             if (s.holdReaction) {
               const origin = opening.start - (opening.offset || 0);
               return [
@@ -275,16 +286,18 @@ export function automateMusic(ctx, gain, c, b, project, voice, t) {
     const duck = vo && !project.mute.voice && sec < vo.end && speech[idx] > 0;
     const swell = logos.some((x) => sec >= x.start && sec < x.start + 0.6);
     const accent = c.accents?.some((at) => sec >= at && sec < at + 0.16);
+    const dip = pauses.find(([a, b]) => sec >= a && sec < b);
     const value =
       base *
-      (pauses.some(([a, b]) => sec >= a && sec < b) ? 0.12 : 1) *
+      (dip ? (dip[2] ? 0 : 0.12) : 1) *
       (accent && !swell ? 1.16 : 1) *
       (duck ? 10 ** (-(project.duckDb || 8) / 20) : 1) *
       (swell ? 1.35 : 1);
     if (prev !== value) {
       const at = ctx.currentTime + sec - t;
       if (Number.isNaN(prev)) gain.setValueAtTime(value, at);
-      else gain.setTargetAtTime(value, at, duck ? 0.025 : 0.17);
+      else
+        gain.setTargetAtTime(value, at, dip?.[2] ? 0.013 : duck ? 0.025 : 0.17);
       prev = value;
     }
   }
@@ -358,7 +371,7 @@ export function effects(p, ctx, t, sources) {
           ? Math.min(span, (event.speechEnd ?? event.end) - event.start)
           : event.action === "Turn"
             ? turnClock(event).stop
-            : span * (event.sound === "Ice" ? 0.45 : 0.24));
+            : span * (event.soundAt ?? (event.sound === "Ice" ? 0.45 : 0.24)));
       switch (event.sound) {
         case "Applause":
           for (let j = 0.25; j < span; j += 0.5) {

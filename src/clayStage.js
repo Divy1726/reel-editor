@@ -1,3 +1,4 @@
+import { cameraBeat } from "./shotPerformance.js";
 import { wear } from "./wardrobe.js";
 import { recoverShotAction } from "./story.js";
 import { inCar, carPose } from "./vehicle.js";
@@ -817,12 +818,36 @@ export function stage(canvas, width, height, shadows = true) {
       actors[0]?.seat &&
       ["Medium", "Shoulder"].includes(lens) &&
       camera.aspect < 0.65;
+    const performance =
+      !inspection &&
+      !cut &&
+      !auto &&
+      !pair &&
+      !s.family &&
+      !s.edited &&
+      !s.locked
+        ? s.performance
+        : null;
+    const rim =
+      performance && (performance.accent || performance.flash)
+        ? new T.PointLight(performance.accent ? "#ff1835" : "#8edcff", 0, 3.4)
+        : null;
+    if (rim) {
+      rim.position.set(
+        performance.accent ? 0.85 : -0.48,
+        1.86,
+        performance.accent ? -0.6 : 0.79,
+      );
+      scene.add(rim);
+    }
     const draw = (sec, level = 0, orbit = 0) => {
       if (disposed) return;
       const t = Math.min(span, Math.max(0, sec + offset)),
         u = t / span,
         ease = u * u * (3 - 2 * u);
 
+      const move = performance && cameraBeat(performance, u, t);
+      if (rim) rim.intensity = performance.accent ? 2.9 : move.pulse * 1.35;
       life(t);
       for (const pose of family) pose(t + s.start, u, 0);
 
@@ -920,7 +945,7 @@ export function stage(canvas, width, height, shadows = true) {
         playProp(t, u, actors.find((person) => person.active)?.root);
       const rate = s.pace === "Quick" ? 1.35 : s.pace === "Slow" ? 0.79 : 1;
       const push = smooth(Math.min(1, u * rate));
-      const shotWidth =
+      const baseWidth =
         s.sofa && lens === "Medium"
           ? 2.95
           : auto
@@ -962,6 +987,12 @@ export function stage(canvas, width, height, shadows = true) {
                                   (s.intent === "Tense" ? 0.395 : 0.296) * push,
                                 Shoulder: 1.813,
                               }[lens] || 1.778;
+      const shotWidth = move
+        ? Math.max(
+            1.26,
+            (close && performance.close ? 1.47 : baseWidth) * move.scale,
+          )
+        : baseWidth;
       const frameHeight = Math.max(
         shotWidth / camera.aspect,
         seatedFullBody ? 3.23 : 0,
@@ -999,30 +1030,32 @@ export function stage(canvas, width, height, shadows = true) {
               : -0.141
         : s.family
           ? 0
-          : s.subtle
-            ? -0.036 + 0.088 * Math.sin((t + (s.start || 0)) * 0.495)
-            : cycling
-              ? 0.327
-              : s.action === "Couple dance" && !s.portrait
-                ? 0.192 * (2 * push - 1)
-                : s.portrait
-                  ? 0
-                  : transition
-                    ? s.look === "Ink"
-                      ? 0
-                      : 0.97
-                    : lens === "Pan"
-                      ? (push - 0.5) * 0.56
-                      : lens === "Shoulder"
-                        ? -side * (pair ? 0.674 : 0.828)
-                        : moving
-                          ? 0.225
-                          : -side *
-                            (0.122 +
-                              0.077 *
-                                (s.who === "Narrator" || lens === "Push"
-                                  ? ease
-                                  : 0.5));
+          : move && !moving
+            ? move.yaw
+            : s.subtle
+              ? -0.036 + 0.088 * Math.sin((t + (s.start || 0)) * 0.495)
+              : cycling
+                ? 0.327
+                : s.action === "Couple dance" && !s.portrait
+                  ? 0.192 * (2 * push - 1)
+                  : s.portrait
+                    ? 0
+                    : transition
+                      ? s.look === "Ink"
+                        ? 0
+                        : 0.97
+                      : lens === "Pan"
+                        ? (push - 0.5) * 0.56
+                        : lens === "Shoulder"
+                          ? -side * (pair ? 0.674 : 0.828)
+                          : moving
+                            ? 0.225
+                            : -side *
+                              (0.122 +
+                                0.077 *
+                                  (s.who === "Narrator" || lens === "Push"
+                                    ? ease
+                                    : 0.5));
       const target = auto
         ? wide || pair || hood
           ? 0

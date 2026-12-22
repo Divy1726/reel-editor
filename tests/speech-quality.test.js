@@ -13,15 +13,12 @@ test("Visual emphasis, clocks and spoken initialisms stay out of caption text", 
       "Thailand is not home.",
       "The Dee Jay is in Paris.",
       "nine thirty in the evening.",
-      "Tee Why Pee",
+      "T Y P",
       "Available on eye oh ess and Android.",
     ],
   );
   assert.equal(lines[0].text, "THAILAND IS NOT HOME.");
-  assert.equal(
-    pronounce("T.Y.P. at 4:05 PM"),
-    "Tee Why Pee. at four oh five pee em",
-  );
+  assert.equal(pronounce("T.Y.P. at 4:05 PM"), "T Y P. at four oh five pee em");
   assert.equal(pronounce("I’m HERE at 8:00."), "I'm here at eight o'clock.");
   assert.equal(pronounce("AT HIS HOME."), "At his home.");
   assert.equal(pronounce("9:30PM"), "nine thirty pee em");

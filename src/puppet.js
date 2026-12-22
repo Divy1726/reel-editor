@@ -326,6 +326,7 @@ export async function puppet(k, root, c, s) {
     const startled = m === "Shocked" || m === "Confused",
       sceptic = m === "Suspicious";
     const lean =
+      (acting.gestureCue?.lean || 0) +
       leanFor(a, t, u) +
       (run ? 0.244 : walk ? 0.077 : seat * 0.061) +
       (a === "Take seat" || a === "Get up"
@@ -520,8 +521,13 @@ export async function puppet(k, root, c, s) {
           (seat ? 1.211 : 0.977) + lift,
           seat ? 0.485 : 0.298 + emphasis * 0.174,
         );
-        if (m === "Nervous" && !s.offscreen && react > 0.0)
-          goal.lerp(v(0.514, 1.815, 0.17), react);
+        if (s.performance?.lapel && q > 0)
+          goal.lerp(v(0.125, 1.47, 0.36), acting.gesture);
+        else if (m === "Nervous" && !s.offscreen && react > 0.0)
+          goal.lerp(
+            v(0.514, 1.815, 0.17),
+            s.performance ? acting.gesture : react,
+          );
       }
       if (track && (walk || a === "Dance" || a === "Talk")) {
         const col = q < 0 ? 3 : 6;

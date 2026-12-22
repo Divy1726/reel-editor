@@ -354,6 +354,10 @@ function person(t) {
 }
 function clothing(t) {
   const clean = norm(t)
+    .replace(
+      /\b(?:adjusts?|straightens?|tugs? (?:at|on)|smooths?|zips? up|brushes? off) (?:his |her |their |the )?(?:leather |denim )?(?:jacket|shirt|coat|dress|tie)\b/g,
+      "",
+    )
     .replace(/\bdress code\b/g, "")
     .replace(
       /\b(?:without|no|never|not|avoid|don't|do not)\s+(?:a |the |any )?(?:\w+ ){0,2}(?:shirt|clothes|suit|hoodie|dress|kurta|jacket|coat|outfit|sunglasses)\b/g,
@@ -396,6 +400,10 @@ function cuesIn(text, actor = null) {
       !/\b(?:changes? into|puts? on)\b/i.test(piece)
     )
       continue;
+    // A reference to a different person in the previous sentence must
+    // not assign the lead's clothing to that person.
+    if (/\b(?:main character|protagonist|lead character)\b/i.test(piece))
+      actor = null;
     actor = person(piece) || actor;
     const cues = clothing(piece);
     if (!cues) continue;

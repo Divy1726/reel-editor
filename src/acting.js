@@ -1,3 +1,4 @@
+import { beatPose } from "./shotPerformance.js";
 import { ease } from "./gait.js";
 
 // Continuous poses at absolute voice time. A, X are closed. F, E are rounded.
@@ -135,18 +136,27 @@ export function performancePose(s, t, u) {
       : style === "Sad"
         ? 0.058
         : 0;
+  const performance = s.performance;
+  const motion = performance && beatPose(performance, u);
+  const held = performance?.held;
   return {
+    gestureCue: motion,
     squint,
     oneBrow,
-    smileShift,
-    tilt,
+    smileShift:
+      smileShift +
+      (motion?.drop || 0) -
+      (held && !s.holdReaction && style === "Shocked" ? 0.036 : 0),
+    tilt: tilt + (motion?.tilt || 0),
     torso: side * torso * 0.87,
     head:
+      (motion?.head || 0) * 0.26 +
       side * head * 0.93 +
       glanceBack * 0.47 +
       (ironic ? 0.147 * lift : anxious ? 0.053 * Math.sin(9 * time) : 0),
     gaze:
-      side * (glance * 0.46 - dart + drift) +
+      (motion?.eye || 0) * 0.57 +
+      side * (glance * 0.46 - (held ? 0 : dart) + drift) +
       glanceBack * 0.53 +
       (ironic ? -0.21 * lift : anxious ? 0.149 * Math.sin(10 * time) : 0),
     lower:
@@ -157,6 +167,7 @@ export function performancePose(s, t, u) {
           ? 0.11 * dart
           : 0),
     nod:
+      (motion?.recoil || 0) * 0.072 +
       bob +
       (ironic ? -0.052 * lift : 0) +
       (listen && !stunned
@@ -164,11 +175,14 @@ export function performancePose(s, t, u) {
         : 0),
     hit: stunned ? surprise * (1 - ease((u - 0.74) * 4)) : 0,
     blink: Math.max(
+      motion?.blink || 0,
       ironic || dry ? Math.exp(-(((u - 0.68) / 0.054) ** 2)) : 0,
       Math.exp(-(((t - stop - 0.17) / 0.042) ** 2)) *
         (s.action === "Turn" ? 1 : 0),
     ),
-    gesture: 0.5 - 0.5 * Math.cos(Math.PI * 2 * ease((u - 0.045) * 1.17)),
+    gesture:
+      motion?.gesture ??
+      0.5 - 0.5 * Math.cos(Math.PI * 2 * ease((u - 0.045) * 1.17)),
   };
 }
 

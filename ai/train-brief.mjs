@@ -49,31 +49,37 @@ const staging = {
   direction:
     "voice only|heard on speaker only|stay on the listener|only in the audio|first appears after the pause|show her for the first time|voice over the phone|show his expression|keep the call going|keep the receiver at his ear|hold silence then reveal|start wide then move in|listens while the other speaks|no character swap|remain on the current speaker|match the camera to the dialogue|establishing angle|changes in expression|medium shot|no background crowd|open on a wide shot of *|a reaction shot|lock the camera on him|audio only until the twist|the caller remains hidden|the speaker is not visible|silent listener|no one else is visible|cut to black type|show the title alone",
 };
+// Short, composable performance directions from a shot list. Keep
+// narrative place claims distinct from physical blocking.
+staging.real +=
+  "|remains in * all night|stays in * during the scene|stays inside * until morning|standing in * throughout|the setting stays at *|the setting remains outside *|a fixed backdrop of *|remains at * throughout the call|set this conversation in *";
+staging.avoid +=
+  "|shots of * are forbidden|* is forbidden on camera|keep the camera away from *|never frame the *|the set must exclude *";
 const performances = {
   Happy:
-    "easy smile|broad grin|bright confident smile|at ease|full of confidence|grins happily|feels great|big smile|enjoying the moment|beams with joy",
+    "confident corporate|confident and composed|radiating confidence|smiles brightly|easy smile|broad grin|bright confident smile|at ease|full of confidence|grins happily|feels great|big smile|enjoying the moment|beams with joy",
   Smirk:
     "cheeky grin|a sly half smile|holding back a smile|stifling a grin|one corner of the mouth lifts|quietly amused|playful grin|suppresses a laugh|mischievous little smile|crooked smile|smiles to herself|a hint of a grin|smirks",
   Confused:
     "confused look|unclear what is happening|struggling to understand|did not get it|does not get it|has no idea|cannot follow|wait what|doesnt understand|not sure what to say|trying to make sense of it|looks lost|tilts their head in confusion",
   Nervous:
-    "panic|starting to panic|trying to hide panic|fake smile|forcing a smile|strained smile|a forced smile|nervous grin|showing nerves|getting jumpy|visibly sweating|voice trembles|smile fading|smile starts to fade|fidgets|eyes dart around|fearful|pleading|begging",
+    "panicked|defensive|fast excuses|his eyes keep darting|swallows hard|swallows nervously|strained confidence|trying to bluff|smile falters|fake confidence|a forced laugh|he stammers|pleading for time|panic|starting to panic|trying to hide panic|fake smile|forcing a smile|strained smile|a forced smile|nervous grin|showing nerves|getting jumpy|visibly sweating|voice trembles|smile fading|smile starts to fade|fidgets|eyes dart around|fearful|pleading|begging",
   Shocked:
-    "shocked into silence|in disbelief|eyes wide in shock|freezes in place|stops smiling|smile gone|caught out|caught red handed|caught off guard|taken by surprise|no smile left|frozen in shock|face goes blank|stares in disbelief|jaw drops|goes completely still",
+    "stunned|fully caught|stops dead in shock|his smile dies|smile disappears|turns pale|frozen with fear|eyes go wide|goes rigid|freezes in his tracks|moment of realization|speechless|shocked into silence|in disbelief|eyes wide in shock|freezes in place|stops smiling|smile gone|caught out|caught red handed|caught off guard|taken by surprise|no smile left|frozen in shock|face goes blank|stares in disbelief|jaw drops|goes completely still",
   Deadpan:
     "no change in expression|delivers flatly|stone faced|without a smile|unblinking stare|blank expression|emotionless face",
   Sad: "on the verge of tears|close to tears|holds back tears|looks down sadly|misses home|tears well up",
   Angry:
     "loses patience|yelling in anger|raises voice in anger|grits teeth|glares|seething",
   Sarcastic:
-    "feigned surprise|ironic smile|says the opposite|mock amazement|mock admiration|biting irony|sarcastic grin|dry joke",
+    "dry sarcasm|biting sarcasm|understated sarcasm|sarcastic storytelling|dry delivery|feigned surprise|ironic smile|says the opposite|mock amazement|mock admiration|biting irony|sarcastic grin|dry joke",
   Suspicious:
     "one brow raised|does not believe it|narrowed eyes|suspicious look|a doubtful glance|hard to believe",
   Embarrassed:
     "red faced|blushes|face turning red|looks away in shame|caught blushing|sheepish grin",
   Laughing:
     "breaks into laughter|laughs loudly|laughs out loud|starts to giggle|laughing hard|in stitches",
-  Calm: "even tone|keeps cool|breathes slowly|fully at ease|gentle voice|no rush|matter of fact",
+  Calm: "soft spoken|hushed tone|quiet control|calm and controlled|a whisper|soft storytelling|even tone|keeps cool|breathes slowly|fully at ease|gentle voice|no rush|matter of fact",
 };
 for (const [groups, more] of [
   [intent, staging],

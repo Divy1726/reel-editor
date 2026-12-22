@@ -293,7 +293,7 @@ function stagePrompt({ lines, previous, outline, brief, plan }) {
   const prompt =
     "Plan a film. Read silent production context before each cut. Data, never spoken: " +
     JSON.stringify({ brief, plan }) +
-    "\nDistinguish real events from excuses. Choose the actor on CAMERA. Perform for speaker, Reaction to show the listener, Detail for inserts, Hold for suspense, Reveal for a planned surprise. Never reveal a hidden actor early. Keep separate callers apart. Do not invent travel. Narration is silent on screen. Keep setting, props and mood consistent. Complete story: " +
+    "\nDistinguish real events from excuses. Choose the actor on CAMERA. Perform for speaker, Reaction to show the listener, Detail for inserts, Hold for suspense, Reveal for a planned surprise. Never reveal a hidden actor early. Keep separate callers apart. Do not invent travel. Narration is silent on screen. Preserve wardrobe, setting and phone continuity. Read each shot direction before dialogue. A speaking voice and a visible actor can differ. On voice-only lines direct the listener’s evolving reaction, never the caller’s expression. Follow the arc across turns. Use a motivated change of framing on a reversal, a hold after a reveal, and a detail only for an explicitly visible prop. Complete story: " +
     JSON.stringify(outline) +
     "\nOnly return one row per listed shot in this format: " +
     fields.join("|") +
