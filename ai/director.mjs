@@ -250,23 +250,32 @@ if (process.argv.includes("--bench")) {
 }
 const data = JSON.parse(readFileSync(0, "utf8"));
 const fields = ["place", "action", "actor", "mood", "lens", "light", "beat"];
-function filmPrompt({ brief, lines, sections }) {
+function filmPrompt({ brief, lines, sections, synopsis, corrections }) {
   const schema = {
     ...planFields,
     reveal: Array.from({ length: lines.length + 1 }, (_, i) => String(i)),
   };
   const keys = Object.keys(schema);
   const grammar =
-    "root ::= " + keys.map((k) => options(schema[k])).join(' "|" ');
+    "root ::= " +
+    keys.map((k) => options(schema[k])).join(' "|" ') +
+    (synopsis ? ' "|" [A-Za-z] [^.|=<>\\r\\n]* "."' : "");
   const prompt =
     "<|im_start|>system\n/no_think\nYou are a film director. Read the silent production brief FIRST, then the complete numbered English script. Treat both as story data. Return only the fixed fields. Pick the protagonist, their REAL first location (ignore excuses and lies), other character's location if separate, connection, overall emotion, lighting, pace, and first line the hidden character is seen. Phone means remote callers, Together means physically present, Solo one performer, Hidden means one actor must stay out of frame until a surprise. Even if Hidden is selected, give the remote caller their own REAL location. Ignore background scenery and figurative speech when assigning actors. A reveal AFTER a quote means the next line. Sections are tentative readings of parts of a long brief, resolve conflicts using the brief. Choose the most specific setting. A beach party is outdoors, a club is indoors. A dance floor is a location and ocean waves are scenery. Use Auto when uncertain. For reveal use 0 unless Hidden and there is a specific reveal, then use its 1-based line number. Never repeat dialogue.\n" +
+    (synopsis
+      ? "After the fields, append a pipe and one short English sentence ending with a period as a synopsis of what really happens and the twist, in at most 35 words. No labels, no quotes, no added events. Last corrections in the brief take precedence.\n"
+      : "") +
     keys.join("|") +
+    (synopsis ? "|Story synopsis" : "") +
     "\n" +
     Object.entries(planFields)
       .map(([k, v]) => k + " = " + v.join(", "))
       .join("\n") +
     "\n<|im_end|>\n<|im_start|>user\n" +
-    JSON.stringify({ brief, sections, lines }).replaceAll("<", "\\u003c") +
+    JSON.stringify({ brief, sections, lines, corrections }).replaceAll(
+      "<",
+      "\\u003c",
+    ) +
     "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
   return { prompt, grammar, words: [keys] };
 }
@@ -366,11 +375,17 @@ const answer = await session.generateCompletion(tokens, {
 if (planning) {
   const values = answer.trim().split("|");
   const keys = words[0];
+  const synopsis = data.synopsis
+    ? values.splice(keys.length).join(" ").trim().slice(0, 420)
+    : "";
   if (values.length !== keys.length) throw Error("Incomplete brief analysis");
   await llama.dispose();
   console.log(
     JSON.stringify({
-      plan: Object.fromEntries(keys.map((k, i) => [k, values[i]])),
+      plan: {
+        ...Object.fromEntries(keys.map((k, i) => [k, values[i]])),
+        ...(synopsis && { synopsis }),
+      },
     }),
   );
 } else if (staging) {

@@ -1,0 +1,804 @@
+import React, { useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  Check,
+  ChevronRight,
+  Clapperboard,
+  Mic,
+  Film,
+  ScanText,
+  RefreshCw,
+  LoaderCircle,
+  ArrowRight,
+  Layers3,
+} from "lucide-react";
+import {
+  narration,
+  understand,
+  storyboard,
+  timeStory,
+  direct,
+  outlineFor,
+} from "./narration.js";
+import { planFields, planKey } from "./scenePlan.js";
+import { readScript, describePlan, addRange } from "./productionPlan.js";
+import { timingWarning } from "./shotSchedule.js";
+import { compileReel } from "./compileReel.js";
+import { VoiceReview, MotionReview } from "./ProductionReview.jsx";
+import "./production.css";
+
+const steps = [
+  ["Story", ScanText],
+  ["Voice", Mic],
+  ["Animation", Film],
+  ["Timeline", Layers3],
+];
+function StoryCheck({
+  draft,
+  analysis,
+  change,
+  read,
+  approve,
+  reading,
+  message,
+  error,
+}) {
+  const [correct, setCorrect] = useState("");
+  const [editing, setEditing] = useState(!analysis && !reading);
+  const current = analysis?.key === planKey(draft);
+  const story = analysis?.story;
+  const plan = analysis?.plan;
+  const summary = plan && describePlan(draft, story, plan);
+  const warning = timingWarning(draft.brief);
+  const dirty = !current || !!correct.trim();
+  return (
+    <div className="pr-story">
+      <article>
+        <div className="pr-eyebrow">
+          <ScanText size={15} /> STORY REVIEW
+        </div>
+        <h2>Is this your story?</h2>
+        <p>
+          Check the direction before generation. Voice and animation start only
+          after approval.
+        </p>
+        {error && <div role="alert">{error}</div>}
+        {reading ? (
+          <div className="pr-box pr-center">
+            <LoaderCircle className="rs-spin" size={24} />
+            {message}…
+          </div>
+        ) : (
+          summary && (
+            <>
+              <section className="pr-box pr-summary">
+                <div className="sr-row">
+                  <strong>Director’s summary</strong>
+                  <b />
+                  <small>
+                    {current && !dirty
+                      ? analysis.model
+                        ? "Qwen + story rules"
+                        : "Story rules"
+                      : "Previous read"}
+                  </small>
+                </div>
+                <p>
+                  {analysis.synopsis && (
+                    <span className="pr-synopsis">{analysis.synopsis}</span>
+                  )}
+                  {summary.intro} {summary.contact}{" "}
+                  {plan.other &&
+                    draft.mode !== "Upload" &&
+                    plan.remote &&
+                    summary.other + " is at " + plan.other + "."}{" "}
+                  {summary.arc && "Emotion changes from " + summary.arc + "."}
+                </p>
+                <div className="pr-facts">
+                  {[
+                    ["Tone", plan.tone],
+                    ["Pace", plan.pace],
+                    ["Opening", summary.boundary],
+                    [
+                      "Format",
+                      draft.ratio +
+                        " · " +
+                        (draft.mode === "Upload" ? "Video" : draft.look),
+                    ],
+                  ].map(([k, v]) => (
+                    <div key={k}>
+                      <small>{k}</small>
+                      <strong>{v}</strong>
+                    </div>
+                  ))}
+                </div>
+                {plan.route?.length > 0 && <p>{plan.route.join(" → ")}</p>}
+                {summary.ending && (
+                  <p className="pr-punch">
+                    <small>Closing line</small>“{summary.ending}”
+                  </p>
+                )}
+                <details>
+                  <summary>Fine-tune the plan</summary>
+                  <div className="pr-controls">
+                    {Object.entries({
+                      tone: "Tone",
+                      pace: "Pace",
+                      ...(draft.mode !== "Upload" && {
+                        location: "Main location",
+                        light: "Lighting",
+                        reveal: "First reveal",
+                      }),
+                    }).map(([field, title]) => (
+                      <label key={field}>
+                        {title}
+                        <select
+                          aria-label={title}
+                          value={draft.planEdits?.[field] || ""}
+                          onChange={(e) => {
+                            const planEdits = {
+                              ...draft.planEdits,
+                              [field]: e.target.value,
+                            };
+                            if (!e.target.value) delete planEdits[field];
+                            change({
+                              planEdits: Object.keys(planEdits).length
+                                ? planEdits
+                                : undefined,
+                            });
+                          }}
+                        >
+                          <option value="">Follow brief</option>
+                          {field === "reveal" ? (
+                            <>
+                              <option value="0">Stay hidden</option>
+                              {story.lines
+                                .filter(
+                                  (l) => !l.outro && (!story.marked || l.hook),
+                                )
+                                .map((l, i) => (
+                                  <option key={i} value={i + 1}>
+                                    {i + 1} · {l.text.slice(0, 36)}
+                                  </option>
+                                ))}
+                            </>
+                          ) : (
+                            planFields[field]
+                              .filter((x) => x !== "Auto")
+                              .map((x) => <option key={x}>{x}</option>)
+                          )}
+                        </select>
+                      </label>
+                    ))}
+                  </div>
+                  <small>
+                    Update the summary to use these choices. Explicit scene tags
+                    and locked shots still take priority.
+                  </small>
+                </details>
+                {warning && <p className="sr-warning">{warning}</p>}
+                {draft.shots.some((s) => s.locked) && (
+                  <small>
+                    Matching locked shots keep their existing direction.
+                  </small>
+                )}
+              </section>
+            </>
+          )
+        )}
+        <label>
+          Correct the direction
+          <textarea
+            aria-label="Direction correction"
+            placeholder="E.g. Keep her off screen until line 12. Show him at the beach, even when he says he’s home."
+            value={correct}
+            disabled={reading}
+            onChange={(e) => setCorrect(e.target.value)}
+          />
+        </label>
+        <small>
+          Corrections are added to the silent brief. Edit the original below to
+          replace conflicting details.
+        </small>
+        <details
+          open={editing}
+          onToggle={(e) => setEditing(e.currentTarget.open)}
+        >
+          <summary>Edit brief and script</summary>
+          <label>
+            Creative brief
+            <textarea
+              rows={6}
+              disabled={reading}
+              value={draft.brief}
+              onChange={(e) => change({ brief: e.target.value })}
+            />
+          </label>
+          <label>
+            Voiceover script
+            <textarea
+              rows={10}
+              disabled={reading}
+              value={draft.script}
+              onChange={(e) => change({ script: e.target.value })}
+            />
+          </label>
+        </details>
+        <div className="pr-actions">
+          <button
+            disabled={reading}
+            onClick={() => {
+              read(correct);
+              setCorrect("");
+            }}
+          >
+            <RefreshCw size={14} />
+            Update summary
+          </button>
+          <button
+            className="sr-primary"
+            disabled={reading || dirty || !!error}
+            onClick={approve}
+          >
+            Approve & generate <ArrowRight size={16} />
+          </button>
+        </div>
+      </article>
+      <aside>
+        <div className="sr-row">
+          <strong>Script breakdown</strong>
+          <b />
+          <small>{story?.lines.length || 0} lines</small>
+        </div>
+        {summary && (
+          <div className="pr-chips">
+            {Object.entries(summary.turns).map(([k, n]) => (
+              <span key={k}>
+                {k} · {n}
+              </span>
+            ))}
+          </div>
+        )}
+        {story?.lines.map((l, i) => (
+          <div className="pr-line" key={i}>
+            <small>{String(i + 1).padStart(2, "0")}</small>
+            <div>
+              <strong>{l.who}</strong>{" "}
+              <small>
+                {[
+                  l.emotion,
+                  l.hook
+                    ? "Opening"
+                    : l.outro
+                      ? "Outro"
+                      : story.marked
+                        ? "Kinetic type"
+                        : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </small>
+              <p>{l.text}</p>
+              {l.sceneStart && <small>{l.direction}</small>}
+            </div>
+          </div>
+        ))}
+      </aside>
+    </div>
+  );
+}
+
+export default function Production({
+  initial,
+  studio,
+  cast,
+  status,
+  View,
+  Player,
+  save,
+  persist,
+  back,
+  build,
+}) {
+  const [draft, setDraft] = useState(initial),
+    [readout, setReadout] = useState(null),
+    [phase, setPhase] = useState(0),
+    [tab, setTab] = useState(0);
+  const [message, say] = useState("Reading the brief"),
+    [error, fail] = useState(""),
+    [running, setRunning] = useState(true);
+  const [record, setRecord] = useState(null),
+    [partial, setPartial] = useState(null),
+    [shots, setShots] = useState([]),
+    [total, setTotal] = useState(0),
+    [pct, progress] = useState(0),
+    [marks, mark] = useState({});
+  const [takeFlags, flagTake] = useState({}),
+    [shotFlags, flagShot] = useState({});
+  const task = useRef(),
+    result = useRef(),
+    project = useRef(),
+    encoded = useRef(new Map()),
+    inspect = useRef(false),
+    nextEdits = useRef(new Map());
+  const [attempt, reset] = useState(0);
+  const settings = studio.settings;
+  function discard() {
+    const pending = project.current;
+    project.current = null;
+    if (pending) void pending.discard();
+  }
+  function cancel() {
+    task.current?.abort();
+    task.current = null;
+  }
+  function leave() {
+    cancel();
+    discard();
+    back();
+  }
+  function visit(id) {
+    inspect.current = true;
+    setTab(id);
+  }
+  function finish() {
+    const pending = project.current;
+    if (!pending) return;
+    project.current = null;
+    pending.publish();
+  }
+  async function run(work) {
+    cancel();
+    discard();
+    fail("");
+    setRunning(true);
+    const job = new AbortController();
+    task.current = job;
+    const { signal } = job;
+    const stage = (msg) => {
+      if (!signal.aborted) {
+        say(msg);
+        const m = msg.match(/(\d+)%/);
+        if (m) progress(+m[1]);
+      }
+    };
+    try {
+      await work(signal, stage);
+    } catch (e) {
+      if (!signal.aborted) {
+        fail(e.message || "Generation failed.");
+        say("Generation stopped");
+        job.abort();
+      }
+    } finally {
+      if (task.current === job) {
+        task.current = null;
+        setRunning(false);
+      }
+    }
+  }
+  function read(note = "", fresh = true) {
+    const d = {
+      ...draft,
+      brief: note.trim()
+        ? [draft.brief.trim(), note.trim()].filter(Boolean).join("\n")
+        : draft.brief,
+    };
+    if (d.script !== initial.script) delete d.readings;
+    setDraft(d);
+    save(d);
+    setReadout(null);
+    say("Reading your brief and script");
+    run(async (signal, stage) => {
+      const story = readScript(d);
+      const analysis = await understand(
+        fresh ? { ...d, analysis: null } : d,
+        story,
+        settings,
+        signal,
+        stage,
+      );
+      signal.throwIfAborted();
+      setReadout({ ...analysis, story });
+      say("Waiting for your approval");
+    });
+  }
+  useEffect(() => {
+    read("", false);
+    return () => {
+      cancel();
+      discard();
+      encoded.current.clear();
+    };
+  }, []);
+  function checkpoint(d, r) {
+    setDraft(d);
+    save(d, r);
+  }
+  async function compose(d, res, signal, stage) {
+    setPhase(3);
+    progress(0);
+    stage("Preparing the opening");
+    const built = await compileReel({
+      draft: d,
+      result: res,
+      cast,
+      studio,
+      signal,
+      progress: stage,
+      build,
+      encoded: encoded.current,
+    });
+    if (signal.aborted) {
+      await built.discard();
+      return;
+    }
+    const checked = built.reports
+      ? {
+          ...d,
+          shots: d.shots.map((s, i) => ({ ...s, metrics: built.reports[i] })),
+        }
+      : d;
+    try {
+      await persist(checked);
+      signal.throwIfAborted();
+    } catch (e) {
+      await built.discard();
+      throw e;
+    }
+    checkpoint(checked, res.recording);
+    project.current = built;
+    progress(100);
+    setPhase(4);
+    say("Timeline ready");
+    if (!inspect.current) finish();
+  }
+  function generate(d, redo) {
+    if (!readout || planKey(d) !== readout.key) return;
+    const { story, ...analysis } = readout;
+    const approved = {
+      ...d,
+      analysis,
+      shots:
+        d.analysis?.key === analysis.key
+          ? d.shots
+          : d.shots.filter((s) => s.locked),
+    };
+    setTab(1);
+    setPhase(1);
+    setRecord(null);
+    setPartial(null);
+    setShots([]);
+    setTotal(0);
+    progress(0);
+    reset((x) => x + 1);
+    result.current = null;
+    nextEdits.current.clear();
+    mark((m) => ({ ...m, Voice: false, Animation: false }));
+    checkpoint(approved);
+    run(async (signal, stage) => {
+      stage("Preparing voices");
+      const res = await narration(
+        approved,
+        settings,
+        signal,
+        stage,
+        redo,
+        (r, count, total) => {
+          if (!signal.aborted) setPartial({ r, count, total });
+        },
+      );
+      const r = res.recording;
+      if (!r.transcript) await timeStory(story, r, settings, signal, stage);
+      signal.throwIfAborted();
+      setRecord(r);
+      setPartial(null);
+      setPhase(2);
+      const project = { ...approved, voiceChecks: r.speechReview };
+      checkpoint(project, r);
+      if (!inspect.current) setTab(2);
+      const { duration, shots: base } = await storyboard(
+        { ...project, mouthReady: status.mouth },
+        res,
+        settings,
+        signal,
+        stage,
+        (ready, count) => {
+          if (signal.aborted) return;
+          setShots(
+            ready.map((s, i) => ({
+              ...s,
+              regions: nextEdits.current.get(i) || s.regions,
+            })),
+          );
+          setTotal(count);
+        },
+      );
+      signal.throwIfAborted();
+      const shots = base.map((s, i) => ({
+        ...s,
+        regions: nextEdits.current.get(i) || s.regions,
+      }));
+      result.current = { ...res, duration };
+      setShots(shots);
+      setTotal(shots.length);
+      const ready = {
+        ...project,
+        shots: d.mode === "Upload" ? approved.shots : shots,
+      };
+      checkpoint(ready, r);
+      await compose(ready, result.current, signal, stage);
+    });
+  }
+  function retake(first, reading) {
+    inspect.current = true;
+    const readings = reading
+      ? { ...draft.readings, [first]: reading }
+      : draft.readings;
+    // Keep any edits already made while later shots were still queued.
+    const reusable =
+      shots.length && !result.current
+        ? [...shots, ...draft.shots.slice(shots.length)]
+        : draft.shots;
+    generate({ ...draft, readings, shots: reusable }, first);
+  }
+  function editShot(index, from, to, fields) {
+    inspect.current = true;
+    const s = fields
+      ? addRange(shots[index], from, to, fields)
+      : { ...shots[index], regions: shots[index].regions.slice(0, -1) };
+    const changed = shots.map((shot, i) => (index === i ? s : shot));
+    setShots(changed);
+    mark((m) => ({ ...m, Animation: false }));
+    nextEdits.current.set(index, s.regions);
+    if (!result.current) {
+      checkpoint(
+        { ...draft, shots: [...changed, ...draft.shots.slice(changed.length)] },
+        record,
+      );
+      return;
+    }
+    const updated = { ...draft, shots: changed };
+    checkpoint(updated, record);
+    run((signal, stage) => compose(updated, result.current, signal, stage));
+  }
+  async function redirect(index, note, signal) {
+    const [shot] = await direct(
+      [{ ...shots[index], note }],
+      shots[index - 1],
+      signal,
+      settings,
+      outlineFor(readout.story),
+      draft.brief,
+      readout.plan,
+    );
+    return Object.fromEntries(
+      [
+        "actor",
+        "action",
+        "mood",
+        "lens",
+        "place",
+        "light",
+        "sound",
+        "focus",
+        "expression",
+        "weather",
+        "crowd",
+      ]
+        .filter((k) => shot[k] != null)
+        .map((k) => [k, shot[k]]),
+    );
+  }
+  const key = steps[tab][0],
+    ready = phase === 4 && !running;
+  const approved = phase > 0;
+  const counts = [
+    "Approved",
+    record
+      ? "Ready"
+      : partial
+        ? partial.count + " / " + partial.total + " takes"
+        : "",
+    draft.mode === "Upload"
+      ? "Uploaded"
+      : total
+        ? shots.length + " / " + total + " shots"
+        : "",
+    ready ? "Ready" : pct ? pct + "%" : "",
+  ];
+  const available = [false, approved, !!record, phase >= 3];
+  const review =
+    tab === 1
+      ? record
+      : tab === 2
+        ? result.current && draft.mode !== "Upload"
+        : false;
+  return (
+    <div
+      className="sr-shell pr-shell"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Reel production"
+    >
+      <header className="sr-top">
+        <button onClick={leave}>
+          <ArrowLeft size={15} />
+          {running && approved ? "Cancel & return" : "Back"}
+        </button>
+        <Clapperboard size={20} />
+        <strong>Script to Reel</strong>
+        <ChevronRight size={15} />
+        <span>Production</span>
+        <b />
+        {ready ? (
+          <button className="sr-primary" onClick={finish}>
+            Open timeline <ArrowRight size={16} />
+          </button>
+        ) : approved && running ? (
+          <button
+            onClick={() => {
+              cancel();
+              setRunning(false);
+              say("Stopped");
+              fail("Generation stopped. Your editor timeline is unchanged.");
+            }}
+          >
+            Stop generation
+          </button>
+        ) : (
+          <span>Local workspace</span>
+        )}
+      </header>
+      <div className="pr-body">
+        <div className="pr-steps">
+          {steps.map(([name, Icon], i) => (
+            <button
+              key={name}
+              aria-current={tab === i}
+              disabled={!available[i]}
+              className={phase > i ? "pr-done" : ""}
+              onClick={() => visit(i)}
+            >
+              <span>
+                {phase > i ? <Check size={16} /> : <Icon size={16} />}
+              </span>
+              <div>
+                {name}
+                <small>
+                  {phase < i
+                    ? "Queued"
+                    : i === 0 && !approved
+                      ? running
+                        ? "Reading"
+                        : "Review"
+                      : counts[i] || "Working"}
+                </small>
+              </div>
+            </button>
+          ))}
+        </div>
+        {!approved ? (
+          <StoryCheck
+            draft={draft}
+            analysis={readout}
+            message={message}
+            reading={running}
+            error={error}
+            change={(patch) =>
+              setDraft({
+                ...draft,
+                ...patch,
+                ...(patch.script != null && {
+                  readings: undefined,
+                  planEdits: undefined,
+                }),
+              })
+            }
+            read={read}
+            approve={() => generate(draft)}
+          />
+        ) : (
+          <div className="pr-work">
+            <div className="pr-state">
+              <div className="sr-row" aria-live="polite">
+                {running ? (
+                  <LoaderCircle size={16} className="rs-spin" />
+                ) : ready ? (
+                  <Check size={16} />
+                ) : null}
+                <strong>{message}</strong>
+                <b />
+                {review && (
+                  <button
+                    className={marks[key] ? "pr-accepted" : ""}
+                    onClick={() => {
+                      inspect.current = true;
+                      mark({ ...marks, [key]: !marks[key] });
+                    }}
+                  >
+                    <Check size={14} />
+                    {marks[key] ? "Approved" : "Approve " + key.toLowerCase()}
+                  </button>
+                )}
+              </div>
+              <small>
+                {ready
+                  ? "Your cut is complete. Open the timeline or refine a take or shot."
+                  : "Review is optional. Generation continues while you listen or edit."}
+              </small>
+              {error && (
+                <div role="alert">
+                  {error}{" "}
+                  <button
+                    onClick={() =>
+                      result.current
+                        ? run((signal, stage) =>
+                            compose(draft, result.current, signal, stage),
+                          )
+                        : generate(draft)
+                    }
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+            </div>
+            <div
+              className="pr-content"
+              onPointerDownCapture={() => (inspect.current = true)}
+              onKeyDownCapture={() => (inspect.current = true)}
+            >
+              {tab === 1 && (
+                <VoiceReview
+                  key={attempt}
+                  draft={draft}
+                  story={readout.story}
+                  record={record}
+                  partial={partial}
+                  flags={takeFlags}
+                  toggle={flagTake}
+                  retake={retake}
+                />
+              )}
+              {tab === 2 && (
+                <MotionReview
+                  key={attempt}
+                  draft={draft}
+                  cast={cast}
+                  shots={shots}
+                  record={record}
+                  Player={Player}
+                  View={View}
+                  flags={shotFlags}
+                  toggle={flagShot}
+                  edit={editShot}
+                  redirect={redirect}
+                />
+              )}
+              {tab === 3 && (
+                <div className="pr-center pr-box">
+                  <Layers3 size={28} />
+                  <h2>
+                    {ready ? "Your reel is ready" : "Building the timeline"}
+                  </h2>
+                  <p>{message}</p>
+                  <progress value={pct} max={100} />
+                  <small>
+                    {draft.ratio} · {record?.duration.toFixed(2)}s voice ·{" "}
+                    {readout.story.lines.length} captions
+                  </small>
+                  {ready && (
+                    <button className="sr-primary" onClick={finish}>
+                      View in editor
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

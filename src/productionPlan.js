@@ -1,0 +1,165 @@
+import { parseStory, soundFor } from "./story.js";
+import { carSet, inCar } from "./vehicle.js";
+import { worldLight } from "./worldCatalog.js";
+import { partners } from "./worldActions.js";
+
+export function readScript(d) {
+  const story = parseStory(d.script);
+  const { lines, marked } = story;
+  if (!lines.length || lines.length > 80 || d.script.length > 10000)
+    throw Error("Use 1–80 spoken lines and up to 10,000 characters.");
+  if (d.mode === "Upload" && !d.upload)
+    throw Error("Choose an opening video in Create first.");
+  if (
+    d.mode !== "Upload" &&
+    d.mode !== "Seconds" &&
+    (marked || d.mode === "Tags")
+  ) {
+    const cut = lines.findIndex((l) => !l.hook);
+    if (cut <= 0 || lines.slice(cut).some((l) => l.hook))
+      throw Error(
+        "Wrap the opening lines in [hook] and [/hook]. Leave at least one line after the hook.",
+      );
+  }
+  return story;
+}
+
+export function describePlan(d, story, plan) {
+  const other = plan.lead === "Boy" ? "Girl" : "Boy";
+  const lines = story.lines;
+  const reveal =
+    plan.revealTime != null
+      ? plan.revealTime + "s"
+      : plan.reveal >= 0 && lines[plan.reveal]
+        ? "line " + (plan.reveal + 1) + " (“" + lines[plan.reveal].text + "”)"
+        : null;
+  const hook = lines.filter((l) => l.hook).length;
+  const place = plan.location ? " at " + plan.location : "";
+  const hidden = plan.contact === "Hidden";
+  const intro =
+    d.mode === "Upload"
+      ? "Use the uploaded opening with its audio muted."
+      : "Open on " +
+        plan.lead +
+        place +
+        (plan.light ? " in " + plan.light.toLowerCase() + " lighting" : "") +
+        ".";
+  const contact = hidden
+    ? "Keep " +
+      other +
+      " off camera " +
+      (reveal ? "until " + reveal : "throughout the opening") +
+      "."
+    : hook === 1 && story.marked
+      ? ""
+      : plan.contact === "Together"
+        ? "Show both characters together."
+        : plan.remote
+          ? "Cut between the two sides of the call."
+          : plan.call
+            ? "Stage a phone call."
+            : "";
+  const cast = plan.staging?.cast?.[plan.lead];
+  const arc = Array.isArray(cast?.arc)
+    ? cast.arc.filter((x) => typeof x === "string").join(" → ")
+    : "";
+  const boundary =
+    d.mode === "Upload"
+      ? (d.trim || d.upload?.duration) + "s video"
+      : d.mode === "Seconds"
+        ? d.seconds + "s opening"
+        : hook
+          ? hook + (hook === 1 ? " opening line" : " opening lines")
+          : "Auto cut after voice timing";
+  return {
+    intro,
+    contact: d.mode === "Upload" ? "" : contact,
+    boundary,
+    arc,
+    other,
+    ending: lines.findLast((l) => !l.outro)?.text,
+    turns: lines.reduce(
+      (counts, l) => ({ ...counts, [l.who]: (counts[l.who] || 0) + 1 }),
+      {},
+    ),
+  };
+}
+
+export function changeDirection(shot, key, value) {
+  const patch = { [key]: value };
+  if (key === "mood") patch.expression = value;
+  if (key === "place")
+    Object.assign(patch, {
+      light: worldLight(value) || shot.light,
+      family: false,
+      sofa: false,
+    });
+  if (key === "action") {
+    Object.assign(patch, { focus: "Performance", sound: soundFor(value) });
+    if (inCar(value))
+      Object.assign(patch, {
+        place: carSet(value, shot.place),
+        family: false,
+        lens: "Wide",
+      });
+    if (partners.includes(value)) patch.actor = "Both";
+    if (["Walk", "Run", "Sprint"].includes(value)) patch.lens = "Track";
+  }
+  if (key === "focus")
+    patch.sound = soundFor(value === "Performance" ? shot.action : value);
+  return patch;
+}
+
+// Store marks in the original shot's local time so a voice retake can
+// move a shot without moving an edit into a neighbouring line.
+export function addRange(shot, from, to, fields) {
+  if (shot.locked) throw Error("Unlock this shot in Scenes before editing.");
+  const span = shot.end - shot.start;
+  if (!(
+    from >= shot.start - 1e-6 &&
+    to <= shot.end + 1e-6 &&
+    to - from >= Math.min(span, 1 / 30) - 1e-6
+  ))
+    throw Error("Select at least one frame inside this shot.");
+  const range = {
+    from: (from - shot.start) / span,
+    to: (to - shot.start) / span,
+    fields,
+  };
+  return {
+    ...shot,
+    metrics: undefined,
+    regions: [...(shot.regions || []), range],
+  };
+}
+
+export function expandShots(shots) {
+  return shots.flatMap((shot) => {
+    if (!shot.regions?.length) return [shot];
+    const { regions, ...base } = shot;
+    const points = [
+      ...new Set([0, 1, ...regions.flatMap((r) => [r.from, r.to])]),
+    ].sort((a, b) => a - b);
+    const at = (x) =>
+      x === 0
+        ? shot.start
+        : x === 1
+          ? shot.end
+          : shot.start + (shot.end - shot.start) * x;
+    return points.slice(1).map((b, index) => {
+      const a = points[index];
+      const edits = regions.filter((r) => r.from <= a && r.to >= b);
+      const s = Object.assign({}, base, ...edits.map((r) => r.fields), {
+        start: at(a),
+        end: at(b),
+      });
+      s.offscreen =
+        s.who !== "Narrator" && s.actor !== s.who && s.actor !== "Both";
+      if (s.action === base.action)
+        s.motionWindow = { start: base.start, end: base.end };
+      else s.strideOffset = 0;
+      if (index && s.sound === shot.sound) s.sound = "None";
+      return s;
+    });
+  });
+}

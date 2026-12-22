@@ -3,7 +3,15 @@ import { carPose } from "./vehicle.js";
 import { phonePose, phoneTarget, handPose, leanFor } from "./worldActions.js";
 import { speechPose, performancePose } from "./acting.js";
 import { sculpt } from "./sculpt.js";
-import { gait, leg, joint, ease, seated, sampleMotion } from "./gait.js";
+import {
+  gait,
+  strideTime,
+  leg,
+  joint,
+  ease,
+  seated,
+  sampleMotion,
+} from "./gait.js";
 import * as T from "three";
 import { modelData } from "./characters.js";
 const v = (...p) => new T.Vector3(...p),
@@ -300,7 +308,7 @@ export async function puppet(k, root, c, s) {
   }
   return (t, u, level) => {
     const seat = seated(s, u),
-      g = gait(a, t, seat, u),
+      g = gait(a, strideTime(s, t), seat, u),
       { accent, round, volume } = speechPose(s, t, level),
       acting = performancePose(s, t, u);
     const beat = (s.start || 0) + t + (girl ? 1.1 : 0),

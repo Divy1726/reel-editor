@@ -39,6 +39,7 @@ export const planKey = (d) =>
     d.crowd || "Auto",
     d.weather || "Auto",
     d.worldTime || "Auto",
+    ...(d.planEdits ? [d.planEdits] : []),
   ]);
 const plain = (t) =>
   String(t || "")
@@ -236,7 +237,35 @@ export function makePlan(story, brief = "", prediction = {}, options = {}) {
     schedule.general,
     active,
   );
-  return bindSchedule(plan, schedule, active);
+  const bound = bindSchedule(plan, schedule, active);
+  const changes = options.planEdits;
+  if (!changes) return bound;
+  for (const key of ["tone", "pace", "light"])
+    if (planFields[key].includes(changes[key]) && changes[key] !== "Auto")
+      bound[key] = changes[key];
+  if (changes.light && changes.light !== "Auto")
+    bound.timeOverride = bound.light;
+  if (
+    changes.location &&
+    changes.location !== "Auto" &&
+    planFields.location.includes(changes.location)
+  ) {
+    bound.forced = bound.location = changes.location;
+    bound.fixed = true;
+    bound.route = [];
+    bound.staging.cast[bound.lead].place = changes.location;
+  }
+  if (
+    changes.reveal != null &&
+    changes.reveal !== "" &&
+    Number(changes.reveal) <= active.length
+  ) {
+    bound.contact = "Hidden";
+    bound.fixed = true;
+    bound.reveal = Number(changes.reveal) - 1;
+    delete bound.revealTime;
+  }
+  return bound;
 }
 
 export function planShots(shots, plan) {

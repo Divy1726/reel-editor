@@ -218,26 +218,28 @@ function App({ initial, problem, memory }) {
     );
     signal.throwIfAborted();
     const next = remembered(generated, activeProfile(preferences).reviewRules);
-    edit(next);
-    if (!ai) toggleAI();
-    setStudio((s) => ({ ...s, active: preferences.active }));
-    setLocked({});
-    move(null);
-    setTime(0);
-    select(cueAt(next, 0)?.id);
-    openScript(false);
-    const mode = preferences.settings.reviewMode;
-    if (reviewModes.includes(mode) && mode !== "Off")
-      openReview({ time: 0, auto: mode });
-    const checks = input.voiceChecks?.length;
-    notify(
-      checks
-        ? "Reel ready • Check " +
-            checks +
-            (checks === 1 ? " voice line" : " voice lines") +
-            " in Script to Reel → Scenes"
-        : "Reel ready • Your previous timeline is available in Undo",
-    );
+    return () => {
+      edit(next);
+      if (!ai) toggleAI();
+      setStudio((s) => ({ ...s, active: preferences.active }));
+      setLocked({});
+      move(null);
+      setTime(0);
+      select(cueAt(next, 0)?.id);
+      openScript(false);
+      const mode = preferences.settings.reviewMode;
+      if (reviewModes.includes(mode) && mode !== "Off")
+        openReview({ time: 0, auto: mode });
+      const checks = input.voiceChecks?.length;
+      notify(
+        checks
+          ? "Reel ready • Check " +
+              checks +
+              (checks === 1 ? " voice line" : " voice lines") +
+              " in Script to Reel → Scenes"
+          : "Reel ready • Your previous timeline is available in Undo",
+      );
+    };
   }
   async function buildQuick() {
     if (busy || stage) return;

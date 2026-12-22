@@ -172,6 +172,8 @@ export async function understand(d, story, settings, signal, stage) {
         "director",
         JSON.stringify({
           task: "brief",
+          synopsis: pages.length === 1 || !!sections,
+          corrections: d.planEdits,
           brief: text,
           lines,
           sections,
@@ -204,11 +206,12 @@ export async function understand(d, story, settings, signal, stage) {
   return {
     key,
     plan: makePlan(story, brief, plan, d),
+    synopsis: plan?.synopsis || "",
     model: !!plan,
     sections: pages.length,
   };
 }
-export async function narration(d, settings, signal, stage, redo) {
+export async function narration(d, settings, signal, stage, redo, onTakes) {
   const story = parseStory(d.script),
     lines = speechGroups(story.lines);
   if (!lines.length || story.lines.length > 80 || d.script.length > 10000)
@@ -230,13 +233,23 @@ export async function narration(d, settings, signal, stage, redo) {
     used = new Map();
   for (const [index, line] of lines.entries()) {
     const delivery = (line.delivery = deliveryFor(line, analysis.plan));
-    const voice = d.map[line.who],
+    const custom = d.readings?.[line.first];
+    const override =
+      custom?.text === line.text && custom.who === line.who ? custom : null;
+    const voice =
+        (override?.voice &&
+          d.voices.some(
+            (v) => v.id === override.voice && v.roles?.includes(line.who),
+          )) ||
+        override?.voice === "default"
+          ? override.voice
+          : d.map[line.who],
       profile = d.voices.find((v) => v.id === voice);
     if (voice !== "default" && !profile)
       throw Error("Select an available voice for " + line.who);
-    for (const piece of line.pieces) {
+    for (const [part, piece] of line.pieces.entries()) {
       const spoken = (piece.spoken = pronounce(
-        piece.text,
+        override?.parts?.[part]?.trim() || piece.text,
         d.dictionary,
       ).trim());
       if (spoken.length > 10000)
@@ -264,7 +277,11 @@ export async function narration(d, settings, signal, stage, redo) {
         if (!used.has(key)) {
           const request = { key, text, voice, speed: d.speed, delivery };
           used.set(key, request);
-          if (!cache.get(key)?.length || redoGroup === index) {
+          if (
+            !cache.get(key)?.length ||
+            redo === "all" ||
+            redoGroup === index
+          ) {
             checked.delete(key);
             batch.push(request);
           }
@@ -281,8 +298,9 @@ export async function narration(d, settings, signal, stage, redo) {
       ["checked", [...checked].filter((k) => used.has(k))],
     ]);
   async function synthesize(requests, output, retry = false) {
-    for (let j = 0; j < requests.length; j += 60) {
-      const group = requests.slice(j, j + 60);
+    const size = onTakes && !retry ? 6 : 60;
+    for (let j = 0; j < requests.length; j += size) {
+      const group = requests.slice(j, j + size);
       if (!retry)
         stage(
           "Chatterbox Turbo · recording " +
@@ -302,7 +320,21 @@ export async function narration(d, settings, signal, stage, redo) {
       );
       // Save progress on long reels. Candidate audio is only saved after it
       // beats the previous take on the actual words heard.
-      if (!retry) await save();
+      signal.throwIfAborted();
+      if (!retry) {
+        await save();
+        if (onTakes) {
+          const pending = new Set(
+            requests.slice(j + group.length).map((q) => q.key),
+          );
+          const count = lines.findIndex((l) =>
+            l.pieces.some((p) => p.keys.some((k) => pending.has(k))),
+          );
+          const ready = count < 0 ? lines : lines.slice(0, count);
+          if (ready.length)
+            onTakes(assemble(ready, cache, d.gap), ready.length, lines.length);
+        }
+      }
     }
   }
   await synthesize(batch, cache);
@@ -310,7 +342,7 @@ export async function narration(d, settings, signal, stage, redo) {
     lines,
     clips: cache,
     checked,
-    redo: redoGroup,
+    redo: redo === "all" ? undefined : redoGroup,
     record: async (clips) => {
       const r = assemble(lines, clips, d.gap);
       await timeStory({ lines }, r, settings, signal, stage);
@@ -409,7 +441,9 @@ async function lipTrack(
 ) {
   if (
     !d.mouthReady ||
-    !shots.some((s) => s.who !== "Narrator" && s.focus === "Performance")
+    !shots.some(
+      (s) => s.who !== "Narrator" && (!s.focus || s.focus === "Performance"),
+    )
   )
     return [];
   const words = story.lines
@@ -490,7 +524,7 @@ export async function direct(
   );
 }
 
-export async function storyboard(d, result, settings, signal, stage) {
+export async function storyboard(d, result, settings, signal, stage, onShots) {
   const { story, recording, analysis } = result;
   if (!recording.transcript)
     await timeStory(story, recording, settings, signal, stage);
@@ -522,37 +556,37 @@ export async function storyboard(d, result, settings, signal, stage) {
     available.delete(old);
     return old;
   });
-  for (let i = 0; i < shots.length;) {
-    if (matches[i]) {
-      shots[i] = { ...matches[i], ...shots[i], metrics: undefined };
-      i++;
-      continue;
+  async function direction() {
+    for (let i = 0; i < shots.length;) {
+      if (matches[i]) {
+        shots[i] = { ...matches[i], ...shots[i], metrics: undefined };
+        i++;
+        if (!matches[i]) onShots?.(shots.slice(0, i), shots.length);
+        continue;
+      }
+      let j = i + 1;
+      while (!matches[j] && j < shots.length && j - i < (onShots ? 6 : 12)) j++;
+      stage("Qwen · directing shot " + (i + 1) + " of " + shots.length);
+      const group = await direct(
+        shots.slice(i, j),
+        shots[i - 1],
+        signal,
+        settings,
+        outlineFor(story),
+        d.brief,
+        plan,
+      );
+      shots.splice(i, j - i, ...group);
+      i = j;
+      onShots?.(shots.slice(0, i), shots.length);
     }
-    let j = i + 1;
-    while (!matches[j] && j < shots.length && j - i < 12) j++;
-    stage("Qwen · directing shot " + (i + 1) + " of " + shots.length);
-    const group = await direct(
-      shots.slice(i, j),
-      shots[i - 1],
-      signal,
-      settings,
-      outlineFor(story),
-      d.brief,
-      plan,
-    );
-    shots.splice(i, j - i, ...group);
-    i = j;
   }
-  const cues = await lipTrack(
-    d,
-    recording,
-    story,
-    shots,
-    duration,
-    settings,
-    signal,
-    stage,
-  );
+  // Lip timing needs the final recording but does not depend on camera choices.
+  const [cues] = await Promise.all([
+    lipTrack(d, recording, story, shots, duration, settings, signal, stage),
+    direction(),
+  ]);
+  signal.throwIfAborted();
   for (const [i, s] of shots.entries()) {
     s.mouthCues =
       s.who === "Narrator"

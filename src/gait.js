@@ -75,6 +75,12 @@ export function pedal(side, t) {
     arm: 0,
   };
 }
+// The camera and both rigs must sample the same stride phase. Keep the
+// real-time speech clock independent from changes in movement cadence.
+export function strideTime(shot, t) {
+  const rate = Math.min(1.5, Math.max(0.55, Number(shot.cadence) || 1));
+  return (shot.strideOffset || 0) + t * rate;
+}
 export function gait(action, t, seat = 0, u = 0.5) {
   const sprint = action === "Sprint",
     run = action === "Run" || sprint,

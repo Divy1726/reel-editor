@@ -3,7 +3,15 @@ import { carPose } from "./vehicle.js";
 import { phonePose, phoneTarget, handPose, leanFor } from "./worldActions.js";
 import { speechPose, performancePose } from "./acting.js";
 import * as T from "three";
-import { ease, gait, leg, seated, seatedReach, sampleMotion } from "./gait.js";
+import {
+  ease,
+  gait,
+  strideTime,
+  leg,
+  seated,
+  seatedReach,
+  sampleMotion,
+} from "./gait.js";
 
 // Original vector puppets. Every limb, face, accessory and expression is drawn
 // from the pose, not a warped sprite. World depth occludes the cards normally.
@@ -325,7 +333,7 @@ export function inkActor(k, root, c, s, chairPose) {
   }
   return (t, u, volume) => {
     const seat = seated(s, u),
-      g = gait(a, t, seat, u),
+      g = gait(a, strideTime(s, t), seat, u),
       beat = t + (s.start || 0) + 0.32,
       run = g.run,
       walk = g.moving;

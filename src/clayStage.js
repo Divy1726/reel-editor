@@ -10,7 +10,13 @@ import { depthLens, roomLife } from "./depthLens.js";
 import { inkActor } from "./inkActor.js";
 import { dressWorld } from "./world.js";
 import { setDetails, insert } from "./cutaways.js";
-import { seated, gait, seatedReach, ease as smooth } from "./gait.js";
+import {
+  seated,
+  gait,
+  strideTime,
+  seatedReach,
+  ease as smooth,
+} from "./gait.js";
 import * as T from "three";
 import { workshop } from "./workshop.js";
 import { puppet, doorAngle } from "./puppet.js";
@@ -543,6 +549,8 @@ export function stage(canvas, width, height, shadows = true) {
     props.forEach((o) => (o.visible = false));
   }
   async function load(s, cast, inspection = false) {
+    const offset = s.motionWindow ? s.start - s.motionWindow.start : 0;
+    if (s.motionWindow) s = { ...s, ...s.motionWindow };
     s = recoverShotAction(s);
     if (s.mood === "Sarcastic")
       s = { ...s, mood: "Smirk", expression: "Sarcastic" };
@@ -811,14 +819,14 @@ export function stage(canvas, width, height, shadows = true) {
       camera.aspect < 0.65;
     const draw = (sec, level = 0, orbit = 0) => {
       if (disposed) return;
-      const t = Math.min(span, Math.max(0, sec)),
+      const t = Math.min(span, Math.max(0, sec + offset)),
         u = t / span,
         ease = u * u * (3 - 2 * u);
 
       life(t);
       for (const pose of family) pose(t + s.start, u, 0);
 
-      const motion = gait(s.action, t);
+      const motion = gait(s.action, strideTime(s, t));
       const heading = cycling
         ? Math.PI / 2
         : scene.userData.live || worldInfo(s.place)?.kind !== "classic"
@@ -827,7 +835,7 @@ export function stage(canvas, width, height, shadows = true) {
       const travel = cycling
         ? (t - span * 0.5) * 2.036
         : moving
-          ? motion.travel - gait(s.action, span * 0.5).travel
+          ? motion.travel - gait(s.action, strideTime(s, span * 0.5)).travel
           : 0;
       const x = Math.sin(heading) * travel,
         z = Math.cos(heading) * travel;

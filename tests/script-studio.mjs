@@ -225,8 +225,14 @@ try {
     assert.equal(await label("Camera").inputValue(), "Push");
   }
   await click("Generate complete reel");
-  await wait();
-  await panel.waitFor({ state: "hidden" });
+  const production = p.getByRole("dialog", { name: "Reel production" });
+  await production
+    .getByRole("button", { name: "Approve & generate" })
+    .click({ timeout: live ? 1800000 : 90000 });
+  await production.waitFor({
+    state: "hidden",
+    timeout: live ? 1800000 : 90000,
+  });
   if (!live) {
     assert.equal(batches.length, 2);
     assert.equal(transcriptions, 2);

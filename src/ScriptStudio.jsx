@@ -30,23 +30,15 @@ import {
   ArrowRight,
   LoaderCircle,
 } from "lucide-react";
-import {
-  audio,
-  importFile,
-  prepare,
-  cache,
-  store,
-  flushOnExit,
-} from "./media.js";
-import { empty, ratios, dimensions } from "./model.js";
+import { audio, importFile, store, flushOnExit } from "./media.js";
+import { ratios, dimensions } from "./model.js";
 import { activeProfile, original } from "./learning.js";
-import { localRequest, rememberTranscript } from "./director.js";
+import { localRequest } from "./director.js";
 import { parseStory, choices, soundFor, recoverShotAction } from "./story.js";
 import { originals, guestCast } from "./characters.js";
 import {
   narration,
   readNarration,
-  wav,
   storyboard,
   outlineFor,
   direct,
@@ -54,7 +46,8 @@ import {
 import { planKey } from "./scenePlan.js";
 import { timingWarning } from "./shotSchedule.js";
 import { stage } from "./clayStage.js";
-import { mouth, renderHook } from "./hookMovie.js";
+import { mouth } from "./hookMovie.js";
+import Production from "./Production.jsx";
 import { RoleLibrary, VoicePreview } from "./RoleLibrary.jsx";
 import {
   voicesFor,
@@ -128,6 +121,8 @@ const voiceKey = (d) =>
     d.gap,
     d.speed,
     d.dictionary,
+    d.readings,
+    d.planEdits,
   ]);
 function Player({ file }) {
   const [src, set] = useState();
@@ -144,14 +139,14 @@ function Player({ file }) {
   }, [file]);
   return <video controls playsInline muted src={src} />;
 }
-function View({ shot, cast, inspect, ratio, pcm, playback, paused }) {
+function View({ shot, cast, inspect, ratio, pcm, playback, paused, seek }) {
   const el = useRef(),
     angle = useRef(0),
     drag = useRef(),
     timer = useRef(),
     [error, fail] = useState("");
   const live = useRef();
-  live.current = { playback, pcm, paused };
+  live.current = { playback, pcm, paused, seek };
   const renderer = useRef();
   useEffect(() => {
     const canvas = document.createElement("canvas");
@@ -189,7 +184,7 @@ function View({ shot, cast, inspect, ratio, pcm, playback, paused }) {
         const duration = Math.max(0.01, shot.end - shot.start);
         const t = playback
           ? Math.max(0, audio.currentTime - playback)
-          : ((now - begin) / 1000) % duration;
+          : (live.current.seek ?? ((now - begin) / 1000) % duration);
         draw(
           Math.min(t, duration),
           pcm ? mouth(pcm, shot.start + t) : 0.22 + 0.2 * Math.sin(t * 9),
@@ -236,6 +231,7 @@ function View({ shot, cast, inspect, ratio, pcm, playback, paused }) {
 }
 export default function ScriptStudio({ studio, ratio, close, build }) {
   const form = useRef();
+  const [production, showProduction] = useState(false);
   const [draft, set] = useState(null),
     [error, fail] = useState(""),
     [status, setStatus] = useState({}),
@@ -263,6 +259,14 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     setSaved(false);
     set((old) => {
       const next = { ...old, ...fields };
+      if (old?.script !== next.script) delete next.readings;
+      if (
+        old?.script !== next.script ||
+        old?.brief !== next.brief ||
+        old?.world !== next.world ||
+        old?.worldTime !== next.worldTime
+      )
+        delete next.planEdits;
       if (old?.voiceChecks?.length && voiceKey(old) !== voiceKey(next))
         delete next.voiceChecks;
       return next;
@@ -646,7 +650,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     });
   }
 
-  function generate(finish, redo) {
+  function previewScenes(redo) {
     run("Preparing script", async (signal) => {
       if (!ready)
         throw Error(
@@ -662,9 +666,9 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
         redo,
       );
       signal.throwIfAborted();
-      const { recording: r, story, analysis } = result;
+      const { recording: r, analysis } = result;
 
-      const { duration, shots } = await storyboard(
+      const { shots } = await storyboard(
         { ...d, mouthReady: status.mouth },
         result,
         studio.settings,
@@ -695,104 +699,18 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
       );
       await store(draftKey, next);
       setSaved(true);
-      if (!finish) {
-        open("Scenes");
-        return;
-      }
-      let hook = d.upload;
-      if (d.mode === "Upload") await prepare(hook);
-      else {
-        const movie = await renderHook(
-          shots,
-          cast,
-          r.pcm,
-          next,
-          signal,
-          stageText,
-        );
-        signal.throwIfAborted();
-        hook = await importFile(movie);
-        const checked = shots.map((s, i) => ({
-          ...s,
-          metrics: movie.shotReports?.[i],
-        }));
-        await store(draftKey, { ...next, shots: checked });
-      }
-      const voice = await importFile(
-        d.track
-          ? new File([wav(r.pcm)], "Imported narration.wav", {
-              type: "audio/wav",
-            })
-          : wav(r.pcm),
-      );
-      rememberTranscript(
-        cache.get(voice.id).buffer,
-        r.transcript,
-        studio.settings,
-      );
-      const mixed = d.track && d.mixed;
-      signal.throwIfAborted();
-      const project = {
-        ...empty(),
-        name: story.lines[0].text.slice(0, 47),
-        script: d.script,
-        ratio: d.ratio,
-        voice: voice.id,
-        assets: [hook, voice],
-        hook: hook.id,
-        hookEnd: duration,
-        hookCaptions: d.captions,
-        bed: !mixed && d.bed,
-        effectsEnabled: !mixed && d.sfx,
-        ending: d.ending,
-        anchors: { ...r.starts },
-        sceneAsset: hook.id,
-        generatedHookFps: d.mode === "Upload" ? undefined : 30,
-        storyBrief: d.brief?.trim() || undefined,
-        storyTone: analysis.plan.tone,
-        voiceChecks: r.speechReview,
-        pinLabels: analysis.plan.staging?.pins,
-        sceneSounds: shots.map(
-          ({
-            start,
-            end,
-            sound,
-            action,
-            pace,
-            speechEnd,
-            place,
-            weather,
-            party,
-            laughter,
-            lift,
-            holdReaction,
-            crowd,
-          }) => ({
-            party,
-            laughter,
-            lift,
-            holdReaction,
-            place,
-            weather,
-            crowd,
-            ambience: d.ambience ? "Auto" : "Off",
-            pace,
-            speechEnd,
-            start,
-            end,
-            sound,
-            action,
-          }),
-        ),
-      };
-      await build(project, { ...studio, active: d.profile }, signal, stageText);
+      open("Scenes");
     });
   }
   const generateButton = (
     <button
       className="sr-primary"
       disabled={!ready || !lines.length}
-      onClick={() => generate(true)}
+      onClick={() => {
+        stop();
+        fail("");
+        showProduction(true);
+      }}
     >
       <Clapperboard size={17} />
       Generate complete reel
@@ -819,6 +737,28 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
       {casting("Girl")}
     </div>
   );
+  if (production)
+    return (
+      <Production
+        initial={d}
+        studio={studio}
+        status={status}
+        cast={cast}
+        View={View}
+        Player={Player}
+        build={build}
+        persist={(next) => store(draftKey, next)}
+        save={(next, r) => {
+          set(next);
+          setSaved(false);
+          if (r) setPreview({ key: voiceKey(next), recording: r });
+        }}
+        back={() => {
+          select(0);
+          showProduction(false);
+        }}
+      />
+    );
   return (
     <div
       className="sr-shell"
@@ -1145,14 +1085,15 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 <div className="sr-row sr-actions">
                   <button
                     disabled={!ready || !lines.length}
-                    onClick={() => generate(false)}
+                    onClick={() => previewScenes()}
                   >
                     Preview scenes
                   </button>
                   {generateButton}
                 </div>
                 <p>
-                  Generating replaces the current timeline. Undo restores it.
+                  Review the story first. Generating replaces the timeline and
+                  Undo restores it.
                 </p>
               </>
             )}
@@ -1247,7 +1188,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 <div className="sr-row">
                   <button
                     disabled={!lines.length || !ready}
-                    onClick={() => generate(false)}
+                    onClick={() => previewScenes()}
                   >
                     <RefreshCw size={14} />
                     {recording ? "Update scenes" : "Build preview"}
@@ -1514,7 +1455,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                               : "Regenerate dialogue"
                           }
                           aria-label={"Regenerate line " + (i + 1)}
-                          onClick={() => generate(false, i)}
+                          onClick={() => previewScenes(i)}
                         >
                           <RefreshCw size={14} />
                         </button>

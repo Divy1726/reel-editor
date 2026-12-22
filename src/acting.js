@@ -220,6 +220,17 @@ export function checkSequence(shots) {
       );
     s.offscreen =
       s.who !== "Narrator" && s.actor !== s.who && s.actor !== "Both";
+    if (["Walk", "Run", "Sprint"].includes(s.action)) {
+      const continues =
+        previous &&
+        previous.actor === s.actor &&
+        previous.action === s.action &&
+        previous.place === s.place;
+      s.strideOffset = continues
+        ? (previous.strideOffset || 0) +
+          (previous.end - previous.start) * (previous.cadence || 1)
+        : 0;
+    }
     s.checks = issues;
   }
   return shots;
