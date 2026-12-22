@@ -1,3 +1,4 @@
+import { captureSource } from "./directorSource.js";
 import { empty } from "./model.js";
 import { cache, prepare, store, importFile } from "./media.js";
 import { wav } from "./narration.js";
@@ -32,6 +33,7 @@ export async function compileReel({
       const asset = cache.get(item.id);
       if (asset?.url) URL.revokeObjectURL(asset.url);
       cache.delete(item.id);
+      if (item.directorKey) await store(item.directorKey, null).catch(() => {});
       await store(item.id, null).catch(() => {});
     }
   }
@@ -50,6 +52,9 @@ export async function compileReel({
         encoded,
       );
       hook = await ingest(movie);
+      hook.directorKey = "director:" + hook.id;
+      progress("Saving editable scene data");
+      await store(hook.directorKey, captureSource(d, cast, shots, r.pcm));
       reports = combineReports(d.shots, shots, movie.shotReports);
     }
     signal.throwIfAborted();

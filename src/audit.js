@@ -2,7 +2,7 @@ import { active, dimensions, duration, id } from "./model.js";
 import { review } from "./learning.js";
 import { layout, partBox } from "./typography.js";
 import { renderMP4 } from "./render.js";
-import { audio } from "./media.js";
+import { audio, disposeRenders } from "./media.js";
 import { matchWords } from "./alignVoice.js";
 import { mono, localRequest } from "./director.js";
 import { visualEnabled, scenes, sceneCues } from "./motion.js";
@@ -444,6 +444,40 @@ export async function interpret(
     warning = "",
     vision = "",
     observed = [];
+  const directions = notes.filter((n) => n.director);
+  if (directions.length) {
+    const { directRanges } = await import("./directorRender.js");
+    const rest = notes.filter((n) => !n.director);
+    const rendered = await directRanges(
+      p,
+      directions,
+      ai,
+      settings,
+      signal,
+      stage,
+      retry,
+    );
+    try {
+      const other = rest.length
+        ? await interpret(p, rest, ai, settings, signal, stage, retry)
+        : { changes: [], warning: "", vision: "" };
+      const linked = new Set(
+        rendered.flatMap((n) => n.patches?.map((x) => x.take.index) || []),
+      );
+      for (const proposal of other.changes) {
+        if (proposal.patches?.some((x) => linked.has(x.take.index))) {
+          delete proposal.patches;
+          proposal.ops = [];
+          proposal.reason =
+            "Already retaken with the matching performance. Choose one voice edit for this line.";
+        }
+      }
+      return { ...other, changes: [...rendered, ...other.changes] };
+    } catch (e) {
+      disposeRenders(rendered);
+      throw e;
+    }
+  }
   // Keep voice recordings out of the OCR and visual edit classifier.
   const recordings = notes.filter((n) => parseNote(n.request)[0] === "retake");
   if (recordings.length) {
@@ -472,7 +506,7 @@ export async function interpret(
     };
   }
   const local = notes.map((n) => parseNote(n.request));
-  if (ai && !local.every((ops) => /^(voice|music)/.test(ops[0]))) {
+  if (ai && !local.every((ops) => /^(voice|music|rewrite)/.test(ops[0]))) {
     try {
       const status = await localRequest("status", null, signal);
       const images = notes.map((n) => n.crop);
@@ -529,7 +563,7 @@ export async function interpret(
   }
   const changes = notes.map((n, i) => {
     const ops =
-      local[i].length && (!retry || /^(voice|music)/.test(local[i][0]))
+      local[i].length && (!retry || /^(voice|music|rewrite)/.test(local[i][0]))
         ? local[i]
         : predictions[i] || local[i];
     const item = makeProposal(p, { ...n, observation: observed[i]?.text }, ops);

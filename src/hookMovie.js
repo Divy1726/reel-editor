@@ -20,6 +20,7 @@ export async function renderHook(
   signal,
   progress,
   encoded,
+  range,
 ) {
   const [width, height] = dimensions(d.ratio, d.quality),
     duration = shots.at(-1).end,
@@ -66,27 +67,34 @@ export async function renderHook(
     encoder.configure(config);
     let draw;
     const reports = [];
-    const wardrobe = wardrobePlan({
-      ...d,
-      shots: d.shots?.length ? d.shots : shots,
-    });
+    const wardrobe =
+      !range &&
+      wardrobePlan({
+        ...d,
+        shots: d.shots?.length ? d.shots : shots,
+      });
     // Keep a full guard frame. Some H.264 muxers round away the final partial
     // frame. The timeline still trims to the exact voice boundary.
-    const frames = Math.ceil(duration * fps) + 1;
+    const origin = range?.first ?? 0;
+    const frames = range ? range.last - origin : Math.ceil(duration * fps) + 1;
     // Cache complete independently decodable shots only for this review.
     // Reuse requires identical times, staging, wardrobe and recording.
 
     const next = new Map();
     for (const [index, shot] of shots.entries()) {
-      const first = Math.ceil(shot.start * fps),
-        last = index === shots.length - 1 ? frames : Math.ceil(shot.end * fps);
+      const first = range ? shot.firstFrame : Math.ceil(shot.start * fps),
+        last = range
+          ? shot.lastFrame
+          : index === shots.length - 1
+            ? frames
+            : Math.ceil(shot.end * fps);
       if (first >= last) continue;
       signal.throwIfAborted();
-      const scene = resolveShot(shot, d, wardrobe);
+      const scene = range ? shot : resolveShot(shot, d, wardrobe);
       // Only the sampled mouth levels enter the frame renderer. A retake
       // outside this interval must not invalidate unrelated 3D frames.
       const levels = Array.from({ length: last - first }, (_, i) =>
-        mouth(pcm, (first + i) / fps),
+        range ? range.levels[first + i] || 0 : mouth(pcm, (first + i) / fps),
       );
       const key =
         encoded && renderKey(first, last, levels, scene, cast, config);
@@ -107,7 +115,10 @@ export async function renderHook(
           reports[index] = { frames: last - first, external: last - first };
         } else {
           view ??= stage(canvas, width, height);
-          draw = await view.load(scene, cast);
+          draw = await view.load(
+            scene,
+            range ? { ...cast, ...scene.replacements } : cast,
+          );
           reports[index] = draw.metrics;
         }
         pendingBytes = 0;
@@ -116,11 +127,14 @@ export async function renderHook(
           signal.throwIfAborted();
           if (error) throw error;
           const at = i / fps,
+            local = i - origin,
             cut = i === first;
           draw?.(at - shot.start, levels[i - first]);
           const frame = new VideoFrame(clip ? await clip.next() : canvas, {
-            timestamp: Math.round(at * 1e6),
-            duration: Math.round(((i + 1) / fps) * 1e6) - Math.round(at * 1e6),
+            timestamp: Math.round((local / fps) * 1e6),
+            duration:
+              Math.round(((local + 1) / fps) * 1e6) -
+              Math.round((local / fps) * 1e6),
           });
           try {
             encoder.encode(frame, { keyFrame: cut || i % 60 === 0 });
@@ -129,7 +143,7 @@ export async function renderHook(
           }
           if (i % 4 === 0) {
             progress(
-              "Rendering 3D hook · " + Math.round((100 * i) / frames) + "%",
+              "Rendering 3D hook · " + Math.round((100 * local) / frames) + "%",
             );
             await new Promise((r) => setTimeout(r, 0));
           }
@@ -155,7 +169,9 @@ export async function renderHook(
         next.set(key, entry);
       }
       progress(
-        "Rendering 3D hook · " + Math.floor((100 * last) / frames) + "%",
+        "Rendering 3D hook · " +
+          Math.floor((100 * (last - origin)) / frames) +
+          "%",
       );
     }
     if (encoded) {

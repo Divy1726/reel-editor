@@ -61,6 +61,13 @@ export async function recordChanges(p, notes, settings, signal, stage, retry) {
             throw Error(
               "This line is already in the batch. Combine the notes for this take.",
             );
+          if (n.end != null && (t.at < n.at - 0.001 || t.until > n.end + 0.001))
+            throw Error(
+              "This take crosses the marked range. Select the complete line to change its delivery.",
+            );
+          const delivery = n.voiceMood
+            ? { ...t.delivery, style: n.voiceMood }
+            : t.delivery;
           const current =
             matchingDraft &&
             !draft.track &&
@@ -104,7 +111,7 @@ export async function recordChanges(p, notes, settings, signal, stage, retry) {
               : originalSpeed;
           const request = parts.map((part) => ({
             text: part.text,
-            delivery: t.delivery,
+            delivery,
             voice: profile,
             speed,
             retry,
@@ -113,6 +120,7 @@ export async function recordChanges(p, notes, settings, signal, stage, retry) {
           signal.throwIfAborted();
           const next = {
             ...t,
+            delivery,
             parts,
             voice: profile,
             version: reference?.version,
@@ -121,7 +129,7 @@ export async function recordChanges(p, notes, settings, signal, stage, retry) {
           };
           const samples = slotPCM(
             next,
-            pcm.map((data) => shapeSpeech(data, t.delivery)),
+            pcm.map((data) => shapeSpeech(data, delivery)),
           );
           claimed.add(t.index);
           Object.assign(proposal, {
@@ -189,7 +197,7 @@ export async function voicePreview(p, edits) {
   }
   chunks.push(original.slice(cursor));
   const file = new File(chunks, asset.name, { type: "audio/wav" });
-  const next = { ...asset, id: id(), takes: updated };
+  const next = { ...asset, id: id(), takes: updated, retaken: true };
   await prepare(next, file);
   return {
     next,

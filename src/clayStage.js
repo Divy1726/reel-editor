@@ -1,3 +1,5 @@
+import { objects } from "./directorObjects.js";
+import { modelBank } from "./worldAssets.js";
 import { designFor } from "./rig/design.js";
 import { cameraBeat } from "./shotPerformance.js";
 import { wear } from "./wardrobe.js";
@@ -486,6 +488,19 @@ async function setDress(k, scene, s) {
   };
 }
 
+async function placeObject(scene, s) {
+  const entry = objects[s.prop];
+  if (!entry) return;
+  const [key, width] = entry;
+  const place = await modelBank([key]);
+  const side = s.propSide === "Left" ? -1 : 1;
+  const scale = Number(s.propScale || 1);
+  const w = width * scale;
+  const distance = 0.52 + Math.max(0.75, w * 0.5);
+  const x = side * ((s.actor === "Both" ? 0.97 : 0.55) + w * 0.21);
+  place(scene, key, x, 0, -distance, w, -side * 0.38, 3.7 * scale);
+}
+
 export function stage(canvas, width, height, shadows = true) {
   const engine = new T.WebGLRenderer({
     canvas,
@@ -625,6 +640,10 @@ export function stage(canvas, width, height, shadows = true) {
     if (disposed) {
       dispose(scene);
       return () => {};
+    }
+    if (!cut && s.prop && s.prop !== "None") {
+      await placeObject(scene, s);
+      scene.userData.live = true;
     }
     const driver = s.driver || (s.action === "Passenger" ? "Girl" : "Boy");
     const auto = !cut && inCar(s.action),

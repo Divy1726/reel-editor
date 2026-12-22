@@ -1,3 +1,4 @@
+import { videoSource } from "./patchFrames.js";
 import { automateMusic, effects, voiceGain } from "./audioTools";
 import { id, envelope, active, clamp } from "./model";
 import { parseGIF, decompressFrames } from "gifuct-js";
@@ -59,6 +60,36 @@ export async function editVersions(transform) {
     };
     tx.oncomplete = () => resolve(next);
     tx.onabort = () => reject(tx.error);
+  });
+}
+// All accepted take files, scene patches and recovered recipes commit together.
+export async function storeReviewFiles(files, signal) {
+  const db = await database;
+  signal.throwIfAborted();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("studio", "readwrite");
+    const cancel = () => {
+      try {
+        tx.abort();
+      } catch {}
+    };
+    const finish = () => signal.removeEventListener("abort", cancel);
+    tx.oncomplete = () => {
+      finish();
+      resolve();
+    };
+    tx.onabort = () => {
+      finish();
+      reject(tx.error || Error("Saving cancelled."));
+    };
+    signal.addEventListener("abort", cancel, { once: true });
+    try {
+      for (const [key, value] of files)
+        tx.objectStore("studio").put(value, key);
+    } catch (e) {
+      cancel();
+      reject(e);
+    }
   });
 }
 export const waitFor = (el, event) =>
@@ -158,6 +189,13 @@ function gifReader(data) {
 // Several previews can request the same asset before its first decode ends.
 // Share the in-flight work, and let a failed decode be retried.
 const preparing = new Map();
+export function playbackAssets(project) {
+  const files = new Map(project.assets.map((a) => [a.id, a]));
+  for (const clip of project.clips)
+    for (const item of clip.renders || [])
+      if (item.id) files.set(item.id, item);
+  return [...files.values()];
+}
 export async function prepare(a, blob) {
   if (cache.has(a.id)) return cache.get(a.id);
   if (preparing.has(a.id)) return preparing.get(a.id);
@@ -306,29 +344,46 @@ export function schedule(p, context, t = 0) {
     });
 }
 let current = null;
+export function disposeRenders(items) {
+  for (const item of items) {
+    if (!item.render || item.kept) continue;
+    const value = cache.get(item.render.id);
+    if (value?.url) {
+      value.el?.pause();
+      value.el?.removeAttribute("src");
+      URL.revokeObjectURL(value.url);
+    }
+    cache.delete(item.render.id);
+  }
+}
+
 export function pauseVideo() {
   current?.pause();
   current = null;
 }
 export async function videoAt(p, t, playing, exact = false) {
-  const c = active(p, "visual", t),
-    v = cache.get(c?.asset)?.el;
-  if (v !== current) pauseVideo();
+  const c = active(p, "visual", t);
+  const source = c && videoSource(c, t);
+  if (source?.patch && !cache.has(source.id)) await prepare(source.patch);
+  const v = cache.get(source?.id)?.el;
+  const switching = v !== current;
+  if (switching) pauseVideo();
   if (!(v instanceof HTMLVideoElement) || p.mute.visual) return;
   current = v;
-  const time = (c.offset || 0) + t - c.start;
+  const time = source.time;
   // Generated hooks are CFR at 30 fps. At exact frame boundaries Chrome
   // can select the previous sample after MP4 timescale rounding. Seek into
   // the intended sample, including when the editor exports at 60 fps.
   const generated =
-    exact && c.asset === p.sceneAsset && p.generatedHookFps === 30;
+    (exact || !!source.patch || !!c.renders?.length) &&
+    (source.patch || (c.asset === p.sceneAsset && p.generatedHookFps === 30));
   const pos = clamp(
     generated ? (Math.floor(time * 30 + 1e-6) + 0.5) / 30 : time,
     0,
     Math.max(0, v.duration - (generated ? 0.001 : 0.04)),
   );
   if (!playing || pos >= v.duration - 0.04) v.pause();
-  if (Math.abs(v.currentTime - pos) > (playing ? 0.075 : 0.0005))
+  if (Math.abs(v.currentTime - pos) > (playing && !switching ? 0.075 : 0.0005))
     v.currentTime = pos;
   if (playing && v.paused && pos < v.duration - 0.04) v.play().catch(() => {});
   if (exact && v.seeking) await waitFor(v, "seeked");

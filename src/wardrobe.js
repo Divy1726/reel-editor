@@ -297,7 +297,7 @@ export const outfits = styles.map(
   }),
 );
 const byId = Object.fromEntries(outfits.map((o) => [o.id, o]));
-const colors = {
+export const colors = {
   red: "#d43740",
   black: "#1f1d29",
   white: "#fff8ee",
@@ -352,7 +352,7 @@ function person(t) {
         ? "Boy"
         : "Girl";
 }
-function clothing(t) {
+export function clothing(t) {
   const clean = norm(t)
     .replace(
       /\b(?:adjusts?|straightens?|tugs? (?:at|on)|smooths?|zips? up|brushes? off) (?:his |her |their |the )?(?:leather |denim )?(?:jacket|shirt|coat|dress|tie)\b/g,

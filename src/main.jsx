@@ -68,6 +68,7 @@ import {
   editVersions,
   flushOnExit,
   prepare,
+  playbackAssets,
   importFile,
   audio,
   schedule,
@@ -557,7 +558,7 @@ function App({ initial, problem, memory }) {
     project = repairOutro(project);
     setBusy(true);
     try {
-      await Promise.all(project.assets.map((a) => prepare(a)));
+      await Promise.all(playbackAssets(project).map((a) => prepare(a)));
     } catch (e) {
       notify(e.message);
       return;
@@ -1991,7 +1992,7 @@ async function boot() {
   }
   initial = repairOutro(initial ?? empty());
   await Promise.all(
-    initial.assets.map((a) =>
+    playbackAssets(initial).map((a) =>
       prepare(a).catch((e) => {
         problem = e.message;
       }),

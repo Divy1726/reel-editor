@@ -1,3 +1,4 @@
+import { videoSource, styledProject } from "./patchFrames.js";
 import { kinetic } from "./kinetic";
 import { masterMix } from "./audioTools";
 import { active, duration, dimensions, clamp } from "./model";
@@ -7,7 +8,7 @@ const unit = (t) => clamp(t, 0, 1);
 import { title } from "./typography";
 export { face } from "./typography";
 function picture(ctx, c, w, h, t) {
-  const media = cache.get(c.asset),
+  const media = cache.get(videoSource(c, t).id),
     dt = t - c.start;
   const im = media?.frame?.(dt + c.offset) || media?.el;
   if (!im) return;
@@ -47,6 +48,7 @@ export function draw(canvas, p, seconds, editing) {
     [w, h] = dimensions(p.ratio);
   const t = clamp(seconds, 0, duration(p) - 0.0001);
   ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+  p = styledProject(p, t);
   const image = active(p, "visual", t);
   const text = !p.mute.text && active(p, "text", t);
   const isHook =

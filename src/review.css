@@ -474,3 +474,55 @@
   margin: 0;
   color: #fff;
 }
+.rv-director {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.rv-director summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 9px 0;
+}
+.rv-director details {
+  border-top: 1px solid var(--hair);
+}
+.rv-director .rv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-bottom: 8px;
+}
+.rv-director .rv-grid select {
+  margin-top: 4px;
+  text-overflow: ellipsis;
+}
+.rv-director label {
+  display: block;
+  margin: 0;
+}
+.rv-director .rv-direction {
+  color: #ff998f;
+  line-height: 1.65;
+}
+.rv .rv-direct-btn {
+  width: 100%;
+  justify-content: space-between;
+  background: #29282e;
+  padding: 10px;
+}
+.rv .rv-direct-btn[aria-expanded="true"] {
+  border-color: #b85649;
+  color: #ff8a7b;
+  background: #34201f;
+}
+.rv .rv-result {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--hair);
+  padding: 9px 0 2px;
+}
+.rv .rv-result .rv-row {
+  flex-wrap: wrap;
+}

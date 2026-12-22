@@ -188,6 +188,9 @@ export function performancePose(s, t, u) {
           : 0),
       hit: stunned ? surprise * (1 - ease((u - 0.74) * 4)) : 0,
       blink: Math.max(
+        s.blinkAt != null
+          ? Math.exp(-((((s.start || 0) + t - s.blinkAt) / 0.052) ** 2))
+          : 0,
         motion?.blink || 0,
         ironic || dry ? Math.exp(-(((u - 0.68) / 0.054) ** 2)) : 0,
         Math.exp(-(((t - stop - 0.17) / 0.042) ** 2)) *

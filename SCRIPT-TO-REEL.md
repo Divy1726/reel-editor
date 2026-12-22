@@ -28,6 +28,30 @@ Try [the phone call example](examples/Phone-Call.txt). Copy each section into it
 - **Timeline** reports render progress and assembly. Voice edits can change downstream timing. Matching audio takes and directed shots are reused when possible. Up to 64 MiB of independently encoded shot data is kept in this review session for reuse when frame times, motion, wardrobe and mouth levels still match. Some edits require re-encoding and a new timeline mix.
 - Optional voice and animation approvals and flags are session review markers. They do not pause or lock the queue. Edits invalidate the affected approval. Cancelling or going back before handoff leaves the editor timeline unchanged. Updated brief, voice and shot settings remain in the local draft. Use **Done** in Script to Reel to save and exit.
 
+### Full Reel Director in Ask AI
+
+Open **Ask AI** beside the timeline preview. Select the frame where the change starts, then open **Full Reel Director**. The panel shows the original shot, applied changes and how many frames you selected. Set **Until** to protect everything after a specific time. Without an end time, the default Director scope is the current shot. A time range takes priority over wider scopes.
+
+1. Type a direction or open **Cast & wardrobe**, **Acting & movement** or **Camera & setting**. Each control starts at **Keep current**. Explicit choices take priority over parsed instructions and optional local Qwen suggestions. Qwen can suggest expression and framing. The scene engine uses the available characters, actions, locations and props.
+2. Use **Add to chat** for each change. Queue up to 12 requests. Keep text, sound and scene requests in separate notes. Overlapping 3D requests share one preview so no rejected edits leak into an accepted video. Later instructions win for the same field.
+3. Choose **Apply all changes** to prepare proposals. Compare **Before** and **After** and use **Play edit**. Only checked proposals are saved when you accept. Use Undo or reopen the Director at a patched time and choose **Restore original** to recover the original picture there.
+
+| Try this request | Expected edit |
+| --- | --- |
+| `12–15s boy looks nervous, phone at ear, zoom in` | Change the performance and camera for 90 frames of generated footage. |
+| `12.5–14s boy wearing a red hoodie` | Keep the rest of the shot and change the outfit. |
+| `Add a palm tree on the left` | Place a set prop. Choose a wide shot to see surrounding props. |
+| `8–9s remove the crowd` | Keep the set and remove the crowd in that interval. |
+| `12–13s restore original shot` | Switch back to the source frames without encoding. |
+| `23.1–23.7s set caption to "Still here."` | Replace the displayed words inside one caption. Audio stays unchanged. |
+| `23–25s lower music` | Adjust the music level during that range. |
+
+Select an expression and check **Retake speaker with this emotion** to include local Turbo speech and its mouth movement in the same proposal. Include the complete timed take in the range. If a take crosses a boundary, extend the range or leave the checkbox off. For pronunciation alone use **Retake voice**. A visual change by itself keeps the existing soundtrack, including ambience and effects.
+
+Generated openings save their resolved scene data locally. Older openings can be recovered only when the saved draft matches. Verify the recovered cast and look before accepting. Uploaded videos and inserted footage have no editable actor rig. A locked shot must be unlocked in Script to Reel before generating the editable source. Imported models keep their embedded clothing. A set supports one extra Director prop at a time. For a new choice outside the supported controls, change the source in Script to Reel.
+
+At 30 fps the selected range includes frame starts at or after the start time and strictly before the end. The original video stays in place. New picture segments and scene data live in this browser's local storage. A hard change of pose, costume or location can produce a visible cut at a boundary. Match edits to shot boundaries for smoother transitions. Caption styles and volume changes can use partial ranges. Timing and sound-effect commands operate on cues. Full MP4 export still encodes the combined timeline.
+
 ### Fix narration from Ask AI
 
 Open the timeline preview, pause near the word and choose **Ask AI → Retake voice**. Or type a request such as `Fix iOS pronunciation, speak the words together`. Use **This scene only** for one take, set **Until** for a range or choose **This reel only** for all matching takes. A reel-wide retake without a named word can synthesize every spoken line. Use separate notes for audio, captions and effects.

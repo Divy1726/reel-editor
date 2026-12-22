@@ -24,6 +24,9 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
+import { captionReading, noteRange, wantsShot } from "./directorIntent.js";
+import { storeReviewFiles, disposeRenders } from "./media.js";
+const DirectorPanel = React.lazy(() => import("./DirectorPanel.jsx"));
 import { audioIntent } from "./reviewVoice.js";
 import { audio, videoAt, schedule, pauseVideo, store } from "./media.js";
 import { active, clamp, duration, dimensions, id } from "./model.js";
@@ -228,7 +231,22 @@ export function ReviewStudio({
   const [reading, readAs] = useState(""),
     [voiceChoice, chooseVoice] = useState(""),
     [profiles, setProfiles] = useState([]);
-  const intent = audioIntent(request);
+  const [panel, direct] = useState(false),
+    [fields, setFields] = useState({}),
+    [suggest, setSuggest] = useState(false),
+    [match, setMatch] = useState(false);
+  const renders = useRef([]);
+  const directing = panel || wantsShot(request);
+  const typedRange = noteRange(request);
+  const intent = !directing && !captionReading(request) && audioIntent(request);
+  function resetDirector() {
+    direct(false);
+    setFields({});
+    setSuggest(false);
+    setMatch(false);
+  }
+  const canQueue =
+    !!request.trim() || (panel && Object.keys(fields).length > 0);
   const needsTake = intent === "retake";
   useEffect(() => {
     if (!needsTake) return;
@@ -367,7 +385,13 @@ export function ReviewStudio({
       pauseVideo();
     };
   }, [preview, playing, quiet, !!stage, playing ? 0 : when, auditionId]);
-  useEffect(() => () => task.current?.abort(), []);
+  useEffect(
+    () => () => {
+      task.current?.abort();
+      disposeRenders(renders.current);
+    },
+    [],
+  );
   function leave() {
     if (stage) {
       task.current?.abort();
@@ -463,20 +487,49 @@ export function ReviewStudio({
     path.current = null;
   }
   async function add() {
-    if (!clip) return tell("Select a caption or visual on the timeline.");
-    if (!request.trim()) return tell("Describe a change first.");
-    if (end !== "" && (+end <= when || +end > total))
+    const anchor = typedRange
+      ? active(p, "text", typedRange.at) ||
+        active(p, "visual", typedRange.at) ||
+        active(p, "voice", typedRange.at) ||
+        active(p, "music", typedRange.at)
+      : clip;
+    if (!anchor) return tell("Select a caption or visual on the timeline.");
+    if (!canQueue) return tell("Describe a change first.");
+    const at = typedRange?.at ?? when;
+    const to = typedRange?.end ?? (end !== "" ? +end : null);
+    if (
+      typedRange &&
+      end !== "" &&
+      (Math.abs(+end - to) > 0.001 || Math.abs(at - when) > 0.001)
+    )
+      return tell(
+        "Use the same range in the note and time fields, or remove one.",
+      );
+    if (to != null && (to <= at || to > total + 0.00001))
       return tell("Choose an end time after this frame within the reel.");
+    if (
+      !directing &&
+      captionReading(request) &&
+      (anchor.track !== "text" ||
+        anchor.slate ||
+        anchor.soloLogo ||
+        scope !== scopes[0] ||
+        to > anchor.end)
+    ) {
+      return tell(
+        "Choose a single editable caption. Keep the range inside that line.",
+      );
+    }
     if (notes.length >= 12)
       return tell("Apply this batch of 12 before adding more.");
     if (
+      !directing &&
       ["Box", "Crop", "Pen"].includes(tool) &&
       (!box || box.w < 0.01 || box.h < 0.008)
     )
       return tell("Mark an area on the preview first.");
     play(false);
-    const at = when;
-    if (!intent) {
+    if (!intent && !directing) {
       await videoAt(p, at, false, true);
       if (!canvas.current) return;
       draw(canvas.current, p, at);
@@ -484,20 +537,24 @@ export function ReviewStudio({
     const m = {
       id: id(),
       at,
-      target: clip.id,
-      scope,
-      tool: intent ? "Audio" : tool,
+      target: anchor.id,
+      scope: to != null ? scopes[0] : scope,
+      tool: directing ? "Director" : intent ? "Audio" : tool,
+      ...(directing
+        ? { director: true, fields, suggest, match: match && ai }
+        : {}),
       word,
       box,
       points,
       request: request.trim(),
       ...(needsTake ? { reading: reading.trim(), voiceChoice } : {}),
-      end: end !== "" ? +end : null,
-      crop: intent ? undefined : capture(canvas.current, box),
-      image: intent ? undefined : capture(canvas.current),
+      end: to,
+      crop: intent || directing ? undefined : capture(canvas.current, box),
+      image: intent || directing ? undefined : capture(canvas.current),
     };
     queue((prev) => [...prev, m]);
     write("");
+    resetDirector();
     readAs("");
     chooseVoice("");
     until("");
@@ -509,7 +566,7 @@ export function ReviewStudio({
     seek(n.at);
     select(n.target || "");
     mark(n.points || []);
-    choose(n.tool === "Audio" ? "Frame" : n.tool || "Frame");
+    choose(n.tool === "Audio" || n.director ? "Frame" : n.tool || "Frame");
     pick(n.word ?? null);
   }
   async function run(which, retry = false) {
@@ -562,17 +619,19 @@ export function ReviewStudio({
     }
   }, []);
   function present(list) {
+    disposeRenders(renders.current);
+    renders.current = list.filter((n) => n.render);
     propose(list);
     enable(
       list.filter((n) => n.ops.length && n.verified !== false).map((n) => n.id),
     );
     compare(true);
     const n = list.find((x) => x.ops.length);
-    if (n?.patches) seek(n.at);
+    if (n?.patches || n?.render) seek(n.at);
     else if (n)
       seek(
         Math.min(
-          n.at + 0.24,
+          n.end != null ? (n.end + n.at) / 2 : n.at + 0.24,
           (p.clips.find((c) => c.id === n.target)?.end ?? total) - 0.04,
         ),
       );
@@ -583,20 +642,23 @@ export function ReviewStudio({
       .filter((n) => n.scope === scopes[3])
       .map((n) => ({ role: n.role, ops: n.ops.filter(reusable) }))
       .filter((x) => x.ops.length);
-    if (!ready) return commit(applyProposals(p, selected), rules, when);
-    const { job, project } = ready;
+    const files = new Map();
+    for (const item of selected.filter((n) => n.render)) {
+      if (item.file) files.set(item.render.id, item.file);
+      if (item.recovery) files.set(item.recovery.key, item.recovery.source);
+    }
+    if (ready) files.set(ready.job.next.id, ready.job.file);
+    const next = applyProposals(ready?.project || p, selected);
+    if (!files.size) return commit(next, rules, when);
     const controller = new AbortController();
     task.current = controller;
     play(false);
-    busy("Saving the reviewed narration");
+    busy("Saving selected changes");
     try {
-      await store(job.next.id, job.file);
-      if (controller.signal.aborted) {
-        await store(job.next.id, null);
-        return;
-      }
-      job.kept = true;
-      commit(applyProposals(project, selected), rules, when);
+      await storeReviewFiles(files, controller.signal);
+      if (ready) ready.job.kept = true;
+      for (const item of selected) if (item.render) item.kept = true;
+      commit(next, rules, when);
     } catch (e) {
       tell(e.message);
     } finally {
@@ -605,6 +667,8 @@ export function ReviewStudio({
     }
   }
   function discard() {
+    disposeRenders(renders.current);
+    renders.current = [];
     compare(false);
     propose([]);
     enable([]);
@@ -639,7 +703,8 @@ export function ReviewStudio({
                     aria-pressed={after === !!i}
                     disabled={pendingVoice}
                     onClick={() => {
-                      if (ready) seek(selected.find((n) => n.patches)?.at || 0);
+                      if (ready && !selected.some((n) => n.render))
+                        seek(selected.find((n) => n.patches)?.at || 0);
                       compare(!!i);
                     }}
                   >
@@ -657,6 +722,7 @@ export function ReviewStudio({
                       play(false);
                       open("Ask AI");
                       reset();
+                      resetDirector();
                       choose(name);
                     }}
                   >
@@ -833,7 +899,15 @@ export function ReviewStudio({
                       />
                       <button
                         className="rv-link"
-                        onClick={() => seek(n.at + (n.patches ? 0 : 0.18))}
+                        onClick={() =>
+                          seek(
+                            n.patches || n.render
+                              ? n.at
+                              : n.end != null
+                                ? (n.end + n.at) / 2
+                                : n.at + 0.18,
+                          )
+                        }
                       >
                         {ts(n.at)} · {n.source}
                       </button>
@@ -843,6 +917,7 @@ export function ReviewStudio({
                         onClick={() => {
                           if (items.length === 1) discard();
                           else {
+                            disposeRenders([n]);
                             propose(items.filter((x) => x.id !== n.id));
                             enable(enabled.filter((k) => k !== n.id));
                           }
@@ -852,20 +927,55 @@ export function ReviewStudio({
                       </button>
                     </div>
                     <b>{n.request}</b>
+                    {n.render && (
+                      <div className="rv-result">
+                        <small>{n.description}</small>
+                        <small>
+                          {n.at.toFixed(3)}–{n.end.toFixed(3)}s ·{" "}
+                          {n.render.last - n.render.first} frames{" "}
+                          {n.render.restore ? "restored" : "rendered"}
+                          {n.recovery ? " · Recovered draft" : ""}
+                        </small>
+                        <div className="rv-row">
+                          <button
+                            onClick={() =>
+                              audition({ ...n, until: n.end }, false)
+                            }
+                          >
+                            <Play size={13} />
+                            Play original
+                          </button>
+                          <button
+                            disabled={!enabled.includes(n.id) || pendingVoice}
+                            onClick={() =>
+                              audition({ ...n, until: n.end }, true)
+                            }
+                          >
+                            <Play size={13} />
+                            Play edit
+                          </button>
+                        </div>
+                      </div>
+                    )}
                     <p>
                       {n.reason ||
+                        (n.render ? "Scene direction" : null) ||
                         n.ops.map((k) => actions[k]).join(" · ") ||
                         "No matching edit. Rephrase or select another caption."}
                     </p>
                     <small>
                       {n.targets.length}{" "}
-                      {n.patches
+                      {n.render
                         ? n.targets.length === 1
-                          ? "take"
-                          : "takes"
-                        : n.targets.length === 1
-                          ? "clip"
-                          : "clips"}{" "}
+                          ? "shot"
+                          : "shots"
+                        : n.patches
+                          ? n.targets.length === 1
+                            ? "take"
+                            : "takes"
+                          : n.targets.length === 1
+                            ? "clip"
+                            : "clips"}{" "}
                       {n.verified === true
                         ? "· Rechecked"
                         : n.verified === false
@@ -1015,7 +1125,48 @@ export function ReviewStudio({
                       />
                     </label>
                   </div>
-                  {!request && p.voice && (
+                  <button
+                    className="rv-direct-btn"
+                    aria-label="Full Reel Director"
+                    aria-expanded={panel}
+                    onClick={() => {
+                      if (panel) {
+                        resetDirector();
+                        return;
+                      }
+                      play(false);
+                      reset();
+                      choose("Frame");
+                      direct(true);
+                      if (scope === scopes[3]) scopeTo(scopes[0]);
+                    }}
+                  >
+                    <span>
+                      <Sparkles size={14} /> Full Reel Director
+                    </span>
+                    <span>{panel ? "−" : "+"}</span>
+                  </button>
+                  {panel && (
+                    <React.Suspense
+                      fallback={<small>Opening scene tools…</small>}
+                    >
+                      <DirectorPanel
+                        p={p}
+                        at={typedRange?.at ?? when}
+                        end={typedRange?.end ?? end}
+                        request={request}
+                        fields={fields}
+                        setFields={setFields}
+                        scope={scope}
+                        ai={ai}
+                        suggest={suggest}
+                        setSuggest={setSuggest}
+                        match={match}
+                        setMatch={setMatch}
+                      />
+                    </React.Suspense>
+                  )}
+                  {!request && !panel && p.voice && (
                     <button
                       className="rv-link"
                       onClick={() => {
@@ -1032,11 +1183,28 @@ export function ReviewStudio({
                   <textarea
                     aria-label="Edit request"
                     maxLength={400}
-                    placeholder="Fix iOS pronunciation, lower music, make this word red, or overlay WRONG on YES…"
+                    placeholder={
+                      panel
+                        ? "Boy looks nervous, phone at ear, slowly zoom in…"
+                        : "Direct the scene, fix pronunciation, lower music or change a caption…"
+                    }
                     value={request}
                     onFocus={() => play(false)}
                     onChange={(e) => write(e.target.value)}
                   />
+                  {!panel && directing && (
+                    <small>
+                      Director ·{" "}
+                      {typedRange
+                        ? typedRange.at + "–" + typedRange.end + "s"
+                        : end !== ""
+                          ? "Selected range"
+                          : scope === scopes[0]
+                            ? "Current shot"
+                            : scope}
+                      . Open controls to fine-tune.
+                    </small>
+                  )}
                   {needsTake ? (
                     <div className="rv-take">
                       <small>
@@ -1079,14 +1247,15 @@ export function ReviewStudio({
                   ) : null}
                   <select
                     aria-label="Change scope"
-                    value={scope}
-                    disabled={!!end}
+                    value={end || typedRange ? scopes[0] : scope}
+                    disabled={!!end || !!typedRange}
                     onChange={(e) => scopeTo(e.target.value)}
                   >
                     {scopes.map((x, i) => (
                       <option
                         disabled={
-                          i === 3 && (!ai || profile === original || !!intent)
+                          i === 3 &&
+                          (!ai || profile === original || !!intent || directing)
                         }
                         key={x}
                       >
@@ -1094,9 +1263,10 @@ export function ReviewStudio({
                       </option>
                     ))}
                   </select>
-                  {end && (
+                  {(end || typedRange) && !directing && (
                     <small>
-                      Changes apply to whole clips touching this range.
+                      Visual styles and levels stay inside this range. Timing,
+                      sound effects and retakes use whole cues.
                     </small>
                   )}
                   {scope === scopes[3] && (
@@ -1107,7 +1277,7 @@ export function ReviewStudio({
                   )}
                   <button
                     className="rv-add"
-                    disabled={!request.trim() || !clip}
+                    disabled={!canQueue || !clip}
                     onClick={() => add().catch((e) => tell(e.message))}
                   >
                     <Plus size={15} />
@@ -1127,7 +1297,9 @@ export function ReviewStudio({
                 {notes.map((n) => (
                   <div className="rv-note" key={n.id}>
                     <button onClick={() => focus(n)}>
-                      {n.crop ? (
+                      {n.director ? (
+                        <Sparkles size={17} />
+                      ) : n.crop ? (
                         <img src={n.crop} alt={n.tool + " selection"} />
                       ) : (
                         <Volume2 size={18} />
@@ -1136,7 +1308,7 @@ export function ReviewStudio({
                         <small>
                           {ts(n.at)} {n.end ? "– " + ts(n.end) : ""} · {n.tool}
                         </small>
-                        {n.request}
+                        {n.request || Object.values(n.fields || {}).join(" · ")}
                       </div>
                     </button>
                     <button
@@ -1145,6 +1317,10 @@ export function ReviewStudio({
                       onClick={() => {
                         focus(n);
                         write(n.request);
+                        direct(!!n.director);
+                        setFields(n.fields || {});
+                        setSuggest(!!n.suggest);
+                        setMatch(!!n.match);
                         readAs(n.reading || "");
                         chooseVoice(n.voiceChoice || "");
                         scopeTo(n.scope);

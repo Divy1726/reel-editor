@@ -1,3 +1,5 @@
+import { patchProject, styledClip } from "./patchFrames.js";
+import { captionReading } from "./directorIntent.js";
 import { audioIntent } from "./reviewVoice.js";
 import { applyTitleDirection } from "./titleDirection.js";
 import { active, clamp, id, scriptCues } from "./model.js";
@@ -23,11 +25,12 @@ const sound = ["soft", "mute", "bass", "sweep", "bell", "louder"];
 const logos = ["logoBig", "logoSmall"];
 const timing = ["earlier", "later", "sync"];
 export const reusable = (k) =>
-  !/^(retake|voice|music)/.test(k) &&
+  !/^(rewrite|retake|voice|music)/.test(k) &&
   !["stamp", "sync", "earlier", "later", "keep", "reset"].includes(k) &&
   Object.hasOwn(actions, k);
 
 export function parseNote(value) {
+  if (captionReading(value)) return ["rewrite"];
   const audio = audioIntent(value);
   if (audio) return [audio];
   const s = value.normalize("NFKC").toLowerCase(),
@@ -224,6 +227,22 @@ function change(c, k, n, p) {
     return;
   }
   if (c.track !== "text") return;
+  if (k === "rewrite") {
+    const text = captionReading(n.request || "");
+    if (
+      !text ||
+      text === c.text ||
+      c.slate ||
+      c.soloLogo ||
+      n.targets.length !== 1
+    )
+      return;
+    c.text = text;
+    c.positions = {};
+    c.redWords = [];
+    c.lineWords = [];
+    return;
+  }
   if (logos.includes(k)) {
     if (c.logoReveal || c.soloLogo || c.slate)
       c.logoScale = clamp(
@@ -372,6 +391,46 @@ function change(c, k, n, p) {
     }
   }
 }
+function applyEdit(c, k, n, p) {
+  if (
+    !(n.end > n.at) ||
+    !["text", "visual"].includes(c.track) ||
+    timing.includes(k) ||
+    sound.includes(k)
+  )
+    return change(c, k, n, p);
+  const from = Math.max(n.at, c.start) - c.start,
+    to = Math.min(n.end, c.end) - c.start;
+  if (to <= from) return;
+  if (!c.reviewStyles && !from && n.end >= c.end) return change(c, k, n, p);
+  const points = [
+    ...new Set([
+      from,
+      to,
+      ...(c.reviewStyles || [])
+        .flatMap((r) => [r.from, r.to])
+        .filter((v) => v > from && v < to),
+    ]),
+  ].sort((a, b) => a - b);
+  const styles = [];
+  for (let i = 1; i < points.length; i++) {
+    const start = points[i - 1],
+      end = points[i];
+    const before = styledClip(c, c.start + (start + end) / 2);
+    const after = { ...before };
+    change(after, k, n, p);
+    const set = {},
+      clear = [];
+    for (const key of Object.keys(after)) {
+      if (after[key] === before[key]) continue;
+      if (after[key] === undefined) clear.push(key);
+      else set[key] = after[key];
+    }
+    if (Object.keys(set).length || clear.length)
+      styles.push({ from: start, to: end, set, clear });
+  }
+  if (styles.length) c.reviewStyles = [...(c.reviewStyles || []), ...styles];
+}
 export function applyProposals(p, list) {
   const result = { ...p, clips: p.clips.map((c) => ({ ...c })) };
   for (const n of list) {
@@ -380,10 +439,10 @@ export function applyProposals(p, list) {
       if (n.adjustments) {
         const timing = n.adjustments.find((x) => x.id === c.id);
         if (timing) Object.assign(c, timing);
-      } else for (const k of n.ops) change(c, k, n, result);
+      } else for (const k of n.ops) applyEdit(c, k, n, result);
     }
   }
-  return result;
+  return patchProject(result, list);
 }
 export function applicable(p, n) {
   const result = applyProposals(p, [n]);
