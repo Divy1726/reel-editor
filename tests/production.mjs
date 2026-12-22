@@ -201,9 +201,55 @@ try {
   await p.getByLabel("Acting cue", { exact: true }).selectOption("tilt");
   await p.getByLabel("Action", { exact: true }).selectOption("Walk");
   await p.getByLabel("Stride speed").fill("1.25");
+  await p.getByLabel("Camera move", { exact: true }).selectOption("Arc left");
+  await p.getByLabel("Eye line", { exact: true }).selectOption("Away");
+  await p
+    .getByLabel("Acting intensity", { exact: true })
+    .selectOption("Subtle");
   await click("Apply range");
   await ready();
   assert.equal(batches.length, 1);
+  await review.getByText("Local clip · optional").click();
+  await review
+    .locator('input[aria-label="Choose local clip"]')
+    .evaluate(async (el) => {
+      const { renderHook } = await import("/src/hookMovie.js");
+      const { originals } = await import("/src/characters.js");
+      const s = {
+        start: 0,
+        end: 0.55,
+        action: "Wave",
+        actor: "Girl",
+        who: "Narrator",
+        mood: "Happy",
+        place: "Home",
+        lens: "Medium",
+        light: "Warm",
+        focus: "Performance",
+      };
+      const file = await renderHook(
+        [s],
+        { Boy: originals[0], Girl: originals[1] },
+        null,
+        { look: "Clay", quality: 360, ratio: "9:16" },
+        new AbortController().signal,
+        () => {},
+      );
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      el.files = dt.files;
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  await btn("Restore animation").waitFor();
+  await review.locator("video").first().waitFor();
+  await click("Apply range");
+  await ready();
+  await p.waitForFunction(async () => {
+    const { store } = await import("/src/media.js");
+    return (await store("script-draft-v1")).shots[0]?.metrics?.external === 15;
+  });
+  await click("Undo range edit");
+  await ready();
   await click("Approve animation");
   await voice.click();
   assert.equal(await btn("Flag take 1").getAttribute("aria-pressed"), "true");
@@ -274,6 +320,10 @@ try {
   assert.equal(saved.sounds[1][1], 0.75);
   assert.equal(saved.regions[0].fields.cadence, 1.25);
   assert.equal(saved.regions[0].fields.actingCue, "tilt");
+  assert.equal(saved.regions[0].fields.cameraMove, "Arc left");
+  assert.equal(saved.regions[0].fields.gazeTarget, "Away");
+  assert.equal(saved.regions[0].fields.energy, "Subtle");
+  assert.equal(saved.regions.length, 1);
   await click("Script to Reel");
   await click("Generate complete reel");
   await review.getByText("Director’s summary").waitFor();

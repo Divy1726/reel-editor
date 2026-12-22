@@ -426,7 +426,11 @@ export function sculpt(k, head, c, s, mood) {
           ) *
             (1 - close * 0.86),
         );
-      pivot.rotation.set(down, look * 0.9 - q * 0.061, 0);
+      pivot.rotation.set(
+        Math.max(-0.42, Math.min(0.45, down)),
+        Math.max(-0.59, Math.min(0.59, look * 0.9 - q * 0.061)),
+        0,
+      );
       brow.position.y =
         0.214 +
         rise * face.gain +

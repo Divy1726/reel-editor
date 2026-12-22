@@ -28,7 +28,7 @@ Auto uses scene metadata, speaker, reaction, words and existing voice timing. It
 - ReelForge JSON stores a procedural actor's colors, sculpt and performance settings. Existing files without sliders keep neutral defaults.
 - A self-contained GLB 2.0 under 32 MB needs mapped head and hips or pelvis bones. Use embedded, uncompressed geometry and PNG or JPEG textures. For unusual bone names, map them in a ReelForge ZIP. Exporting an imported actor includes its model in that ZIP.
 - The GLB path plays matching embedded actions or an idle fallback. Facial controls require compatible morph targets. Hand flexion is inferred from recognized finger chains, including common Mixamo names. Existing finger animation takes priority. Models with different bind poses or axes may need authoring in a 3D editor. This path does not supply full-body clips or automatically attach props to external rigs.
-- A photo, a VRM file or a standalone rigging project is not a supported character file. Ink is a drawn representation of the procedural cast. Imported actors stay 3D.
+- Import an embedded VRM 1.0 humanoid in Characters. See [local shot direction](LOCAL-SHOTS.md) for supported features and limits. Ink is a drawn representation of the procedural cast. Imported actors stay 3D.
 
 ## Implementation and sources
 

@@ -140,13 +140,16 @@ export function inkActor(k, root, c, s, chairPose) {
         62,
       ),
     );
-    const gaze = s.holdReaction
-      ? acting.gaze * 0.103
-      : a === "Turn"
-        ? 0.066 * ease(u * 3)
-        : look
-          ? -0.042
-          : 0.026 + 0.011 * sin(beat * 3) + acting.gaze * 0.061;
+    const gaze =
+      s.gazeTarget && s.gazeTarget !== "Auto"
+        ? acting.gaze * 0.094
+        : s.holdReaction
+          ? acting.gaze * 0.103
+          : a === "Turn"
+            ? 0.066 * ease(u * 3)
+            : look
+              ? -0.042
+              : 0.026 + 0.011 * sin(beat * 3) + acting.gaze * 0.061;
     if (longHair) oval(-0.026, 0.055, 0.532, bob ? 0.64 : 0.532, hair);
     if (style === "braid")
       for (let j = 0; j < 8; j++)
@@ -438,7 +441,7 @@ export function inkActor(k, root, c, s, chairPose) {
         x = dance[j] * 1.4;
         y = -dance[j + 1] * 1.45;
         ex = q * 0.5;
-      } else if (q < 0 && (call || look)) {
+      } else if (q < 0 && (call || phonePose(a))) {
         x = call ? -0.497 : -0.379;
         y = call ? -1.01 : -0.567;
         ey = -0.437;

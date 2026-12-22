@@ -211,12 +211,15 @@ export function expandShots(shots) {
       for (const [field, key] of [
         ["actingCue", "actingWindow"],
         ["gesture", "gestureWindow"],
+        ["cameraMove", "cameraWindow"],
       ]) {
         const region = edits.findLast((r) => Object.hasOwn(r.fields, field));
         if (region) s[key] = { start: at(region.from), end: at(region.to) };
       }
       s.offscreen =
         s.who !== "Narrator" && s.actor !== s.who && s.actor !== "Both";
+      const insert = edits.findLast((r) => Object.hasOwn(r.fields, "insert"));
+      if (s.insert) s.insertOffset = at(a) - at(insert?.from ?? 0);
       if (s.action === base.action)
         s.motionWindow = { start: base.start, end: base.end };
       else s.strideOffset = 0;

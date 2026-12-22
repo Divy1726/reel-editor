@@ -140,6 +140,8 @@ For a quiet soundtrack, uncheck **Scene and text sound effects** in Settings. Fo
 
 Use **Characters → Export character** to obtain an editable JSON design. Import it to get a separate, editable character. A design contains `format` set to `ReelForge/1`, a name, style (`curly`, `bun`, `cap`, `bob`, `fade` or `braid`), stubble (boolean), and six-digit hex values for skin, hair, jacket, shirt. Assign a default voice locally and use **Cast as boy** or **Cast as girl**. Profiles and cast are separate from AI Studio style profiles.
 
+See [local shot direction](LOCAL-SHOTS.md) for VRM 1.0 import, gaze, camera motion, acting intensity, local video ranges and shot plan export.
+
 For an original rig, import a ZIP under 32 MB with two files at its root, `model.glb` and `character.json`. Use GLB 2.0, Y up, facing +Z, an embedded single buffer and PNG or JPEG textures. Bake movement into named animation clips in place. The following example assumes the model actually has these names.
 
 ```json

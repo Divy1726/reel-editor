@@ -1,4 +1,23 @@
 import React from "react";
+import { directing, direction } from "./direction.js";
+export function DirectionMenu({ shot, change }) {
+  const options = direction(shot);
+  return (
+    <>
+      {Object.entries({
+        cameraMove: "Camera move",
+        gazeTarget: "Eye line",
+        energy: "Acting intensity",
+      }).map(([key, label]) => (
+        <React.Fragment key={key}>
+          {menu(label, options[key], directing[key], (v) =>
+            change({ [key]: v }),
+          )}
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
 import { Copy, RotateCcw } from "lucide-react";
 import { id } from "./model.js";
 import { menu } from "./ScriptFields.jsx";

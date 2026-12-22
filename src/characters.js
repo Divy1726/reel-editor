@@ -1,3 +1,4 @@
+import { checkAvatarBudget } from "./rig/avatarBudget.js";
 import { designFor, hairstyles } from "./rig/design.js";
 import { fingerBindings } from "./rig/fingers.js";
 import { discoverRig } from "./rig/facial.js";
@@ -122,13 +123,17 @@ export async function modelData(buffer) {
   const json = JSON.parse(
     strFromU8(new Uint8Array(buffer, 20, view.getUint32(12, true))),
   );
+  if (json.extensions?.VRM)
+    throw Error("Convert this VRM 0.x model to VRM 1.0 before importing.");
   if (
     json.buffers?.length !== 1 ||
     json.buffers[0].uri != null ||
     json.images?.some(
       (i) => i.uri != null || !["image/jpeg", "image/png"].includes(i.mimeType),
     ) ||
-    json.extensionsRequired?.length ||
+    json.extensionsRequired?.some(
+      (e) => !["VRMC_vrm", "KHR_materials_unlit"].includes(e),
+    ) ||
     json.nodes?.length > 500 ||
     json.accessors?.some((a) => a.count > 500000 || a.sparse)
   )
@@ -141,13 +146,27 @@ export async function modelData(buffer) {
       throw Error("External assets are not allowed.");
     return u;
   });
-  return new GLTFLoader(manager).parseAsync(buffer, "");
+  const loader = new GLTFLoader(manager);
+  const vrm = json.extensions?.VRMC_vrm;
+  if (vrm) {
+    if (vrm.specVersion !== "1.0" || !json.extensionsUsed?.includes("VRMC_vrm"))
+      throw Error("Use a VRM 1.0 humanoid.");
+    checkAvatarBudget(json, view);
+    const { VRMCoreLoaderPlugin } = await import("@pixiv/three-vrm-core");
+    loader.register((parser) => new VRMCoreLoaderPlugin(parser));
+  }
+  const result = await loader.parseAsync(buffer, "");
+  if (vrm && !result.userData.vrmCore) {
+    dispose(result.scene);
+    throw Error("The VRM 1.0 humanoid could not be loaded.");
+  }
+  return result;
 }
 export async function readCharacter(file) {
   if (file.size > 32 * 1024 * 1024) throw Error("Use a character under 32 MB.");
   const bytes = new Uint8Array(await file.arrayBuffer());
   let spec, model;
-  const raw = /\.glb$/i.test(file.name);
+  const raw = /\.(?:glb|vrm)$/i.test(file.name);
   if (raw) {
     spec = { format: "ReelForge/1", name: file.name.slice(0, -4) };
     model = bytes.buffer;
@@ -180,6 +199,29 @@ export async function readCharacter(file) {
       expressions = {},
       animations = {};
     try {
+      const vrm = obj.userData.vrmCore;
+      if (vrm) {
+        const human = vrm.humanoid;
+        const bones = {};
+        for (const key of ["head", "hips"]) {
+          const node = human.getRawBoneNode(key);
+          if (!node) throw Error("Missing VRM bone " + key);
+          bones[key] = node.name || key;
+        }
+        return {
+          name,
+          model,
+          bones,
+          formatVRM: 1,
+          animations: {},
+          expressions: {},
+          hasFingerRig: ["left", "right"].some(
+            (side) => !!human.getNormalizedBoneNode(side + "IndexProximal"),
+          ),
+        };
+      }
+      if (/\.vrm$/i.test(file.name))
+        throw Error("Use a VRM 1.0 avatar or import a rigged .glb file.");
       if (raw) Object.assign(spec, discoverRig(obj));
       for (const [key, bone] of Object.entries(spec.bones || {})) {
         if (

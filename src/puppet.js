@@ -1,6 +1,6 @@
 import { importedFingers } from "./rig/fingers.js";
 import { faceDriver } from "./rig/facial.js";
-import { clayHand } from "./rig/hands.js";
+import { clayHand, phoneContact } from "./rig/hands.js";
 import { designFor } from "./rig/design.js";
 import { clayTop } from "./fabric.js";
 import { carPose } from "./vehicle.js";
@@ -50,6 +50,10 @@ async function imported(k, root, c, s) {
     -origin.z * scale,
   );
   root.add(model);
+  if (asset.userData.vrmCore) {
+    const { vrmActor } = await import("./rig/vrmActor.js");
+    return vrmActor(k, root, asset.userData.vrmCore, s);
+  }
   const mixer = new T.AnimationMixer(model),
     clip =
       asset.animations.find(
@@ -291,7 +295,7 @@ export async function puppet(k, root, c, s) {
           {
             object,
             hand: arms[i].hand,
-            maxDistance: i === 1 ? 0.125 : call ? 0.153 : 0.121,
+            maxDistance: i === 1 ? 0.125 : call ? 0.153 : 0.13,
           },
         ]
       : [],
@@ -365,14 +369,16 @@ export async function puppet(k, root, c, s) {
             : a === "Read" || a === "Type"
               ? 1
               : 0;
-    const turn =
-      direction *
-      (call ? 0.22 : reading ? 0.11 - 0.37 * glance : walk ? 0 : 0.117);
+    const directed = s.gazeTarget && s.gazeTarget !== "Auto";
+    const turn = directed
+      ? 0
+      : direction *
+        (call ? 0.22 : reading ? 0.11 - 0.37 * glance : walk ? 0 : 0.117);
     head.rotation.set(
       acting.nod +
         acting.lower -
         acting.hit * 0.081 +
-        0.25 * glance -
+        (directed ? 0 : 0.25 * glance) -
         0.66 * lean -
         0.062 * accent +
         0.031 * breath -
@@ -393,12 +399,14 @@ export async function puppet(k, root, c, s) {
       t,
       u,
       volume,
-      glance
-        ? -0.29 * glance
-        : acting.gaze +
+      directed
+        ? acting.gaze
+        : glance
+          ? -0.29 * glance
+          : acting.gaze +
             direction * (0.11 + 0.128 * react) +
             0.086 * sin(beat * 2.17),
-      acting.lower + 0.33 * glance - 0.04 * breath,
+      acting.lower + (directed ? 0 : 0.33 * glance - 0.04 * breath),
       Math.max(accent * 0.58, react * 0.67),
       round,
       acting,
@@ -503,20 +511,11 @@ export async function puppet(k, root, c, s) {
           }
           const target = phoneTarget(a, t, u);
           if (target) prop.position.set(...target);
-          prop.rotation.set(
-            drinking ? -sip * 0.72 : reading ? 0.217 : 0.092,
-            call ? -1.51 + head.rotation.y : -0.23,
-            call ? -0.17 : 0.064,
-          );
-          goal
-            .copy(prop.position)
-            .add(
-              v(
-                drinking && !onPhone ? -0.089 : call ? -0.058 : -0.082,
-                drinking && !onPhone ? 0 : call ? -0.107 : -0.081,
-                call ? 0.067 : 0.011,
-              ),
-            );
+          if (call) prop.rotation.set(0.04, -Math.PI / 2, -0.09);
+          else prop.rotation.set(drinking ? -sip * 0.72 : 0.217, -0.23, 0.064);
+          if (call) prop.quaternion.premultiply(head.quaternion);
+          if (reading || call) phoneContact(goal, prop);
+          else goal.copy(prop.position).add(v(-0.106, 0, 0.011));
         }
       } else if (["React", "Talk", "Call", "Listen"].includes(a)) {
         const lift =
@@ -534,7 +533,7 @@ export async function puppet(k, root, c, s) {
         else if (m === "Nervous" && !s.offscreen && react > 0.0)
           goal.lerp(
             v(0.514, 1.815, 0.17),
-            s.performance ? acting.gesture : react,
+            Math.min(1, s.performance ? acting.gesture : react) * 0.75,
           );
       }
       if (track && (walk || a === "Dance" || a === "Talk")) {
@@ -572,12 +571,7 @@ export async function puppet(k, root, c, s) {
           );
         }
       }
-      articulate(
-        t,
-        u,
-        q * (walk ? 0.52 : seat ? 0.112 : 0.284),
-        held ? null : goal,
-      );
+      articulate.prepare(t, u, held ? null : goal);
       const grip = held ? goal.clone().sub(held.position) : null;
       const arm = goal.clone().sub(shoulder);
       if (arm.length() > 0.762 && !a.endsWith("door")) {
@@ -587,8 +581,10 @@ export async function puppet(k, root, c, s) {
       const elbow = joint(shoulder, goal, v(q * 0.694, -1, -0.781), 0.384);
       elbowCap.position.copy(elbow);
       bone(upper, shoulder, elbow, 0.132);
-      bone(lower, elbow, goal, 0.113);
+      const wrist = held ? goal.clone().lerp(elbow, 0.14) : goal;
+      bone(lower, elbow, wrist, 0.113);
       hand.position.copy(goal);
+      articulate.fit(goal, elbow, held);
 
       cuff.position.lerpVectors(elbow, goal, 0.794);
       cuff.quaternion.copy(lower.quaternion);

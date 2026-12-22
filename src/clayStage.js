@@ -22,6 +22,7 @@ import {
 import * as T from "three";
 import { workshop } from "./workshop.js";
 import { puppet, doorAngle } from "./puppet.js";
+import { cameraPath } from "./direction.js";
 import { dispose } from "./characters.js";
 const wood = "#8e472b",
   steel = "#243247",
@@ -1003,12 +1004,16 @@ export function stage(canvas, width, height, shadows = true) {
                                   (s.intent === "Tense" ? 0.395 : 0.296) * push,
                                 Shoulder: 1.813,
                               }[lens] || 1.778;
-      const shotWidth = move
-        ? Math.max(
-            1.26,
-            (close && performance.close ? 1.47 : baseWidth) * move.scale,
-          )
-        : baseWidth;
+      const path =
+        inspection || auto || cut ? null : cameraPath(s, (s.start || 0) + t);
+      const shotWidth = path
+        ? Math.max(1.26, baseWidth * path.scale)
+        : move
+          ? Math.max(
+              1.26,
+              (close && performance.close ? 1.47 : baseWidth) * move.scale,
+            )
+          : baseWidth;
       const frameHeight = Math.max(
         // Allow room for the full hand silhouette in portrait shots.
         Math.max(shotWidth, ["Wave", "Point"].includes(s.action) ? 2.14 : 0) /
@@ -1038,42 +1043,44 @@ export function stage(canvas, width, height, shadows = true) {
                 : wide || seatedFullBody || (s.sofa && !close)
                   ? 1.327
                   : (close ? 1.957 : 1.717) - sitting * 0.3;
-      const yaw = auto
-        ? inspection
-          ? orbit
-          : hood
-            ? 0.266
-            : wide
-              ? -0.391 - 0.106 * push
-              : -0.141
-        : s.family
-          ? 0
-          : move && !moving
-            ? move.yaw
-            : s.subtle
-              ? -0.036 + 0.088 * Math.sin((t + (s.start || 0)) * 0.495)
-              : cycling
-                ? 0.327
-                : s.action === "Couple dance" && !s.portrait
-                  ? 0.192 * (2 * push - 1)
-                  : s.portrait
-                    ? 0
-                    : transition
-                      ? s.look === "Ink"
-                        ? 0
-                        : 0.97
-                      : lens === "Pan"
-                        ? (push - 0.5) * 0.56
-                        : lens === "Shoulder"
-                          ? -side * (pair ? 0.674 : 0.828)
-                          : moving
-                            ? 0.225
-                            : -side *
-                              (0.122 +
-                                0.077 *
-                                  (s.who === "Narrator" || lens === "Push"
-                                    ? ease
-                                    : 0.5));
+      const yaw = path
+        ? path.yaw
+        : auto
+          ? inspection
+            ? orbit
+            : hood
+              ? 0.266
+              : wide
+                ? -0.391 - 0.106 * push
+                : -0.141
+          : s.family
+            ? 0
+            : move && !moving
+              ? move.yaw
+              : s.subtle
+                ? -0.036 + 0.088 * Math.sin((t + (s.start || 0)) * 0.495)
+                : cycling
+                  ? 0.327
+                  : s.action === "Couple dance" && !s.portrait
+                    ? 0.192 * (2 * push - 1)
+                    : s.portrait
+                      ? 0
+                      : transition
+                        ? s.look === "Ink"
+                          ? 0
+                          : 0.97
+                        : lens === "Pan"
+                          ? (push - 0.5) * 0.56
+                          : lens === "Shoulder"
+                            ? -side * (pair ? 0.674 : 0.828)
+                            : moving
+                              ? 0.225
+                              : -side *
+                                (0.122 +
+                                  0.077 *
+                                    (s.who === "Narrator" || lens === "Push"
+                                      ? ease
+                                      : 0.5));
       const target = auto
         ? wide || pair || hood
           ? 0

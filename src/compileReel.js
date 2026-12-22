@@ -3,6 +3,7 @@ import { cache, prepare, store, importFile } from "./media.js";
 import { wav } from "./narration.js";
 import { rememberTranscript } from "./director.js";
 import { renderHook } from "./hookMovie.js";
+import { combineReports } from "./shotRecipe.js";
 import { expandShots } from "./productionPlan.js";
 
 // A cancelled render never adopts partially imported media into the editor.
@@ -49,9 +50,7 @@ export async function compileReel({
         encoded,
       );
       hook = await ingest(movie);
-      reports = d.shots.map(
-        (s) => movie.shotReports[shots.findIndex((t) => t.start === s.start)],
-      );
+      reports = combineReports(d.shots, shots, movie.shotReports);
     }
     signal.throwIfAborted();
     progress("Composing captions and sound");

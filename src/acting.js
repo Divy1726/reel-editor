@@ -1,3 +1,4 @@
+import { performanceDirection } from "./direction.js";
 import { nuance } from "./rig/nuance.js";
 import { beatPose } from "./shotPerformance.js";
 import { ease } from "./gait.js";
@@ -141,59 +142,63 @@ export function performancePose(s, t, u) {
   const motion = performance && beatPose(performance, u);
   const held = performance?.held;
   const cue = nuance(s, t, listen, trigger);
-  return {
-    gestureCue: motion,
-    squint: Math.min(0.78, squint + (cue?.squint || 0)),
-    oneBrow: oneBrow + (cue?.single || 0),
-    brow: cue?.brow || 0,
-    wink: cue?.wink || 0,
-    wide: cue?.wide || 0,
-    smileShift:
-      smileShift +
-      (cue?.smile || 0) +
-      (motion?.drop || 0) -
-      (held && !s.holdReaction && style === "Shocked" ? 0.036 : 0),
-    tilt: tilt + (cue?.roll || 0) + (motion?.tilt || 0),
-    torso: side * torso * 0.87,
-    head:
-      (cue?.yaw || 0) +
-      (motion?.head || 0) * 0.26 +
-      side * head * 0.93 +
-      glanceBack * 0.47 +
-      (ironic ? 0.147 * lift : anxious ? 0.053 * Math.sin(9 * time) : 0),
-    gaze:
-      (cue?.gaze || 0) +
-      (motion?.eye || 0) * 0.57 +
-      side * (glance * 0.46 - (held ? 0 : dart) + drift) +
-      glanceBack * 0.53 +
-      (ironic ? -0.21 * lift : anxious ? 0.149 * Math.sin(10 * time) : 0),
-    lower:
-      (cue?.lower || 0) +
-      (embarrassed ? 0.175 * lift : 0) +
-      (s.action === "Freeze"
-        ? 0.24 * (1 - ease((u - 0.56) * 9))
-        : stunned
-          ? 0.11 * dart
+  return performanceDirection(
+    s,
+    {
+      gestureCue: motion,
+      squint: Math.min(0.78, squint + (cue?.squint || 0)),
+      oneBrow: oneBrow + (cue?.single || 0),
+      brow: cue?.brow || 0,
+      wink: cue?.wink || 0,
+      wide: cue?.wide || 0,
+      smileShift:
+        smileShift +
+        (cue?.smile || 0) +
+        (motion?.drop || 0) -
+        (held && !s.holdReaction && style === "Shocked" ? 0.036 : 0),
+      tilt: tilt + (cue?.roll || 0) + (motion?.tilt || 0),
+      torso: side * torso * 0.87,
+      head:
+        (cue?.yaw || 0) +
+        (motion?.head || 0) * 0.26 +
+        side * head * 0.93 +
+        glanceBack * 0.47 +
+        (ironic ? 0.147 * lift : anxious ? 0.053 * Math.sin(9 * time) : 0),
+      gaze:
+        (cue?.gaze || 0) +
+        (motion?.eye || 0) * 0.57 +
+        side * (glance * 0.46 - (held ? 0 : dart) + drift) +
+        glanceBack * 0.53 +
+        (ironic ? -0.21 * lift : anxious ? 0.149 * Math.sin(10 * time) : 0),
+      lower:
+        (cue?.lower || 0) +
+        (embarrassed ? 0.175 * lift : 0) +
+        (s.action === "Freeze"
+          ? 0.24 * (1 - ease((u - 0.56) * 9))
+          : stunned
+            ? 0.11 * dart
+            : 0),
+      nod:
+        (cue?.pitch || 0) +
+        (motion?.recoil || 0) * 0.072 +
+        bob +
+        (ironic ? -0.052 * lift : 0) +
+        (listen && !stunned
+          ? 0.056 * Math.sin(Math.PI * ease((t - 0.13) * emotion * 2.8))
           : 0),
-    nod:
-      (cue?.pitch || 0) +
-      (motion?.recoil || 0) * 0.072 +
-      bob +
-      (ironic ? -0.052 * lift : 0) +
-      (listen && !stunned
-        ? 0.056 * Math.sin(Math.PI * ease((t - 0.13) * emotion * 2.8))
-        : 0),
-    hit: stunned ? surprise * (1 - ease((u - 0.74) * 4)) : 0,
-    blink: Math.max(
-      motion?.blink || 0,
-      ironic || dry ? Math.exp(-(((u - 0.68) / 0.054) ** 2)) : 0,
-      Math.exp(-(((t - stop - 0.17) / 0.042) ** 2)) *
-        (s.action === "Turn" ? 1 : 0),
-    ),
-    gesture:
-      motion?.gesture ??
-      0.5 - 0.5 * Math.cos(Math.PI * 2 * ease((u - 0.045) * 1.17)),
-  };
+      hit: stunned ? surprise * (1 - ease((u - 0.74) * 4)) : 0,
+      blink: Math.max(
+        motion?.blink || 0,
+        ironic || dry ? Math.exp(-(((u - 0.68) / 0.054) ** 2)) : 0,
+        Math.exp(-(((t - stop - 0.17) / 0.042) ** 2)) *
+          (s.action === "Turn" ? 1 : 0),
+      ),
+      gesture:
+        motion?.gesture ??
+        0.5 - 0.5 * Math.cos(Math.PI * 2 * ease((u - 0.045) * 1.17)),
+    },
+    side,
+  );
 }
 
 // Small production checks, in shot time. A single manual lock wins over edits.

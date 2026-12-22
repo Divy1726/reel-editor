@@ -543,6 +543,7 @@ export default function Production({
       await built.discard();
       throw e;
     }
+    if (built.reports) setShots(checked.shots);
     checkpoint(checked, res.recording);
     project.current = built;
     progress(100);
@@ -643,7 +644,11 @@ export default function Production({
     inspect.current = true;
     const s = fields
       ? addRange(shots[index], from, to, fields)
-      : { ...shots[index], regions: shots[index].regions.slice(0, -1) };
+      : {
+          ...shots[index],
+          metrics: undefined,
+          regions: shots[index].regions.slice(0, -1),
+        };
     const changed = shots.map((shot, i) => (index === i ? s : shot));
     setShots(changed);
     mark((m) => ({ ...m, Animation: false }));

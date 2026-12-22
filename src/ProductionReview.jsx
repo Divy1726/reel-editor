@@ -13,12 +13,14 @@ import {
 import { audio } from "./media.js";
 import { choices } from "./story.js";
 import { speechGroups } from "./speechGroups.js";
-import { menu } from "./ScriptFields.jsx";
+import { menu, UploadFile } from "./ScriptFields.jsx";
 import { voicesFor } from "./castRoles.js";
-import { HandMenu, ActingMenu } from "./CastBench.jsx";
+import { HandMenu, ActingMenu, DirectionMenu } from "./CastBench.jsx";
 import { changeDirection, expandShots } from "./productionPlan.js";
-import { dressShot, wardrobePlan } from "./wardrobe.js";
-import { shotWorld, crowdModes, weatherModes } from "./worldCatalog.js";
+import { resolveShot } from "./shotRecipe.js";
+import { inspectClip, checkLength } from "./clipSource.js";
+import { wardrobePlan } from "./wardrobe.js";
+import { crowdModes, weatherModes } from "./worldCatalog.js";
 
 const time = (t) => t.toFixed(2) + "s";
 function usePlayer(pcm) {
@@ -447,11 +449,7 @@ function ShotDetail({
     const s = { ...selected };
     s.offscreen =
       s.who !== "Narrator" && s.who !== s.actor && s.actor !== "Both";
-    return dressShot(
-      shotWorld(s, draft),
-      draft,
-      wardrobePlan({ ...draft, shots }),
-    );
+    return resolveShot(s, draft, wardrobePlan({ ...draft, shots }));
   }, [selected, draft, shots]);
   function scrub(t) {
     player.stop();
@@ -476,6 +474,20 @@ function ShotDetail({
     crowd: "Crowd",
     weather: "Weather",
   };
+  async function chooseClip(file) {
+    const job = (ctrl.current = new AbortController());
+    player.stop();
+    wait(true);
+    fail("");
+    try {
+      const insert = await inspectClip(file, to - from, job.signal);
+      if (!job.signal.aborted) update("insert", insert);
+    } catch (e) {
+      if (!job.signal.aborted) fail(e.message);
+    } finally {
+      if (!job.signal.aborted) wait(false);
+    }
+  }
   async function suggest() {
     const job = (ctrl.current = new AbortController());
     wait(true);
@@ -563,6 +575,15 @@ function ShotDetail({
       <div className="pr-inspector">
         <div className="pr-eyebrow">EDIT THIS SHOT</div>
         <h3>{shot.text}</h3>
+        {shot.metrics && (
+          <small>
+            {shot.metrics.frames} frames checked
+            {shot.metrics.grip > 0.008 ? " · Check grip" : ""}
+            {shot.metrics.slip > 0.01 ? " · Check foot contact" : ""}
+            {shot.metrics.reframed ? " · Framing adjusted" : ""}
+            {shot.metrics.spike > 1 ? " · Check camera speed" : ""}
+          </small>
+        )}
         {!!shot.regions?.length && !shot.locked && (
           <button
             onClick={() => {
@@ -608,68 +629,104 @@ function ShotDetail({
             Drag the playhead, then set the start and end. The blue band shows
             the selected interval.
           </small>
-          <div className="pr-controls">
-            {Object.keys(fields).map((k) => (
-              <React.Fragment key={k}>
-                {menu(
-                  fields[k],
-                  scene[k] || "Auto",
-                  k === "place"
-                    ? [...choices.place, ...draft.environments]
-                    : k === "weather"
-                      ? weatherModes
-                      : k === "crowd"
-                        ? crowdModes
-                        : choices[k],
-                  (v) => update(k, v),
-                )}
-              </React.Fragment>
-            ))}
-            {(!scene.focus || scene.focus === "Performance") && (
-              <ActingMenu
-                shot={scene}
-                change={({ actingCue }) => update("actingCue", actingCue)}
+          <details open={scene.insert ? true : undefined}>
+            <summary>Local clip · optional</summary>
+            <p>
+              Use a finished shot from any renderer. Video fills this range from
+              the start of the file. Narration, captions and effects stay on the
+              timeline.
+            </p>
+            <div className="sr-row">
+              <UploadFile
+                title="Choose local clip"
+                accept="video/mp4,video/webm"
+                onFile={chooseClip}
+                busy={thinking}
               />
-            )}
-            {(!scene.focus || scene.focus === "Performance") &&
-              ["Stand", "Talk", "Call", "React", "Listen"].includes(
-                scene.action,
-              ) &&
-              (!cast[scene.actor]?.model ||
-                cast[scene.actor]?.hasFingerRig) && (
-                <HandMenu
-                  shot={scene}
-                  change={({ gesture }) => update("gesture", gesture)}
-                />
+              {scene.insert && (
+                <button onClick={() => update("insert", null)}>
+                  Restore animation
+                </button>
               )}
-          </div>
-          {["Walk", "Run", "Sprint"].includes(scene.action) && (
-            <label>
-              Stride speed · {scene.cadence || 1}×
-              <input
-                type="range"
-                aria-label="Stride speed"
-                min=".55"
-                max="1.5"
-                step=".05"
-                value={scene.cadence || 1}
-                onChange={(e) => update("cadence", +e.target.value)}
-              />
-            </label>
+            </div>
+            <small>
+              {scene.insert
+                ? scene.insert.file.name + " · " + time(scene.insert.duration)
+                : "MP4 or WebM · up to 1080p, 64 MB · audio muted"}
+            </small>
+          </details>
+          {!scene.insert && (
+            <>
+              <div className="pr-controls">
+                {Object.keys(fields).map((k) => (
+                  <React.Fragment key={k}>
+                    {menu(
+                      fields[k],
+                      scene[k] || "Auto",
+                      k === "place"
+                        ? [...choices.place, ...draft.environments]
+                        : k === "weather"
+                          ? weatherModes
+                          : k === "crowd"
+                            ? crowdModes
+                            : choices[k],
+                      (v) => update(k, v),
+                    )}
+                  </React.Fragment>
+                ))}
+                {(!scene.focus || scene.focus === "Performance") && (
+                  <>
+                    <DirectionMenu
+                      shot={scene}
+                      change={(fields) => update(...Object.entries(fields)[0])}
+                    />
+                    <ActingMenu
+                      shot={scene}
+                      change={({ actingCue }) => update("actingCue", actingCue)}
+                    />
+                  </>
+                )}
+                {(!scene.focus || scene.focus === "Performance") &&
+                  ["Stand", "Talk", "Call", "React", "Listen"].includes(
+                    scene.action,
+                  ) &&
+                  (!cast[scene.actor]?.model ||
+                    cast[scene.actor]?.hasFingerRig) && (
+                    <HandMenu
+                      shot={scene}
+                      change={({ gesture }) => update("gesture", gesture)}
+                    />
+                  )}
+              </div>
+              {["Walk", "Run", "Sprint"].includes(scene.action) && (
+                <label>
+                  Stride speed · {scene.cadence || 1}×
+                  <input
+                    type="range"
+                    aria-label="Stride speed"
+                    min=".55"
+                    max="1.5"
+                    step=".05"
+                    value={scene.cadence || 1}
+                    onChange={(e) => update("cadence", +e.target.value)}
+                  />
+                </label>
+              )}
+              <label>
+                Direction for this range
+                <input
+                  value={note}
+                  maxLength={350}
+                  placeholder="Close shot, nervous smile"
+                  onChange={(e) => write(e.target.value)}
+                />
+              </label>
+              <button onClick={suggest} disabled={!note.trim()}>
+                <WandSparkles size={14} />
+                {thinking ? "Directing…" : "Preview AI direction"}
+              </button>
+            </>
           )}
-          <label>
-            Direction for this range
-            <input
-              value={note}
-              maxLength={350}
-              placeholder="Close shot, nervous smile"
-              onChange={(e) => write(e.target.value)}
-            />
-          </label>
-          <button onClick={suggest} disabled={!note.trim()}>
-            <WandSparkles size={14} />
-            {thinking ? "Directing…" : "Preview AI direction"}
-          </button>
           {error && <p role="alert">{error}</p>}
           <div className="pr-actions">
             <button
@@ -686,6 +743,8 @@ function ShotDetail({
               disabled={!pending}
               onClick={() => {
                 try {
+                  if (patch.insert)
+                    checkLength(patch.insert.duration, to - from);
                   edit(index, from, to, patch);
                   change({});
                   write("");

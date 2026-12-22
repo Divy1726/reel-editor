@@ -1,3 +1,7 @@
+import { ShotView } from "./ShotView.jsx";
+import { shotManifest } from "./shotRecipe.js";
+import { download } from "./media.js";
+import { DirectionMenu } from "./CastBench.jsx";
 import { carSet, inCar } from "./vehicle.js";
 import { dressShot, wardrobePlan } from "./wardrobe.js";
 import { CastBench, rehearsal, HandMenu, ActingMenu } from "./CastBench.jsx";
@@ -140,7 +144,19 @@ function Player({ file }) {
   }, [file]);
   return <video controls playsInline muted src={src} />;
 }
-function View({ shot, cast, inspect, ratio, pcm, playback, paused, seek }) {
+function View(props) {
+  return <ShotView {...props} renderer={StageView} />;
+}
+function StageView({
+  shot,
+  cast,
+  inspect,
+  ratio,
+  pcm,
+  playback,
+  paused,
+  seek,
+}) {
   const el = useRef(),
     angle = useRef(0),
     drag = useRef(),
@@ -175,6 +191,7 @@ function View({ shot, cast, inspect, ratio, pcm, playback, paused, seek }) {
       const draw = await rendererJob.view.load(shot, cast, inspect);
       if (dead) return;
       const begin = performance.now();
+      let previousFrame, previousAngle;
       const tick = (now) => {
         if (dead) return;
         raf = requestAnimationFrame(tick);
@@ -186,9 +203,13 @@ function View({ shot, cast, inspect, ratio, pcm, playback, paused, seek }) {
         const t = playback
           ? Math.max(0, audio.currentTime - playback)
           : (live.current.seek ?? ((now - begin) / 1000) % duration);
+        const frame = Math.min(duration, Math.max(0, t));
+        if (frame === previousFrame && angle.current === previousAngle) return;
+        previousFrame = frame;
+        previousAngle = angle.current;
         draw(
-          Math.min(t, duration),
-          pcm ? mouth(pcm, shot.start + t) : 0.22 + 0.2 * Math.sin(t * 9),
+          frame,
+          pcm ? mouth(pcm, shot.start + frame) : 0.22 + 0.2 * Math.sin(t * 9),
           angle.current,
         );
       };
@@ -1008,6 +1029,11 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                     ending.
                   </p>
                   <p>
+                    Optional scene controls include{" "}
+                    <code>Gaze: Partner | Move: Arc left | Energy: Subtle</code>
+                    . Set them per shot in Scenes or per range in Animation.
+                  </p>
+                  <p>
                     Wrap your first lines in [hook] and [/hook] to choose where
                     the 3D opening ends.
                   </p>
@@ -1191,7 +1217,31 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
             )}
             {tab === "Scenes" && (
               <>
-                <h2>Scene direction</h2>
+                <div className="sr-row">
+                  <h2>Scene direction</h2>
+                  <b />
+                  {!uploads && d.shots.length > 0 && !changed && (
+                    <button
+                      onClick={() =>
+                        download(
+                          new Blob(
+                            [
+                              JSON.stringify(
+                                shotManifest(d, cast, d.shots),
+                                null,
+                                2,
+                              ),
+                            ],
+                            { type: "application/json" },
+                          ),
+                          "ReelForge-shots.json",
+                        )
+                      }
+                    >
+                      Export shot plan
+                    </button>
+                  )}
+                </div>
                 <p>
                   {uploads
                     ? "Your uploaded clip replaces the 3D opening."
@@ -1264,6 +1314,23 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 </div>
                 {!uploads && shot && (
                   <>
+                    {!!shot.regions?.length && (
+                      <div className="sr-notice">
+                        {shot.regions.length} range edits override the base
+                        shot.{" "}
+                        {shot.locked ? (
+                          "Unlock to undo."
+                        ) : (
+                          <button
+                            onClick={() =>
+                              changeShot({ regions: shot.regions.slice(0, -1) })
+                            }
+                          >
+                            Undo last range
+                          </button>
+                        )}
+                      </div>
+                    )}
                     <div className="sr-strip">
                       {d.shots.map((s, i) => (
                         <button
@@ -1336,6 +1403,9 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                     {shot.metrics && (
                       <p>
                         {shot.metrics.frames} frames checked
+                        {shot.metrics.external > 0
+                          ? " · " + shot.metrics.external + " local clip frames"
+                          : ""}
                         {shot.metrics.reframed ? " · Framing adjusted" : ""}
                         {shot.metrics.slip > 0.01
                           ? " · Review foot contact"
@@ -1420,7 +1490,10 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                           </React.Fragment>
                         ))}
                         {(!shot.focus || shot.focus === "Performance") && (
-                          <ActingMenu shot={shot} change={changeShot} />
+                          <>
+                            <ActingMenu shot={shot} change={changeShot} />
+                            <DirectionMenu shot={shot} change={changeShot} />
+                          </>
                         )}
                         {(!shot.focus || shot.focus === "Performance") &&
                           ["Stand", "Talk", "Call", "React", "Listen"].includes(
@@ -1737,6 +1810,8 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
               ) : (
                 <View
                   shot={scene}
+                  draft={!inspect && !audition && !tryingCast ? d : null}
+                  rules={wardrobeRules}
                   cast={cast}
                   inspect={inspect}
                   ratio={inspect ? "9:16" : d.ratio}
