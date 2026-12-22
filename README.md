@@ -4,6 +4,8 @@ Make an editable reel from a full narration, its script and an opening clip. Cre
 
 For a generated 3D opening, open **Script to Reel**. Use **Creative brief** for silent story and emotion notes and **Voiceover script** for the spoken lines. See the [two-field example, setup and character guide](SCRIPT-TO-REEL.md).
 
+For a concept-only workflow, paste the [ReelForge Master Prompt V2](REELFORGE-MASTER-PROMPT.md) into ChatGPT once, then send a reel idea. Copy the two returned blocks into Script to Reel. To try a matched example directly, use the [creative brief](examples/TYP-Tea-Brief.txt) and [voiceover script](examples/TYP-Tea-Script.txt).
+
 ## Start on Windows
 
 Use Node.js 24 and desktop Chrome. Double-click **Start ReelForge.cmd** and keep the window open. The first run installs project dependencies. The equivalent commands are `npm ci` and `npm run dev`. Use [127.0.0.1:5173](http://127.0.0.1:5173/) so your browser finds the same autosave.

@@ -1,0 +1,63 @@
+[hook]
+[scene: Boy | Beach Party | Call | Wide | Night | Party crowd | Happy | Move: Steady | SFX: Bass]
+[narrator, deadpan]
+He said he was in bed.
+
+[scene: Boy | Beach Party | Call | Medium | Night | Party crowd | Happy | Energy: Subtle]
+[boy, happy]
+Lights out. Early night, babe.
+
+[scene: Boy | Beach Party | Call | Close | Night | Party crowd | Confused | Acting: tilt | Move: Push in]
+[girl, soft, calm]
+Can you open the front door?
+
+[scene: Boy | Beach Party | Call | Close | Night | Party crowd | Nervous | Gaze: Away]
+[boy, nervous]
+You're outside?
+
+[scene: Boy | Beach Party | Call | Close | Night | Party crowd | Confused | Acting: side_glance | Move: Steady]
+[girl, deadpan]
+I was.
+[short pause]
+
+[scene: Boy | Beach Party | Call | Medium | Night | Party crowd | Nervous | Gesture: Fidget]
+[boy, nervous]
+Use your key, sweetheart.
+
+[scene: Boy | Beach Party | Call | Close | Night | Party crowd | Shocked | Acting: fear | Energy: Subtle]
+[girl, soft, smirk]
+I did.
+[pause 0.6s]
+
+[scene: Girl | Home | Call | Medium | Warm | No crowd | Smirk | Acting: amused | Move: Steady]
+[girl, soft, smirk]
+Your mom makes really good tea.
+
+[scene: Boy | Beach Party | Call | Close | Night | Party crowd | Nervous | Gesture: Halt | Move: Push in | SFX: None]
+[boy, nervous]
+Who told you I'm in Thailand?
+[long pause]
+
+[scene: Girl | Home | Call | Close | Warm | No crowd | Smirk | Gaze: Camera]
+[girl, soft, calm]
+Sweetheart.
+[short pause]
+
+[scene: Girl | Home | Call | Close | Warm | No crowd | Smirk | Acting: wink | Move: Steady]
+[girl, soft, sarcastic]
+I never said Thailand.
+[pause 0.7s]
+[/hook]
+
+[narrator, deadpan]
+They'd both chosen to share
+their live locations on TYP.
+[short pause]
+The map gave her the country.
+HE GAVE HER THE CONFESSION.
+
+[outro]
+[narrator]
+T. Y. P.
+Discover what you miss.
+Available on iOS and Android.
