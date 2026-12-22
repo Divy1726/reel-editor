@@ -116,6 +116,16 @@ try {
     if (name === "align") return send({ words: [] });
     return send({});
   });
+  // Capture writes without touching the user's clipboard.
+  await p.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          window.copiedReview = text;
+        },
+      },
+    }),
+  );
   await p.goto("http://127.0.0.1:5173/");
   await click("Script to Reel");
   await label("Full script").fill(script);
@@ -139,6 +149,15 @@ try {
   await click("Generate complete reel");
   await review.getByText("Director’s summary").waitFor();
   await screen("summary");
+  await click("Copy story review");
+  await p.getByRole("button", { name: "Copied", exact: true }).waitFor();
+  const copied = await p.evaluate(() => window.copiedReview);
+  assert.match(copied, /the map reveals his secret/);
+  assert.match(copied, /Pace · Slow/);
+  assert.match(copied, /Closing line/);
+  assert.match(copied, /Script breakdown · 3 lines/);
+  assert.match(copied, /Where are you\?/);
+  assert.doesNotMatch(copied, /Update summary|Correct the direction|Fine-tune/);
   await p.setViewportSize({ width: 390, height: 844 });
   assert(await review.evaluate((el) => el.scrollWidth <= el.clientWidth));
   await p.setViewportSize({ width: 1440, height: 900 });
@@ -156,6 +175,8 @@ try {
   assert.equal(briefReads.length, 2);
   assert.equal(await review.locator(".pr-facts").getByText("Quick").count(), 1);
   assert(briefReads.at(-1).includes("Make it playful"));
+  await click("Copy story review");
+  assert.match(await p.evaluate(() => window.copiedReview), /Pace · Quick/);
   assert.equal(batches.length, 0);
   assert.equal(transcriptions, 0);
   await approve.click();

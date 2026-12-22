@@ -135,6 +135,14 @@
 .pr-story aside > .sr-row {
   font-size: 15px;
 }
+.pr-shell .pr-copy {
+  padding: 4px;
+  margin-block: -4px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  border-radius: 5px;
+}
 .pr-eyebrow {
   color: #ff8477;
   display: flex;

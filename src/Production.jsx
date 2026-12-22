@@ -4,7 +4,9 @@ import {
   Check,
   ChevronRight,
   Clapperboard,
+  Copy,
   Mic,
+  X,
   Film,
   ScanText,
   RefreshCw,
@@ -33,6 +35,36 @@ const steps = [
   ["Animation", Film],
   ["Timeline", Layers3],
 ];
+function CopyReview({ getText, disabled }) {
+  const [feedback, setFeedback] = useState("");
+  const timer = useRef();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const label = feedback || "Copy story review";
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(getText());
+      setFeedback("Copied");
+    } catch {
+      setFeedback("Copy failed. Allow clipboard access and try again.");
+    }
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setFeedback(""), 2000);
+  }
+  const Icon = feedback === "Copied" ? Check : feedback ? X : Copy;
+  return (
+    <button
+      type="button"
+      className="pr-copy"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={copy}
+    >
+      <Icon size={15} aria-hidden="true" />
+    </button>
+  );
+}
+
 function StoryCheck({
   draft,
   analysis,
@@ -51,11 +83,81 @@ function StoryCheck({
   const summary = plan && describePlan(draft, story, plan);
   const warning = timingWarning(draft.brief);
   const dirty = !current || !!correct.trim();
+  const facts = summary && [
+    ["Tone", plan.tone],
+    ["Pace", plan.pace],
+    ["Opening", summary.boundary],
+    [
+      "Format",
+      draft.ratio + " · " + (draft.mode === "Upload" ? "Video" : draft.look),
+    ],
+  ];
+  const direction =
+    summary &&
+    [
+      summary.intro,
+      summary.contact,
+      plan.other &&
+        draft.mode !== "Upload" &&
+        plan.remote &&
+        summary.other + " is at " + plan.other + ".",
+      summary.arc && "Emotion changes from " + summary.arc + ".",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  const lineInfo = (l) =>
+    [
+      l.emotion,
+      l.hook
+        ? "Opening"
+        : l.outro
+          ? "Outro"
+          : story.marked
+            ? "Kinetic type"
+            : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  function reviewText() {
+    return [
+      "Director’s summary",
+      analysis.synopsis,
+      direction,
+      ...facts.map(([name, value]) => name + " · " + value),
+      plan.route?.join(" → "),
+      summary.ending && "Closing line · “" + summary.ending + "”",
+      warning,
+      draft.shots.some((s) => s.locked) &&
+        "Matching locked shots keep their existing direction.",
+      "\nScript breakdown · " + story.lines.length + " lines",
+      Object.entries(summary.turns)
+        .map(([role, n]) => role + " · " + n)
+        .join("   "),
+      ...story.lines.map((l, i) =>
+        [
+          String(i + 1).padStart(2, "0"),
+          l.who,
+          lineInfo(l),
+          l.text,
+          l.sceneStart && l.direction,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      ),
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
   return (
     <div className="pr-story">
       <article>
         <div className="pr-eyebrow">
           <ScanText size={15} /> STORY REVIEW
+          <CopyReview
+            key={analysis?.key}
+            disabled={reading || !summary}
+            getText={reviewText}
+          />
         </div>
         <h2>Is this your story?</h2>
         <p>
@@ -87,25 +189,10 @@ function StoryCheck({
                   {analysis.synopsis && (
                     <span className="pr-synopsis">{analysis.synopsis}</span>
                   )}
-                  {summary.intro} {summary.contact}{" "}
-                  {plan.other &&
-                    draft.mode !== "Upload" &&
-                    plan.remote &&
-                    summary.other + " is at " + plan.other + "."}{" "}
-                  {summary.arc && "Emotion changes from " + summary.arc + "."}
+                  {direction}
                 </p>
                 <div className="pr-facts">
-                  {[
-                    ["Tone", plan.tone],
-                    ["Pace", plan.pace],
-                    ["Opening", summary.boundary],
-                    [
-                      "Format",
-                      draft.ratio +
-                        " · " +
-                        (draft.mode === "Upload" ? "Video" : draft.look),
-                    ],
-                  ].map(([k, v]) => (
+                  {facts.map(([k, v]) => (
                     <div key={k}>
                       <small>{k}</small>
                       <strong>{v}</strong>
@@ -263,21 +350,7 @@ function StoryCheck({
           <div className="pr-line" key={i}>
             <small>{String(i + 1).padStart(2, "0")}</small>
             <div>
-              <strong>{l.who}</strong>{" "}
-              <small>
-                {[
-                  l.emotion,
-                  l.hook
-                    ? "Opening"
-                    : l.outro
-                      ? "Outro"
-                      : story.marked
-                        ? "Kinetic type"
-                        : "",
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </small>
+              <strong>{l.who}</strong> <small>{lineInfo(l)}</small>
               <p>{l.text}</p>
               {l.sceneStart && <small>{l.direction}</small>}
             </div>
