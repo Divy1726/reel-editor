@@ -19,6 +19,8 @@ const dark = "#221b2d",
   paper = "#fff6dc",
   gold = "#ffc239";
 const { PI, sin, cos } = Math;
+import { designFor, hairMotion, expressionAt } from "./rig/design.js";
+import { inkHand, handPlan, handFrame } from "./rig/hands.js";
 export function inkActor(k, root, c, s, chairPose) {
   const cv = document.createElement("canvas");
   cv.width = 704;
@@ -90,11 +92,14 @@ export function inkActor(k, root, c, s, chairPose) {
     line(dark, size + 0.037, ...ps);
     line(color, size, ...ps);
   };
+  const design = designFor(c),
+    hands = [handPlan(s, -1, true), handPlan(s, 1, true)];
   const { skin, hair, shirt, jacket, style } = c;
   const top = c.cut && c.cut !== "original" ? fabric(c) : null;
   const short = ["tee", "polo", "tank", "dress"].includes(c.cut);
   const sleeve = c.pattern === "varsity" ? shirt : jacket;
-  const girl = ["bob", "bun", "braid"].includes(style),
+  const girl = s.side === "Girl",
+    longHair = ["bob", "bun", "braid", "ponytail"].includes(style),
     cap = style === "cap",
     bob = style === "bob";
   const a = s.action,
@@ -118,6 +123,16 @@ export function inkActor(k, root, c, s, chairPose) {
     ctx.restore();
   };
   function head(t, u, vol, beat, accent, acting, rounding) {
+    const sway = hairMotion(s, t, acting, design);
+    const face = expressionAt(s, t, u, acting, design);
+    if (style === "ponytail") {
+      ctx.save();
+      ctx.translate(-0.28, -0.3);
+      ctx.rotate(sway);
+      oval(-0.206, 0.211, 0.154, 0.426, hair, 0.023, 0.21);
+      oval(-0.057, 0.013, 0.075, 0.105, jacket, 0.019, 0.33);
+      ctx.restore();
+    }
     const blink = Math.max(
       acting.blink,
       Math.pow(
@@ -132,11 +147,11 @@ export function inkActor(k, root, c, s, chairPose) {
         : look
           ? -0.042
           : 0.026 + 0.011 * sin(beat * 3) + acting.gaze * 0.061;
-    if (bob || girl) oval(-0.026, 0.055, 0.532, bob ? 0.64 : 0.532, hair);
+    if (longHair) oval(-0.026, 0.055, 0.532, bob ? 0.64 : 0.532, hair);
     if (style === "braid")
       for (let j = 0; j < 8; j++)
         oval(
-          -0.455 + 0.04 * sin(j * 2.81),
+          -0.455 - sway * j * 0.1 + 0.04 * sin(j * 2.81),
           -0.146 + j * 0.114,
           0.113,
           0.115,
@@ -146,18 +161,27 @@ export function inkActor(k, root, c, s, chairPose) {
       for (let i = -3; i <= 3; i++)
         oval(i * 0.119, -0.485 + 0.019 * i * i, 0.12, 0.123, hair);
     if (style === "bun") {
-      oval(-0.189, -0.487, 0.239, 0.219, hair);
+      oval(-0.189 + sway * 0.28, -0.487, 0.239, 0.219, hair);
       line(gold, 0.067, -0.298, -0.421, -0.083, -0.456);
     }
     oval(0, -0.089, 0.493, 0.478, hair);
-    oval(0.04, 0.036, 0.457, 0.484, skin, 0.024);
+    oval(
+      0.04,
+      0.036,
+      0.457 + design.jaw * 0.00026 + design.cheeks * 0.0002,
+      0.484,
+      skin,
+      0.024,
+    );
+    if (style === "swept")
+      oval(-0.036, -0.344, 0.456, 0.18, hair, 0.016, -0.27 + sway * 0.4);
     oval(-0.402, 0.109, 0.11, 0.124, skin);
     line("#984728", 0.025, -0.439, 0.119, -0.414, 0.084, -0.367, 0.108);
     if (girl) oval(-0.419, 0.226, 0.058, 0.069, gold);
     if (style === "curly")
       for (let i = -3; i < 4; i++) {
         const x = 0.127 * i,
-          y = -0.402 + i * i * 0.019;
+          y = -0.402 + i * i * 0.019 + sway * i * 0.09;
         oval(x, y, 0.145, 0.147, hair, 0);
         if (i < 1)
           line(
@@ -176,7 +200,7 @@ export function inkActor(k, root, c, s, chairPose) {
       rect(-0.245, -0.304, 0.93, 0.088, 0.044, gold);
       oval(0.102, -0.449, 0.071, 0.073, paper);
       line(dark, 0.022, 0.073, -0.45, 0.1, -0.42, 0.14, -0.48);
-    } else if (girl) {
+    } else if (longHair) {
       oval(-0.192, -0.326, 0.306, 0.155, hair, 0, -0.45);
       oval(0.278, -0.351, 0.239, 0.113, hair, 0, 0.51);
       oval(-0.348, -0.116, 0.081, 0.225, hair, 0, 0.24);
@@ -211,19 +235,28 @@ export function inkActor(k, root, c, s, chairPose) {
       }
       ctx.restore();
     }
-    const lid = Math.max(
+    const eyelid = Math.max(
       0.04,
-      (1 - blink) * (1 - acting.squint) * (suspicious ? 0.76 : 1),
+      (1 + face.wide) *
+        (1 - blink) *
+        (1 - acting.squint) *
+        (suspicious ? 0.76 : 1),
     );
     for (const q of [-1, 1]) {
+      const lid = eyelid * (q > 0 ? 1 - acting.wink : 1);
       const x = 0.093 + q * 0.173;
       const y = -0.015;
+      ctx.save();
+      ctx.translate(x, y);
+      const size = 1 + design.eyes * 0.0014 - design.age * 0.0012;
+      ctx.scale(size, size);
+      ctx.translate(-x, -y);
       if (lid < 0.31) line(dark, 0.018, x - 0.094, y, x + 0.088, y);
       else oval(x, y, 0.11, 0.136 * lid, paper, 0.016);
       if (lid >= 0.31) {
         oval(
           x + gaze,
-          y + (look ? 0.052 : 0.018) * lid,
+          y + (look ? 0.052 : 0.018 + acting.lower * 0.18) * lid,
           0.051,
           0.078 * lid,
           dark,
@@ -231,7 +264,7 @@ export function inkActor(k, root, c, s, chairPose) {
         );
         oval(
           x + gaze + 0.013,
-          y + (look ? 0.031 : -0.009) * lid,
+          y + (look ? 0.031 : -0.009 + acting.lower * 0.18) * lid,
           0.014,
           0.018 * lid,
           "white",
@@ -247,6 +280,7 @@ export function inkActor(k, root, c, s, chairPose) {
             -0.121 * lid,
           );
       }
+      ctx.restore();
       const slope =
         tense || m === "Sad"
           ? -0.052
@@ -261,6 +295,7 @@ export function inkActor(k, root, c, s, chairPose) {
                   : 0.009;
       const by =
         -0.19 -
+        acting.brow -
         0.036 * accent +
         0.058 * acting.squint -
         (q > 0 ? acting.oneBrow : 0) -
@@ -270,11 +305,11 @@ export function inkActor(k, root, c, s, chairPose) {
         hair,
         0.033,
         x - 0.083 * q,
-        by + slope,
+        by + slope * face.gain,
         x + 0.023 * q,
         by - 0.012,
         x + 0.074 * q,
-        by - slope,
+        by - slope * face.gain,
       );
       if (cap) oval(x, y, 0.152, 0.16, null, 0.021);
       oval(x + 0.052 * q, 0.148, 0.066, 0.031, "#dd7656", 0);
@@ -283,18 +318,19 @@ export function inkActor(k, root, c, s, chairPose) {
     line("#9e4c31", 0.022, 0.106, 0.066, 0.133, 0.113, 0.095, 0.121);
     const width = (shock ? 0.099 : 0.135) * (1 - 0.34 * rounding);
     const smile =
-      acting.smileShift +
-      (s.holdReaction
-        ? 0
-        : tense || suspicious || m === "Sad"
-          ? -0.034
-          : m === "Happy" || m === "Smirk"
-            ? 0.058
-            : m === "Laughing"
-              ? 0.075
-              : m === "Deadpan"
-                ? 0
-                : 0.018);
+      face.gain *
+      (acting.smileShift +
+        (s.holdReaction
+          ? 0
+          : tense || suspicious || m === "Sad"
+            ? -0.034
+            : m === "Happy" || m === "Smirk"
+              ? 0.058
+              : m === "Laughing"
+                ? 0.075
+                : m === "Deadpan"
+                  ? 0
+                  : 0.018));
     if (
       vol > 0.057 ||
       (shock && !s.holdReaction && !s.offscreen && s.who !== "Narrator")
@@ -316,7 +352,7 @@ export function inkActor(k, root, c, s, chairPose) {
         0.127,
         0.24 + smile,
         0.241,
-        0.24 - smile - (m === "Smirk" ? 0.054 : 0),
+        0.24 - smile - face.asymmetry * 1.45,
       );
       stroke(null, 0.021);
     }
@@ -413,12 +449,12 @@ export function inkActor(k, root, c, s, chairPose) {
       } else if (q > 0 && a === "Wave") {
         x = s.family
           ? 0.695 + 0.055 * sin(t * 11)
-          : 0.529 + 0.127 * sin(t * 13);
+          : 0.678 + 0.067 * sin(t * 13);
         y = -1.168;
         ex = 0.603;
         ey = -0.736;
       } else if (q > 0 && a === "Point") {
-        x = 0.883;
+        x = 0.648 + 0.072 * Math.sin(Math.PI * u);
         y = -0.49;
         ex = 0.592;
         ey = -0.444;
@@ -480,6 +516,19 @@ export function inkActor(k, root, c, s, chairPose) {
         rect(x - 0.094, y - 0.282, 0.23, 0.055, 0.014, "#ffd795", 0.012);
         oval(x - 0.08, y - 0.266, 0.068, 0.068, "#cbeb69", 0.012);
       }
+      if (
+        q > 0 &&
+        hands[1].signal &&
+        !s.performance?.lapel &&
+        !["Wave", "Point", "Selfie"].includes(a)
+      ) {
+        const { lift } = handFrame(hands[1], s, q, t, u);
+        const raise = ["Wave", "Halt", "Two", "Quotation", "Approve"].includes(
+          hands[1].name,
+        );
+        x += ((raise ? 0.61 : 0.5) - x) * lift;
+        y += ((raise ? -0.75 : -0.44) - y) * lift;
+      }
       const sx = walk ? 0 : q * 0.245,
         sy = -0.562;
       limb(short ? skin : sleeve, 0.164, sx, sy, ex, ey, x, y);
@@ -511,8 +560,20 @@ export function inkActor(k, root, c, s, chairPose) {
         oval(x, y + 0.109, 0.062, 0.062, gold);
         rect(x - 0.018, y + 0.141, 0.036, 0.119, 0.01, gold);
       }
-      oval(x, y, 0.102, 0.106, skin);
-      line("#9b5338", 0.013, x - 0.061, y + 0.026, x + 0.017, y + 0.024);
+      inkHand(
+        ctx,
+        oval,
+        line,
+        skin,
+        dark,
+        hands[q < 0 ? 0 : 1],
+        s,
+        q,
+        t,
+        u,
+        x,
+        y,
+      );
     };
     if (walk) arm(-1);
     if (top) drawInkTop(ctx, top, c, seat);

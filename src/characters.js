@@ -1,3 +1,6 @@
+import { designFor, hairstyles } from "./rig/design.js";
+import { fingerBindings } from "./rig/fingers.js";
+import { discoverRig } from "./rig/facial.js";
 import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { LoadingManager } from "three";
@@ -82,6 +85,7 @@ export function characterFile(c) {
   const manifest = JSON.stringify(
     {
       format: "ReelForge/1",
+      ...(c.design ? { design: designFor(c) } : {}),
       name,
       style,
       skin,
@@ -106,6 +110,7 @@ export function characterFile(c) {
     : new Blob([manifest], { type: "application/json" });
 }
 export async function modelData(buffer) {
+  if (buffer.byteLength < 20) throw Error("Use a complete GLB 2.0 model.");
   const view = new DataView(buffer);
   if (
     view.getUint32(0, true) !== 0x46546c67 ||
@@ -142,7 +147,11 @@ export async function readCharacter(file) {
   if (file.size > 32 * 1024 * 1024) throw Error("Use a character under 32 MB.");
   const bytes = new Uint8Array(await file.arrayBuffer());
   let spec, model;
-  if (/\.zip$/i.test(file.name)) {
+  const raw = /\.glb$/i.test(file.name);
+  if (raw) {
+    spec = { format: "ReelForge/1", name: file.name.slice(0, -4) };
+    model = bytes.buffer;
+  } else if (/\.zip$/i.test(file.name)) {
     const data = unzipSync(bytes, {
       filter: (e) => {
         if (
@@ -171,6 +180,7 @@ export async function readCharacter(file) {
       expressions = {},
       animations = {};
     try {
+      if (raw) Object.assign(spec, discoverRig(obj));
       for (const [key, bone] of Object.entries(spec.bones || {})) {
         if (
           typeof bone !== "string" ||
@@ -198,14 +208,22 @@ export async function readCharacter(file) {
         if (!found) throw Error("Missing expression " + key);
         expressions[key] = shape;
       }
-      return { name, bones, animations, expressions, model };
+      return {
+        name,
+        bones,
+        animations,
+        expressions,
+        model,
+        hasFingerRig: fingerBindings(obj.scene).length > 0,
+      };
     } finally {
       dispose(obj.scene);
     }
   }
   const c = { name, style: spec.style, stubble: !!spec.stubble };
-  if (!["curly", "bun", "cap", "bob", "fade", "braid"].includes(c.style))
-    throw Error("Choose curly, bun, cap, bob, fade or braid for style.");
+  if (spec.design) c.design = designFor(spec);
+  if (!hairstyles.includes(c.style))
+    throw Error("Choose a supported hairstyle.");
   for (const field of ["skin", "hair", "jacket", "shirt"]) {
     if (!/^#[\da-f]{6}$/i.test(spec[field]))
       throw Error("Invalid color for " + field);

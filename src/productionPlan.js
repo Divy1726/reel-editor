@@ -207,6 +207,14 @@ export function expandShots(shots) {
         start: at(a),
         end: at(b),
       });
+      // A camera cut inside a gesture must not restart the gesture.
+      for (const [field, key] of [
+        ["actingCue", "actingWindow"],
+        ["gesture", "gestureWindow"],
+      ]) {
+        const region = edits.findLast((r) => Object.hasOwn(r.fields, field));
+        if (region) s[key] = { start: at(region.from), end: at(region.to) };
+      }
       s.offscreen =
         s.who !== "Narrator" && s.actor !== s.who && s.actor !== "Both";
       if (s.action === base.action)

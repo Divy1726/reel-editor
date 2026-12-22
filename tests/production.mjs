@@ -198,6 +198,7 @@ try {
   await click("Set from here");
   await p.getByLabel("Seek shot").fill("0.75");
   await click("Set to here");
+  await p.getByLabel("Acting cue", { exact: true }).selectOption("tilt");
   await p.getByLabel("Action", { exact: true }).selectOption("Walk");
   await p.getByLabel("Stride speed").fill("1.25");
   await click("Apply range");
@@ -272,6 +273,7 @@ try {
   assert.equal(saved.sounds[1][0], 0.25);
   assert.equal(saved.sounds[1][1], 0.75);
   assert.equal(saved.regions[0].fields.cadence, 1.25);
+  assert.equal(saved.regions[0].fields.actingCue, "tilt");
   await click("Script to Reel");
   await click("Generate complete reel");
   await review.getByText("Director’s summary").waitFor();

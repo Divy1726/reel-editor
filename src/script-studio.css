@@ -678,3 +678,63 @@
     gap: 5px;
   }
 }
+
+.sr-bench {
+  margin: 18px 0;
+  padding: 16px;
+  background: #1d1d21;
+  border: 1px solid #343439;
+  border-radius: 14px;
+  font-size: 14px;
+}
+.sr-bench summary {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f4f4f6;
+}
+.sr-bench details {
+  border-top: 1px solid #38383d;
+  padding-top: 14px;
+}
+.sr-bench p {
+  font-size: 12px;
+  margin: 10px 0 0;
+  line-height: 1.5;
+}
+.sr-bench .sr-value {
+  float: right;
+  color: #ffa291;
+  font-variant-numeric: tabular-nums;
+}
+.sr-bench .sr-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+}
+.sr-shell .sr-bench .sr-fields input[type="range"] {
+  background: linear-gradient(
+      to right,
+      var(--red) 0 var(--fill),
+      #494950 var(--fill) 100%
+    )
+    center / 100% 4px no-repeat;
+  border: 0;
+  padding: 0;
+  height: 22px;
+  cursor: pointer;
+}
+.sr-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.sr-shell .sr-palette label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.sr-shell .sr-bench .sr-palette input[type="color"] {
+  margin: 0;
+  width: 34px;
+  height: 32px;
+  padding: 2px;
+  cursor: pointer;
+}

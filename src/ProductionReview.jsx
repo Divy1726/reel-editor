@@ -15,6 +15,7 @@ import { choices } from "./story.js";
 import { speechGroups } from "./speechGroups.js";
 import { menu } from "./ScriptFields.jsx";
 import { voicesFor } from "./castRoles.js";
+import { HandMenu, ActingMenu } from "./CastBench.jsx";
 import { changeDirection, expandShots } from "./productionPlan.js";
 import { dressShot, wardrobePlan } from "./wardrobe.js";
 import { shotWorld, crowdModes, weatherModes } from "./worldCatalog.js";
@@ -624,6 +625,23 @@ function ShotDetail({
                 )}
               </React.Fragment>
             ))}
+            {(!scene.focus || scene.focus === "Performance") && (
+              <ActingMenu
+                shot={scene}
+                change={({ actingCue }) => update("actingCue", actingCue)}
+              />
+            )}
+            {(!scene.focus || scene.focus === "Performance") &&
+              ["Stand", "Talk", "Call", "React", "Listen"].includes(
+                scene.action,
+              ) &&
+              (!cast[scene.actor]?.model ||
+                cast[scene.actor]?.hasFingerRig) && (
+                <HandMenu
+                  shot={scene}
+                  change={({ gesture }) => update("gesture", gesture)}
+                />
+              )}
           </div>
           {["Walk", "Run", "Sprint"].includes(scene.action) && (
             <label>

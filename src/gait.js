@@ -140,7 +140,10 @@ export function gait(action, t, seat = 0, u = 0.5) {
         ? stride * duty * (ease(f) - 0.5) -
           (run ? 0.157 : 0.035) * Math.sin(TAU * f)
         : stride * (duty / 2 - p);
-      const angle = swing ? arc * ((run ? 1.24 : 0.55) - f * 0.95) : 0;
+      // Ease toe-off and heel strike without moving the planted contact.
+      const angle = swing
+        ? arc * ((run ? 1.24 : 0.55) - f * (run ? 1.48 : 0.95))
+        : 0;
       return {
         lift: moving
           ? arc * (run ? 0.373 : 0.116) + Math.abs(Math.sin(angle)) * 0.13
@@ -160,6 +163,20 @@ export function joint(a, b, pole, length) {
     .clone()
     .addScaledVector(dir, -pole.dot(dir) / Math.max(0.0001, dir.lengthSq()))
     .normalize();
+  // A straight reach can line up exactly with the elbow pole. Pick a
+  // stable perpendicular axis so the elbow doesn't collapse into the arm.
+  if (normal.lengthSq() < 1e-8) {
+    if (dir.lengthSq() < 1e-9) normal.set(0, 1, 0);
+    else
+      normal
+        .crossVectors(
+          dir,
+          Math.abs(dir.y) < 0.9 * dir.length()
+            ? new Vector3(0, 1, 0)
+            : new Vector3(1, 0, 0),
+        )
+        .normalize();
+  }
   return mid.addScaledVector(
     normal,
     Math.sqrt(Math.max(0.00001, length * length - dir.lengthSq() / 4)),

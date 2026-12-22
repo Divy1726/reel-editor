@@ -1,3 +1,4 @@
+import { designFor } from "./rig/design.js";
 import { cameraBeat } from "./shotPerformance.js";
 import { wear } from "./wardrobe.js";
 import { recoverShotAction } from "./story.js";
@@ -651,6 +652,9 @@ export function stage(canvas, width, height, shadows = true) {
           (s.who === "Narrator" && role === (s.context?.lead || "Boy"));
         const shot = {
           ...s,
+          passive: !active,
+          actingCue: active ? s.actingCue : "Off",
+          gesture: active ? s.gesture : "Auto",
           side: role,
           action: s.action === "Couple dance" ? "Dance" : s.action,
         };
@@ -693,6 +697,12 @@ export function stage(canvas, width, height, shadows = true) {
         if (outfit) {
           shot.sunglasses = outfit.sunglasses;
           shot.vacation = outfit.style === "tropical";
+        }
+        if (!costume.model) {
+          const design = designFor(costume);
+          root.scale.x = 1 + design.frame * 0.00115;
+          if (ink && !seat && !auto && !hood && !shot.sofa && !shot.family)
+            root.scale.y += design.height * 0.0006;
         }
         const pose = ink
           ? inkActor(
@@ -742,6 +752,9 @@ export function stage(canvas, width, height, shadows = true) {
           ...s,
           actor: q < 0 ? "Girl" : "Boy",
           side: q < 0 ? "Girl" : "Boy",
+          actingCue: "Off",
+          passive: true,
+          gesture: "Auto",
           context: { posture: "Sit" },
           action: q < 0 ? "Wave" : "Sit",
           mood: "Happy",
@@ -768,6 +781,9 @@ export function stage(canvas, width, height, shadows = true) {
       const root = k.group(scene);
       const extra = {
         ...s,
+        passive: true,
+        actingCue: "Off",
+        gesture: "Auto",
         side: role,
         who: "Narrator",
         mood: "Confused",
@@ -994,7 +1010,9 @@ export function stage(canvas, width, height, shadows = true) {
           )
         : baseWidth;
       const frameHeight = Math.max(
-        shotWidth / camera.aspect,
+        // Allow room for the full hand silhouette in portrait shots.
+        Math.max(shotWidth, ["Wave", "Point"].includes(s.action) ? 2.14 : 0) /
+          camera.aspect,
         seatedFullBody ? 3.23 : 0,
         s.action === "Jump"
           ? 4.15

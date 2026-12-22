@@ -444,6 +444,7 @@ export function instructions(text) {
   const fields = {};
   if (typeof text !== "string") return fields;
   for (const chunk of plain(text || "").split(/[|,]/)) {
+    if (/^\s*(gesture|free hand|acting)\s*:/.test(chunk)) continue;
     const effect = chunk.trim().match(/^sfx\s*:\s*(.+)/);
     if (effect) {
       const sound = choices.sound.find(

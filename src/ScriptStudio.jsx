@@ -1,5 +1,6 @@
 import { carSet, inCar } from "./vehicle.js";
 import { dressShot, wardrobePlan } from "./wardrobe.js";
+import { CastBench, rehearsal, HandMenu, ActingMenu } from "./CastBench.jsx";
 import { Wardrobe } from "./Wardrobe.jsx";
 import "./wardrobe.css";
 import { partners } from "./worldActions.js";
@@ -237,6 +238,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     [status, setStatus] = useState({}),
     [busy, stageText] = useState(""),
     [tab, open] = useState("Create");
+  const [pose, setPose] = useState(rehearsal);
   const [role, setRole] = useState("Boy"),
     [adding, toggle] = useState(false),
     [showCast, showCharacter] = useState(false),
@@ -402,7 +404,30 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
         words: [],
         marks: false,
         ...(inspect
-          ? { look: d.look === "Facet" ? "Facet" : "Clay", crowd: "Off" }
+          ? {
+              look: d.look === "Facet" ? "Facet" : "Clay",
+              crowd: "Off",
+              ...pose,
+              expression: pose.mood,
+              performance: null,
+              holdReaction: false,
+              sofa: false,
+              subtle: false,
+              context: {},
+              text: "",
+              note: "",
+              direction: "",
+              moodHint: "",
+              timing: null,
+              gestureWindow: null,
+              actingWindow: null,
+              actingCue: pose.actingCue || "Auto",
+              motionWindow: null,
+              start: 0,
+              end: 3,
+              speechEnd: 3,
+              who: pose.action === "Listen" ? "Narrator" : role,
+            }
           : {}),
       };
     }
@@ -424,11 +449,28 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     d.crowd,
     d.environments,
     fittingShot,
+    pose,
   ]);
-  const scene = React.useMemo(
-    () => dressShot(setup, d, wardrobeRules),
-    [setup, d.wardrobe, d.analysis, wardrobeRules],
-  );
+  const scene = React.useMemo(() => {
+    const dressed = dressShot(setup, d, wardrobeRules);
+    if (inspect && person && pose.originalId === person.id)
+      dressed.costumes[role] = {
+        ...dressed.costumes[role],
+        style: "original",
+        color: undefined,
+        accent: undefined,
+      };
+    return dressed;
+  }, [
+    setup,
+    d.wardrobe,
+    d.analysis,
+    wardrobeRules,
+    inspect,
+    person,
+    pose.originalId,
+    role,
+  ]);
   const wardrobeFields = { d, cast, rules: wardrobeRules, scene: fittingShot };
   const active = activeProfile(studio);
   const recording = preview?.key === voiceKey(d) ? preview.recording : null;
@@ -938,7 +980,9 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                   </p>
                   <p>
                     For precise staging, put [scene: Boy | Cafe | Call | Close]
-                    before the dialogue. It stays active for that speaker’s
+                    before the dialogue. For hand direction, try [scene: Girl |
+                    Talk | Gesture: Two | Acting: wink]. A held phone or drink
+                    keeps its grip. The scene stays active for that speaker’s
                     lines until the next speaker, scene or [scene: Auto]. Use @2
                     in the brief to change just line 2. Time ranges follow
                     matching dialogue when the recording is shorter or longer
@@ -1125,6 +1169,16 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                 play={play}
                 stop={stop}
                 settings={() => go("Settings")}
+              />
+            )}
+            {inspect && !adding && person && (
+              <CastBench
+                d={d}
+                person={person}
+                role={role}
+                update={update}
+                trial={pose}
+                setTrial={setPose}
               />
             )}
             {inspect && !adding && person && (
@@ -1365,6 +1419,17 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                             )}
                           </React.Fragment>
                         ))}
+                        {(!shot.focus || shot.focus === "Performance") && (
+                          <ActingMenu shot={shot} change={changeShot} />
+                        )}
+                        {(!shot.focus || shot.focus === "Performance") &&
+                          ["Stand", "Talk", "Call", "React", "Listen"].includes(
+                            shot.action,
+                          ) &&
+                          (!cast[shot.actor]?.model ||
+                            cast[shot.actor]?.hasFingerRig) && (
+                            <HandMenu shot={shot} change={changeShot} />
+                          )}
                       </div>
                       {(!shot.focus || shot.focus === "Performance") && (
                         <Wardrobe

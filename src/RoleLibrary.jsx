@@ -235,12 +235,13 @@ export function RoleLibrary({
           ) : (
             <>
               <p>
-                Use a ReelForge JSON character or a ZIP with character.json and
-                model.glb.
+                Use a ReelForge JSON, a rigged GLB with head and hips, or a ZIP
+                with character.json and model.glb. Imported models use their own
+                animation clips and facial shapes.
               </p>
               <UploadFile
                 title="Import character"
-                accept=".json,.zip"
+                accept=".json,.zip,.glb"
                 onFile={upload}
               />
             </>
@@ -393,7 +394,7 @@ export function RoleLibrary({
                 {imported && !voice && (
                   <UploadFile
                     title="Replace character"
-                    accept=".json,.zip"
+                    accept=".json,.zip,.glb"
                     onFile={(file) => upload(file, true)}
                   />
                 )}

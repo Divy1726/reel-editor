@@ -1,3 +1,4 @@
+import { nuance } from "./rig/nuance.js";
 import { beatPose } from "./shotPerformance.js";
 import { ease } from "./gait.js";
 
@@ -139,27 +140,35 @@ export function performancePose(s, t, u) {
   const performance = s.performance;
   const motion = performance && beatPose(performance, u);
   const held = performance?.held;
+  const cue = nuance(s, t, listen, trigger);
   return {
     gestureCue: motion,
-    squint,
-    oneBrow,
+    squint: Math.min(0.78, squint + (cue?.squint || 0)),
+    oneBrow: oneBrow + (cue?.single || 0),
+    brow: cue?.brow || 0,
+    wink: cue?.wink || 0,
+    wide: cue?.wide || 0,
     smileShift:
       smileShift +
+      (cue?.smile || 0) +
       (motion?.drop || 0) -
       (held && !s.holdReaction && style === "Shocked" ? 0.036 : 0),
-    tilt: tilt + (motion?.tilt || 0),
+    tilt: tilt + (cue?.roll || 0) + (motion?.tilt || 0),
     torso: side * torso * 0.87,
     head:
+      (cue?.yaw || 0) +
       (motion?.head || 0) * 0.26 +
       side * head * 0.93 +
       glanceBack * 0.47 +
       (ironic ? 0.147 * lift : anxious ? 0.053 * Math.sin(9 * time) : 0),
     gaze:
+      (cue?.gaze || 0) +
       (motion?.eye || 0) * 0.57 +
       side * (glance * 0.46 - (held ? 0 : dart) + drift) +
       glanceBack * 0.53 +
       (ironic ? -0.21 * lift : anxious ? 0.149 * Math.sin(10 * time) : 0),
     lower:
+      (cue?.lower || 0) +
       (embarrassed ? 0.175 * lift : 0) +
       (s.action === "Freeze"
         ? 0.24 * (1 - ease((u - 0.56) * 9))
@@ -167,6 +176,7 @@ export function performancePose(s, t, u) {
           ? 0.11 * dart
           : 0),
     nod:
+      (cue?.pitch || 0) +
       (motion?.recoil || 0) * 0.072 +
       bob +
       (ironic ? -0.052 * lift : 0) +

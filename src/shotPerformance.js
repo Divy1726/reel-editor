@@ -196,11 +196,17 @@ export function cameraBeat(p, u, t) {
   const drift =
     p.kind === "recoil" ? 0.008 * Math.sin(17 * t) * Math.sin(Math.PI * u) : 0;
   const push = p.push ? smooth(u) : p.held ? at(u, 0.08, p.cue + 0.17) : 0;
+  const hit =
+    p.kind === "recoil" && !p.still && !p.push && !p.held
+      ? -0.012 * at(u, p.cue - 0.16, p.cue - 0.04) +
+        0.065 * at(u, p.cue - 0.04, p.cue + 0.105) -
+        0.026 * at(u, p.cue + 0.105, p.cue + 0.32)
+      : 0;
   return {
     yaw: p.angle + drift,
     scale:
       (p.close ? 0.86 : p.tighten ? 0.92 : 1) *
-      (1 - (p.push ? 0.14 : 0.055) * push),
+      (1 - (p.push ? 0.14 : 0.055) * push - hit),
     pulse: p.flash ? 0.45 + 0.55 * Math.exp(-(((u - 0.28) / 0.1) ** 2)) : 0,
   };
 }

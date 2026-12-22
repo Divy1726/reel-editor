@@ -1,27 +1,39 @@
 import * as T from "three";
 
+import {
+  designFor,
+  faceProfile,
+  expressionAt,
+  hairMotion,
+} from "./rig/design.js";
+import { flowingHair } from "./rig/hair.js";
 const { sin, cos, PI } = Math;
 // Sculpt a single continuous cheek, jaw and chin surface. Features sit along
 // that surface, including the dynamic contour of the lips.
 export function sculpt(k, head, c, s, mood) {
   const { ball, group, curve, ring, mesh, random } = k;
   const { skin, hair } = c,
-    girl = ["bun", "bob", "braid"].includes(c.style),
+    girl = s.side === "Girl",
     gold = "#e1a557";
   const [rise, slope, lid, smile, , jaw] = mood;
-  const sections = [
-    [-0.54, 0.02, 0.025],
-    [-0.515, 0.132, 0.16],
-    [-0.449, 0.248, 0.282],
-    [-0.338, 0.345, 0.367],
-    [-0.203, 0.417, 0.418],
-    [-0.05, 0.452, 0.444],
-    [0.116, 0.464, 0.445],
-    [0.273, 0.436, 0.395],
-    [0.419, 0.342, 0.302],
-    [0.51, 0.22, 0.184],
-    [0.54, 0, 0],
-  ];
+  const design = designFor(c);
+  const size = 1 + design.eyes * 0.0013 - design.age * 0.0012;
+  const sections = faceProfile(
+    [
+      [-0.54, 0.02, 0.025],
+      [-0.515, 0.132, 0.16],
+      [-0.449, 0.248, 0.282],
+      [-0.338, 0.345, 0.367],
+      [-0.203, 0.417, 0.418],
+      [-0.05, 0.452, 0.444],
+      [0.116, 0.464, 0.445],
+      [0.273, 0.436, 0.395],
+      [0.419, 0.342, 0.302],
+      [0.51, 0.22, 0.184],
+      [0.54, 0, 0],
+    ],
+    design,
+  );
   const geo = new T.SphereGeometry(1, 56, 40),
     pos = geo.attributes.position;
   const shape = new T.CatmullRomCurve3(
@@ -155,6 +167,7 @@ export function sculpt(k, head, c, s, mood) {
       bristle(i * 0.018, -0.213 + 0.009 * random(), 0.419 - 0.00042 * i * i);
     head.add(dots);
   }
+  let asymmetry = 0;
   const lipShape = (color, front) => {
     const g = new T.PlaneGeometry(1, 1, 22, 1);
     const surface = mesh(
@@ -170,11 +183,7 @@ export function sculpt(k, head, c, s, mood) {
         const z = i / 11 - 1,
           round = Math.sqrt(Math.max(0, 1 - z * z));
         const x = width * z,
-          y =
-            -0.283 +
-            z * z * curveAmount +
-            (s.mood === "Smirk" ? z * 0.037 : 0) +
-            offset * round;
+          y = -0.283 + z * z * curveAmount + z * asymmetry + offset * round;
         for (let j = 0; j < 2; j++) {
           const Y = y + (j ? -0.6 : 0.4) * open * round;
           const section = shape.getPoint(0.3 + (Y + 0.338) / 1.36);
@@ -190,11 +199,17 @@ export function sculpt(k, head, c, s, mood) {
     teeth = lipShape("#fff2d5", 0.0035),
     tongue = lipShape("#ce5d59", 0.004);
   ball(head, hair, 0, 0.245, -0.14, 0.516, 0.392, 0.44);
+  const pivot = group(head, 0, 0.32, 0);
+  const locks = group(pivot, 0, -0.32, 0);
   const strand = (r, ...ps) => {
-    curve(head, hair, r, ...ps);
-    for (const p of [ps[0], ps.at(-1)]) ball(head, hair, ...p, r);
+    curve(locks, hair, r, ...ps);
+    for (const p of [ps[0], ps.at(-1)]) ball(locks, hair, ...p, r);
   };
-  if (c.style === "cap") {
+  const flow = flowingHair(k, head, c);
+  const braid = k.group(head, 0.415, 0.253, -0.264);
+  if (c.style === "swept") {
+    ball(head, hair, 0, 0.279, -0.116, 0.479, 0.316, 0.422);
+  } else if (c.style === "cap") {
     ball(head, hair, 0, 0.116, -0.148, 0.473, 0.432, 0.388);
     ball(head, c.jacket, 0, 0.318, -0.047, 0.521, 0.353, 0.507);
     ball(head, c.shirt, 0.013, 0.653, -0.058, 0.048, 0.031, 0.049);
@@ -267,17 +282,17 @@ export function sculpt(k, head, c, s, mood) {
     for (let i = 0; i < 10; i++) {
       const x = 0.415 + 0.069 * Math.cos(i * 2.83);
       ball(
-        head,
+        braid,
         hair,
-        x,
-        0.253 - i * 0.103,
-        -0.264 + i * 0.049,
+        x - 0.415,
+        -i * 0.103,
+        i * 0.049,
         0.147 - i * 0.005,
         0.142,
         0.127,
       );
     }
-    ring(head, gold, 0.456, -0.68, 0.173, 0.075, 0.017).rotation.x = 1.52;
+    ring(braid, gold, 0.041, -0.933, 0.437, 0.075, 0.017).rotation.x = 1.52;
   } else if (c.style === "bob") {
     ball(head, hair, 0, -0.013, -0.245, 0.524, 0.648, 0.357);
     ball(head, hair, 0, 0.339, -0.058, 0.502, 0.291, 0.429);
@@ -309,21 +324,23 @@ export function sculpt(k, head, c, s, mood) {
         [-0.387, 0.213 + i * 0.06, 0.311],
         [-0.336, 0.237 + i * 0.06, 0.337],
       );
-  } else if (girl) {
+  } else if (["bun", "ponytail"].includes(c.style)) {
     ball(head, hair, 0, -0.043, -0.274, 0.515, 0.621, 0.286);
-    ball(head, hair, 0.133, 0.577, -0.166, 0.27, 0.247, 0.299);
-    for (let i = 0; i < 6; i++)
-      ball(
-        head,
-        hair,
-        0.13 + 0.165 * sin(i),
-        0.591 + 0.052 * sin(i * 2),
-        -0.164 + 0.153 * cos(i),
-        0.132,
-        0.199,
-        0.157,
-      );
-    ring(head, c.jacket, 0.13, 0.506, -0.156, 0.259, 0.033).rotation.x = 1.37;
+    if (c.style === "bun") {
+      ball(head, hair, 0.133, 0.577, -0.166, 0.27, 0.247, 0.299);
+      for (let i = 0; i < 6; i++)
+        ball(
+          head,
+          hair,
+          0.13 + 0.165 * sin(i),
+          0.591 + 0.052 * sin(i * 2),
+          -0.164 + 0.153 * cos(i),
+          0.132,
+          0.199,
+          0.157,
+        );
+      ring(head, c.jacket, 0.13, 0.506, -0.156, 0.259, 0.033).rotation.x = 1.37;
+    }
     for (const sign of [-1, 1]) {
       for (let i = 0; i < 3; i++) {
         const r = i * 0.056;
@@ -380,6 +397,12 @@ export function sculpt(k, head, c, s, mood) {
   }
   return (t, u, level, look, down, accent, rounding, acting) => {
     const elapsed = t + (s.start || 0) + (girl ? 0.33 : 0);
+    const motion = hairMotion(s, t, acting, design);
+    flow(motion);
+    pivot.rotation.z = motion * (c.style === "curly" ? 0.43 : 0.15);
+    braid.rotation.z = Math.max(-0.064, motion);
+    const face = expressionAt(s, t, u, acting, design);
+    asymmetry = face.asymmetry;
     const blink = Math.max(
       acting.blink,
       Math.pow(
@@ -388,27 +411,38 @@ export function sculpt(k, head, c, s, mood) {
       ),
     );
     for (const { q, eye, pivot, brow, closed } of eyes) {
-      eye.visible = blink < 0.66;
+      const close = q > 0 ? Math.max(blink, acting.wink) : blink;
+      eye.visible = close < 0.66;
       closed.visible = !eye.visible;
-      eye.scale.y = Math.max(
-        0.14,
-        (lid + accent * 0.074) * (1 - acting.squint * 0.6) * (1 - blink * 0.86),
-      );
+      eye.scale.x = size;
+      eye.scale.y =
+        size *
+        Math.max(
+          0.19,
+          Math.max(
+            0.45,
+            (1 + (lid - 1) * face.gain + face.wide + accent * 0.074) *
+              (1 - acting.squint * 0.6),
+          ) *
+            (1 - close * 0.86),
+        );
       pivot.rotation.set(down, look * 0.9 - q * 0.061, 0);
       brow.position.y =
         0.214 +
-        rise +
+        rise * face.gain +
+        acting.brow +
         (q > 0 ? acting.oneBrow * 0.55 : 0) +
         (q > 0 && ["Suspicious", "Smirk", "Confused"].includes(s.mood)
           ? 0.046
           : 0) +
         accent * 0.03 +
         acting.hit * (q === 1 ? 0.052 : 0.022);
-      brow.rotation.z = -q * slope + 0.045 * sin(elapsed * 2.71);
+      brow.rotation.z = -q * slope * face.gain + 0.045 * sin(elapsed * 2.71);
     }
-    const curl = smile + acting.smileShift;
+    const curl = Math.min(0.095, (smile + acting.smileShift) * face.gain);
     const width = (girl ? 0.148 : 0.163) * (1 + curl * 2 - 0.3 * rounding);
-    const open = 0.014 + (s.offscreen ? 0.18 : 1) * jaw + level * 0.125;
+    const open =
+      0.014 + (s.offscreen ? 0.18 : 1) * jaw * face.gain + level * 0.125;
     lips(width, open, 0, curl);
     teeth(
       width * 0.86,

@@ -1,3 +1,7 @@
+import { importedFingers } from "./rig/fingers.js";
+import { faceDriver } from "./rig/facial.js";
+import { clayHand } from "./rig/hands.js";
+import { designFor } from "./rig/design.js";
 import { clayTop } from "./fabric.js";
 import { carPose } from "./vehicle.js";
 import { phonePose, phoneTarget, handPose, leanFor } from "./worldActions.js";
@@ -34,8 +38,10 @@ const moods = {
 async function imported(k, root, c, s) {
   const asset = await modelData(c.model),
     model = asset.scene;
-  const bounds = new T.Box3().setFromObject(model),
-    origin = bounds.getCenter(v()),
+  const bounds = new T.Box3().setFromObject(model);
+  if (!(bounds.max.y > bounds.min.y))
+    throw Error("The imported model has no visible geometry.");
+  const origin = bounds.getCenter(v()),
     scale = 2.65 / (bounds.max.y - bounds.min.y);
   model.scale.multiplyScalar(scale);
   model.position.set(
@@ -48,11 +54,22 @@ async function imported(k, root, c, s) {
     clip =
       asset.animations.find(
         (a) => a.name === (c.animations[s.action] || s.action),
-      ) || asset.animations.find((a) => a.name === "Idle");
+      ) ||
+      asset.animations.find((a) => a.name === (c.animations.Idle || "Idle"));
   const prior = asset.animations.find(
     (a) => a.name === (c.animations[s.previousAction] || s.previousAction),
   );
   const action = clip && mixer.clipAction(clip).play();
+  if (
+    action &&
+    ["Wave", "Point", "Jump", "Turn", "Shrug", "Take seat", "Get up"].includes(
+      s.action,
+    ) &&
+    clip.name === (c.animations[s.action] || s.action)
+  ) {
+    action.setLoop(T.LoopOnce, 1);
+    action.clampWhenFinished = true;
+  }
   const blend =
     prior && prior !== clip && action ? mixer.clipAction(prior).play() : null;
   const head = model.getObjectByName(c.bones.head),
@@ -63,6 +80,8 @@ async function imported(k, root, c, s) {
     o.castShadow = true;
     if (o.morphTargetDictionary) shapes.push(o);
   });
+  const drive = faceDriver(shapes, c, s);
+  const fingers = importedFingers(model, s, clip);
   return (t, u, level) => {
     const acting = performancePose(s, t, u),
       speech = speechPose(s, t, level);
@@ -73,6 +92,7 @@ async function imported(k, root, c, s) {
         action.setEffectiveWeight(amt);
       }
       head.rotation.copy(rot);
+      if (action) action.paused = false;
       mixer.setTime(t);
     } else
       head.rotation.set(
@@ -83,17 +103,9 @@ async function imported(k, root, c, s) {
     if (clip?.name !== (c.animations.Turn || "Turn"))
       head.rotation.y += acting.head;
     head.rotation.x += acting.nod;
-    for (const m of shapes) {
-      for (const [name, value] of Object.entries({
-        [s.mood]: 0.8,
-        blink: Math.max(blink(t), acting.blink),
-        mouth: speech.volume,
-        round: speech.round,
-      })) {
-        const i = m.morphTargetDictionary[c.expressions[name] || name];
-        if (i != null) m.morphTargetInfluences[i] = value;
-      }
-    }
+    head.rotation.z += acting.tilt;
+    fingers(t, u);
+    drive(t, u, speech, acting, Math.max(blink(t), acting.blink));
   };
 }
 const blink = (t) => Math.pow(Math.max(0, cos((t - 0.94) * 2.7)), 75);
@@ -105,7 +117,7 @@ export async function puppet(k, root, c, s) {
   if (c.model) return imported(k, root, c, s);
   const { group, ball, box, curve, ring, bone, cup, phone } = k;
   const { skin, hair, jacket, shirt } = c,
-    girl = ["bun", "bob", "braid"].includes(c.style),
+    girl = s.side === "Girl",
     dark = "#27171b",
     gold = "#dfaa64",
     white = "#ffefdb";
@@ -122,6 +134,8 @@ export async function puppet(k, root, c, s) {
   const body = group(root),
     head = group(body, 0, 2.087, 0.006);
   root.userData.faceAnchor = head;
+  const design = designFor(c);
+  body.scale.y += design.height * 0.00094;
   const face = sculpt(k, head, c, s, moods[m]);
   if (s.sunglasses) {
     const glasses = group(head, 0, 0.372, 0.461);
@@ -232,23 +246,7 @@ export async function puppet(k, root, c, s) {
     const upper = ball(body, sleeve, 0, 0, 0, 1),
       lower = ball(body, short ? skin : sleeve, 0, 0, 0, 1);
     const hand = group(body),
-      holding =
-        (sign < 0 && (reading || call || drinking)) ||
-        (sign > 0 && onPhone && a === "Freeze");
-    ball(hand, skin, 0, 0, 0, 0.102, 0.123, 0.082);
-    for (let j = 0; j < 4; j++)
-      ball(
-        hand,
-        skin,
-        x(-0.061),
-        0.067 - j * 0.052,
-        holding ? 0.069 : 0.039,
-        0.095 - j * 0.006,
-        0.031,
-        0.043,
-      ).rotation.z = sign * 0.08;
-    ball(hand, skin, -x(0.074), 0.059, -0.046, 0.056, 0.082, 0.041).rotation.z =
-      -sign * 0.38;
+      articulate = clayHand(k, hand, skin, sign, s);
     const elbowCap = ball(body, short ? skin : sleeve, 0, 0, 0, 0.112),
       cuff = ball(body, short ? skin : trim, 0, 0, 0, 0.109, 0.056, 0.109);
     if (!tailored)
@@ -263,7 +261,7 @@ export async function puppet(k, root, c, s) {
           0.016,
           0.008,
         );
-    arms.push({ upper, lower, hand, sign, elbowCap, cuff });
+    arms.push({ articulate, upper, lower, hand, sign, elbowCap, cuff });
     const shoe = group(root);
     box(shoe, "#1c1924", 0, 0, 0.06, 0.211, 0.159, 0.34, 0.071);
     box(shoe, c.trim || "#d2b493", 0, -0.068, 0.06, 0.212, 0.049, 0.34, 0.021);
@@ -351,6 +349,7 @@ export async function puppet(k, root, c, s) {
     body.position.set(
       g.shift + 0.87 * body.rotation.z,
       g.height -
+        0.87 * (body.scale.y - 1) -
         0.87 +
         0.006 * breath * (1 - seat) +
         (a === "Dance" ? track[0] - 0.92 : 0),
@@ -414,7 +413,15 @@ export async function puppet(k, root, c, s) {
         (walk || a === "Take seat" || a === "Get up") && !g.foot(q).lift;
       shoe.rotation.x = angle;
     }
-    for (const { upper, lower, hand, sign: q, elbowCap, cuff } of arms) {
+    for (const {
+      articulate,
+      upper,
+      lower,
+      hand,
+      sign: q,
+      elbowCap,
+      cuff,
+    } of arms) {
       const shoulder = v(0.336 * q, 1.449, 0);
       const wave = g.foot(q).arm;
       const goal = v(q * 0.437, 0.806, 0.117);
@@ -452,7 +459,8 @@ export async function puppet(k, root, c, s) {
             1.95,
             0.241,
           );
-        if (a === "Point") goal.set(-0.382, 1.264, 0.615 * emphasis);
+        if (a === "Point")
+          goal.set(-0.348 - 0.21 * emphasis, 1.236 + 0.245 * emphasis, 0.39);
         if (a.endsWith("door")) {
           const angle = doorAngle(a, u);
           const knob = v(
@@ -564,6 +572,12 @@ export async function puppet(k, root, c, s) {
           );
         }
       }
+      articulate(
+        t,
+        u,
+        q * (walk ? 0.52 : seat ? 0.112 : 0.284),
+        held ? null : goal,
+      );
       const grip = held ? goal.clone().sub(held.position) : null;
       const arm = goal.clone().sub(shoulder);
       if (arm.length() > 0.762 && !a.endsWith("door")) {
@@ -575,7 +589,7 @@ export async function puppet(k, root, c, s) {
       bone(upper, shoulder, elbow, 0.132);
       bone(lower, elbow, goal, 0.113);
       hand.position.copy(goal);
-      hand.rotation.z = q * (walk ? 0.52 : seat ? 0.112 : 0.284);
+
       cuff.position.lerpVectors(elbow, goal, 0.794);
       cuff.quaternion.copy(lower.quaternion);
     }
