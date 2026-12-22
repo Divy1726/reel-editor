@@ -444,8 +444,35 @@ export async function interpret(
     warning = "",
     vision = "",
     observed = [];
+  // Keep voice recordings out of the OCR and visual edit classifier.
+  const recordings = notes.filter((n) => parseNote(n.request)[0] === "retake");
+  if (recordings.length) {
+    const rest = notes.filter((n) => !recordings.includes(n));
+    const result = rest.length
+      ? await interpret(p, rest, ai, settings, signal, stage, retry)
+      : { changes: [], warning: "", vision: "" };
+    const takes = ai
+      ? await (
+          await import("./voiceRepair.js")
+        ).recordChanges(p, recordings, settings, signal, stage, retry)
+      : recordings.map((n) => ({
+          ...n,
+          source: "Voice",
+          ops: [],
+          targets: [],
+          reason: "Enable AI Powered to re-record narration with local Turbo.",
+        }));
+    return {
+      ...result,
+      changes: notes.flatMap((n) =>
+        recordings.includes(n)
+          ? takes[recordings.indexOf(n)]
+          : result.changes[rest.indexOf(n)],
+      ),
+    };
+  }
   const local = notes.map((n) => parseNote(n.request));
-  if (ai) {
+  if (ai && !local.every((ops) => /^(voice|music)/.test(ops[0]))) {
     try {
       const status = await localRequest("status", null, signal);
       const images = notes.map((n) => n.crop);
@@ -502,9 +529,23 @@ export async function interpret(
   }
   const changes = notes.map((n, i) => {
     const ops =
-      local[i].length && !retry ? local[i] : predictions[i] || local[i];
+      local[i].length && (!retry || /^(voice|music)/.test(local[i][0]))
+        ? local[i]
+        : predictions[i] || local[i];
     const item = makeProposal(p, { ...n, observation: observed[i]?.text }, ops);
-    return applicable(p, item) ? item : { ...item, ops: [] };
+    if (applicable(p, item)) return item;
+    const track = ops[0]?.match(/^(music|voice)/)?.[0];
+    return {
+      ...item,
+      ops: [],
+      reason: track
+        ? item.targets.length
+          ? "This track is already at that setting."
+          : "No " +
+            track +
+            " clip here. Choose a different time or This reel only."
+        : undefined,
+    };
   });
   return { changes, warning, vision };
 }

@@ -1,5 +1,14 @@
 // All model responses are restricted to known timeline operations.
 export const actions = {
+  retake: "Re-record voice",
+  voiceMute: "Mute voice",
+  voiceRestore: "Restore voice",
+  voiceUp: "Raise voice",
+  voiceDown: "Lower voice",
+  musicMute: "Mute music",
+  musicRestore: "Restore music",
+  musicUp: "Raise music",
+  musicDown: "Lower music",
   bigger: "Larger type",
   smaller: "Smaller type",
   up: "Move up",

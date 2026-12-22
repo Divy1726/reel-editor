@@ -259,6 +259,7 @@
   margin: 0;
 }
 .rv input[type="number"],
+.rv-take input[type="text"],
 .rv select,
 .rv textarea {
   width: 100%;
@@ -453,4 +454,23 @@
   .rv nav button {
     min-height: 30px;
   }
+}
+.rv-take {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hair);
+  overflow-wrap: anywhere;
+}
+.rv-take input,
+.rv-take select {
+  min-width: 0;
+  width: 100%;
+}
+.rv-take .rv-row {
+  flex-wrap: wrap;
+}
+.rv-take p {
+  margin: 0;
+  color: #fff;
 }

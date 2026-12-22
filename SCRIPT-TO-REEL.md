@@ -28,6 +28,15 @@ Try [the phone call example](examples/Phone-Call.txt). Copy each section into it
 - **Timeline** reports render progress and assembly. Voice edits can change downstream timing. Matching audio takes and directed shots are reused when possible. Up to 64 MiB of independently encoded shot data is kept in this review session for reuse when frame times, motion, wardrobe and mouth levels still match. Some edits require re-encoding and a new timeline mix.
 - Optional voice and animation approvals and flags are session review markers. They do not pause or lock the queue. Edits invalidate the affected approval. Cancelling or going back before handoff leaves the editor timeline unchanged. Updated brief, voice and shot settings remain in the local draft. Use **Done** in Script to Reel to save and exit.
 
+### Fix narration from Ask AI
+
+Open the timeline preview, pause near the word and choose **Ask AI → Retake voice**. Or type a request such as `Fix iOS pronunciation, speak the words together`. Use **This scene only** for one take, set **Until** for a range or choose **This reel only** for all matching takes. A reel-wide retake without a named word can synthesize every spoken line. Use separate notes for audio, captions and effects.
+
+- Try `Pronounce Ari as "Ah ree"` to change a name. The optional spoken line field replaces the entire selected reading, including any caption lines recorded together. Keep the replacement close to the original length. Set future pronunciations under **Script to Reel → Settings**.
+- Use **Add to chat → Apply all changes**. Listen to **Hear original** and **Hear retake**. Uncheck unwanted takes before accepting. The original voice remains available through Undo. The editor keeps existing video, captions, shot timing and lip animation. Preview the mouth movement when changing words.
+- New Turbo narrations keep the line boundaries, delivery and profile IDs with the project. Older Turbo projects need complete timing anchors and use the matching draft's cast. Choose a profile manually if needed. A missing profile, a mixed source, an unsupported recording or a reading too long for its slot may require returning to Script to Reel.
+- Try `Mute voice`, `Lower music`, `Make voice louder` or `Unmute music`. Choose a caption, a time range, or the whole reel. The voice and music tracks must exist separately. A sound effect has its own controls, for example `Mute SFX`.
+
 ### Motion and editor design references
 
 ReelForge keeps its own Web Audio and Three.js rendering path. [WaveSurfer regions](https://github.com/katspaugh/wavesurfer.js/blob/main/src/plugins/regions.ts) informed waveform marks and interval editing. [Theatre.js sequences](https://www.theatrejs.com/docs/latest/manual/sequences) informed playhead-based previews. [Three Procedural Locomotion](https://github.com/PabloMesquida/three-procedural-locomotion) was a reference for coordinating travel and foot placement. ReelForge uses its existing sampled motion and analytic joint solver with a shared stride clock across cuts. These references introduce no runtime dependencies.

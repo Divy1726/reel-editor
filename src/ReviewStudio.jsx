@@ -24,7 +24,8 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import { audio, videoAt, schedule, pauseVideo } from "./media.js";
+import { audioIntent } from "./reviewVoice.js";
+import { audio, videoAt, schedule, pauseVideo, store } from "./media.js";
 import { active, clamp, duration, dimensions, id } from "./model.js";
 import { layout } from "./typography.js";
 import { draw } from "./render.js";
@@ -224,15 +225,77 @@ export function ReviewStudio({
     () => items.filter((x) => enabled.includes(x.id)),
     [items, enabled],
   );
+  const [reading, readAs] = useState(""),
+    [voiceChoice, chooseVoice] = useState(""),
+    [profiles, setProfiles] = useState([]);
+  const intent = audioIntent(request);
+  const needsTake = intent === "retake";
+  useEffect(() => {
+    if (!needsTake) return;
+    let alive = true;
+    store("script-draft-v1")
+      .then((d) => {
+        if (alive)
+          setProfiles((d?.voices || []).map(({ id, name }) => ({ id, name })));
+      })
+      .catch((e) => tell(e.message));
+    return () => {
+      alive = false;
+    };
+  }, [needsTake]);
+  const [prepared, setPrepared] = useState(null);
+  const hasVoice = selected.some((n) => n.patches?.length);
+  const ready = hasVoice && prepared?.selection === selected ? prepared : null;
+  useEffect(() => {
+    if (!hasVoice) {
+      setPrepared(null);
+      return;
+    }
+    let disposed = false,
+      job;
+    play(false);
+    (async () => {
+      const { voicePreview, adoptVoice } = await import("./voiceRepair.js");
+      if (disposed) return;
+      job = await voicePreview(p, selected);
+      if (disposed) {
+        job.dispose();
+        return;
+      }
+      setPrepared({ selection: selected, job, project: adoptVoice(p, job) });
+    })().catch((e) => {
+      if (!disposed) tell(e.message);
+    });
+    return () => {
+      disposed = true;
+      if (job && !job.kept) job.dispose();
+    };
+  }, [p, selected, hasVoice]);
   const preview = useMemo(
-    () => (after ? applyProposals(p, selected) : p),
-    [p, after, selected],
+    () => (after ? applyProposals(ready?.project || p, selected) : p),
+    [p, after, selected, ready],
   );
+  const pendingVoice = hasVoice && !ready;
+  const playUntil = useRef();
+  const [auditionId, replay] = useState(0);
+  function audition(take, useAfter) {
+    audio.resume();
+    mute(false);
+    seek(Math.max(0, take.at - 0.1));
+    compare(useAfter);
+    playUntil.current = take.until + 0.08;
+    replay((x) => x + 1);
+    play(true);
+  }
   const current = Math.min(when, total - 0.0001);
   const clip =
     p.clips.find((c) => c.id === target) ||
     active(p, "text", current) ||
-    active(p, "visual", current);
+    active(p, "visual", current) ||
+    (intent &&
+      (active(p, "voice", current) ||
+        active(p, "music", current) ||
+        p.clips.find((c) => c.track === "voice")));
   const box = points.length >= 2 ? extent(points) : null;
   const toolsDisabled = !!stage || !!items.length;
   const reset = () => {
@@ -242,6 +305,7 @@ export function ReviewStudio({
     path.current = null;
   };
   function seek(t) {
+    playUntil.current = undefined;
     play(false);
     reset();
     const pos = clamp(t, 0, total - 0.0001);
@@ -249,6 +313,8 @@ export function ReviewStudio({
     time(pos);
   }
   function toggle() {
+    if (pendingVoice) return;
+    playUntil.current = undefined;
     if (playing) {
       play(false);
       return;
@@ -285,7 +351,11 @@ export function ReviewStudio({
         time(clock.current);
         videoAt(preview, clock.current, true);
         paint();
-        if (clock.current >= total - 0.001) play(false);
+        if (
+          clock.current >= total - 0.001 ||
+          clock.current >= playUntil.current
+        )
+          play(false);
         else raf = requestAnimationFrame(tick);
       };
       tick();
@@ -296,7 +366,7 @@ export function ReviewStudio({
       stop?.();
       pauseVideo();
     };
-  }, [preview, playing, quiet, !!stage, playing ? 0 : when]);
+  }, [preview, playing, quiet, !!stage, playing ? 0 : when, auditionId]);
   useEffect(() => () => task.current?.abort(), []);
   function leave() {
     if (stage) {
@@ -406,25 +476,30 @@ export function ReviewStudio({
       return tell("Mark an area on the preview first.");
     play(false);
     const at = when;
-    await videoAt(p, at, false, true);
-    if (!canvas.current) return;
-    draw(canvas.current, p, at);
+    if (!intent) {
+      await videoAt(p, at, false, true);
+      if (!canvas.current) return;
+      draw(canvas.current, p, at);
+    }
     const m = {
       id: id(),
       at,
       target: clip.id,
       scope,
-      tool,
+      tool: intent ? "Audio" : tool,
       word,
       box,
       points,
       request: request.trim(),
+      ...(needsTake ? { reading: reading.trim(), voiceChoice } : {}),
       end: end !== "" ? +end : null,
-      crop: capture(canvas.current, box),
-      image: capture(canvas.current),
+      crop: intent ? undefined : capture(canvas.current, box),
+      image: intent ? undefined : capture(canvas.current),
     };
     queue((prev) => [...prev, m]);
     write("");
+    readAs("");
+    chooseVoice("");
     until("");
     reset();
     choose("Frame");
@@ -434,7 +509,7 @@ export function ReviewStudio({
     seek(n.at);
     select(n.target || "");
     mark(n.points || []);
-    choose(n.tool || "Frame");
+    choose(n.tool === "Audio" ? "Frame" : n.tool || "Frame");
     pick(n.word ?? null);
   }
   async function run(which, retry = false) {
@@ -493,7 +568,8 @@ export function ReviewStudio({
     );
     compare(true);
     const n = list.find((x) => x.ops.length);
-    if (n)
+    if (n?.patches) seek(n.at);
+    else if (n)
       seek(
         Math.min(
           n.at + 0.24,
@@ -501,12 +577,32 @@ export function ReviewStudio({
         ),
       );
   }
-  function accept() {
+  async function accept() {
+    if (pendingVoice || task.current) return;
     const rules = selected
       .filter((n) => n.scope === scopes[3])
       .map((n) => ({ role: n.role, ops: n.ops.filter(reusable) }))
       .filter((x) => x.ops.length);
-    commit(applyProposals(p, selected), rules, when);
+    if (!ready) return commit(applyProposals(p, selected), rules, when);
+    const { job, project } = ready;
+    const controller = new AbortController();
+    task.current = controller;
+    play(false);
+    busy("Saving the reviewed narration");
+    try {
+      await store(job.next.id, job.file);
+      if (controller.signal.aborted) {
+        await store(job.next.id, null);
+        return;
+      }
+      job.kept = true;
+      commit(applyProposals(project, selected), rules, when);
+    } catch (e) {
+      tell(e.message);
+    } finally {
+      busy("");
+      task.current = null;
+    }
   }
   function discard() {
     compare(false);
@@ -541,7 +637,11 @@ export function ReviewStudio({
                   <button
                     key={k}
                     aria-pressed={after === !!i}
-                    onClick={() => compare(!!i)}
+                    disabled={pendingVoice}
+                    onClick={() => {
+                      if (ready) seek(selected.find((n) => n.patches)?.at || 0);
+                      compare(!!i);
+                    }}
                   >
                     {k}
                   </button>
@@ -642,7 +742,7 @@ export function ReviewStudio({
               </button>
               <button
                 aria-label={playing ? "Pause review" : "Play review"}
-                disabled={!!stage}
+                disabled={!!stage || pendingVoice}
                 className="rv-play"
                 onClick={toggle}
               >
@@ -733,7 +833,7 @@ export function ReviewStudio({
                       />
                       <button
                         className="rv-link"
-                        onClick={() => seek(n.at + 0.18)}
+                        onClick={() => seek(n.at + (n.patches ? 0 : 0.18))}
                       >
                         {ts(n.at)} · {n.source}
                       </button>
@@ -753,18 +853,49 @@ export function ReviewStudio({
                     </div>
                     <b>{n.request}</b>
                     <p>
-                      {n.ops.map((k) => actions[k]).join(" · ") ||
+                      {n.reason ||
+                        n.ops.map((k) => actions[k]).join(" · ") ||
                         "No matching edit. Rephrase or select another caption."}
                     </p>
                     <small>
                       {n.targets.length}{" "}
-                      {n.targets.length === 1 ? "clip" : "clips"}{" "}
+                      {n.patches
+                        ? n.targets.length === 1
+                          ? "take"
+                          : "takes"
+                        : n.targets.length === 1
+                          ? "clip"
+                          : "clips"}{" "}
                       {n.verified === true
                         ? "· Rechecked"
                         : n.verified === false
                           ? "· Check manually"
                           : ""}
                     </small>
+                    {n.patches?.map(({ take, name }) => (
+                      <div key={take.index} className="rv-take">
+                        <small>
+                          {ts(take.at)} · {take.who} · {name}
+                        </small>
+                        <p>{take.text}</p>
+                        <small>
+                          Reading · {take.parts.map((x) => x.text).join(" ")}
+                        </small>
+                        <div className="rv-row">
+                          <button onClick={() => audition(take, false)}>
+                            <Play size={13} />
+                            Hear original
+                          </button>
+                          <button
+                            disabled={!ready || !enabled.includes(n.id)}
+                            onClick={() => audition(take, true)}
+                          >
+                            <Play size={13} />
+                            Hear retake
+                          </button>
+                        </div>
+                      </div>
+                    ))}
                     {n.adjustments && (
                       <small>
                         {n.adjustments
@@ -803,7 +934,7 @@ export function ReviewStudio({
                 </div>
                 <button
                   className="rv-primary"
-                  disabled={!selected.length}
+                  disabled={!selected.length || pendingVoice}
                   onClick={accept}
                 >
                   <Check size={16} />
@@ -884,14 +1015,68 @@ export function ReviewStudio({
                       />
                     </label>
                   </div>
+                  {!request && p.voice && (
+                    <button
+                      className="rv-link"
+                      onClick={() => {
+                        play(false);
+                        write("Retake this voice line");
+                        scopeTo(scopes[0]);
+                        choose("Frame");
+                        reset();
+                      }}
+                    >
+                      <Volume2 size={15} /> Retake voice
+                    </button>
+                  )}
                   <textarea
                     aria-label="Edit request"
                     maxLength={400}
-                    placeholder="Make this word red, move the caption down, or overlay WRONG on YES…"
+                    placeholder="Fix iOS pronunciation, lower music, make this word red, or overlay WRONG on YES…"
                     value={request}
                     onFocus={() => play(false)}
                     onChange={(e) => write(e.target.value)}
                   />
+                  {needsTake ? (
+                    <div className="rv-take">
+                      <small>
+                        Voice retake · Re-record the spoken line with local
+                        Turbo. Captions and video stay in place.
+                      </small>
+                      <input
+                        type="text"
+                        aria-label="Spoken line override"
+                        maxLength={300}
+                        value={reading}
+                        onChange={(e) => readAs(e.target.value)}
+                        placeholder="Optional · full line as it should sound"
+                      />
+                      <select
+                        aria-label="Retake voice"
+                        value={voiceChoice}
+                        onChange={(e) => chooseVoice(e.target.value)}
+                      >
+                        <option value="">
+                          Use original voice when available
+                        </option>
+                        <option value="default">Turbo original</option>
+                        {profiles.map((v) => (
+                          <option value={v.id} key={v.id}>
+                            {v.name}
+                          </option>
+                        ))}
+                      </select>
+                      <small>
+                        Older reels use the current matching script’s cast.
+                        Select a profile if it has changed.
+                      </small>
+                    </div>
+                  ) : intent ? (
+                    <small>
+                      Choose a caption or time range for a local level change.
+                      Choose This reel only for the whole track.
+                    </small>
+                  ) : null}
                   <select
                     aria-label="Change scope"
                     value={scope}
@@ -900,7 +1085,9 @@ export function ReviewStudio({
                   >
                     {scopes.map((x, i) => (
                       <option
-                        disabled={i === 3 && (!ai || profile === original)}
+                        disabled={
+                          i === 3 && (!ai || profile === original || !!intent)
+                        }
                         key={x}
                       >
                         {x}
@@ -940,7 +1127,11 @@ export function ReviewStudio({
                 {notes.map((n) => (
                   <div className="rv-note" key={n.id}>
                     <button onClick={() => focus(n)}>
-                      <img src={n.crop} alt={n.tool + " selection"} />
+                      {n.crop ? (
+                        <img src={n.crop} alt={n.tool + " selection"} />
+                      ) : (
+                        <Volume2 size={18} />
+                      )}
                       <div>
                         <small>
                           {ts(n.at)} {n.end ? "– " + ts(n.end) : ""} · {n.tool}
@@ -954,6 +1145,8 @@ export function ReviewStudio({
                       onClick={() => {
                         focus(n);
                         write(n.request);
+                        readAs(n.reading || "");
+                        chooseVoice(n.voiceChoice || "");
                         scopeTo(n.scope);
                         until(n.end ?? "");
                         queue(notes.filter((x) => x.id !== n.id));

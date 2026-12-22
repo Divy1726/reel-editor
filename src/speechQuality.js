@@ -3,7 +3,7 @@
 const names = {
   TYP: "T Y P",
   DJ: "Dee Jay",
-  IOS: "eye oh ess",
+  IOS: "I O S",
   TV: "tee vee",
   AI: "A I",
   GPS: "gee pee ess",
@@ -26,18 +26,21 @@ const initials = new RegExp(
 function standardize(text) {
   return text
     .replace(initials, (m) => m.replace(/[.\s-]/g, "").toUpperCase())
-    .replace(/\b(?:typ|ceo|cfo|cto|coo|gpu|cpu|llm|gpt)\b/gi, (m) =>
+    .replace(/\b(?:ios|typ|ceo|cfo|cto|coo|gpu|cpu|llm|gpt)\b/gi, (m) =>
       m.toUpperCase(),
     );
 }
 // A different reading for a failed take, without changing the caption.
 export function carefulReading(text) {
   return text.replace(
-    /\b(?:T Y P|C E O|A I)\b/g,
+    /\b(?:I O S|T Y P|C E O|A I)\b/g,
     (code) =>
-      ({ "T Y P": "Tee, why, pee", "C E O": "see, ee, oh", "A I": "ay, eye" })[
-        code
-      ],
+      ({
+        "I O S": "eye-oh-ess",
+        "T Y P": "Tee, why, pee",
+        "C E O": "see, ee, oh",
+        "A I": "ay, eye",
+      })[code],
   );
 }
 const units =
@@ -113,7 +116,7 @@ function tokens(text) {
       .replace(/\b(?:see[, -]+ee[, -]+oh|c[., -]*e[., -]*o)\b/g, "c e o")
       .replace(/\bay[, -]+eye\b/g, "a i")
       .replace(/\bd\.?\s*j\b/g, "dee jay")
-      .replace(/\bi\.?\s*o\.?\s*s\b/g, "eye oh ess")
+      .replace(/\b(?:eye[- ,]+oh[- ,]+ess|i[. -]*o[. -]*s)\b/g, "eye oh ess")
       .replace(/\bneighbour/g, "neighbor")
       .replace(/[’]/g, "'")
       .replace(/\b(i|he|she|it|that|there|what|where|who|how)'s\b/g, "$1 is")

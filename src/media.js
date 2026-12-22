@@ -265,7 +265,31 @@ export function schedule(p, context, t = 0) {
     }
     if (p.duck && c.track === "music")
       automateMusic(context, gain.gain, c, b, p, cache.get(p.voice), t);
-    node.connect(gain).connect(context.destination);
+    node.connect(gain);
+    // A separate gain stage preserves music ducking and voice mastering.
+    if (c.reviewLevels?.length) {
+      const trim = context.createGain(),
+        param = trim.gain;
+      const from = Math.max(t, c.start) - c.start;
+      const levels = c.reviewLevels;
+      const factor = (x) =>
+        levels.findLast((v) => x >= v.from && x < v.to)?.factor ?? 1;
+      param.value = factor(from);
+      let last = from;
+      for (const time of [
+        ...new Set(levels.flatMap((v) => [v.from, v.to])),
+      ].sort((a, b) => a - b)) {
+        if (time <= from || time >= c.end - c.start) continue;
+        const at = context.currentTime + c.start + time - t;
+        param.setValueAtTime(
+          factor(last),
+          at - Math.min(0.006, (time - last) / 2),
+        );
+        param.linearRampToValueAtTime(factor(time), at);
+        last = time;
+      }
+      gain.connect(trim).connect(context.destination);
+    } else gain.connect(context.destination);
     const pos = (c.offset || 0) + Math.max(0, t - c.start);
     if (!node.loop && pos >= b.duration) continue;
     node.start(

@@ -1,3 +1,4 @@
+import { audioIntent } from "./reviewVoice.js";
 import { applyTitleDirection } from "./titleDirection.js";
 import { active, clamp, id, scriptCues } from "./model.js";
 import { actions } from "./reviewActions.js";
@@ -22,10 +23,13 @@ const sound = ["soft", "mute", "bass", "sweep", "bell", "louder"];
 const logos = ["logoBig", "logoSmall"];
 const timing = ["earlier", "later", "sync"];
 export const reusable = (k) =>
+  !/^(retake|voice|music)/.test(k) &&
   !["stamp", "sync", "earlier", "later", "keep", "reset"].includes(k) &&
   Object.hasOwn(actions, k);
 
 export function parseNote(value) {
+  const audio = audioIntent(value);
+  if (audio) return [audio];
   const s = value.normalize("NFKC").toLowerCase(),
     out = [];
   const add = (key, pattern) => {
@@ -128,7 +132,27 @@ export function noteTargets(p, n) {
   return [first];
 }
 export function makeProposal(p, n, ops, source = "Chat") {
-  const targets = noteTargets(p, n);
+  const mix = ops.find((k) => /^(music|voice)(Up|Down|Restore|Mute)$/.test(k));
+  const anchor =
+    p.clips.find((c) => c.id === n.target) || active(p, "text", n.at);
+  const window =
+    mix &&
+    n.scope !== scopes[1] &&
+    (n.end > n.at || anchor?.track === "text" || anchor?.track === "visual")
+      ? {
+          from: n.end > n.at ? n.at : anchor.start,
+          to: n.end > n.at ? n.end : anchor.end,
+        }
+      : null;
+  const targets = mix
+    ? p.clips.filter(
+        (c) =>
+          mix.startsWith(c.track) &&
+          (n.scope === scopes[1] ||
+            (c.end > (window?.from ?? n.at) &&
+              c.start < (window?.to ?? n.at + 0.001))),
+      )
+    : noteTargets(p, n);
   const codes = [...new Set(ops)].filter(
     (k) => Object.hasOwn(actions, k) && k !== "keep",
   );
@@ -136,12 +160,45 @@ export function makeProposal(p, n, ops, source = "Chat") {
     id: id(),
     ...n,
     ops: codes,
+    ...(window ? { window } : {}),
     targets: targets.map((c) => c.id),
     role: targets[0] && roleOf(targets[0]),
     source,
   };
 }
 function change(c, k, n, p) {
+  if (/^(voice|music)(Up|Down|Mute|Restore)$/.test(k)) {
+    if (!k.startsWith(c.track) || !["voice", "music"].includes(c.track)) return;
+    if (n.window) {
+      const from = Math.max(n.window.from, c.start) - c.start;
+      const to = Math.min(n.window.to, c.end) - c.start;
+      const factor = k.endsWith("Mute")
+        ? 0
+        : k.endsWith("Restore")
+          ? 1
+          : k.endsWith("Up")
+            ? 1.25
+            : 0.75;
+      c.reviewLevels = [
+        ...(c.reviewLevels || []).filter((x) => x.from !== from || x.to !== to),
+        { from, to, factor },
+      ];
+      return;
+    }
+    if (k.endsWith("Restore")) delete c.reviewLevels;
+    const base =
+      c.volume || c.previousVolume || (c.track === "voice" ? 1 : 0.22);
+    if (k.endsWith("Mute")) {
+      c.previousVolume = base;
+      c.volume = 0;
+    } else {
+      p.mute = { ...p.mute, [c.track]: false };
+      c.volume = k.endsWith("Restore")
+        ? c.previousVolume || base
+        : Math.min(2, base * (k.endsWith("Up") ? 1.25 : 0.75));
+    }
+    return;
+  }
   const span = c.end - c.start;
   if (sound.includes(k)) {
     if (c.track !== "text" || (!p.sfx && k !== "mute")) return;
@@ -330,8 +387,11 @@ export function applyProposals(p, list) {
 }
 export function applicable(p, n) {
   const result = applyProposals(p, [n]);
-  return result.clips.some(
-    (c, i) => JSON.stringify(c) !== JSON.stringify(p.clips[i]),
+  return (
+    JSON.stringify(result.mute) !== JSON.stringify(p.mute) ||
+    result.clips.some(
+      (c, i) => JSON.stringify(c) !== JSON.stringify(p.clips[i]),
+    )
   );
 }
 export function remembered(p, rules = []) {

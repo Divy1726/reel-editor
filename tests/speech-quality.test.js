@@ -14,7 +14,7 @@ test("Visual emphasis, clocks and spoken initialisms stay out of caption text", 
       "The Dee Jay is in Paris.",
       "nine thirty in the evening.",
       "T Y P",
-      "Available on eye oh ess and Android.",
+      "Available on I O S and Android.",
     ],
   );
   assert.equal(lines[0].text, "THAILAND IS NOT HOME.");

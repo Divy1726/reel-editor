@@ -1,3 +1,4 @@
+import { takeMap } from "./reviewVoice.js";
 import { speechGroups, restoreCaptions } from "./speechGroups.js";
 import { pronounce, verifySpeech, carefulReading } from "./speechQuality.js";
 export { pronounce } from "./speechQuality.js";
@@ -245,6 +246,8 @@ export async function narration(d, settings, signal, stage, redo, onTakes) {
           ? override.voice
           : d.map[line.who],
       profile = d.voices.find((v) => v.id === voice);
+    line.voice = voice;
+    line.version = profile?.version;
     if (voice !== "default" && !profile)
       throw Error("Select an available voice for " + line.who);
     for (const [part, piece] of line.pieces.entries()) {
@@ -379,7 +382,10 @@ export async function narration(d, settings, signal, stage, redo, onTakes) {
   await save();
   return {
     story,
-    recording: restoreCaptions(story.lines, lines, recording),
+    recording: {
+      ...restoreCaptions(story.lines, lines, recording),
+      takes: takeMap(lines, recording, d.speed),
+    },
     analysis,
   };
 }

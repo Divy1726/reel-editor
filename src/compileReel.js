@@ -61,12 +61,15 @@ export async function compileReel({
           })
         : wav(r.pcm),
     );
+    // Persist timing and profile IDs with the WAV, never the voice samples.
+    if (!d.track && r.takes) voice.takes = r.takes;
     rememberTranscript(
       cache.get(voice.id).buffer,
       r.transcript,
       studio.settings,
     );
     const mixed = d.track && d.mixed;
+    if (mixed) voice.mixed = true;
     signal.throwIfAborted();
     const project = {
       ...empty(),
