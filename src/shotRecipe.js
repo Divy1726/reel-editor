@@ -1,6 +1,7 @@
 import { wardrobePlan, dressShot } from "./wardrobe.js";
 import { shotWorld } from "./worldCatalog.js";
 import { expandShots } from "./productionPlan.js";
+import { sceneReview } from "./sceneReview.js";
 import { direction } from "./direction.js";
 import { handPlan } from "./rig/hands.js";
 export function resolveShot(shot, d, rules) {
@@ -60,6 +61,7 @@ export function combineReports(originals, cuts, reports) {
   });
 }
 export function shotManifest(d, cast, shots) {
+  const checks = sceneReview(shots);
   const rules = wardrobePlan({ ...d, shots });
   return {
     schema: "ReelForge/shots/1",
@@ -70,7 +72,7 @@ export function shotManifest(d, cast, shots) {
       id: index + 1,
       start: shot.start,
       end: shot.end,
-      checks: shot.checks,
+      checks: checks[index],
       measurements: shot.metrics,
       cuts: expandShots([shot]).map((cut) => {
         const s = resolveShot(cut, d, rules);
@@ -116,7 +118,21 @@ export function shotManifest(d, cast, shots) {
             voice: d.map?.[s.who],
             text: s.text,
             delivery: s.moodHint,
-            offscreen: !!s.offscreen || s.who === "Narrator",
+            offscreen:
+              !!s.insert ||
+              (s.focus && s.focus !== "Performance") ||
+              s.who === "Narrator" ||
+              (s.actor !== "Both" && s.actor !== s.who),
+            words: (s.words || []).filter(
+              (w) => w.at >= s.start && w.at < s.end,
+            ),
+            mouthCues: (s.mouthCues || [])
+              .filter(([a, b]) => a < s.end && b > s.start)
+              .map(([a, b, v]) => [
+                Math.max(a, s.start),
+                Math.min(b, s.end),
+                v,
+              ]),
           },
           sound: s.sound,
         };

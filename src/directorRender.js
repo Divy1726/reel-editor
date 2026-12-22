@@ -1,5 +1,6 @@
 import { store, disposeRenders, prepare } from "./media.js";
 import { id, active } from "./model.js";
+import { refreshPerformance } from "./acting.js";
 import { renderHook, mouth } from "./hookMovie.js";
 import { captureSource } from "./directorSource.js";
 import { originals, guestCast } from "./characters.js";
@@ -252,7 +253,7 @@ export async function directRanges(
         const ranges = editRanges(source, clip, n);
         let fields = n.fields?.restore
           ? n.fields
-          : { ...parseFields(n.request), ...n.fields };
+          : { ...parseFields(n.request, true), ...n.fields };
         if (n.suggest) {
           if (!ai) throw Error("Turn AI Powered on to ask the local director.");
           stage("Qwen · planning the performance");
@@ -324,6 +325,22 @@ export async function directRanges(
             retry,
           );
           const levels = await mouthLevels(p, source, origin, group, patches);
+          const asset = p.assets.find((a) => a.id === p.voice);
+          const windows = patches.map((x) => [
+            x.take.at - origin,
+            x.take.until - origin,
+          ]);
+          if (asset?.retaken) {
+            for (const v of p.clips.filter(
+              (v) => v.track === "voice" && v.asset === p.voice,
+            )) {
+              const shift = v.start - (v.offset || 0) - origin;
+              for (const take of asset.takes || [])
+                if (take.retaken)
+                  windows.push([shift + take.start, shift + take.end]);
+            }
+          }
+          for (const cut of cuts) refreshPerformance(cut, windows);
           const report = (msg) =>
             stage(
               "Director · range " +

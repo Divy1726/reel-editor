@@ -35,38 +35,7 @@ export const controls = {
   color: Object.keys(colors),
   accent: Object.keys(colors),
 };
-export const labels = {
-  prop: "Set prop",
-  propSide: "Prop side",
-  propScale: "Prop size",
-  blink: "Blink",
-  actor: "On screen",
-  place: "Location",
-  action: "Action",
-  lens: "Framing",
-  cameraMove: "Camera move",
-  focus: "Cutaway",
-  mood: "Expression",
-  actingCue: "Acting",
-  gazeTarget: "Gaze",
-  energy: "Energy",
-  gesture: "Free hand",
-  cadence: "Stride speed",
-  light: "Lighting",
-  crowd: "Crowd",
-  weather: "Weather",
-  look: "Visual style",
-  marks: "Comic reactions",
-  drink: "Drink during call",
-  wardrobeRole: "Dress",
-  outfit: "Outfit",
-  glasses: "Sunglasses",
-  color: "Outfit color",
-  accent: "Trim",
-  Boy: "Boy character",
-  Girl: "Girl character",
-  restore: "Restore original",
-};
+export { labels } from "./directorIntent.js";
 export const outfitName = (id) => outfits.find((o) => o.id === id)?.name || id;
 export const describeFields = (f) =>
   Object.entries(f)
@@ -83,8 +52,36 @@ function find(s, options) {
     .sort((a, b) => b.length - a.length)
     .find((v) => word(s, v));
 }
-import { rangePattern, wardrobeTerms } from "./directorIntent.js";
-export function parseFields(request) {
+import {
+  labels,
+  controlList,
+  rangePattern,
+  wardrobeTerms,
+} from "./directorIntent.js";
+export function parseFields(request, strict = false) {
+  const list = controlList(request);
+  if (list) {
+    const parsed = {};
+    const clean = (v) => v.toLowerCase().replaceAll("_", " ");
+    for (const [key, value, name] of list) {
+      const item = controls[key]?.find(
+        (v) =>
+          clean(v) === clean(value) ||
+          (key === "outfit" && clean(outfitName(v)) === clean(value)),
+      );
+      if (item == null) {
+        if (strict)
+          throw Error(
+            "Check " +
+              (labels[key] || name || "field") +
+              ". Choose a value from Full Reel Director.",
+          );
+        return {};
+      }
+      parsed[key] = item;
+    }
+    return parsed;
+  }
   const s = request
     .toLowerCase()
     .replace(rangePattern, "")

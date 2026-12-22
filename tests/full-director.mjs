@@ -137,7 +137,7 @@ try {
   await click("Add to chat");
   await rv
     .getByLabel("Edit request")
-    .fill("0.5-0.8 sec boy ka outfit red hoodie");
+    .fill("0.5-0.8 sec Dress: Boy, Outfit: hoodie, Outfit color: red");
   await click("Add to chat");
   await rv.locator(".rv-primary").click();
   await rv.getByText("Proposed changes").waitFor();

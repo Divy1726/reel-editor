@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { combineRanges, editRanges, buildCuts } from "../src/directorPlan.js";
 import { wantsShot, noteRange } from "../src/directorIntent.js";
-import { parseFields } from "../src/directorCommands.js";
+import { parseFields, controls, labels } from "../src/directorCommands.js";
 import { objects } from "../src/directorObjects.js";
 import {
   patchProject,
@@ -23,6 +23,32 @@ test("literal caption replacement only changes the selected time", () => {
     [3, 3.3, 3.75].map((t) => styledProject(p, t).clips[0].text),
     ["Original", "The voice is wrong", "Original"],
   );
+});
+test("typed Director controls round-trip every menu value without extra changes", () => {
+  for (const [key, values] of Object.entries(controls)) {
+    for (const value of values) {
+      const command = labels[key] + ": " + value;
+      assert.ok(wantsShot(command), command);
+      assert.deepEqual(parseFields(command, true), { [key]: value }, command);
+    }
+  }
+  assert.deepEqual(
+    parseFields(
+      "3–5s Location: Beach Party, Action: Call, Acting: Off, Weather: Clear",
+      true,
+    ),
+    {
+      place: "Beach Party",
+      action: "Call",
+      actingCue: "Off",
+      weather: "Clear",
+    },
+  );
+  assert.throws(
+    () => parseFields("Weather: Unknown, Action: Call", true),
+    /Check Weather/,
+  );
+  assert.equal(wantsShot("Set caption to: action"), false);
 });
 const clip = { id: "hook", asset: "a", start: 4, end: 6, offset: 1 };
 const base = {

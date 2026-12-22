@@ -222,7 +222,11 @@ export function expandShots(shots) {
       if (s.insert) s.insertOffset = at(a) - at(insert?.from ?? 0);
       if (s.action === base.action)
         s.motionWindow = { start: base.start, end: base.end };
-      else s.strideOffset = 0;
+      else {
+        const motion=edits.findLast(r=>Object.hasOwn(r.fields,"action"));
+        s.motionWindow={start:at(motion.from),end:at(motion.to)};
+        s.strideOffset=0;
+      }
       if (index && s.sound === shot.sound) s.sound = "None";
       return s;
     });

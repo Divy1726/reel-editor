@@ -1,4 +1,5 @@
 import { ShotView } from "./ShotView.jsx";
+import { sceneReview } from "./sceneReview.js";
 import { shotManifest } from "./shotRecipe.js";
 import { download } from "./media.js";
 import { DirectionMenu } from "./CastBench.jsx";
@@ -308,6 +309,11 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
   const changed = !!d.shots.length && d.analysis?.key !== planKey(d);
   const conflict = React.useMemo(() => timingWarning(d.brief), [d.brief]);
   const shot = d.shots[index];
+  const shotIssues = React.useMemo(() => sceneReview(d.shots), [d.shots]);
+  const reviewIndices = React.useMemo(
+    () => shotIssues.flatMap((issues, i) => (issues.length ? [i] : [])),
+    [shotIssues],
+  );
   const plan = changed ? null : d.analysis?.plan;
   const browsing = tab === "World Library";
   const [trial, setTrial] = useState({
@@ -1331,6 +1337,27 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                         )}
                       </div>
                     )}
+                    {reviewIndices.length > 0 && (
+                      <div className="sr-row">
+                        <small>
+                          {reviewIndices.length}{" "}
+                          {reviewIndices.length === 1 ? "shot" : "shots"} with
+                          notes
+                        </small>
+                        <b />
+                        <button
+                          onClick={() => {
+                            stop();
+                            select(
+                              reviewIndices.find((i) => i > index) ??
+                                reviewIndices[0],
+                            );
+                          }}
+                        >
+                          Next shot with notes
+                        </button>
+                      </div>
+                    )}
                     <div className="sr-strip">
                       {d.shots.map((s, i) => (
                         <button
@@ -1342,6 +1369,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                           }}
                         >
                           <small>
+                            {shotIssues[i]?.length > 0 ? "Review · " : ""}
                             {s.locked ? "Locked · " : ""}
                             {s.start.toFixed(2)}s
                           </small>
@@ -1397,8 +1425,10 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                         ? " · Offscreen dialogue"
                         : ""}
                     </div>
-                    {shot.checks?.length > 0 && (
-                      <div className="sr-notice">{shot.checks.join(" · ")}</div>
+                    {shotIssues[index]?.length > 0 && (
+                      <div className="sr-notice">
+                        {shotIssues[index].join(" · ")}
+                      </div>
                     )}
                     {shot.metrics && (
                       <p>
@@ -1407,13 +1437,6 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                           ? " · " + shot.metrics.external + " local clip frames"
                           : ""}
                         {shot.metrics.reframed ? " · Framing adjusted" : ""}
-                        {shot.metrics.slip > 0.01
-                          ? " · Review foot contact"
-                          : ""}
-                        {shot.metrics.grip > 0.008
-                          ? " · Review hand contact"
-                          : ""}
-                        {shot.metrics.spike > 1 ? " · Review camera speed" : ""}
                       </p>
                     )}
                     {recording?.review?.includes(shot.line + 1) && (

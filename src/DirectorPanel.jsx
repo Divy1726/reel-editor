@@ -96,7 +96,13 @@ export default function DirectorPanel({
   if (!source) return <small>Reading original shots…</small>;
   if (!clip?.isHook || clip.asset !== p.sceneAsset || !shot)
     return <small>Move into the generated opening to direct a shot.</small>;
-  const read = parseFields(request);
+  let read = {},
+    warning;
+  try {
+    read = parseFields(request, true);
+  } catch (e) {
+    warning = e.message;
+  }
   const merged = fields.restore ? fields : { ...read, ...fields };
   const update = (k, v) => {
     const next = { ...fields };
@@ -207,6 +213,7 @@ export default function DirectorPanel({
               </small>
             </label>
           )}
+          {warning && !fields.restore && <small role="alert">{warning}</small>}
           {Object.keys(merged).length > 0 && (
             <small className="rv-direction">{describeFields(merged)}</small>
           )}

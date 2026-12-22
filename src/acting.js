@@ -16,15 +16,20 @@ const shapes = {
   H: [0.42, 0.09],
   X: [0, 0],
 };
-export function speechPose(s, t, level) {
+export function speechPose(s, t, level = 0) {
   const at = (s.start || 0) + t;
+  const retake = s.retakeWindows?.some(([a, b]) => at >= a && at < b);
   if (
     s.offscreen ||
+    level <= 0 ||
+    !Number.isFinite(level) ||
+    (!retake && at < (s.words?.[0]?.at ?? -Infinity) - 0.028) ||
     s.who === "Narrator" ||
     (s.side && s.who && s.side !== s.who) ||
-    at >= (s.speechEnd ?? Infinity)
+    (!retake && at >= (s.speechEnd ?? Infinity))
   )
     return { volume: 0, round: 0, accent: 0, shape: "X" };
+  if (retake) return { volume: level, accent: level * 0.42, round: 0 };
   const words = s.words || [],
     i = words.findLastIndex((w) => w.at <= at + 0.028),
     word = words[i];
@@ -34,7 +39,7 @@ export function speechPose(s, t, level) {
     : 0;
   const accent = word
     ? Math.exp(-(((at - word.at - 0.096) / 0.115) ** 2)) *
-      (word.word.length > 4 ? 1 : 0.46)
+      ((word.word || "").length > 4 ? 1 : 0.46)
     : level * 0.42;
   const cues = s.mouthCues || [],
     j = cues.findIndex(([a, b]) => at >= a && at < b);
@@ -49,9 +54,23 @@ export function speechPose(s, t, level) {
     from = shapes[cues[j - 1]?.[2]] || target;
   const f = ease((at - start + 0.009) / 0.036);
   const [open, round] = target.map((v, i) => from[i] + (v - from[i]) * f);
-  return { shape, accent, volume: open * (0.78 + level * 0.22), round };
+  return {
+    shape,
+    accent,
+    volume: open * (0.78 + level * 0.22) * ease(level / 0.12),
+    round: round * ease(level / 0.12),
+  };
 }
 
+// Replaced takes no longer match the old Rhubarb track or word clock.
+// Use the new PCM envelope only in the edited take, retaining all other cues.
+export function refreshPerformance(cut, windows) {
+  const start = cut.firstFrame / 30,
+    end = cut.lastFrame / 30;
+  const overlap = windows.filter(([a, b]) => a < end && b > start);
+  if (!overlap.length) return;
+  cut.retakeWindows = overlap;
+}
 export function turnClock(s) {
   const span = s.end - s.start;
   // Reserve the pause after the last spoken word, up to the next cut.
@@ -220,13 +239,13 @@ export function checkSequence(shots) {
       if (!s.locked && !s.edited && !s.directed) Object.assign(s, fields);
     };
     fix(
-      s.actor === "Both" && s.context.remote && !s.reveal,
-      { actor: s.context.actor },
+      s.actor === "Both" && s.context?.remote && !s.reveal,
+      { actor: s.context?.actor || s.context?.lead || "Boy" },
       "remote cast",
     );
     fix(
-      s.hidden && s.actor !== s.context.lead,
-      { actor: s.context.lead, lens: "Reaction" },
+      s.hidden && s.context?.lead && s.actor !== s.context.lead,
+      { actor: s.context?.lead, lens: "Reaction" },
       "early reveal",
     );
     fix(

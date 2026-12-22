@@ -1,13 +1,72 @@
+export const labels = {
+  prop: "Set prop",
+  propSide: "Prop side",
+  propScale: "Prop size",
+  blink: "Blink",
+  actor: "On screen",
+  place: "Location",
+  action: "Action",
+  lens: "Framing",
+  cameraMove: "Camera move",
+  focus: "Cutaway",
+  mood: "Expression",
+  actingCue: "Acting",
+  gazeTarget: "Gaze",
+  energy: "Energy",
+  gesture: "Free hand",
+  cadence: "Stride speed",
+  light: "Lighting",
+  crowd: "Crowd",
+  weather: "Weather",
+  look: "Visual style",
+  marks: "Comic reactions",
+  drink: "Drink during call",
+  wardrobeRole: "Dress",
+  outfit: "Outfit",
+  glasses: "Sunglasses",
+  color: "Outfit color",
+  accent: "Trim",
+  Boy: "Boy character",
+  Girl: "Girl character",
+  restore: "Restore original",
+};
+const fieldNames = new Map(
+  Object.entries(labels).flatMap(([key, name]) =>
+    ["Boy", "Girl", "restore"].includes(key)
+      ? []
+      : [
+          [key.toLowerCase(), key],
+          [name.toLowerCase(), key],
+        ],
+  ),
+);
+const untimed = (request) =>
+  request
+    .replace(rangePattern, "")
+    .replace(
+      /^\s*(?:from\s+)?\d+(?:\.\d+)?\s*(?:-|–|—|to|se)\s*\d+(?:\.\d+)?(?:\s+|$)/i,
+      "",
+    )
+    .trim();
+export function controlList(request) {
+  const s = untimed(request);
+  if (!s.includes(":") && !s.includes("=")) return;
+  const entries = s.split(/[,\n;]+/).map((part) => {
+    const [name, ...rest] = part.split(/[:=]/);
+    return [
+      fieldNames.get(name.trim().toLowerCase()),
+      rest.join(":").trim(),
+      name.trim(),
+    ];
+  });
+  if (entries[0]?.[0]) return entries;
+}
 export const rangePattern =
   /\b(?:from\s+)?(\d+(?:\.\d+)?)\s*(?:s(?:ec(?:onds?)?)?)?\s*(?:-|–|—|to|se)\s*(\d+(?:\.\d+)?)\s*(?:s(?:ec(?:onds?)?)?)\b/i;
 export function captionReading(request) {
-  const match = request
-    .trim()
-    .replace(rangePattern, "")
-    .trim()
-    .match(
-      /^(?:(?:set|change|replace|rewrite)\s+(?:the\s+)?)?(?:caption|subtitle|text)\s*(?::|\bto\b)\s*(.+)$/i,
-    );
+  const match = untimed(request).match(
+    /^(?:(?:set|change|replace|rewrite)\s+(?:the\s+)?)?(?:caption|subtitle|text)\s*(?::|\bto\b)\s*(.+)$/i,
+  );
   return match?.[1].replace(/^["“](.*)["”]$/, "$1").trim();
 }
 export function noteRange(request) {
@@ -23,6 +82,7 @@ export const wardrobeTerms =
 const shotTerms =
   /\b(3d|cast|actor|animation shot|acting|mood|gesture|expression|face|camera|close ?up|zoom|location|background crowd|weather|lighting|hand|gaze|blink|walk(?:ing)?|running|sitting|dancing|phone call|smile|framing|outdoors?|prop|palm trees?|bicycle|park bench|cutaway|restore original|crowd|wide shot|wink|eye roll|beach|sunset|sunglasses|driving|nod|fidget|rain|snow|fog|tilt|arc left|arc right|gussa|khush|ghabra|light crowd)\b/;
 export function wantsShot(request) {
+  if (controlList(request)) return true;
   const s = request.toLowerCase();
   if (
     /\b(caption|text|subtitle|logo|font|underline|sfx|sound effect|soundtrack|voice|pronunciation|music volume|narration|voiceover)\b/.test(

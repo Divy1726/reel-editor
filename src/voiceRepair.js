@@ -193,7 +193,7 @@ export async function voicePreview(p, edits) {
       );
     chunks.push(original.slice(cursor, start), samples);
     cursor = end;
-    updated[index] = meta;
+    updated[index] = { ...meta, retaken: true };
   }
   chunks.push(original.slice(cursor));
   const file = new File(chunks, asset.name, { type: "audio/wav" });
