@@ -1,4 +1,4 @@
-"""Fetch only the two pinned models. Existing installs verify offline."""
+"""Fetch the pinned local models. Existing installs verify offline."""
 import concurrent.futures as futures
 import hashlib
 from pathlib import Path
@@ -8,8 +8,12 @@ import time
 ROOT = Path(__file__).resolve().parents[1] / ".local/ai"
 SPEECH = "Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120"
 DIRECTOR = "Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b"
+VISION = "Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523"
 CHUNK = 4 * 1024 * 1024
 FILES = [
+    (VISION, "tokenizer.json", 2224119, "F7F3B7AF117D467B58374797691A6438D3E6B9E9CEF800DFD5DCED7F697A90CD"),
+    (VISION, "onnx/vision_model_quantized.onnx", 89117001, "583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299"),
+    (VISION, "onnx/text_model_quantized.onnx", 64504507, "73baab855d406190da9faa498cfedf65f15cf309f4cc7385b7b032e6d08e5c3a"),
     (SPEECH, "config.json", 2370, "B55496AC7940A7AE47D2C01EAB40EDFD8701FEEC1229D9CCE3B40014383FB828"),
     (SPEECH, "tokenizer.json", 2203239, "FB7B63191E9BB045082C79FD742A3106A12C99513AB30DF4A0D47FA6CB6FD0AB"),
     (SPEECH, "vocabulary.txt", 459861, "34CE3FE1C5041027B3F8D42912270993F986DBC4BB34CF27F951E34A1E453913"),
@@ -50,6 +54,8 @@ def verify(path, size, sha):
 
 def install(repo, name, size, sha):
     out = ROOT / ("director.gguf" if repo == DIRECTOR else "voice/" + name)
+    if repo == VISION:
+        out = ROOT / "vision" / Path(name).name
     out.parent.mkdir(parents=True, exist_ok=True)
     if out.is_file():
         verify(out, size, sha)

@@ -1,0 +1,126 @@
+import { wardrobePlan, dressShot } from "./wardrobe.js";
+import { shotWorld } from "./worldCatalog.js";
+import { expandShots } from "./productionPlan.js";
+import { direction } from "./direction.js";
+import { handPlan } from "./rig/hands.js";
+export function resolveShot(shot, d, rules) {
+  const s = shotWorld(shot, d);
+  return dressShot({ ...s, ...direction(s) }, d, rules);
+}
+// A binary model, custom world or replacement clip must never alias another
+// object just because JSON.stringify serializes both of them to {}.
+const assets = new WeakMap();
+let next = 0;
+function identify(key, value) {
+  if (
+    value instanceof ArrayBuffer ||
+    value instanceof Blob ||
+    ArrayBuffer.isView(value)
+  ) {
+    if (!assets.has(value)) assets.set(value, ++next);
+    return { binary: assets.get(value) };
+  }
+  return value;
+}
+export function renderKey(first, last, levels, scene, cast, config) {
+  const { metrics, checks, ...shot } = scene;
+  const visible =
+    scene.actor === "Both" || scene.family || scene.focus !== "Performance"
+      ? cast
+      : cast[scene.actor];
+  return JSON.stringify(
+    [
+      first,
+      last,
+      config,
+      shot,
+      scene.insert ? null : visible,
+      scene.insert ? null : levels,
+    ],
+    identify,
+  );
+}
+export function combineReports(originals, cuts, reports) {
+  return originals.map((s) => {
+    const list = reports.filter(
+      (r, i) => r && cuts[i].start >= s.start && cuts[i].start < s.end,
+    );
+    if (!list.length) return;
+    return list.reduce(
+      (a, r) => ({
+        frames: a.frames + (r.frames || 0),
+        reframed: a.reframed + (r.reframed || 0),
+        external: a.external + (r.external || 0),
+        slip: Math.max(a.slip, r.slip || 0),
+        grip: Math.max(a.grip, r.grip || 0),
+        spike: Math.max(a.spike, r.spike || 0),
+      }),
+      { frames: 0, reframed: 0, external: 0, slip: 0, grip: 0, spike: 0 },
+    );
+  });
+}
+export function shotManifest(d, cast, shots) {
+  const rules = wardrobePlan({ ...d, shots });
+  return {
+    schema: "ReelForge/shots/1",
+    fps: 30,
+    ratio: d.ratio,
+    quality: d.quality,
+    shots: shots.map((shot, index) => ({
+      id: index + 1,
+      start: shot.start,
+      end: shot.end,
+      checks: shot.checks,
+      measurements: shot.metrics,
+      cuts: expandShots([shot]).map((cut) => {
+        const s = resolveShot(cut, d, rules);
+        const roles = s.actor === "Both" ? ["Boy", "Girl"] : [s.actor];
+        return {
+          start: s.start,
+          end: s.end,
+          source: s.insert
+            ? {
+                type: "clip",
+                name: s.insert.file.name,
+                offset: s.insertOffset || 0,
+              }
+            : { type: d.look },
+          actors: s.insert
+            ? []
+            : roles.map((role) => ({
+                role,
+                id: cast[role]?.id,
+                name: cast[role]?.name,
+                wardrobe: cast[role]?.model ? "Embedded" : s.costumes[role],
+              })),
+          movement: s.action,
+          gesture: s.insert
+            ? []
+            : [-1, 1].map(
+                (q) =>
+                  handPlan({ ...s, side: s.actor }, q, s.look === "Ink").name,
+              ),
+          expression: s.expression || s.mood,
+          acting: s.actingCue,
+          gaze: s.gazeTarget,
+          energy: s.energy,
+          camera: { lens: s.lens, move: s.cameraMove, focus: s.focus },
+          environment: {
+            place: s.place,
+            light: s.light,
+            crowd: s.crowd,
+            weather: s.weather,
+          },
+          speech: {
+            role: s.who,
+            voice: d.map?.[s.who],
+            text: s.text,
+            delivery: s.moodHint,
+            offscreen: !!s.offscreen || s.who === "Narrator",
+          },
+          sound: s.sound,
+        };
+      }),
+    })),
+  };
+}

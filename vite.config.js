@@ -1,16 +1,36 @@
-import { spawn } from "node:child_process";
-import { statSync } from "node:fs";
+import { installStop } from "./ai/shutdown.mjs";
+import { createEngine } from "./ai/engine.mjs";
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { defineConfig } from "vite";
 
 const dir = path.resolve(".local/ai");
-const python = path.join(dir, "runtime/python.exe");
+
 function present(file, size) {
   const s = statSync(path.join(dir, file), { throwIfNoEntry: false });
   return !!s && (size ? s.size === size : s.isFile());
 }
 function status() {
   return {
+    performance: true,
+    mouth: present("rhubarb/rhubarb.exe"),
+    speech:
+      present("../py/cpython-3.12-windows-x86_64-none/python.exe") &&
+      present("speech/venv/Lib/site-packages/chatterbox/tts_turbo.py") &&
+      present("speech/ready") &&
+      present("speech/model/t3_turbo_v1.safetensors", 1915480052) &&
+      present("speech/model/s3gen_meanflow.safetensors", 1064875036),
+    visualReasoning:
+      present("review/llama-mtmd-cli.exe") &&
+      present("review/mmproj.gguf", 844757728) &&
+      present("review/vision.gguf", 1929901056),
+    vision:
+      present("runtime/python.exe") &&
+      present("vision/tokenizer.json", 2224119) &&
+      present("vision/vision_model_quantized.onnx", 89117001) &&
+      present("vision/text_model_quantized.onnx", 64504507) &&
+      present("libs/rapidocr_onnxruntime/models/ch_PP-OCRv4_rec_infer.onnx") &&
+      present("libs/cv2/__init__.py"),
     voice:
       present("runtime/python.exe") &&
       present("libs/faster_whisper/__init__.py") &&
@@ -24,9 +44,10 @@ function status() {
       present("node_modules/@node-llama-cpp/win-x64/package.json"),
   };
 }
-function configure(server) {
-  let running;
-  server.httpServer?.once("close", () => running?.kill());
+function configure(server, kind) {
+  const engine = createEngine(dir);
+  server.httpServer?.once("close", engine.close);
+  installStop(server, engine, kind);
   server.middlewares.use("/__forge", async (req, res) => {
     res.setHeader("Content-Type", "application/json");
     res.setHeader("Cache-Control", "no-store");
@@ -47,85 +68,135 @@ function configure(server) {
       return send(403, { error: "Use the local ReelForge address." });
     if (req.url === "/status" && req.method === "GET")
       return send(200, status());
+    if (req.url === "/references" && req.method === "GET") {
+      try {
+        return send(
+          200,
+          JSON.parse(
+            readFileSync(path.resolve(".local/studio-seed.json"), "utf8"),
+          ),
+        );
+      } catch (e) {
+        return e.code === "ENOENT"
+          ? send(200, [])
+          : send(500, { error: "Cannot read the reference library." });
+      }
+    }
+    const mode = req.headers["x-forge-mode"];
+    const controller = new AbortController();
+    const signal = controller.signal;
+    const cancel = () => controller.abort();
+    res.once("close", () => {
+      if (!res.writableEnded) cancel();
+    });
+    req.once("aborted", cancel);
+    if (req.url === "/performance" && req.method === "GET") {
+      try {
+        return send(200, await engine.report(mode));
+      } catch {
+        return send(503, { error: "Performance counters unavailable." });
+      }
+    }
+    const benchmark = req.url === "/benchmark";
+    const audit = req.url === "/audit";
+    const picture = req.url === "/visual";
+    const mouth = req.url === "/mouth";
+    const speech = req.url === "/speech";
+    const study = req.url === "/study";
     const refine = req.url === "/align";
     const voice = req.url === "/voice" || refine;
-    if (req.method !== "POST" || (!voice && req.url !== "/director"))
+    if (
+      req.method !== "POST" ||
+      (!benchmark &&
+        !mouth &&
+        !speech &&
+        !voice &&
+        !study &&
+        !picture &&
+        !audit &&
+        req.url !== "/director")
+    )
       return send(404, {});
     const size = Number(req.headers["content-length"]);
     if (
-      !(size > 0 && size <= (voice ? 19260000 : 60000)) ||
+      !(
+        size > 0 &&
+        size <=
+          (mouth
+            ? 28848001
+            : speech
+              ? 12000000
+              : picture
+                ? 1500000
+                : study || audit
+                  ? 536870912
+                  : voice
+                    ? 19260000
+                    : 60000)
+      ) ||
       (voice && !refine && size % 2)
     )
       return send(413, {
-        error: "Use up to 10 minutes of voice and a shorter script.",
+        error: study
+          ? "Choose a video under 512 MB."
+          : "Use up to 10 minutes of voice and a shorter script.",
       });
-    if (!status()[voice ? "voice" : "director"])
+    if (
+      !status()[
+        mouth
+          ? "mouth"
+          : speech
+            ? "speech"
+            : picture
+              ? "visualReasoning"
+              : study || audit
+                ? "vision"
+                : voice
+                  ? "voice"
+                  : "director"
+      ]
+    )
       return send(503, {
         error:
           "Local models incomplete. Run Install Local AI.cmd or switch AI Powered off.",
       });
-    const parts = [];
+    const setting = (key, max) =>
+      Math.min(
+        max,
+        Math.max(1, parseInt(req.headers["x-forge-" + key], 10) || 4),
+      );
+    const task = req.url.slice(1);
     try {
-      for await (const part of req) parts.push(part);
-    } catch {
-      return;
-    }
-    if (res.destroyed) return;
-    if (running)
-      return send(409, {
-        error: "Another local job is running. Try again after it finishes.",
-      });
-    const child = spawn(
-      voice ? python : process.execPath,
-      voice
-        ? ["ai/voice.py", ...(refine ? ["--align"] : [])]
-        : ["ai/director.mjs"],
-      {
-        windowsHide: true,
-        env: {
-          ...process.env,
-          HF_HUB_OFFLINE: "1",
-          HF_HUB_DISABLE_TELEMETRY: "1",
-          OMP_NUM_THREADS: "4",
-        },
-      },
-    );
-    running = child;
-    let result = "",
-      errors = "";
-    const timeout = setTimeout(() => child.kill(), 20 * 60 * 1000);
-    res.once("close", () => {
-      if (!res.writableEnded) child.kill();
-    });
-    child.stdin.on("error", () => {});
-    child.stdout.setEncoding("utf8").on("data", (chunk) => {
-      result += chunk;
-    });
-    child.stderr.on("data", (chunk) => {
-      errors = (errors + chunk).slice(-2000);
-    });
-    child.on("error", () =>
-      send(500, {
-        error: "Could not start the local runtime. Run Install Local AI.cmd.",
-      }),
-    );
-    child.once("close", (code) => {
-      clearTimeout(timeout);
-      running = undefined;
-      if (res.destroyed) return;
-      if (code === 0) {
-        try {
-          return send(200, JSON.parse(result.trim().split("\n").at(-1)));
-        } catch {}
+      let body = req;
+      if (!study && !voice && !audit) {
+        const chunks = [];
+        for await (const part of req) chunks.push(part);
+        body = Buffer.concat(chunks);
+        if (picture && (body[0] !== 255 || body[1] !== 216))
+          return send(400, { error: "Expected JPEG" });
       }
-      console.error("Local inference failed", errors);
-      send(500, {
-        error:
-          (voice ? "Whisper" : "Qwen") +
-          " could not finish locally. Check the launcher window or switch AI Powered off.",
+      const result = await engine.queue(task, body, {
+        mode,
+        threads: setting("threads", 8),
+        beam: setting("beam", 6),
+        signal,
+        prepare:
+          task === "voice" &&
+          req.headers["x-forge-prepare"] === "director" &&
+          status().director,
       });
-    });
-    child.stdin.end(Buffer.concat(parts));
+      send(200, result);
+    } catch (e) {
+      if (signal.aborted) return;
+      if (!req.complete) req.resume();
+      send(503, {
+        error: speech
+          ? "Turbo could not finish. Check the recording and run Install Script to Reel.cmd again."
+          : benchmark
+            ? e.message
+            : "Local " + task + " could not finish. Check AI Studio settings.",
+      });
+    }
   });
 }
 export default defineConfig({
@@ -138,8 +209,8 @@ export default defineConfig({
   plugins: [
     {
       name: "local-reel-director",
-      configureServer: configure,
-      configurePreviewServer: configure,
+      configureServer: (server) => configure(server, "dev"),
+      configurePreviewServer: (server) => configure(server, "preview"),
     },
   ],
 });

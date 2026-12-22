@@ -184,6 +184,7 @@ export function timeValue(s) {
 }
 // Tag processing never changes the source text. Numeric anchors remain timing data.
 const direction = /\[(?![\d:.,]+\])([^\[\]\r\n]+)\]/g;
+import { scenes } from "./motion.js";
 const pauseSeconds = new Map([
   ["short pause", 0.35],
   ["pause", 0.5],
@@ -258,6 +259,7 @@ export function parseScript(raw, tags = true, styled = false) {
         }
         if (cmd === "logo" || cmd === "app reveal") pending.logoReveal = true;
         if (cmd === "outro") pending.slate = true;
+        if (Object.hasOwn(scenes, cmd)) pending.sceneHint = cmd;
         if (cmd === "underline") pending.underline = true;
       }
     }
@@ -366,7 +368,11 @@ export function align(cues, seconds, levels = []) {
             }
           }
         }
-        times[i] = round(clamp(at, times[i - 1] + gap, end - gap * (r - i)));
+        // A short pinned caption can contain more words than milliseconds.
+        // Rounding must never move two word boundaries onto the same time.
+        const lower = times[i - 1] + gap,
+          upper = end - gap * (r - i);
+        times[i] = clamp(round(at), lower, upper);
       }
     }
     l = r;
@@ -546,7 +552,7 @@ export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
       ...mediaClip(hook, 0, Math.min(until, hookGap(p)?.start ?? until)),
       hookBoundary: until,
       isHook: true,
-      volume: voice ? 0 : 1,
+      volume: voice || p.textOnly ? 0 : 1,
     });
   // A blank slot means the actual hook boundary. Even if narration is late,
   // don't move this visual to the middle of the voice track.
@@ -806,7 +812,7 @@ export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
         c.highlight = true;
     }
   }
-  const built = { ...p, clips, mute: {} };
+  const built = { ...p, clips, mute: {}, run: undefined };
   return p.gapAsset ? fillHookGap(built, p.gapAsset) : built;
 }
 

@@ -1,0 +1,311 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+const b = await chromium.launch({
+  channel: "chrome",
+  args: ["--enable-unsafe-swiftshader"],
+});
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+const live = process.argv.includes("--live");
+const click = (name) => p.getByRole("button", { name, exact: true }).click();
+const panel = p.locator(".sr-shell");
+const label = (name) => panel.getByLabel(name, { exact: true });
+const unexpected = [];
+p.on("pageerror", (e) => {
+  console.log(e);
+  unexpected.push(e);
+});
+p.on("console", (m) => {
+  if (m.type() === "error") console.log(m.text().slice(0, 230));
+});
+p.on("response", (res) => {
+  if (res.url().includes("/__forge/"))
+    console.log(res.url().split("/").pop(), res.status());
+});
+const batches = [],
+  briefReads = [],
+  stages = [];
+const silentBrief =
+  "A quiet mystery. Setting: Office. Midnight. A paper crane is a secret visual clue.";
+let shotCount = 0,
+  transcriptions = 0;
+const script =
+  "[hook]\n[scene: Boy | Reaction | Wide]\n[boy, nervous] I checked my phone.\n[/hook]\n[girl] Where are you?\n[narrator] The map knows.";
+try {
+  if (!live)
+    await p.route("**/__forge/**", async (route) => {
+      const name = route.request().url().split("/").pop();
+      stages.push(name);
+      const send = (json) => route.fulfill({ json });
+      if (name === "references") return send([]);
+      if (name === "status")
+        return send({ speech: true, voice: true, director: true });
+      if (name === "speech") {
+        const { lines } = JSON.parse(route.request().postData());
+        batches.push(lines.map((l) => l.text));
+        return send({
+          lines: lines.map((_, k) => {
+            const bytes = Buffer.alloc(48000);
+            for (let i = 0; i < 21000; i++)
+              bytes.writeInt16LE(Math.round(2200 * Math.sin(i * 0.1)), i * 2);
+            return bytes.toString("base64");
+          }),
+        });
+      }
+      if (name === "voice") transcriptions++;
+      if (name === "voice")
+        return send({
+          language: "en",
+          words: [
+            "I checked my phone.",
+            "Where are you?",
+            "The map knows.",
+          ].flatMap((line, i) =>
+            line.split(" ").map((text, j) => ({
+              text,
+              start: i * 1.13 + j * 0.206,
+              end: i * 1.13 + j * 0.206 + 0.19,
+              confidence: 0.98,
+            })),
+          ),
+        });
+      if (name === "director") {
+        const data = JSON.parse(route.request().postData());
+        if (data.task === "brief") {
+          briefReads.push(data.brief);
+          assert.equal(data.lines.length, 3);
+          assert.ok(!JSON.stringify(data.lines).includes("paper crane"));
+          return send({
+            plan: {
+              lead: "Boy",
+              contact: "Phone",
+              location: "Office",
+              tone: "Tense",
+              pace: "Slow",
+              light: "Night",
+            },
+          });
+        }
+        if (data.task === "shots") {
+          assert.ok(data.brief.includes("paper crane"));
+          assert.equal(data.plan.location, "Office");
+          shotCount++;
+          return send({
+            shots: data.lines.map(() => ({
+              place: "Cafe",
+              actor: "Boy",
+              mood: "Nervous",
+              action: "Phone",
+              lens: "Medium",
+              light: "Night",
+            })),
+          });
+        }
+        return send({
+          format: "Story",
+          cues: data.lines.map((_, i) => ({
+            focus: 0,
+            role: i === 2 ? "punch" : "setup",
+          })),
+          placements: [],
+        });
+      }
+      if (name === "align") return send({ words: [] });
+      return send({});
+    });
+  await p.goto("http://127.0.0.1:5173/");
+  await click("Script to Reel");
+  await label("Full script").fill(script);
+  if (!live) {
+    await label("Creative brief").fill(silentBrief);
+    await label("Visual style").selectOption("Ink");
+    await label("Boy character").selectOption("arlo");
+    await label("Girl character").selectOption("nia");
+    await label("Comic reactions").uncheck();
+  }
+  await click("Settings");
+  await label("3D hook resolution").selectOption("720");
+  await click("Create");
+  const wait = async () => {
+    await panel
+      .getByRole("status")
+      .waitFor({ state: "hidden", timeout: live ? 1800000 : 90000 });
+    if (await panel.locator("[role=alert]").count())
+      throw Error(await panel.locator("[role=alert]").first().innerText());
+  };
+  if (!live) {
+    const sample = await p.evaluate(async () => {
+      const { wav } = await import("/src/narration.js");
+      const pcm = Int16Array.from(
+        { length: 24000 * 4 },
+        (_, i) => 2100 * Math.sin(i * 0.125),
+      );
+      return await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.readAsDataURL(wav(pcm));
+      });
+    });
+    assert.equal(await panel.getByText(/One line per caption/).count(), 0);
+    assert.equal(await label("Use existing narration").count(), 0);
+    await click("Settings");
+    await panel
+      .locator('input[aria-label="Use existing narration"]')
+      .setInputFiles({
+        name: "recording.wav",
+        mimeType: "audio/wav",
+        buffer: Buffer.from(sample, "base64"),
+      });
+    await wait();
+    const mixed = panel.getByLabel(/Already mixed/);
+    await mixed.check();
+    await click("Done");
+    await click("Script to Reel");
+    await click("Manage recording");
+    assert(await mixed.isChecked());
+    await click("Create");
+    assert.equal(await label("Creative brief").inputValue(), silentBrief);
+    assert.equal(await label("Visual style").inputValue(), "Ink");
+    assert.equal(await label("Girl character").inputValue(), "nia");
+    assert.equal(await label("Boy character").inputValue(), "arlo");
+    assert(!(await label("Comic reactions").isChecked()));
+    await click("Preview scenes");
+    await wait();
+    assert.equal(batches.length, 0);
+    assert.equal(transcriptions, 1);
+    assert.deepEqual(briefReads, [silentBrief]);
+    assert.ok(stages.indexOf("director") < stages.indexOf("voice"));
+    assert.equal(await label("Location").inputValue(), "Office");
+    assert.equal(await label("Camera").inputValue(), "Wide");
+    assert.equal(await label("Action").inputValue(), "Phone");
+    assert(await label("Regenerate line 1").isDisabled());
+    await label("Cutaway").selectOption("Guitar");
+    assert.equal(await label("Sound effect").inputValue(), "Strum");
+    await label("Action").selectOption("Call");
+    assert.equal(await label("Cutaway").inputValue(), "Performance");
+    await click("Create");
+    await click("Manage recording");
+    await click("Use Turbo voices");
+    await click("Create");
+  }
+  await click("Preview scenes");
+  await wait();
+  await label("Camera").selectOption("Push");
+  await click("Lock");
+  assert(await label("Camera").isDisabled());
+  if (!live) {
+    await panel.locator("summary").filter({ hasText: "Dialogue" }).click();
+    await click("Regenerate line 2");
+    await wait();
+    assert.deepEqual(
+      batches.map((v) => v.length),
+      [3, 1],
+    );
+    assert.equal(shotCount, 1);
+    assert.equal(await label("Camera").inputValue(), "Push");
+    assert.deepEqual(briefReads, [silentBrief]);
+    assert.ok(!JSON.stringify(batches).includes("paper crane"));
+    await click("Create");
+    const longBrief =
+      silentBrief +
+      " " +
+      "Keep the props consistent. ".repeat(710) +
+      "\nMake it playful. End on a distant skyline.";
+    assert.equal(await label("Creative brief").getAttribute("maxlength"), null);
+    await label("Creative brief").fill(longBrief);
+    assert.equal(await label("Creative brief").inputValue(), longBrief);
+    await click("Preview scenes");
+    await wait();
+    assert.equal(batches.length, 2);
+    assert.ok(briefReads.length > 4);
+    assert.equal(briefReads.slice(1, -1).join(""), longBrief);
+    assert.ok(briefReads.at(-1).includes("distant skyline"));
+    assert.ok(!JSON.stringify(batches).includes("distant skyline"));
+    assert.equal(shotCount, 1);
+    assert.equal(await label("Camera").inputValue(), "Push");
+  }
+  await click("Generate complete reel");
+  const production = p.getByRole("dialog", { name: "Reel production" });
+  await production
+    .getByRole("button", { name: "Approve & generate" })
+    .click({ timeout: live ? 1800000 : 90000 });
+  await production.waitFor({
+    state: "hidden",
+    timeout: live ? 1800000 : 90000,
+  });
+  if (!live) {
+    assert.equal(batches.length, 2);
+    assert.equal(transcriptions, 2);
+  }
+  await p.waitForTimeout(1000);
+  const snapshot = await p.evaluate(async () => {
+    const { store } = await import("/src/media.js");
+    const items = await new Promise((resolve) => {
+      const req = indexedDB.open("reelforge-studio");
+      req.onsuccess = () => {
+        const list = req.result
+          .transaction("studio")
+          .objectStore("studio")
+          .getAllKeys();
+        list.onsuccess = () => resolve(list.result);
+      };
+    });
+    for (const k of items) {
+      const project = await store(k);
+      if (project?.clips?.length)
+        return {
+          anchors: project.anchors,
+          hookEnd: project.hookEnd,
+          clips: project.clips.map((c) => [c.track, c.start, c.end, c.text]),
+        };
+    }
+  });
+  console.log(JSON.stringify(snapshot));
+  assert(snapshot?.clips.some((c) => c[0] === "voice"));
+  assert.equal(
+    snapshot?.clips.find((c) => c[0] === "visual")?.[2],
+    snapshot.hookEnd,
+  );
+  assert.deepEqual(
+    snapshot.clips
+      .filter((c) => c[0] === "text")
+      .map((c) => c[3])
+      .slice(0, 3),
+    ["I checked my phone.", "Where are you?", "The map knows."],
+  );
+  await click("Export");
+  const [dl] = await Promise.all([
+    p.waitForEvent("download", { timeout: 180000 }),
+    click("Export MP4"),
+  ]);
+  const file = await dl.path();
+  const media = await p.evaluate(async (str) => {
+    const bytes = Uint8Array.from(atob(str), (c) => c.charCodeAt(0));
+    const audio = await new AudioContext().decodeAudioData(
+      bytes.slice().buffer,
+    );
+    const video = document.createElement("video");
+    video.src = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
+    await new Promise((resolve, reject) => {
+      video.onloadeddata = resolve;
+      video.onerror = reject;
+    });
+    return [
+      video.videoWidth,
+      video.videoHeight,
+      video.duration,
+      audio.duration,
+      audio.getChannelData(0).some((x) => Math.abs(x) > 0.05),
+    ];
+  }, fs.readFileSync(file).toString("base64"));
+  console.log("Export", media);
+  assert(media[4] && Math.abs(media[2] - media[3]) < 0.15);
+  if (live) await dl.saveAs(".local/Script-to-Reel-test.mp4");
+  assert.deepEqual(unexpected, []);
+} catch (e) {
+  console.log(await panel.innerText({ timeout: 1000 }).catch(() => "no panel"));
+  await p.screenshot({ path: ".local/failure.jpg" });
+  throw e;
+} finally {
+  await b.close();
+}

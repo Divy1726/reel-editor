@@ -1,0 +1,575 @@
+import React, { useState } from "react";
+import {
+  AudioLines,
+  Check,
+  ChevronDown,
+  Download,
+  Mic,
+  Play,
+  Plus,
+  Square,
+  Trash2,
+  UserRound,
+  X,
+} from "lucide-react";
+import { id } from "./model.js";
+import { characterFile, readCharacter } from "./characters.js";
+import { voiceSample, speak, pronounce } from "./narration.js";
+import {
+  castRoles,
+  speakerRoles,
+  turbo,
+  changeRoles,
+  voicesFor,
+  charactersFor,
+  chooseCharacter,
+} from "./castRoles.js";
+import { UploadFile } from "./ScriptFields.jsx";
+
+function saveFile(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+
+function RoleEditor({ item, roles, onSave }) {
+  const [chosen, set] = useState(item.roles);
+  return (
+    <div className="sr-members">
+      <strong>Show in</strong>
+      {roles.map((role) => (
+        <label key={role} className="sr-check">
+          <input
+            type="checkbox"
+            checked={chosen.includes(role)}
+            onChange={(e) =>
+              set(
+                e.target.checked
+                  ? [...chosen, role]
+                  : chosen.filter((r) => r !== role),
+              )
+            }
+          />
+          {role}
+        </label>
+      ))}
+      <button
+        disabled={
+          !chosen.length ||
+          roles.every((r) => chosen.includes(r) === item.roles.includes(r))
+        }
+        onClick={() => onSave(chosen)}
+      >
+        Save roles
+      </button>
+    </div>
+  );
+}
+
+function RecordingInput({ replace = false, onFile }) {
+  const [consent, set] = useState(false);
+  return (
+    <>
+      <label className="sr-check">
+        <input
+          type="checkbox"
+          checked={consent}
+          onChange={(e) => set(e.target.checked)}
+        />
+        I have permission to use this voice.
+      </label>
+      <UploadFile
+        title={replace ? "Replace sample" : "Upload recording"}
+        accept="audio/*,video/mp4"
+        busy={!consent}
+        onFile={(file) => {
+          set(false);
+          onFile(file);
+        }}
+      />
+    </>
+  );
+}
+
+export function RoleLibrary({
+  d,
+  update,
+  role,
+  changeRole,
+  voice,
+  adding,
+  toggle,
+  run,
+  play,
+  stop,
+  settings,
+}) {
+  const [name, setName] = useState("");
+  const kind = voice ? "voices" : "people";
+  const noun = voice ? "voice" : "character";
+  const roles = voice ? speakerRoles : castRoles;
+  const itemsFor = voice ? voicesFor : charactersFor;
+  const options = itemsFor(d, role);
+  const assignments = voice ? d.map : d.cast;
+  const current = options.find((x) => x.id === assignments[role]);
+  const imported = current && d[kind].includes(current);
+  const unassigned = d[kind].filter((x) => !x.roles.length);
+  const updatedItem = (fields) => ({
+    [kind]: d[kind].map((x) => (x === current ? { ...x, ...fields } : x)),
+  });
+  function choose(value) {
+    stop();
+    update(
+      voice
+        ? { map: { ...d.map, [role]: value } }
+        : chooseCharacter(d, role, value),
+    );
+  }
+  function upload(file, replace = false) {
+    run(voice ? "Checking audio" : "Checking character rig", async (signal) => {
+      const data = voice ? await voiceSample(file) : await readCharacter(file);
+      signal.throwIfAborted();
+      if (replace) {
+        if (voice) update(updatedItem(data));
+        else
+          update({
+            people: d.people.map((x) =>
+              x === current ? { ...data, id: x.id, roles: x.roles } : x,
+            ),
+          });
+        return;
+      }
+      const item = { ...data, id: id(), roles: [role] };
+      if (voice) item.name = name.trim() || file.name.replace(/\.\w+$/, "");
+      const key = voice ? "map" : "cast";
+      update({
+        [kind]: [...d[kind], item],
+        [key]: { ...assignments, [role]: item.id },
+      });
+      setName("");
+      toggle(false);
+    });
+  }
+  function remove(item) {
+    if (
+      !confirm(
+        'Delete "' +
+          item.name +
+          '" from this library? Existing renders will stay in your projects.',
+      )
+    )
+      return;
+    stop();
+    update(changeRoles(d, kind, item.id, null));
+  }
+  return (
+    <>
+      <div className="sr-library-title">
+        <h2>{voice ? "Voices" : "Characters"}</h2>
+        <button
+          className={adding ? "" : "sr-new"}
+          onClick={() => {
+            stop();
+            setName("");
+            toggle(!adding);
+          }}
+        >
+          {adding ? <X size={15} /> : <Plus size={16} />}
+          {adding ? "Cancel" : "New " + noun}
+        </button>
+      </div>
+      <p>
+        {adding
+          ? "Choose a role for the new " + noun + "."
+          : "Choose a role, then select a " + noun + " to use in your reel."}
+      </p>
+      <div
+        className="sr-roles"
+        role="group"
+        aria-label={voice ? "Voice role" : "Character role"}
+      >
+        {roles.map((r) => (
+          <button
+            key={r}
+            aria-label={r}
+            aria-pressed={r === role}
+            onClick={() => changeRole(r)}
+          >
+            {r}
+            <small>
+              {itemsFor(d, r).find((i) => i.id === assignments[r])?.name ||
+                "Select " + noun}
+            </small>
+          </button>
+        ))}
+      </div>
+      {voice && d.track && (
+        <div className="sr-recording">
+          This reel uses your uploaded recording.
+          <button onClick={settings}>Manage recording</button>
+        </div>
+      )}
+      {adding ? (
+        <section className="sr-import">
+          <h3>
+            New {noun} for {role}
+          </h3>
+          {voice ? (
+            <>
+              <p>
+                Use 6–60 seconds of clear English speech from one person,
+                without music.
+              </p>
+              <label>
+                Voice name <small>Optional</small>
+                <input
+                  placeholder="Use recording name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </label>
+              <RecordingInput onFile={upload} />
+            </>
+          ) : (
+            <>
+              <p>
+                Use a ReelForge JSON, VRM 1.0 avatar, rigged GLB with head and
+                hips, or a ZIP with character.json and model.glb. Imported
+                models use their own animation clips and facial shapes.
+              </p>
+              <UploadFile
+                title="Import character"
+                accept=".json,.zip,.glb,.vrm"
+                onFile={upload}
+              />
+            </>
+          )}
+        </section>
+      ) : (
+        <>
+          <div
+            className={voice ? "sr-voice-list" : "sr-cast-grid"}
+            role="group"
+            aria-label={role + (voice ? " voices" : " characters")}
+          >
+            {options.map((item) => (
+              <button
+                key={item.id}
+                className="sr-choice"
+                aria-pressed={item === current}
+                aria-label={item.name}
+                onClick={() => choose(item.id)}
+              >
+                {voice ? (
+                  <span className="sr-sound-icon">
+                    {item === turbo ? (
+                      <Mic size={19} />
+                    ) : (
+                      <AudioLines size={20} />
+                    )}
+                  </span>
+                ) : d.people.includes(item) ? (
+                  <span
+                    className="sr-custom-face"
+                    style={{ backgroundColor: item.jacket }}
+                  >
+                    <UserRound size={32} />
+                  </span>
+                ) : (
+                  <img src={"/cast/" + item.id + ".webp"} alt="" />
+                )}
+                <span className="sr-choice-label">
+                  {item.name || "Untitled"}
+                  {voice && (
+                    <small>
+                      {item === turbo
+                        ? "Built-in · English"
+                        : item.duration.toFixed(1) + "s sample"}
+                    </small>
+                  )}
+                </span>
+                {item === current && (
+                  <span className="sr-tick">
+                    <Check size={14} strokeWidth={3} />
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+          {!current && (
+            <p>
+              Choose a {noun} for {role}. Your previous selection is still in
+              use.
+            </p>
+          )}
+          {current && !voice && (
+            <label>
+              Voice for {current.name}
+              <select
+                aria-label="Default voice"
+                value={d.linked[current.id] || ""}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  update({
+                    linked: { ...d.linked, [current.id]: value },
+                    ...(value ? { map: { ...d.map, [role]: value } } : {}),
+                  });
+                }}
+              >
+                <option value="">Use {role} voice</option>
+                {voicesFor(d, role).map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {current && (!voice || imported) && (
+            <details className="sr-library-tools" key={current.id}>
+              <summary>
+                {voice ? "Edit voice" : "Character options"}
+                <ChevronDown size={15} />
+              </summary>
+              {imported && (
+                <>
+                  <label>
+                    {voice ? "Profile name" : "Character name"}
+                    <input
+                      value={current.name}
+                      onChange={(e) =>
+                        update(updatedItem({ name: e.target.value }))
+                      }
+                    />
+                  </label>
+                  {!voice && !current.model && (
+                    <div className="sr-row">
+                      {["skin", "hair", "jacket", "shirt"].map((k) => (
+                        <label key={k}>
+                          {k[0].toUpperCase() + k.slice(1)}
+                          <input
+                            type="color"
+                            value={current[k]}
+                            onChange={(e) =>
+                              update(updatedItem({ [k]: e.target.value }))
+                            }
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                  <RoleEditor
+                    item={current}
+                    roles={roles}
+                    onSave={(chosen) => {
+                      stop();
+                      update(changeRoles(d, kind, current.id, chosen));
+                      if (!chosen.includes(role)) changeRole(chosen[0]);
+                    }}
+                  />
+                  {voice && (
+                    <RecordingInput
+                      replace
+                      onFile={(file) => upload(file, true)}
+                    />
+                  )}
+                </>
+              )}
+              <div className="sr-row">
+                {!voice && (
+                  <button
+                    onClick={() =>
+                      saveFile(
+                        characterFile(current),
+                        current.name + (current.model ? ".zip" : ".json"),
+                      )
+                    }
+                  >
+                    <Download size={15} />
+                    Export character
+                  </button>
+                )}
+                {imported && !voice && (
+                  <UploadFile
+                    title="Replace character"
+                    accept=".json,.zip,.glb,.vrm"
+                    onFile={(file) => upload(file, true)}
+                  />
+                )}
+                {imported && (
+                  <button className="sr-delete" onClick={() => remove(current)}>
+                    <Trash2 size={14} />
+                    Delete
+                  </button>
+                )}
+              </div>
+            </details>
+          )}
+          {unassigned.length > 0 && (
+            <details className="sr-library-tools">
+              <summary>
+                Unassigned {voice ? "voices" : "characters"} (
+                {unassigned.length})<ChevronDown size={15} />
+              </summary>
+              {unassigned.map((item) => (
+                <div className="sr-row" key={item.id}>
+                  <span className="truncate">{item.name}</span>
+                  <b />
+                  {voice && (
+                    <button onClick={() => play(item.pcm)}>
+                      <Play size={13} />
+                      Sample
+                    </button>
+                  )}
+                  <button
+                    onClick={() => {
+                      stop();
+                      update({
+                        ...changeRoles(d, kind, item.id, [role]),
+                        [voice ? "map" : "cast"]: {
+                          ...assignments,
+                          [role]: item.id,
+                        },
+                      });
+                    }}
+                  >
+                    Assign to {role}
+                  </button>
+                </div>
+              ))}
+            </details>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+function Waveform({ pcm }) {
+  const bars = React.useMemo(() => {
+    if (!pcm) return null;
+    const count = 72,
+      step = pcm.length / count;
+    return Array.from({ length: count }, (_, i) => {
+      let peak = 0;
+      for (
+        let n = Math.floor(i * step);
+        n < (i + 1) * step && n < pcm.length;
+        n += 5
+      )
+        peak = Math.max(peak, Math.abs(pcm[n]) / 32768);
+      const height = Math.max(2, Math.sqrt(peak) * 64);
+      return (
+        <rect
+          key={i}
+          x={i * 5}
+          width="2.7"
+          y={(68 - height) / 2}
+          height={height}
+          rx="1.35"
+        />
+      );
+    });
+  }, [pcm]);
+  return bars ? (
+    <svg
+      className="sr-wave"
+      viewBox="0 0 360 68"
+      aria-hidden="true"
+      fill="currentColor"
+    >
+      {bars}
+    </svg>
+  ) : (
+    <AudioLines className="sr-voice-symbol" size={70} strokeWidth={1.6} />
+  );
+}
+export function VoicePreview({
+  d,
+  role,
+  run,
+  play,
+  stop,
+  playback,
+  sample,
+  setSample,
+  speech,
+  busy,
+  settings,
+}) {
+  const v = voicesFor(d, role).find((x) => x.id === d.map[role]) || turbo;
+  return (
+    <div className="sr-preview sr-voice-preview">
+      <div className="sr-row">
+        <strong>Voice preview</strong>
+        <b />
+        <span>Chatterbox Turbo · English</span>
+      </div>
+      <div className="sr-audition">
+        <Waveform pcm={v.pcm} />
+        <small>{role}</small>
+        <h2>{v.name || "Untitled"}</h2>
+        {v === turbo && (
+          <p>
+            Turbo original is the shared built-in voice. Add a recording for a
+            distinct voice.
+          </p>
+        )}
+        <label>
+          Test line
+          <textarea
+            rows={2}
+            maxLength={175}
+            value={sample}
+            onChange={(e) => setSample(e.target.value)}
+            disabled={busy}
+          />
+        </label>
+        <div className="sr-row">
+          {playback ? (
+            <button className="sr-primary" onClick={stop}>
+              <Square size={14} />
+              Stop playback
+            </button>
+          ) : (
+            <>
+              {v.pcm && (
+                <button disabled={busy} onClick={() => play(v.pcm)}>
+                  <Play size={14} />
+                  Play sample
+                </button>
+              )}
+              <button
+                className="sr-primary"
+                disabled={busy || !speech || !sample.trim()}
+                onClick={() =>
+                  run("Generating English preview", async (signal) => {
+                    const [pcm] = await speak(
+                      [
+                        {
+                          voice: v.id,
+                          text: pronounce(sample, d.dictionary),
+                          speed: d.speed,
+                        },
+                      ],
+                      d.voices,
+                      signal,
+                      settings,
+                    );
+                    signal.throwIfAborted();
+                    await play(pcm);
+                  })
+                }
+              >
+                <AudioLines size={16} />
+                Test voice
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

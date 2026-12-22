@@ -1,0 +1,23 @@
+// Scale each bundled prop to the actor rig's world units.
+export const objects = {
+  Bicycle: ["bicicleta", 1.65],
+  "Park bench": ["banco_praca", 1.94],
+  "Palm tree": ["buriti", 2.3],
+  "Pine tree": ["araucaria", 2.3],
+  "Flowering tree": ["ipe_amarelo", 2.6],
+  Bush: ["arbustos", 1.1],
+  Rocks: ["pedras", 1.05],
+  "Lamp post": ["poste_luz", 0.95],
+  Hydrant: ["hidrante", 0.47],
+  Bin: ["lixeira", 0.53],
+  "Bike rack": ["bicicletario", 1.7],
+  Tent: ["camping", 2.3],
+  Canoe: ["canoa", 2.3],
+  "Fishing boat": ["barco_pesca", 3.4],
+  Car: ["carro", 3.1],
+  Taxi: ["taxi", 3.1],
+  Truck: ["caminhao", 3.7],
+  Ambulance: ["ambulancia", 3.3],
+  Bus: ["onibus", 4.8],
+  Kiosk: ["quiosque", 2.3],
+};

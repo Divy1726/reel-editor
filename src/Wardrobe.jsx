@@ -1,0 +1,175 @@
+import React from "react";
+import { Shirt } from "lucide-react";
+import { outfits, resolveOutfit, wear } from "./wardrobe.js";
+
+const names = Object.fromEntries(outfits.map(({ id, name }) => [id, name]));
+const choices = [...outfits].sort((a, b) => a.name.localeCompare(b.name));
+
+export function Wardrobe({
+  d,
+  cast,
+  roles,
+  update,
+  preview,
+  rules,
+  scene,
+  shot,
+  expanded = false,
+}) {
+  const local = !!shot;
+  const base = local ? "Inherit" : "Auto";
+  const values = (shot || d).wardrobe || {};
+  const custom = roles.some(
+    (r) =>
+      (values[r]?.style && values[r].style !== base) ||
+      values[r]?.color ||
+      values[r]?.accent ||
+      ["On", "Off"].includes(values[r]?.glasses),
+  );
+  const content = (
+    <>
+      <p>
+        {local
+          ? "Only this shot changes. Choose Reel setting to follow the rest of the reel."
+          : "Auto follows the brief, scene tags and location. Choose an outfit to keep it across the reel."}
+      </p>
+      <div className="sr-wardrobe-list">
+        {roles.map((role) => {
+          const selected = values[role] || {};
+          const current = selected.style || base;
+          const label = role + (local ? " shot" : "");
+          const focus = () => preview?.(role);
+          const change = (fields) => {
+            focus();
+            update({ wardrobe: { ...values, [role]: fields } });
+          };
+          const set = (fields) => change({ ...selected, ...fields });
+          if (cast[role].model)
+            return (
+              <p key={role}>{cast[role].name} uses its imported 3D clothing.</p>
+            );
+          const look = resolveOutfit(
+            local ? shot : scene(role),
+            role,
+            d,
+            rules,
+          );
+          const colors = wear(cast[role], look, role);
+          const inline = current === "Inherit";
+          const hasTint = !!(selected.color || selected.accent);
+          return (
+            <div key={role} className="sr-outfit">
+              <label>
+                {role} outfit
+                <small>
+                  {inline || current === "Auto"
+                    ? names[look.style]
+                    : cast[role].name}
+                </small>
+                <select
+                  aria-label={label + " outfit"}
+                  value={current}
+                  onFocus={focus}
+                  onChange={(e) =>
+                    change({
+                      style: e.target.value,
+                      glasses:
+                        e.target.value === "Inherit"
+                          ? undefined
+                          : selected.glasses,
+                    })
+                  }
+                >
+                  {local && <option value="Inherit">Reel setting</option>}
+                  <option value="Auto">Auto</option>
+                  {choices.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {!inline && (
+                <>
+                  <div className="sr-fabric-colors">
+                    <label>
+                      <input
+                        type="color"
+                        value={colors.jacket}
+                        aria-label={label + " main color"}
+                        onFocus={focus}
+                        onChange={(e) => set({ color: e.target.value })}
+                      />
+                      Main
+                    </label>
+                    {look.style !== "original" && (
+                      <label>
+                        <input
+                          type="color"
+                          value={colors.trim}
+                          aria-label={label + " trim color"}
+                          onFocus={focus}
+                          onChange={(e) => set({ accent: e.target.value })}
+                        />
+                        Trim
+                      </label>
+                    )}
+                    {hasTint && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          set({ color: undefined, accent: undefined })
+                        }
+                      >
+                        Reset colors
+                      </button>
+                    )}
+                  </div>
+                  <label className="sr-fabric-shades">
+                    Sunglasses
+                    <select
+                      aria-label={label + " sunglasses"}
+                      value={selected.glasses || "Auto"}
+                      onFocus={focus}
+                      onChange={(e) => set({ glasses: e.target.value })}
+                    >
+                      <option value="Auto">Auto</option>
+                      <option value="On">On head</option>
+                      <option value="Off">Off</option>
+                    </select>
+                  </label>
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {!local && (
+        <p>
+          Try “Boy in a navy suit. Girl in a red dress.” Use Scenes to change a
+          single shot.
+        </p>
+      )}
+    </>
+  );
+  const header = (
+    <>
+      <Shirt size={16} /> Wardrobe{" "}
+      <span>
+        {custom ? "Custom" : local ? "Reel setting" : "Auto"}
+        {!local && " · " + (outfits.length - 1) + " outfits"}
+      </span>
+    </>
+  );
+  return expanded ? (
+    <section className="sr-wardrobe">
+      <h3>{header}</h3>
+      {content}
+    </section>
+  ) : (
+    <details className="sr-wardrobe">
+      <summary>{header}</summary>
+      {content}
+    </details>
+  );
+}

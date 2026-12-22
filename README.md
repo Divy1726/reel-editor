@@ -2,22 +2,100 @@
 
 Make an editable reel from a full narration, its script and an opening clip. Create and the timeline editor share the same local storage, preview and MP4 renderer. No account, paid inference API or cloud upload is required.
 
+For a generated 3D opening, open **Script to Reel**. Use **Creative brief** for silent story and emotion notes and **Voiceover script** for the spoken lines. See the [two-field example, setup and character guide](SCRIPT-TO-REEL.md).
+
+For a concept-only workflow, paste the [ReelForge Master Prompt V2](REELFORGE-MASTER-PROMPT.md) into ChatGPT once, then send a reel idea. Copy the two returned blocks into Script to Reel. To try a matched example directly, use the [creative brief](examples/TYP-Tea-Brief.txt) and [voiceover script](examples/TYP-Tea-Script.txt).
+
 ## Start on Windows
 
 Use Node.js 24 and desktop Chrome. Double-click **Start ReelForge.cmd** and keep the window open. The first run installs project dependencies. The equivalent commands are `npm ci` and `npm run dev`. Use [127.0.0.1:5173](http://127.0.0.1:5173/) so your browser finds the same autosave.
 
+Double-click **Stop ReelForge.cmd** in the same folder to stop the local launcher and cancel active or queued AI jobs. Wait for **Saved locally** and finish any MP4 export first. The editor tries to save pending edits and close a fresh tab. If the browser keeps the tab open, close it normally. Running Stop again is safe. Use **Start ReelForge.cmd** to reopen the editor.
+
 ### Optional local AI installation
 
-On Windows x64 with Python 3.11+ and pip, run **Install Local AI.cmd** once before using AI Powered. The installer downloads a portable Python 3.12 runtime, [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Whisper Small](https://huggingface.co/Systran/faster-whisper-small), [node-llama-cpp](https://github.com/withcatai/node-llama-cpp) and [Qwen3 4B Q4_K_M](https://huggingface.co/Qwen/Qwen3-4B-GGUF). Allow about 7 GB free for setup. Reopen the installer to resume an interrupted download. Weights are checked against the pinned releases. Restart the local server if it was running before this upgrade.
+On Windows x64 with Python 3.11+ and pip, run **Install Local AI.cmd** once before using AI Powered. The installer downloads a portable Python 3.12 runtime, [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Whisper Small](https://huggingface.co/Systran/faster-whisper-small), [node-llama-cpp](https://github.com/withcatai/node-llama-cpp) and [Qwen3 4B Q4_K_M](https://huggingface.co/Qwen/Qwen3-4B-GGUF). The installer also sets up OpenCV, CLIP and RapidOCR for AI Studio. Rerun it when upgrading an earlier installation. Allow about 7 GB free for setup. Reopen the installer to resume an interrupted download. Weights are checked against the pinned releases. Restart the local server if it was running before this upgrade.
 
-Inference runs on CPU, one job at a time, without CUDA. After installation it works offline. Only the local Vite launcher or Vite preview hosts the two inference workers. Serving static dist files alone supports the non-AI workflow. The model files and private reference media stay outside Git. Keep the server bound to loopback.
+After installation local inference works offline. Only the local Vite launcher or Vite preview hosts the local inference workers. Serving static dist files alone supports the non-AI workflow. The model files and private reference media stay outside Git. Keep the server bound to loopback.
+
+### Optional GPU acceleration on Windows
+
+Run **Install GPU Acceleration.cmd** after installing Local AI. For the visual reviewer also install Review Vision. The GPU installer verifies pinned Vulkan runtimes for node-llama-cpp 3.22.4 and llama.cpp b8400. It reuses all existing GGUF models. The two runtimes add about 162 MB on disk. Allow 500 MB during installation. No CUDA toolkit or system driver changes are required. Restart ReelForge after setup.
+
+Use **AI Studio → Settings → Performance**. This browser preference applies across profiles and to new requests. Hardware counters describe the whole computer. Recent tasks lists actual local jobs and resets when the launcher restarts.
+
+- **Smart Auto** is the default. On AC power with sufficient free resources, the first eligible voice generation or Director job runs a short fixed benchmark. Retest from Settings when the machine is idle. Inference times exclude loading and warmup. Results in `.local/ai/performance.json` are specific to the adapter and driver. The benchmark decides the Director preference. Vision uses its own memory budget.
+- **CPU Only** runs models sequentially and requests software encoding.
+- **GPU Preferred** favors the detected NVIDIA Vulkan adapter for Director and Vision, even if CPU won the benchmark.
+- **Maximum Performance** allows more CPU threads and a larger GPU memory budget. All modes retain battery, temperature and memory checks.
+
+Whisper, CLIP, OCR and audio analysis stay on CPU. Director can preload during speech matching. In Deep and Maximum reviews the visual reviewer can run alongside the voice check after frames are ready. The scheduler allows one GPU job and one independent CPU job, subject to available resources. The two Qwen models take turns. On battery, new tasks run sequentially with reduced CPU threads. Without compatible hardware or runtime files ReelForge uses CPU.
+
+A GPU job that fails or hits the resource guard restarts once from the same input on CPU. The scheduler pauses further GPU attempts for one minute. Cancellation does not trigger a retry. The browser selects the actual video encoder and may use integrated graphics or software. Encoding retries without the acceleration preference on encoder failure.
+
+## Motion and sound
+
+In **Create reel**, choose **Voiceover** to align captions to your recording, or **Text + SFX** for a script without narration. Try the sample script on an empty text-only project. Each line is one beat. Text-only playback starts after the muted opening hook. Reading length, pauses and timestamps determine the cut points. A timestamp such as `[00:06.00]` is absolute, including the hook. The voice file stays available if you switch back.
+
+Open **Options** to set **Background music**, **Sound effects** and **Effects volume** independently. New voiceover reels start at 55% effects gain. Text-only reels start at 100% with music off. Auto SFX follows caption starts, highlighted words, hook cuts, counters and verdicts. It uses local synthesized sounds. In the editor, use **Audio** to adjust the mix. The export master normalizes the full mix, so the slider sets relative level before mastering.
+
+In **AI Studio → Director → Creative direction**, turn on **Maximum Quality** to generate five motion cuts. Choose **This reel only** or **Remember in profile**. Changing the protected Default creates a custom profile. Return to Create and generate. The first Qwen pass picks roles, emphasis and scene ideas. ReelForge builds five treatments with shared script and timings. A second local Qwen pass reviews the storyboards and checks, picks a cut and suggests swaps. It reads scene data, not rendered frames. Locked actions and tags take priority. If no body scenes are eligible, the review pass is skipped. Compare the results under **Cut review**. When Maximum Quality is off, the original profile cut count applies.
+
+**Create reel → Options → Automatic visual effects** controls full-screen motion scenes for this project. Standard caption entrances (including Glitch, Impact, Typewriter and Wipe), grouped captions and Game answer boxes keep their original behavior. Switch it off for standard captions or open **Customize** to allow individual effects. The switches apply to all generated cuts, including script tags and review suggestions. Regenerate to apply changes. Turning the master switch back on restores your selections. Manual timeline edits, voice matching and sound settings remain independent.
+
+Text-only and Maximum Quality recognize common patterns such as `Match rate 63%`, a question followed by `Green.`, or `Yes.` followed by `Wrong!`. The script supplies the verdict and final number. To specify a treatment, enable **Process tags** and prefix a line with one of these tags.
+
+| Action | Tags |
+| --- | --- |
+| Cross out the previous line, reply or stamp it | `[strike]` `[translate]` `[stamp]` |
+| Animate a percentage, quiz or verdict | `[rate]` `[quiz]` `[verdict]` `[split]` `[choice]` `[confidence]` |
+| Use a case number, score table or scanner | `[file]` `[score]` `[scan]` |
+| Change typography or screen color | `[build]` `[impact]` `[editorial]` `[type]` `[glitch]` `[wipe]` `[red]` `[paper]` |
+
+Select a body caption in the editor and open its animation controls to change **Motion scene**. Choose **Standard text** for manual styling. Full-screen treatments leave hooks, inserts, timestamps, logos and store cards to their existing layouts.
+
+## AI Studio
+
+**Default** runs the original AI Powered workflow. It uses Whisper and Qwen for one cut, with no Studio reference mix, creative brief, edit learning or alternate cuts. Select **TYP Original** to use the local TYP reference library. Existing custom profiles are preserved. Switching profiles affects the next generation and leaves the current timeline in place.
+
+The top-right selector on every Studio page includes **+ New profile**. Editing creative direction, applying a reference or changing a learning switch while Default is active creates and selects a separate **My style** profile. Rename it under **Style profiles**. **This reel only** stores overrides with this project for the selected profile. **Remember in profile** saves the profile’s reusable preferences. Switching tabs shows the other set of values and does not transfer text between them.
+
+
+Open **AI Studio** next to **AI Powered**. Enable AI Powered for generation and edit learning. Return to Create and click **Generate reel** or **Regenerate reel** to apply changes. Opening Studio leaves the current cut in place.
+
+- **Director** accepts a free-form brief in English or Hinglish. Try “Slow build, red kam, center align, no underline”. **This reel only** stays with the current project, including saved copies. **Remember in profile** sets a default for future reels. Clear overrides before reusing the same project for another brief. Use **New project** for a clean start.
+- **Style profiles** keep instructions, reference assignments, creative freedom and edit history separate. The active profile applies to the next generation. The learning target of an existing cut stays tied to the profile that created it.
+- **Reference library** accepts multiple MP4, WebM or MOV videos, up to 512 MiB, 5 minutes, 36,000 frames and 4K each. The local worker reads the whole video for cuts, samples composition around every 240 ms and at cuts, and uses [CLIP ViT-B/32](https://huggingface.co/Xenova/clip-vit-base-patch32) and the PP-OCRv4 recognizer from [RapidOCR](https://github.com/RapidAI/RapidOCR) on selected scenes. It estimates title blocks, placement, accent colors, camera motion, cadence, flashes, reaction moments and audio attacks. Up to eight thumbnails illustrate each analysis. OCR, scene labels, tempo and effects are estimates. Use **This profile** to see saved or assigned references and **All references** to browse the shared catalog. Removing a reference from a profile leaves other profiles and the source file intact. An upload alone does not apply a style. The analyzer does not recover an original editing project or isolate music stems.
+- **Apply style** mixes typography, animation, transitions, editing pace, music timing and meme placement. Choose multiple references to combine traits. Reel selections take priority for those traits. Studio can match references locally using the script, format and recognized words. Reference titles, transcripts and source notes stay out of the director prompt. The script supplies the captions and the voiceover supplies timing. Personal notes belong to the selected profile. Put editing instructions in **Creative direction**. Music accents use relative timings from the reference on your selected bed. Memes must be supplied by you. Pinned lines and After hook stay fixed.
+- **My Style** draws on a wider set of examples. **Balanced** keeps modest variation. **Creative** and **Director’s Choice** allow more variation. **Reference** narrows profile matching to the closest example per trait. The freedom slider influences sampling and variation. Qwen chooses a constrained edit plan, then the renderer builds up to three treatment variants on the same voice alignment. **Cut review** shows caption samples and heuristic scores for readability, pace, overlaps, uncertain timing, visual variety and basic brand checks. Switching cuts replaces current timeline edits and supports Undo.
+- **Learning history** compares the selected generated cut with edits you keep via Save a copy, successful export or Learn current edits. Examples include font, relative emphasis, layout, motion, transition and insert placement. Repeated saves of one generation replace the example. A recency-weighted vote learns defaults by scene role. This is local preference learning and example retrieval. Model weights stay fixed. Automatic project autosaves do not teach the director. Review and undo examples or disable learning in Settings.
+- **Settings** checks local models and controls CPU threads, Whisper beam, alternate cuts and learning. Export memory as JSON to keep profiles, edit examples, thumbnails and reference measurements. Import replaces Studio memory after confirmation. The JSONL dataset contains before/after style examples for edited scenes. Store backups privately. Original video files are not included.
+
+Studio uses IndexedDB on the current browser origin. A private optional `.local/studio-seed.json` array of reference summaries initializes the TYP catalog. The one-time catalog upgrade repairs missing starter references and maps reviewed alternate export IDs in each entry’s optional `variants` array to the retained edit. Re-uploading a known export reuses that analysis. Removing an example in the browser leaves the original file and any local seed on disk. Other machines start with an empty reference library unless you transfer a backup. The local endpoint accepts video bytes, uses temporary storage during analysis and discards the temporary video afterward. AI Powered off keeps Create on pause sync. Reference analysis is a separate explicit local action.
+
+## Review studio
+
+Open **Ask AI** beside Preview. The player pauses at the current time. Step through frames, choose a timestamp or set an end time. Use **Box**, **Crop**, **Pen** or **Text** to point at a detail. Crop attaches a region to the note and leaves the actual video framing intact.
+
+1. Write one concrete request per note. Try “Overlay WRONG here”, “SFX kam karo”, “Move this caption up” or “Underline the last word”.
+2. Choose the scope and press **Add to chat**. Queue up to 12 notes. A range targets intersecting clips on the same track. Similar scenes use the same clip role.
+3. **Apply all changes** prepares a draft. Compare **Before** and **After**, uncheck or reject edits, then accept the ones you want. A batch is one timeline undo step. Unsaved notes are temporary. Commands are limited to supported edits. Review suggestions before accepting.
+4. **Remember in profile** stores reusable operations for matching roles in future generations on an editable AI profile. Timing, region-specific stamps and placement resets stay local to the edit. Remove remembered rules under **AI Studio → Review studio**. Undoing the timeline edit leaves saved rules intact.
+
+Choose **Review → Run review** for a manual scan. To run it after generation, set **AI Studio → Review studio → Review after generation**. The default is **Off**. Scans require the local runtime from **Install Local AI.cmd** and use a temporary 720p, 30 fps MP4 of the active timeline. The final export remains a separate action.
+
+- **Quick** checks every decoded frame for blank runs and abrupt flashes, checks caption layout and timing, and measures audio levels, length and possible missed cues. With AI Powered off, only this mode and local edit commands are available.
+- **Deep** adds local Whisper matching on the rendered narration, CLIP and OCR on up to 80 caption samples, and Qwen3 creative suggestions for up to 16 scenes. Optional Qwen2.5-VL reviews a sheet of up to six samples or selected crops. Warnings are estimates. Music can mask voice and effects, and intentional flashes can be flagged.
+- **Maximum** also renders one more preview if there are actionable technical repairs. Rechecked means the issue cleared and the total technical issue count dropped in the combined preview. Inspect individual changes when accepting only part of a batch.
+
+For optional visual reasoning on Windows x64 run **Install Review Vision.cmd** after the base installation. Allow about 5 GB of temporary disk space. The installer verifies the pinned Qwen2.5-VL 3B weights, projection and llama.cpp CPU runtime in `.local/ai/review`. All review inference runs locally. Raw video, model weights and review crops stay out of git.
 
 ## Create a reel
 
 1. Use **AI Powered** next to the save status. On uses local models. Off uses the existing pause detector and the TYP preset. A missing model shows a setup message. Changing mode leaves the last edit intact until generation.
 2. Drop your clean full voiceover and opening hook into the two slots. The hook is muted and defaults to its original duration. Shorten it in **Options** if you loaded a longer clip. An image defaults to three seconds. Leave it empty for a type-only opening.
 3. Paste the full spoken script, including the hook. Put each caption on its own line. Directions in brackets are processed without printing them. **Options** also controls hook captions, music, ending and AI style.
-4. Optionally add images or memes. AI placement uses filenames and story context. Use descriptive names, for example `wine-glasses-reaction.gif`. No visual recognition is performed. Choose **After hook** to put the first insert at the actual cut.
+4. Optionally add images or memes. AI placement uses filenames and story context. Use descriptive names, for example `wine-glasses-reaction.gif`. Visual recognition is available on separately uploaded Studio references. Choose **After hook** to put the first insert at the actual cut.
 5. Click **Generate reel**. After review, use **Export** for an MP4. **Editor → Scenes** lets you correct lines. Click a review warning to open the first uncertain line. Every caption remains editable. Regeneration replaces timeline adjustments. Undo or save a project copy before rebuilding.
 
 ### How it works
@@ -112,9 +190,13 @@ MP4 export uses WebCodecs for H.264 and AAC, with Opus as the audio fallback whe
 
 ## Development checks
 
-- `npm test` runs the deterministic timing tests.
+- `npm test` runs the JavaScript unit and regression tests.
 - `npm run build` creates the local static build in `dist`.
 - With the dev server running, `npm run test:browser` uses disposable Chrome profiles to check editor controls, snapping, the TYP preset, saved projects Create in both modes, deletion and decoded MP4 exports. The AI interface test supplies fixed responses so it also works without weights.
+
+- With the dev server running, `npm run test:script` checks casting, wardrobe, speech retries, Script to Reel and audio timing over a minute. It uses simulated model responses.
+- `npm run test:stress` runs 1,000 seeded timelines and 60 storyboards. It then uses disposable Chrome profiles to check rapid reloads, concurrent and corrupt media loads, MP4 encoding, cancellation, locations and character actions. Start `npm run dev` first and keep it running at `http://127.0.0.1:5173`.
+- With the local models and dev server running, `node tests/script-studio.mjs --live` generates a short reel using real inference, decodes the export and saves it to `.local/Script-to-Reel-test.mp4`. This can take several minutes.
 
 ## Media credits
 

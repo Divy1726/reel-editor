@@ -1,3 +1,4 @@
+import { videoSource } from "./patchFrames.js";
 import { automateMusic, effects, voiceGain } from "./audioTools";
 import { id, envelope, active, clamp } from "./model";
 import { parseGIF, decompressFrames } from "gifuct-js";
@@ -23,10 +24,27 @@ export async function store(key, value) {
         : value === null
           ? s.delete(key)
           : s.put(value, key);
+    // A page can terminate before request callbacks run. Commit as soon as
+    // the write is queued rather than relying on an idle event loop.
+    if (value !== undefined) tx.commit?.();
     tx.oncomplete = () => resolve(req.result);
     tx.onabort = () => reject(tx.error);
   });
 }
+// Debounced edits should survive a quick refresh or a switch to another app.
+// Start the transaction while the document can still schedule IndexedDB work.
+export function flushOnExit(flush) {
+  const onVisibility = () => {
+    if (document.hidden) flush();
+  };
+  document.addEventListener("visibilitychange", onVisibility);
+  window.addEventListener("pagehide", flush);
+  return () => {
+    document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("pagehide", flush);
+  };
+}
+
 // Saved cuts share media records. Only update snapshot metadata, atomically,
 // so a second open tab cannot restore a deleted copy by saving another one.
 export async function editVersions(transform) {
@@ -42,6 +60,36 @@ export async function editVersions(transform) {
     };
     tx.oncomplete = () => resolve(next);
     tx.onabort = () => reject(tx.error);
+  });
+}
+// All accepted take files, scene patches and recovered recipes commit together.
+export async function storeReviewFiles(files, signal) {
+  const db = await database;
+  signal.throwIfAborted();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("studio", "readwrite");
+    const cancel = () => {
+      try {
+        tx.abort();
+      } catch {}
+    };
+    const finish = () => signal.removeEventListener("abort", cancel);
+    tx.oncomplete = () => {
+      finish();
+      resolve();
+    };
+    tx.onabort = () => {
+      finish();
+      reject(tx.error || Error("Saving cancelled."));
+    };
+    signal.addEventListener("abort", cancel, { once: true });
+    try {
+      for (const [key, value] of files)
+        tx.objectStore("studio").put(value, key);
+    } catch (e) {
+      cancel();
+      reject(e);
+    }
   });
 }
 export const waitFor = (el, event) =>
@@ -138,56 +186,89 @@ function gifReader(data) {
       pictures.find((f) => f.end > t % end)?.image || pictures[0].image,
   };
 }
+// Several previews can request the same asset before its first decode ends.
+// Share the in-flight work, and let a failed decode be retried.
+const preparing = new Map();
+export function playbackAssets(project) {
+  const files = new Map(project.assets.map((a) => [a.id, a]));
+  for (const clip of project.clips)
+    for (const item of clip.renders || [])
+      if (item.id) files.set(item.id, item);
+  return [...files.values()];
+}
 export async function prepare(a, blob) {
   if (cache.has(a.id)) return cache.get(a.id);
+  if (preparing.has(a.id)) return preparing.get(a.id);
+  const job = decodeAsset(a, blob);
+  preparing.set(a.id, job);
+  try {
+    return await job;
+  } finally {
+    preparing.delete(a.id);
+  }
+}
+async function decodeAsset(a, blob) {
   if (!a.builtin && !blob) blob = await store(a.id);
   if (!a.builtin && !blob) throw Error("Missing media: " + a.name);
-  let r = { url: a.url || (blob && URL.createObjectURL(blob)) };
-  if (a.type === "audio" || a.type === "video") {
-    if (a.type === "video") {
-      const v = document.createElement("video");
-      v.playsInline = true;
-      v.muted = true;
-      v.preload = "auto";
-      const ready = waitFor(v, "loadeddata");
-      v.src = r.url;
-      await ready;
-      if (!v.videoWidth || !Number.isFinite(v.duration))
-        throw Error("Invalid video");
-      r.el = v;
-      r.duration = v.duration;
-    }
-    try {
-      r.buffer =
-        a.id === "drift"
-          ? drift()
-          : await audio.decodeAudioData(await blob.arrayBuffer());
-    } catch {
-      if (a.type === "audio") throw Error("Audio format not supported");
-    }
-    if (r.buffer) {
-      r.duration ??= r.buffer.duration;
-      // Include speech recorded on either stereo channel, without phase cancellation.
-      r.levels = envelope(r.buffer.getChannelData(0), r.buffer.sampleRate);
-      for (let channel = 1; channel < r.buffer.numberOfChannels; channel++) {
-        const other = envelope(
-          r.buffer.getChannelData(channel),
-          r.buffer.sampleRate,
-        );
-        for (let i = 0; i < r.levels.length; i++)
-          r.levels[i] = Math.max(r.levels[i], other[i]);
+  const objectUrl =
+    !a.url && a.type !== "audio" && blob
+      ? URL.createObjectURL(blob)
+      : undefined;
+  const r = { url: a.url || objectUrl };
+  try {
+    if (a.type === "audio" || a.type === "video") {
+      if (a.type === "video") {
+        const v = document.createElement("video");
+        v.playsInline = true;
+        v.muted = true;
+        v.preload = "auto";
+        const ready = waitFor(v, "loadeddata");
+        r.el = v;
+        v.src = r.url;
+        await ready;
+        if (!v.videoWidth || !Number.isFinite(v.duration))
+          throw Error("Invalid video");
+        r.duration = v.duration;
       }
+      try {
+        r.buffer =
+          a.id === "drift"
+            ? drift()
+            : await audio.decodeAudioData(await blob.arrayBuffer());
+      } catch {
+        if (a.type === "audio") throw Error("Audio format not supported");
+      }
+      if (r.buffer) {
+        r.duration ??= r.buffer.duration;
+        // Include speech recorded on either stereo channel, without phase cancellation.
+        r.levels = envelope(r.buffer.getChannelData(0), r.buffer.sampleRate);
+        for (let channel = 1; channel < r.buffer.numberOfChannels; channel++) {
+          const other = envelope(
+            r.buffer.getChannelData(channel),
+            r.buffer.sampleRate,
+          );
+          for (let i = 0; i < r.levels.length; i++)
+            r.levels[i] = Math.max(r.levels[i], other[i]);
+        }
+      }
+    } else if (a.type === "gif")
+      Object.assign(r, gifReader(await blob.arrayBuffer()));
+    else {
+      const im = new Image();
+      im.src = r.url;
+      await im.decode();
+      r.el = im;
     }
-  } else if (a.type === "gif")
-    Object.assign(r, gifReader(await blob.arrayBuffer()));
-  else {
-    const im = new Image();
-    im.src = r.url;
-    await im.decode();
-    r.el = im;
+    cache.set(a.id, r);
+    return r;
+  } catch (error) {
+    if (r.el instanceof HTMLVideoElement) {
+      r.el.removeAttribute("src");
+      r.el.load();
+    }
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    throw error;
   }
-  cache.set(a.id, r);
-  return r;
 }
 export async function importFile(file) {
   const type = file.type.includes("gif") ? "gif" : file.type.split("/")[0];
@@ -195,7 +276,13 @@ export async function importFile(file) {
     throw Error("Unsupported format: " + file.name);
   const a = { id: id(), type, name: file.name };
   const r = await prepare(a, file);
-  await store(a.id, file);
+  try {
+    await store(a.id, file);
+  } catch (error) {
+    cache.delete(a.id);
+    if (r.url) URL.revokeObjectURL(r.url);
+    throw error;
+  }
   return { ...a, duration: r.duration };
 }
 export function schedule(p, context, t = 0) {
@@ -216,7 +303,31 @@ export function schedule(p, context, t = 0) {
     }
     if (p.duck && c.track === "music")
       automateMusic(context, gain.gain, c, b, p, cache.get(p.voice), t);
-    node.connect(gain).connect(context.destination);
+    node.connect(gain);
+    // A separate gain stage preserves music ducking and voice mastering.
+    if (c.reviewLevels?.length) {
+      const trim = context.createGain(),
+        param = trim.gain;
+      const from = Math.max(t, c.start) - c.start;
+      const levels = c.reviewLevels;
+      const factor = (x) =>
+        levels.findLast((v) => x >= v.from && x < v.to)?.factor ?? 1;
+      param.value = factor(from);
+      let last = from;
+      for (const time of [
+        ...new Set(levels.flatMap((v) => [v.from, v.to])),
+      ].sort((a, b) => a - b)) {
+        if (time <= from || time >= c.end - c.start) continue;
+        const at = context.currentTime + c.start + time - t;
+        param.setValueAtTime(
+          factor(last),
+          at - Math.min(0.006, (time - last) / 2),
+        );
+        param.linearRampToValueAtTime(factor(time), at);
+        last = time;
+      }
+      gain.connect(trim).connect(context.destination);
+    } else gain.connect(context.destination);
     const pos = (c.offset || 0) + Math.max(0, t - c.start);
     if (!node.loop && pos >= b.duration) continue;
     node.start(
@@ -233,19 +344,46 @@ export function schedule(p, context, t = 0) {
     });
 }
 let current = null;
+export function disposeRenders(items) {
+  for (const item of items) {
+    if (!item.render || item.kept) continue;
+    const value = cache.get(item.render.id);
+    if (value?.url) {
+      value.el?.pause();
+      value.el?.removeAttribute("src");
+      URL.revokeObjectURL(value.url);
+    }
+    cache.delete(item.render.id);
+  }
+}
+
 export function pauseVideo() {
   current?.pause();
   current = null;
 }
 export async function videoAt(p, t, playing, exact = false) {
-  const c = active(p, "visual", t),
-    v = cache.get(c?.asset)?.el;
-  if (v !== current) pauseVideo();
+  const c = active(p, "visual", t);
+  const source = c && videoSource(c, t);
+  if (source?.patch && !cache.has(source.id)) await prepare(source.patch);
+  const v = cache.get(source?.id)?.el;
+  const switching = v !== current;
+  if (switching) pauseVideo();
   if (!(v instanceof HTMLVideoElement) || p.mute.visual) return;
   current = v;
-  const pos = clamp(c.offset + t - c.start, 0, Math.max(0, v.duration - 0.04));
+  const time = source.time;
+  // Generated hooks are CFR at 30 fps. At exact frame boundaries Chrome
+  // can select the previous sample after MP4 timescale rounding. Seek into
+  // the intended sample, including when the editor exports at 60 fps.
+  const generated =
+    (exact || !!source.patch || !!c.renders?.length) &&
+    (source.patch || (c.asset === p.sceneAsset && p.generatedHookFps === 30));
+  const pos = clamp(
+    generated ? (Math.floor(time * 30 + 1e-6) + 0.5) / 30 : time,
+    0,
+    Math.max(0, v.duration - (generated ? 0.001 : 0.04)),
+  );
   if (!playing || pos >= v.duration - 0.04) v.pause();
-  if (Math.abs(v.currentTime - pos) > (playing ? 0.075 : 0.0005))
+  if (Math.abs(v.currentTime - pos) > (playing && !switching ? 0.075 : 0.0005))
     v.currentTime = pos;
   if (playing && v.paused && pos < v.duration - 0.04) v.play().catch(() => {});
   if (exact && v.seeking) await waitFor(v, "seeked");

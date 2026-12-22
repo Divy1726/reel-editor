@@ -1,3 +1,5 @@
+import { videoSource, styledProject } from "./patchFrames.js";
+import { kinetic } from "./kinetic";
 import { masterMix } from "./audioTools";
 import { active, duration, dimensions, clamp } from "./model";
 import { cache, videoAt, schedule } from "./media";
@@ -6,7 +8,7 @@ const unit = (t) => clamp(t, 0, 1);
 import { title } from "./typography";
 export { face } from "./typography";
 function picture(ctx, c, w, h, t) {
-  const media = cache.get(c.asset),
+  const media = cache.get(videoSource(c, t).id),
     dt = t - c.start;
   const im = media?.frame?.(dt + c.offset) || media?.el;
   if (!im) return;
@@ -46,11 +48,12 @@ export function draw(canvas, p, seconds, editing) {
     [w, h] = dimensions(p.ratio);
   const t = clamp(seconds, 0, duration(p) - 0.0001);
   ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+  p = styledProject(p, t);
   const image = active(p, "visual", t);
   const text = !p.mute.text && active(p, "text", t);
   const isHook =
     image?.isHook ?? (image && image.asset === p.hook && image.start === 0);
-  const blank = p.blackBackground && text && !isHook;
+  const blank = (p.blackBackground || text?.plain) && text && !isHook;
   const until = p.clips.find((c) => c.hookBoundary)?.hookBoundary;
   const sweep = text?.id !== editing && until && p.transition === "Red sweep";
   const outro = sweep ? unit((t - until + 0.6) / 0.6) : 0;
@@ -112,7 +115,64 @@ export function draw(canvas, p, seconds, editing) {
       t < until ||
       t >= Math.min(until + 0.2, text.start + (text.end - text.start) * 0.48))
   )
-    title(ctx, p, text, w, h, t, text.id === editing);
+    if (image || !kinetic(ctx, p, text, w, h, t, text.id === editing))
+      title(ctx, p, text, w, h, t, text.id === editing);
+  if (
+    isHook &&
+    image?.asset === p.sceneAsset &&
+    !p.mute.visual &&
+    !p.mute.text &&
+    !blank &&
+    !outro
+  ) {
+    const local = t - image.start + (image.offset || 0);
+    const stamp = p.sceneSounds?.find(
+      (s) => s.stamp && local >= s.start && local < s.end,
+    );
+    if (stamp) {
+      ctx.save();
+      const size = Math.min(w, h) * 0.035;
+      ctx.globalAlpha =
+        unit((local - stamp.start) / 0.16) * unit((stamp.end - local) / 0.14);
+      ctx.font = "bold " + size + "px monospace";
+      ctx.fillStyle = "#ff5156";
+      ctx.shadowColor = "#000";
+      ctx.shadowBlur = 5;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(stamp.stamp, w * 0.075, h * 0.095);
+      ctx.restore();
+    }
+  }
+  if (text?.verdict) {
+    const mark = text.verdict;
+    const age = t - text.start - mark.at * (text.end - text.start);
+    if (age >= 0) {
+      ctx.save();
+      const width = Math.min(w * mark.width, h * 0.95, w * 0.79),
+        height = width * 0.31;
+      // Leave room for the tilt and the entry overshoot at canvas edges.
+      const mx = width * 0.625,
+        my = width * 0.285;
+      ctx.translate(
+        clamp(w * mark.x, mx, w - mx),
+        clamp(h * mark.y, my, h - my),
+      );
+      ctx.rotate(-0.145);
+      const zoom = 1 + 0.18 * Math.max(0, 1 - age / 0.11);
+      ctx.scale(zoom, zoom);
+      ctx.fillStyle = "#19000066";
+      ctx.fillRect(-width / 2, -height / 2, width, height);
+      ctx.strokeStyle = ctx.fillStyle = p.brandColor || "#ed161f";
+      ctx.lineWidth = width * 0.013;
+      ctx.strokeRect(-width / 2, -height / 2, width, height);
+      ctx.font = height * 0.81 + "px Anton";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("WRONG", 0, 0, width * 0.9);
+      ctx.restore();
+    }
+  }
   if (sweep && t >= until - 0.6 && t < until + 0.37) {
     ctx.save();
     if (t < until) {
@@ -136,7 +196,19 @@ export function draw(canvas, p, seconds, editing) {
     );
   }
 }
+import { performanceMode } from "./performance.js";
 export async function renderMP4(p, short, fps, progress, signal) {
+  const preference =
+    performanceMode() === "cpu" ? "prefer-software" : "prefer-hardware";
+  try {
+    return await encodeMP4(p, short, fps, progress, signal, preference);
+  } catch (e) {
+    if (signal?.aborted || !e.encoderFailure) throw e;
+    progress(0);
+    return encodeMP4(p, short, fps, progress, signal, "no-preference");
+  }
+}
+async function encodeMP4(p, short, fps, progress, signal, preference) {
   const [width, height] = dimensions(p.ratio, short),
     seconds = duration(p);
   const canvas = document.createElement("canvas");
@@ -156,11 +228,29 @@ export async function renderMP4(p, short, fps, progress, signal) {
     throw Error(
       "Use desktop Chrome or Edge with H.264 support, or try 720p / 30 fps.",
     );
+  if (preference !== "no-preference") {
+    try {
+      const candidate = { ...settings, hardwareAcceleration: preference };
+      if ((await VideoEncoder.isConfigSupported(candidate)).supported)
+        settings.hardwareAcceleration = preference;
+    } catch {}
+  }
   const sound =
-    (!p.mute.music &&
+    ((!p.mute.music || p.autoSfx) &&
       (p.sfx || p.ding) &&
       p.clips.some(
-        (c) => c.ding || c.logoReveal || c.hookBoundary || c.soloLogo,
+        (c) =>
+          (p.sfx &&
+            !p.mute.text &&
+            (c.verdict ||
+              c.extraHit ||
+              c.scene ||
+              c.soundHit ||
+              (p.autoSfx && c.track === "text"))) ||
+          c.ding ||
+          c.logoReveal ||
+          c.hookBoundary ||
+          c.soloLogo,
       )) ||
     p.clips.some(
       (c) => c.volume && !p.mute[c.track] && cache.get(c.asset)?.buffer,
@@ -223,15 +313,28 @@ export async function renderMP4(p, short, fps, progress, signal) {
         });
         ae.encode(part);
         part.close();
-        if (ae.encodeQueueSize > 50) await ae.flush();
+        // A flush pads a partial AAC frame. Doing it for backpressure
+        // adds silence every few seconds even though MP4 duration looks right.
+        // Drain the queue without closing the current encoding segment.
+        while (ae.encodeQueueSize > 50) {
+          check();
+          await new Promise((resolve) => setTimeout(resolve, 5));
+        }
       }
       await ae.flush();
     }
     ve = new VideoEncoder({
       output: (data, meta) => mux.addVideoChunk(data, meta),
-      error: (e) => (error = e),
+      error: (e) => (error = videoError(e)),
     });
-    ve.configure(settings);
+    function videoError(e) {
+      return Object.assign(new Error(e.message), { encoderFailure: true });
+    }
+    try {
+      ve.configure(settings);
+    } catch (e) {
+      throw videoError(e);
+    }
     await document.fonts.ready;
     const count = Math.ceil(seconds * fps);
     for (let i = 0; i < count; i++) {
@@ -243,15 +346,24 @@ export async function renderMP4(p, short, fps, progress, signal) {
         timestamp: stamp(i),
         duration: stamp(i + 1) - stamp(i),
       });
-      ve.encode(frame, { keyFrame: i % (fps * 2) === 0 });
-      frame.close();
+      try {
+        ve.encode(frame, { keyFrame: i % (fps * 2) === 0 });
+      } catch (e) {
+        throw videoError(e);
+      } finally {
+        frame.close();
+      }
       if (i % 5 === 0) progress((i + 1) / count);
       while (ve.encodeQueueSize > 6) {
         check();
         await new Promise((ok) => setTimeout(ok, 6));
       }
     }
-    await ve.flush();
+    try {
+      await ve.flush();
+    } catch (e) {
+      throw videoError(e);
+    }
     check();
     mux.finalize();
     return new Blob([target.buffer], { type: "video/mp4" });

@@ -1,3 +1,4 @@
+import { scenes, motionAllowed } from "./motion.js";
 import React, { useState, useRef } from "react";
 import {
   Plus,
@@ -761,10 +762,20 @@ export function AudioPanel({ p, update, upload, place }) {
           change={(ding) => update({ ding })}
         />
         <Toggle
-          name="Sweep, bass & logo sounds"
+          name="Text, transition & logo sounds"
           value={!!p.sfx}
-          change={(sfx) => update({ sfx })}
+          change={(sfx) => update({ sfx, effectsEnabled: sfx, autoSfx: true })}
         />
+        {(p.sfx || p.ding) && (
+          <Range
+            label="Effects volume"
+            min={0}
+            max={100}
+            unit="%"
+            v={p.sfxVolume ?? (p.textOnly ? 100 : 55)}
+            change={(sfxVolume) => update({ sfxVolume })}
+          />
+        )}
         <button
           className="secondary wide"
           onClick={async () => {
@@ -1130,44 +1141,78 @@ export function Inspector({
                 </>
               ) : tab === 1 ? (
                 <>
-                  <h4>
-                    Entrance{" "}
-                    <Button
-                      icon={Play}
-                      label="Preview clip"
-                      onClick={preview}
-                    />
-                  </h4>
-                  <div className="anims">
-                    {animations.map((v, i) => (
-                      <button
-                        className={c.anim === v ? "chosen" : ""}
-                        key={v}
-                        onClick={() => {
-                          patch({ anim: v });
+                  {motionAllowed(c) && (
+                    <>
+                      <h4>Motion scene</h4>
+                      <select
+                        className="wide"
+                        aria-label="Motion scene"
+                        value={c.scene || ""}
+                        onChange={(e) => {
+                          patch({
+                            scene: e.target.value || undefined,
+                            group: undefined,
+                          });
                           preview();
                         }}
                       >
-                        <b style={{ color: c.accent }}>Aa</b>
-                        {v}
+                        <option value="">Standard text</option>
+                        {Object.entries(scenes).map(([key, label]) => (
+                          <option key={key} value={key}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                      {c.scene && (
+                        <p>
+                          Full-screen scene. Choose Standard text for custom
+                          positioning, type and entrance.
+                        </p>
+                      )}
+                    </>
+                  )}
+                  {!c.scene && (
+                    <>
+                      <h4>
+                        Entrance{" "}
+                        <Button
+                          icon={Play}
+                          label="Preview clip"
+                          onClick={preview}
+                        />
+                      </h4>
+                      <div className="anims">
+                        {animations.map((v, i) => (
+                          <button
+                            className={c.anim === v ? "chosen" : ""}
+                            key={v}
+                            onClick={() => {
+                              patch({ anim: v });
+                              preview();
+                            }}
+                          >
+                            <b style={{ color: c.accent }}>Aa</b>
+                            {v}
+                          </button>
+                        ))}
+                      </div>
+                      <Range
+                        label="Speed"
+                        v={c.speed}
+                        min={0.5}
+                        max={3}
+                        step={0.1}
+                        unit="×"
+                        change={set("speed")}
+                      />
+                      <button
+                        className="secondary wide"
+                        onClick={() => apply({ anim: c.anim, speed: c.speed })}
+                      >
+                        Apply animation to all
                       </button>
-                    ))}
-                  </div>
-                  <Range
-                    label="Speed"
-                    v={c.speed}
-                    min={0.5}
-                    max={3}
-                    step={0.1}
-                    unit="×"
-                    change={set("speed")}
-                  />
-                  <button
-                    className="secondary wide"
-                    onClick={() => apply({ anim: c.anim, speed: c.speed })}
-                  >
-                    Apply animation to all
-                  </button>
+                    </>
+                  )}
                 </>
               ) : (
                 time

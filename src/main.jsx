@@ -1,3 +1,5 @@
+import { ActiveTasks } from "./Performance.jsx";
+const ScriptStudio = React.lazy(() => import("./ScriptStudio.jsx"));
 import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
@@ -64,7 +66,9 @@ import {
   cache,
   store,
   editVersions,
+  flushOnExit,
   prepare,
+  playbackAssets,
   importFile,
   audio,
   schedule,
@@ -78,6 +82,21 @@ import { Scenes, Checks } from "./Scenes";
 import { audioLevels } from "./audioTools";
 import SyncPreview from "./SyncPreview";
 import Timeline from "./Timeline";
+import { WandSparkles } from "lucide-react";
+import { layout as measureStudioText } from "./typography";
+import { ReviewStudio } from "./ReviewStudio";
+import { remembered, modes as reviewModes } from "./reviewEdits.js";
+import { activeProfile } from "./learning.js";
+import { AIStudio } from "./AIStudio";
+import { localRequest } from "./director";
+import {
+  freshStudio,
+  upgradeStudio,
+  addSeeds,
+  catalogVersion,
+  learn,
+  selectCut,
+} from "./learning";
 import { Create } from "./Create";
 import { starter, autoBuild, logo, music } from "./director";
 import { presetFields } from "./Studio";
@@ -110,7 +129,36 @@ const getInitial = (p) =>
   p.name === "The Long Way Home" ? Math.min(demoTime, duration(p)) : 0;
 const cueAt = (p, t) =>
   active(p, "text", t) || active(p, "visual", t) || p.clips[0];
-function App({ initial, problem }) {
+function App({ initial, problem, memory }) {
+  const [studio, setStudio] = useState(memory);
+  const [reviewWindow, openReview] = useState(null);
+  function showReview(tab = "Ask AI") {
+    stop();
+    openStudio(false);
+    move(null);
+    openReview({ time: tick.current, tab });
+  }
+  const [scriptOpen, openScript] = useState(false);
+  const [studioOpen, openStudio] = useState(false);
+  const [studioError, setStudioError] = useState("");
+  useEffect(() => {
+    if (studio.seeded !== catalogVersion)
+      localRequest("references")
+        .then((refs) => setStudio((s) => addSeeds(s, refs)))
+        .catch(() => {});
+  }, [studio.seeded]);
+  useEffect(() => {
+    if (memory === studio) return;
+    store("studio-v1", studio)
+      .then(() => setStudioError(""))
+      .catch(() => {
+        setStudioError(
+          "Memory could not be saved. Export a backup before closing.",
+        );
+        notify("Could not save AI Studio memory");
+      });
+  }, [studio]);
+
   const [quick, setQuick] = useState(() => {
     try {
       return sessionStorage.getItem("forgeView") !== "editor";
@@ -141,6 +189,11 @@ function App({ initial, problem }) {
       localStorage.setItem("forgeAI", next ? "on" : "off");
     } catch {}
   }
+  function showStudio(view = "director") {
+    stop();
+    modal("");
+    openStudio(view);
+  }
   function switchView(simple, tab = "Script") {
     stop();
     setQuick(simple);
@@ -148,6 +201,46 @@ function App({ initial, problem }) {
     setMobile("");
     move(null);
     setTab(tab);
+  }
+  async function buildStory(input, preferences, signal, progress) {
+    const project = starter(input, presetFields("TYP Signature"));
+    if (project.logo) await prepare(logo);
+    if (project.music) await prepare(music);
+    const voice = cache.get(project.voice);
+    const generated = await autoBuild(
+      project,
+      voice.buffer,
+      audioLevels(voice, project),
+      true,
+      progress,
+      signal,
+      preferences,
+      measureStudioText,
+    );
+    signal.throwIfAborted();
+    const next = remembered(generated, activeProfile(preferences).reviewRules);
+    return () => {
+      edit(next);
+      if (!ai) toggleAI();
+      setStudio((s) => ({ ...s, active: preferences.active }));
+      setLocked({});
+      move(null);
+      setTime(0);
+      select(cueAt(next, 0)?.id);
+      openScript(false);
+      const mode = preferences.settings.reviewMode;
+      if (reviewModes.includes(mode) && mode !== "Off")
+        openReview({ time: 0, auto: mode });
+      const checks = input.voiceChecks?.length;
+      notify(
+        checks
+          ? "Reel ready • Check " +
+              checks +
+              (checks === 1 ? " voice line" : " voice lines") +
+              " in Script to Reel → Scenes"
+          : "Reel ready • Your previous timeline is available in Undo",
+      );
+    };
   }
   async function buildQuick() {
     if (busy || stage) return;
@@ -172,16 +265,24 @@ function App({ initial, problem }) {
         throw Error("Set the cut inside the opening clip.");
       if (project.assets.some((a) => a.id === logo.id)) await prepare(logo);
       if (project.assets.some((a) => a.id === music.id)) await prepare(music);
-      const next = await autoBuild(
+      const generated = await autoBuild(
         project,
         input?.buffer,
         audioLevels(input, project),
         ai,
         setStage,
         signal,
+        studio,
+        measureStudioText,
       );
       if (signal.aborted) return;
+      const next = ai
+        ? remembered(generated, activeProfile(studio).reviewRules)
+        : generated;
       edit(next);
+      const reviewMode = studio.settings.reviewMode;
+      if (reviewModes.includes(reviewMode) && reviewMode !== "Off")
+        openReview({ time: 0, auto: ai ? reviewMode : "Quick" });
       setLocked({});
       move(null);
       setTime(0);
@@ -447,6 +548,7 @@ function App({ initial, problem }) {
       ]);
       confirmDelete(null);
       setSaved(next);
+      if (ai) setStudio((s) => learn(s, p, "save"));
       notify("Saved a local copy");
     } catch (e) {
       notify(e.message);
@@ -456,7 +558,7 @@ function App({ initial, problem }) {
     project = repairOutro(project);
     setBusy(true);
     try {
-      await Promise.all(project.assets.map((a) => prepare(a)));
+      await Promise.all(playbackAssets(project).map((a) => prepare(a)));
     } catch (e) {
       notify(e.message);
       return;
@@ -756,6 +858,7 @@ function App({ initial, problem }) {
       );
       download(blob, (p.name || "Reel") + ".mp4");
       show("");
+      if (ai) setStudio((s) => learn(s, p, "export"));
       notify("MP4 exported");
     } catch (e) {
       if (e.name !== "AbortError") notify(e.message);
@@ -763,16 +866,58 @@ function App({ initial, problem }) {
       setProgress(null);
     }
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     setStatus("Saving…");
-    const save = setTimeout(
-      () =>
-        store("project", p)
-          .then(() => setStatus("Saved locally"))
-          .catch(() => setStatus("Save failed")),
-      240,
-    );
-    return () => clearTimeout(save);
+    let saving,
+      stale = false;
+    function flush() {
+      return (saving ??= store("project", p)
+        .then(() => {
+          if (!stale) setStatus("Saved locally");
+          return true;
+        })
+        .catch(() => {
+          if (!stale) setStatus("Save failed");
+          return false;
+        }));
+    }
+    const timer = setTimeout(flush, 240);
+    const unsubscribe = flushOnExit(flush);
+    async function shutdown() {
+      clearTimeout(timer);
+      task.current?.abort();
+      cancel.current?.abort();
+      stop();
+      const saved = await flush();
+      root.unmount();
+      void audio.close().catch(() => {});
+      const message = saved
+        ? "ReelForge is off."
+        : "ReelForge is off. The last project save failed.";
+      if (saved && window.history.length === 1) window.close();
+      // A normal browser tab can refuse window.close(). Unload the editor
+      // and Vite's reconnect loop so an old tab won't wake up on restart.
+      if (!window.closed) {
+        const page = new Blob(
+          [
+            '<!doctype html><meta charset="utf-8"><title>ReelForge is off</title>',
+            '<body style="margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#101012;color:white;font:16px system-ui">',
+            "<strong>",
+            message,
+            '</strong><p style="color:#aaa9b3">You can close this tab.</p>',
+          ],
+          { type: "text/html" },
+        );
+        window.location.replace(URL.createObjectURL(page));
+      }
+    }
+    import.meta.hot?.on("reelforge:stop", shutdown);
+    return () => {
+      stale = true;
+      unsubscribe();
+      clearTimeout(timer);
+      import.meta.hot?.off("reelforge:stop", shutdown);
+    };
   }, [p]);
   useLayoutEffect(() => {
     const el = space.current;
@@ -784,7 +929,7 @@ function App({ initial, problem }) {
     return () => ro.disconnect();
   }, [w, h]);
   useEffect(() => {
-    if (exporting) return;
+    if (exporting || reviewWindow) return;
     if (!playing) {
       let stale = false;
       const repaint = () => {
@@ -836,13 +981,22 @@ function App({ initial, problem }) {
     quiet,
     loop,
     exporting,
+    reviewWindow,
     moving,
     selection,
     playing ? 0 : time,
   ]);
   useEffect(() => {
     const key = (e) => {
-      if (exporting || busy || stage) return;
+      if (
+        reviewWindow ||
+        studioOpen ||
+        scriptOpen ||
+        exporting ||
+        busy ||
+        stage
+      )
+        return;
       if (e.key === "Escape") {
         modal("");
         setMobile("");
@@ -902,8 +1056,9 @@ function App({ initial, problem }) {
   const gap = timelineGap(p);
   const details = dialog?.id ? dialog : null;
   const tapCues = dialog === "tap" ? scriptCues(p) : [];
-  return (
+  const editor = (
     <main
+      inert={scriptOpen || !!studioOpen || !!reviewWindow}
       className={
         "app " +
         (quick ? "quick " : "") +
@@ -976,6 +1131,29 @@ function App({ initial, problem }) {
         >
           <Sparkles size={14} /> AI Powered <i />
         </button>
+        <button
+          className="rf-enter"
+          title="AI Studio"
+          aria-label="AI Studio"
+          disabled={!!busy || !!stage || !!exporting}
+          onClick={() => showStudio()}
+        >
+          <WandSparkles size={15} />
+          <span>AI Studio</span>
+        </button>
+        <button
+          className="rf-enter script-enter"
+          title="Script to Reel"
+          aria-label="Script to Reel"
+          disabled={!!busy || !!stage || !!exporting}
+          onClick={() => {
+            stop();
+            openScript(true);
+          }}
+        >
+          <Clapperboard size={15} />
+          <span>Script to Reel</span>
+        </button>
         <span className="grow" />
         <button
           className="view-mode secondary"
@@ -1005,6 +1183,7 @@ function App({ initial, problem }) {
         </button>
         <button
           className="primary export"
+          aria-label="Export"
           disabled={!p.clips.length}
           onClick={() => modal("export")}
         >
@@ -1014,7 +1193,11 @@ function App({ initial, problem }) {
       <div className="workspace">
         {quick ? (
           <Create
-            {...{ p, update, upload, ingest, ai, busy }}
+            {...{ p, update, upload, ingest, ai, busy, studio }}
+            onProfile={(profile) =>
+              setStudio((previous) => ({ ...previous, active: profile.id }))
+            }
+            onNewProfile={() => showStudio("new")}
             waiting={!!stage}
             run={buildQuick}
             error={buildError}
@@ -1058,7 +1241,16 @@ function App({ initial, problem }) {
                 <Media p={p} upload={upload} place={place} details={modal} />
               ) : tab === "Scenes" ? (
                 <Scenes
-                  {...{ p, edit, select, seek, time, locked, notify, playing }}
+                  {...{
+                    p,
+                    edit,
+                    select,
+                    seek,
+                    time,
+                    locked,
+                    notify,
+                    playing,
+                  }}
                 />
               ) : tab === "Script" ? (
                 <Script
@@ -1095,6 +1287,14 @@ function App({ initial, problem }) {
         <section className="player">
           <div className="playerbar">
             <span>Preview</span>
+            <button
+              className="rv-open"
+              disabled={!p.clips.length || busy || exporting || !!stage}
+              onClick={() => showReview()}
+            >
+              <Sparkles size={14} />
+              Ask AI
+            </button>
             <span className="grow" />
             <button className="editmobile" onClick={() => setMobile("right")}>
               <SlidersHorizontal size={14} /> Inspector
@@ -1282,6 +1482,7 @@ function App({ initial, problem }) {
           <div className="dialog building" role="dialog" aria-modal="true">
             <LoaderCircle size={26} />
             <h2>{stage}</h2>
+            <ActiveTasks />
             <p>Processing on this PC. You can leave this tab open.</p>
             <button
               className="secondary wide"
@@ -1697,19 +1898,101 @@ function App({ initial, problem }) {
       )}
     </main>
   );
+  return (
+    <>
+      {editor}
+      {reviewWindow && (
+        <ReviewStudio
+          p={p}
+          start={reviewWindow.time}
+          initialTab={reviewWindow.tab}
+          auto={reviewWindow.auto}
+          studio={studio}
+          ai={ai}
+          close={(at) => {
+            openReview(null);
+            seek(at);
+          }}
+          commit={(next, rules, at) => {
+            edit(next);
+            openReview(null);
+            seek(at);
+            select(cueAt(next, at)?.id);
+            if (rules.length)
+              setStudio((prev) => ({
+                ...prev,
+                profiles: prev.profiles.map((a) => {
+                  if (a.id !== studio.active) return a;
+                  const stored = [...(a.reviewRules || [])];
+                  for (const r of rules) {
+                    const i = stored.findIndex(
+                      (s) => s.role === r.role && s.ops.join() === r.ops.join(),
+                    );
+                    if (i < 0) stored.push(r);
+                  }
+                  return { ...a, reviewRules: stored.slice(-32) };
+                }),
+              }));
+            notify("Review edits applied · Undo to restore the timeline");
+          }}
+        />
+      )}
+      {scriptOpen && (
+        <React.Suspense
+          fallback={<div className="rf-studio">Loading Script to Reel…</div>}
+        >
+          <ScriptStudio
+            studio={studio}
+            ratio={p.ratio}
+            close={() => openScript(false)}
+            build={buildStory}
+          />
+        </React.Suspense>
+      )}
+      {studioOpen && (
+        <AIStudio
+          launchReview={() => showReview("Review")}
+          startCreating={studioOpen === "new"}
+          s={studio}
+          set={setStudio}
+          error={studioError}
+          p={p}
+          update={update}
+          ai={ai}
+          toggle={toggleAI}
+          close={() => openStudio(false)}
+          choose={(i) => {
+            const next = selectCut(p, i);
+            edit(next);
+            setTime(0);
+            select(cueAt(next, 0)?.id);
+            openStudio(false);
+          }}
+          inspect={(issue) => {
+            switchView(false, "Scenes");
+            seek(issue.at);
+            select(issue.id);
+            openStudio(false);
+          }}
+        />
+      )}
+    </>
+  );
 }
 const root = createRoot(document.querySelector("#root"));
 async function boot() {
   let initial,
+    memory = freshStudio(),
     problem = "";
   try {
     initial = await store("project");
+    memory = upgradeStudio(await store("studio-v1"));
   } catch {
     problem = "Browser storage unavailable";
   }
   initial = repairOutro(initial ?? empty());
   await Promise.all(
-    initial.assets.map((a) =>
+    playbackAssets(initial).map((a) =>
       prepare(a).catch((e) => {
         problem = e.message;
       }),
@@ -1723,6 +2006,6 @@ async function boot() {
       '800 80px "Inter Variable"',
     ].map((f) => document.fonts.load(f).catch(() => {})),
   );
-  root.render(<App initial={initial} problem={problem} />);
+  root.render(<App memory={memory} initial={initial} problem={problem} />);
 }
 boot();

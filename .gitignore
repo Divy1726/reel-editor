@@ -8,3 +8,4 @@ dist/
 *.wav
 *.mp3
 *.reel
+__pycache__/
