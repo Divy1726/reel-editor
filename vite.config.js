@@ -1,3 +1,4 @@
+import { renderQueue } from "./ai/renderQueue.mjs";
 import { installStop } from "./ai/shutdown.mjs";
 import { createEngine } from "./ai/engine.mjs";
 import { readFileSync, statSync } from "node:fs";
@@ -47,7 +48,12 @@ function status() {
 function configure(server, kind) {
   const engine = createEngine(dir);
   server.httpServer?.once("close", engine.close);
-  installStop(server, engine, kind);
+  const renders = renderQueue(server, engine, kind);
+  installStop(
+    server,
+    { close: () => Promise.all([engine.close(), renders.close()]) },
+    kind,
+  );
   server.middlewares.use("/__forge", async (req, res) => {
     res.setHeader("Content-Type", "application/json");
     res.setHeader("Cache-Control", "no-store");
@@ -66,6 +72,21 @@ function configure(server, kind) {
       )
     )
       return send(403, { error: "Use the local ReelForge address." });
+    if (/^\/jobs(?:\/|$)/.test(req.url)) {
+      try {
+        return await renders.handle(req, res, send);
+      } catch (e) {
+        if (!res.headersSent)
+          send(500, {
+            error:
+              e.code === "ENOSPC"
+                ? "Not enough disk space"
+                : "Background storage unavailable.",
+          });
+        else res.destroy();
+        return;
+      }
+    }
     if (req.url === "/status" && req.method === "GET")
       return send(200, status());
     if (req.url === "/references" && req.method === "GET") {

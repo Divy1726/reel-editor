@@ -21,6 +21,7 @@ export async function renderHook(
   progress,
   encoded,
   range,
+  checkpoints,
 ) {
   const [width, height] = dimensions(d.ratio, d.quality),
     duration = shots.at(-1).end,
@@ -31,6 +32,9 @@ export async function renderHook(
     height,
     framerate: fps,
     bitrate: d.quality >= 1080 ? 14000000 : 5600000,
+    ...(checkpoints?.software
+      ? { hardwareAcceleration: "prefer-software" }
+      : {}),
   };
   if (
     !window.VideoEncoder ||
@@ -98,7 +102,9 @@ export async function renderHook(
       );
       const key =
         encoded && renderKey(first, last, levels, scene, cast, config);
-      let entry = encoded?.get(key);
+      let entry = checkpoints
+        ? await checkpoints.read(index)
+        : encoded?.get(key);
       if (entry) {
         for (const args of entry.chunks) muxer.addVideoChunk(...args);
         reports[index] = entry.metrics;
@@ -122,7 +128,7 @@ export async function renderHook(
           reports[index] = draw.metrics;
         }
         pendingBytes = 0;
-        chunks = encoded && bytes < limit ? [] : null;
+        chunks = checkpoints || (encoded && bytes < limit) ? [] : null;
         for (let i = first; i < last; i++) {
           signal.throwIfAborted();
           if (error) throw error;
@@ -162,9 +168,10 @@ export async function renderHook(
             metrics: reports[index],
             size: pendingBytes,
           };
+        if (checkpoints && entry) await checkpoints.write(index, entry);
         chunks = null;
       }
-      if (entry && bytes + entry.size <= limit) {
+      if (encoded && entry && bytes + entry.size <= limit) {
         bytes += entry.size;
         next.set(key, entry);
       }

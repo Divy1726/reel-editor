@@ -68,7 +68,21 @@ export function createEngine(root, sample = monitor(root), start = worker) {
     }, 3000);
     timer.unref();
   }
+  let rendering = false;
+  function reserveRender(enabled) {
+    rendering = enabled;
+    if (enabled) dropWarm();
+  }
   function policy(hw, mode, task, threads) {
+    if (rendering && hw.gpu) {
+      if (hw.gpu.load >= 75 || hw.gpu.temp >= 78 || hw.gpu.free < 1750)
+        return {
+          layers: 0,
+          threads: Math.min(threads, 3),
+          reason: "GPU reserved for rendering",
+        };
+      hw = { ...hw, gpu: { ...hw.gpu, free: Math.max(0, hw.gpu.free - 750) } };
+    }
     const choice = plan(hw, mode, task, threads, benchmark);
     return choice.layers && cooldown > Date.now()
       ? {
@@ -106,6 +120,7 @@ export function createEngine(root, sample = monitor(root), start = worker) {
   function prepare(entry, hw) {
     const config = policy(hw, entry.mode, "director", entry.threads);
     if (
+      rendering ||
       !config.layers ||
       !canOverlap(hw, entry.mode) ||
       active.size > 1 ||
@@ -271,6 +286,7 @@ export function createEngine(root, sample = monitor(root), start = worker) {
         if (
           warm &&
           e.task === "director" &&
+          !rendering &&
           warm.mode === e.mode &&
           !shouldStop(hw)
         )
@@ -279,6 +295,7 @@ export function createEngine(root, sample = monitor(root), start = worker) {
         if (
           !other &&
           !warm &&
+          !rendering &&
           !tried &&
           e.mode === "auto" &&
           (e.prepare || e.task === "director") &&
@@ -377,5 +394,5 @@ export function createEngine(root, sample = monitor(root), start = worker) {
     for (const e of waiting.splice(0)) e.reject(Error("Server closing"));
     return closing;
   }
-  return { queue, report, close };
+  return { queue, report, close, reserveRender };
 }

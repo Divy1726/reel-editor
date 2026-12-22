@@ -12,6 +12,7 @@ const click = (name) => p.getByRole("button", { name, exact: true }).click();
 const panel = p.locator(".sr-shell");
 const label = (name) => panel.getByLabel(name, { exact: true });
 const unexpected = [];
+const submitted = new Set();
 p.on("pageerror", (e) => {
   console.log(e);
   unexpected.push(e);
@@ -20,6 +21,11 @@ p.on("console", (m) => {
   if (m.type() === "error") console.log(m.text().slice(0, 230));
 });
 p.on("response", (res) => {
+  if (res.url().endsWith("/__forge/jobs/hook") && res.ok())
+    res
+      .json()
+      .then((j) => submitted.add(j.id))
+      .catch(() => {});
   if (res.url().includes("/__forge/"))
     console.log(res.url().split("/").pop(), res.status());
 });
@@ -34,6 +40,8 @@ const script =
   "[hook]\n[scene: Boy | Reaction | Wide]\n[boy, nervous] I checked my phone.\n[girl] Where are you?\n[/hook]\n[narrator] The map knows.";
 try {
   await p.route("**/__forge/**", async (route) => {
+    if (route.request().url().includes("/__forge/jobs"))
+      return route.continue();
     const name = route.request().url().split("/").pop();
     stages.push(name);
     const send = (json) => route.fulfill({ json });
@@ -381,5 +389,11 @@ try {
     await p.screenshot({ path: ".local/review-error.jpg" });
   throw e;
 } finally {
+  for (const id of submitted)
+    await p.request
+      .post("http://127.0.0.1:5173/__forge/jobs/" + id + "/remove", {
+        headers: { "X-ReelForge": "local" },
+      })
+      .catch(() => {});
   await b.close();
 }

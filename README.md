@@ -1,5 +1,21 @@
 # ReelForge
 
+## Background rendering on Windows
+
+Keep **Start ReelForge.cmd** running. In the editor, open **Export → Export in background**. Wait for the job to appear in **Queue** before closing the editor. Each job uses a local snapshot of the current timeline and media. Edits made later do not change the queued job. Return to **Queue → Download MP4** when it finishes. The separate **Export MP4** button is the original foreground download.
+
+**Queue** beside the preview shows progress, policy and the graphics adapter reported by the worker. It supports cancel, retry after failure and removal. Up to ten pending or running jobs are accepted. One worker runs at a time. Keep enough free space for the snapshot, checkpoints and output. Snapshots must be under 2 GB. Local files in `.local/renders-dev` survive browser restarts. Remove finished or failed jobs to clear their files. The preview build uses a separate queue.
+
+Script to Reel sends 3D openings to the worker by default. The Queue checkbox switches back to foreground opening rendering. A completed opening contains only the silent 3D clip. Keep the editor open for story approval, voice and scene orchestration, the final timeline handoff and any Ask AI edits. Those stages can wait while Chrome suspends the editor. Reopening the same unchanged opening request can reuse its completed render.
+
+The worker runs a separate local Chrome instance. No settings are changed in the user's Chrome profile. Smart Auto leaves graphics memory for rendering and moves new AI work to CPU under pressure. A power request inhibits automatic idle sleep only during active jobs. It does not block screen locking, manual sleep, hibernation or shutdown. GPU drivers, power policy, competing work and temperature can affect speed during a locked session. Windows notification settings can hide or delay popups. The queue is the persistent record.
+
+Use **Stop ReelForge.cmd** to stop the server. Restart it to continue queued jobs from saved checkpoints. The worker saves complete 3D shots and four-second MP4 video segments. Final audio mixing and assembly start again on resume. Cancelling a job intentionally clears its progress.
+
+### Background checks
+
+With the local server running, run `node tests/background.mjs --freeze` to pause the disposable editor's JavaScript while an export completes, close that editor and check output, cancellation and the Windows helper. Run `npm run build` followed by `node tests/background-resume.mjs` for a separate loopback preview restart test. These tests do not lock the Windows session.
+
 Make an editable reel from a full narration, its script and an opening clip. Create and the timeline editor share the same local storage, preview and MP4 renderer. No account, paid inference API or cloud upload is required.
 
 For a generated 3D opening, open **Script to Reel**. Use **Creative brief** for silent story and emotion notes and **Voiceover script** for the spoken lines. See the [two-field example, setup and character guide](SCRIPT-TO-REEL.md).

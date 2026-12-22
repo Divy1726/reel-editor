@@ -17,6 +17,7 @@ export async function compileReel({
   progress,
   build,
   encoded,
+  background = false,
 }) {
   const { story, recording: r, analysis } = result;
   const shots = d.mode === "Upload" ? [] : expandShots(d.shots);
@@ -42,15 +43,11 @@ export async function compileReel({
       reports;
     if (d.mode === "Upload") await prepare(hook);
     else {
-      const movie = await renderHook(
-        shots,
-        cast,
-        r.pcm,
-        d,
-        signal,
-        progress,
-        encoded,
-      );
+      const movie = background
+        ? await (
+            await import("./renderClient.js")
+          ).backgroundHook(shots, cast, r.pcm, d, signal, progress)
+        : await renderHook(shots, cast, r.pcm, d, signal, progress, encoded);
       hook = await ingest(movie);
       hook.directorKey = "director:" + hook.id;
       progress("Saving editable scene data");

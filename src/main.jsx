@@ -1,3 +1,5 @@
+import { RenderJobs } from "./RenderJobs.jsx";
+import { enqueueExport } from "./renderClient.js";
 import { ActiveTasks } from "./Performance.jsx";
 const ScriptStudio = React.lazy(() => import("./ScriptStudio.jsx"));
 import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
@@ -844,6 +846,21 @@ function App({ initial, problem, memory }) {
     modal("");
     notify("Timestamps added. Build reel to use them.");
   }
+  const [sending, setSending] = useState(false);
+  async function queueExport() {
+    if (sending) return;
+    stop();
+    setSending(true);
+    try {
+      await enqueueExport(p, res, fps);
+      modal("");
+      window.dispatchEvent(new Event("open-queue"));
+    } catch (e) {
+      notify(e.message);
+    } finally {
+      setSending(false);
+    }
+  }
   async function exportNow() {
     stop();
     setProgress(0);
@@ -1287,6 +1304,7 @@ function App({ initial, problem, memory }) {
         <section className="player">
           <div className="playerbar">
             <span>Preview</span>
+            <RenderJobs notify={notify} />
             <button
               className="rv-open"
               disabled={!p.clips.length || busy || exporting || !!stage}
@@ -1700,8 +1718,23 @@ function App({ initial, problem, memory }) {
                         [60, "60 fps"],
                       ]}
                     />
-                    <p>Keep this tab open while your video renders.</p>
-                    <button className="primary wide" onClick={exportNow}>
+                    <p>
+                      Background exports run locally. Keep this tab open until
+                      the job appears in Queue.
+                    </p>
+                    <button
+                      className="primary wide"
+                      disabled={sending}
+                      onClick={queueExport}
+                    >
+                      {sending ? "Saving media…" : "Export in background"}
+                    </button>
+                    <p>For a direct download, keep the tab open.</p>
+                    <button
+                      className="secondary wide"
+                      disabled={sending}
+                      onClick={exportNow}
+                    >
                       <Download size={16} /> Export MP4
                     </button>
                     {p.clips.some((c) => c.track === "text") && (
@@ -2008,4 +2041,6 @@ async function boot() {
   );
   root.render(<App memory={memory} initial={initial} problem={problem} />);
 }
-boot();
+if (location.search === "?render-worker=1")
+  import("./renderWorker.js").then((m) => (window.runRender = m.runRender));
+else boot();

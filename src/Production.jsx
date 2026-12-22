@@ -517,6 +517,7 @@ export default function Production({
     progress(0);
     stage("Preparing the opening");
     const built = await compileReel({
+      background: localStorage.getItem("foregroundHook") !== "yes",
       draft: d,
       result: res,
       cast,

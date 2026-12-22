@@ -197,18 +197,34 @@ export function draw(canvas, p, seconds, editing) {
   }
 }
 import { performanceMode } from "./performance.js";
-export async function renderMP4(p, short, fps, progress, signal) {
+export async function renderMP4(p, short, fps, progress, signal, checkpoints) {
   const preference =
     performanceMode() === "cpu" ? "prefer-software" : "prefer-hardware";
   try {
-    return await encodeMP4(p, short, fps, progress, signal, preference);
+    return await encodeMP4(
+      p,
+      short,
+      fps,
+      progress,
+      signal,
+      preference,
+      checkpoints,
+    );
   } catch (e) {
     if (signal?.aborted || !e.encoderFailure) throw e;
     progress(0);
     return encodeMP4(p, short, fps, progress, signal, "no-preference");
   }
 }
-async function encodeMP4(p, short, fps, progress, signal, preference) {
+async function encodeMP4(
+  p,
+  short,
+  fps,
+  progress,
+  signal,
+  preference,
+  checkpoints,
+) {
   const [width, height] = dimensions(p.ratio, short),
     seconds = duration(p);
   const canvas = document.createElement("canvas");
@@ -323,8 +339,12 @@ async function encodeMP4(p, short, fps, progress, signal, preference) {
       }
       await ae.flush();
     }
+    let segment = [];
     ve = new VideoEncoder({
-      output: (data, meta) => mux.addVideoChunk(data, meta),
+      output: (data, meta) => {
+        mux.addVideoChunk(data, meta);
+        if (checkpoints) segment.push([data, meta]);
+      },
       error: (e) => (error = videoError(e)),
     });
     function videoError(e) {
@@ -339,6 +359,15 @@ async function encodeMP4(p, short, fps, progress, signal, preference) {
     const count = Math.ceil(seconds * fps);
     for (let i = 0; i < count; i++) {
       check();
+      if (checkpoints && i % (4 * fps) === 0) {
+        const saved = await checkpoints.read(i);
+        if (saved && saved.chunks.length === Math.min(count - i, 4 * fps)) {
+          for (const args of saved.chunks) mux.addVideoChunk(...args);
+          i += saved.chunks.length - 1;
+          progress((i + 1) / count);
+          continue;
+        }
+      }
       await videoAt(p, i / fps, false, true);
       draw(canvas, p, i / fps);
       const stamp = (j) => Math.round((j * 1e6) / fps);
@@ -352,6 +381,14 @@ async function encodeMP4(p, short, fps, progress, signal, preference) {
         throw videoError(e);
       } finally {
         frame.close();
+      }
+      if (checkpoints && ((i + 1) % (4 * fps) === 0 || i === count - 1)) {
+        await ve.flush();
+        check();
+        await checkpoints.write(Math.floor(i / (4 * fps)) * 4 * fps, {
+          chunks: segment,
+        });
+        segment = [];
       }
       if (i % 5 === 0) progress((i + 1) / count);
       while (ve.encodeQueueSize > 6) {
