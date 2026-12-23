@@ -3,7 +3,7 @@ import { ShirtEditor } from "./ShirtEditor.jsx";
 import { Pencil } from "lucide-react";
 import { starred, castOptions, groupFor, repairCast } from "./castChoices.js";
 import { Speakers } from "./Speakers.jsx";
-import { speakerVoice } from "./speakers.js";
+import { speakerVoice, discussion } from "./speakers.js";
 import { catalog, acquire } from "./catalog.js";
 import { ShotView } from "./ShotView.jsx";
 import { sceneReview } from "./sceneReview.js";
@@ -575,6 +575,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
           actor: role,
           who: role,
           roleCast: undefined,
+          discussion: undefined,
           extra: undefined,
           insert: false,
           fox: undefined,
@@ -587,6 +588,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
         actor: role,
         who: role,
         roleCast: undefined,
+        discussion: undefined,
         fox: undefined,
         extra: undefined,
         portrait: true,
@@ -697,6 +699,8 @@ function ScriptEditor({ studio, ratio, close, build }) {
     story = parseStory(d.script);
   } catch {}
   const lines = story?.lines || [];
+  let groupIssue="";
+  if(d.mode!=="Upload")try { discussion(lines,d); }catch(error){groupIssue=error.message}
   function silence() {
     for (const node of previewSounds.current) {
       node.stop();
@@ -1074,7 +1078,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
   const generateButton = (
     <button
       className="sr-primary"
-      disabled={!ready || !lines.length}
+      disabled={!ready || !lines.length || !!groupIssue}
       onClick={() => {
         stop();
         fail("");
@@ -1338,7 +1342,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                     Use [boy], [girl] and [narrator] to switch voices. Try
                     [girl, suspicious] for expressions. For additional speakers,
                     use [boy: Max, calm], [boy: Sam] or [girl: Maya]. Assign
-                    each below. Add [short pause], [long pause], [laugh] or
+                    each below. For a shared wide shot, put <code>[group: Arlo | Nia | Kian]</code> before the speaker tag. Repeat on each shared line. Add [short pause], [long pause], [laugh] or
                     [chuckle]. Put [outro] before your ending.
                   </p>
                   <p>
@@ -1441,6 +1445,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                     close={() => editPrint(false)}
                   />
                 )}
+                {groupIssue && <p role="alert">{groupIssue}</p>}
                 <Speakers
                   {...{ d, lines, installed, run, update, favorites }}
                 />
@@ -1547,7 +1552,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                 )}
                 <div className="sr-row sr-actions">
                   <button
-                    disabled={!ready || !lines.length}
+                    disabled={!ready || !lines.length || !!groupIssue}
                     onClick={() => previewScenes()}
                   >
                     Preview scenes
@@ -1799,8 +1804,8 @@ function ScriptEditor({ studio, ratio, close, build }) {
                     </div>
                     <blockquote>{shot.text}</blockquote>
                     <div className="sr-hint">
-                      <span>{shot.who} voice</span>
-                      {shot.focus === "Performance"
+                      <span>{shot.speakerName || shot.who} voice</span>
+                      {shot.discussion ? shot.discussion.map(m=>m.name).join(" · ") : shot.focus === "Performance"
                         ? shot.actor === "Both"
                           ? "Both on camera"
                           : shot.actor + " on camera"
@@ -1838,7 +1843,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                           place: [...choices.place, ...d.environments],
                           weather: weatherModes,
                           crowd: crowdModes,
-                        }).map(([k, list]) => (
+                        }).filter(([k])=>!shot.discussion || !["actor","focus","lens"].includes(k)).map(([k, list]) => (
                           <React.Fragment key={k}>
                             {menu(
                               {
@@ -1898,7 +1903,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                             )}
                           </React.Fragment>
                         ))}
-                        {["Boy", "Girl"]
+                        {shot.discussion ? <small>Wide group shot. Edit the group tag and Named speakers in Create, then regenerate.</small> : ["Boy", "Girl"]
                           .filter(
                             (r) =>
                               shot.actor === r ||
@@ -1936,7 +1941,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                               </React.Fragment>
                             );
                           })}
-                        {!inCar(shot.action) && !shot.family && (
+                        {!shot.discussion && !inCar(shot.action) && !shot.family && (
                           <>
                             {menu(
                               "Supporting character",

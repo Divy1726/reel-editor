@@ -456,15 +456,16 @@ async function setDress(k, scene, s) {
     !["Take seat", "Get up"].includes(a) &&
     (s.context?.posture !== "Stand" ||
       ["Read", "Drink", "Type", "Sit"].includes(a)) &&
-    (["Type", "Drink", "Read"].includes(a) ||
+    ((p==="Meeting Room" && a==="Sit") || ["Type", "Drink", "Read"].includes(a) ||
       (["Cafe", "Restaurant", "Classroom", "Office", "Library"].includes(p) &&
         !door &&
         !["Walk", "Run", "Dance", "Stand", "Drive", "Ride"].includes(a)));
   scene.userData.desk = desk || !!s.labBeat;
   if (desk) {
+    const tableWidth=Math.max(3.59,(s.discussion?.length||0)*1.34+.22);
     if (!["Take seat", "Get up"].includes(a))
-      box(scene, "#713620", 0, 0.402, 1.264, 3.52, 0.759, 0.154, 0.031);
-    box(scene, wood, 0, 0.81, 0.875, 3.59, 0.123, 1.077, 0.046);
+      box(scene, "#713620", 0, 0.402, 1.264, tableWidth-.07, 0.759, 0.154, 0.031);
+    box(scene, wood, 0, 0.81, 0.875, tableWidth, 0.123, 1.077, 0.046);
     for (const x of [-1.26, 1.26])
       drum(scene, steel, x, 0.413, 0.868, 0.079, 0.827);
     if (!["Drink", "Toast", "Freeze"].includes(a))
@@ -584,6 +585,8 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
     props.forEach((o) => (o.visible = false));
   }
   async function load(s, cast, inspection = false) {
+    const group = !inspection && s.actor==="Both" && (!s.focus || s.focus==="Performance") ? s.discussion : null;
+    if(!group && s.discussion)s={...s,discussion:undefined};
     if (!inspection && s.roleCast) cast = { ...cast, ...s.roleCast };
     const offset = s.motionWindow ? s.start - s.motionWindow.start : 0;
     if (s.motionWindow) s = { ...s, ...s.motionWindow };
@@ -709,9 +712,11 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
     const actors = [],
       detail = cut && insert(k, scene, s, photo);
     if (!cut)
-      for (const role of pair ? ["Boy", "Girl"] : [s.actor]) {
+      for (const [index,role] of (group ? group.map(m=>m.role) : pair ? ["Boy","Girl"] : [s.actor]).entries()) {
+        const member = group?.[index];
+        const person = member?.person || cast[role];
         const root = k.group(scene);
-        const active =
+        const active = member ? member.speaking :
           !pair ||
           s.who === role ||
           (s.who === "Narrator" && role === (s.context?.lead || "Boy"));
@@ -733,6 +738,12 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
             action: s.portrait ? "Wave" : seated(s) ? "Sit" : "Listen",
             mood: s.portrait ? "Happy" : auto ? "Calm" : "Suspicious",
           });
+        if (member && !active) Object.assign(shot,{
+          who:"Narrator", offscreen:true, words:[], mouthCues:[], text:"",
+          action:seated(s)?"Sit":"Listen",mood:index%2?"Calm":"Deadpan",
+          expression:"Calm",gesture:"Auto",performance:null,marks:false,
+          previousAction:undefined, start:s.start+index*.23,end:s.end+index*.23,
+        });
         if (auto && pair)
           shot.action = hood
             ? s.action
@@ -751,14 +762,14 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           (transition || seated(shot))
             ? chair(k, scene)
             : null;
-        const ink = s.look === "Ink" && !cast[role].model && !cast[role].portrait;
+        const ink = s.look === "Ink" && !person.model && !person.portrait;
         if (s.subtle) shot.marks = false;
-        const outfit = s.costumes?.[role];
+        const outfit = member?.outfit || s.costumes?.[role];
         const costume = outfit
-          ? wear(cast[role], outfit, role)
+          ? wear(person, outfit, role)
           : s.vacation
-            ? { ...cast[role], jacket: "#008079", shirt: "#ffe1a8" }
-            : cast[role];
+            ? { ...person, jacket: "#008079", shirt: "#ffe1a8" }
+            : person;
         if (outfit) {
           shot.sunglasses = outfit.sunglasses;
           shot.vacation = outfit.style === "tropical";
@@ -790,6 +801,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           root,
           active,
           ink,
+          index,
           side: role === "Boy" ? -1 : 1,
         });
       }
@@ -1016,6 +1028,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         pose,
         root,
         side: q,
+        index,active,ink,
         transition: changing,
       } of actors) {
         const embrace = smooth(u * 3.12);
@@ -1080,7 +1093,14 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         }
         if (terrain)
           root.position.y += terrain.height(root.position.x, root.position.z);
-        pose(t, u, s.who === role ? level : 0);
+        if(group){
+          const lane=index-(group.length-1)/2;
+          const speaker=group.findIndex(m=>m.speaking);
+          root.position.x=lane*1.34;
+          root.position.z=-Math.abs(lane)*.09;
+          root.rotation.y=ink?0:active||speaker<0?-lane*.12:Math.sign(speaker-index)*.36;
+        }
+        pose(t, u, (group ? active : s.who === role) ? level : 0);
         if (carMove) {
           root.position.x += 0.514 - 1.324 * car;
           root.position.z += 0.222 - 1.153 * car;
@@ -1256,9 +1276,10 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
       );
       camera.lookAt(target, y, hood ? 1.66 : s.family || s.sofa ? -1.1 : z);
       for (const { root, ink, seat } of actors) {
-        if (ink) root.rotation.y = yaw;
+        if (ink && !group) root.rotation.y = yaw;
         if (seat) {
           seat.position.x = root.position.x;
+          if(group)seat.position.z=root.position.z;
           // Only the flat cast faces a moving camera. Keep its chair fixed.
           seat.rotation.y = ink && lens !== "Shoulder" ? 0 : root.rotation.y;
         }
@@ -1367,6 +1388,13 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         camera.zoom = (z * Math.tan((camera.fov * Math.PI) / 360)) / height;
         camera.updateProjectionMatrix();
       }
+      if(group){
+        const z=8, half=Math.max(1.58, (group.length*.67+.06)/camera.aspect);
+        camera.position.set(0,1.73,z);
+        camera.lookAt(0,1.23,0);
+        camera.zoom=z*Math.tan(camera.fov*Math.PI/360)/half;
+        camera.updateProjectionMatrix();
+      }
       if (inspection && s.inspectDetail && actors.length === 1 && !auto) {
         const { root } = actors[0];
         const target = (root.userData.faceAnchor || root).getWorldPosition(
@@ -1389,6 +1417,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         );
       else engine.render(scene, camera);
     };
+    if(group) draw.groupCenters=()=>actors.map(({root})=>(root.userData.faceAnchor||root).getWorldPosition(new T.Vector3()).project(camera).x);
     draw.metrics = guard.measurements;
     return draw;
   }

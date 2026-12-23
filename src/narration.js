@@ -1,4 +1,4 @@
-import { speakerVoice, castDialogue } from "./speakers.js";
+import { speakerVoice, castDialogue, discussion } from "./speakers.js";
 import { takeMap } from "./reviewVoice.js";
 import { speechGroups, restoreCaptions } from "./speechGroups.js";
 import { pronounce, verifySpeech, carefulReading } from "./speechQuality.js";
@@ -220,6 +220,7 @@ export async function understand(d, story, settings, signal, stage) {
 export async function narration(d, settings, signal, stage, redo, onTakes) {
   const story = parseStory(d.script),
     lines = speechGroups(story.lines);
+  if(d.mode!=="Upload") discussion(story.lines,d);
   if (!lines.length || story.lines.length > 80 || d.script.length > 10000)
     throw Error("Use 1–80 spoken lines and up to 10,000 characters.");
   const analysis = await understand(d, story, settings, signal, stage);
@@ -573,6 +574,7 @@ export async function storyboard(d, result, settings, signal, stage, onShots) {
     recording,
     plan,
   );
+  const publish = i => onShots?.(castDialogue(shots.slice(0,i).map(s=>({...s})),story.lines,d),shots.length);
   const available = new Set(d.shots);
   const matches = shots.map((s, i) => {
     const same = (x) =>
@@ -601,7 +603,7 @@ export async function storyboard(d, result, settings, signal, stage, onShots) {
       if (matches[i]) {
         shots[i] = { ...matches[i], ...shots[i], metrics: undefined };
         i++;
-        if (!matches[i]) onShots?.(shots.slice(0, i), shots.length);
+        if (!matches[i]) publish(i);
         continue;
       }
       let j = i + 1;
@@ -618,7 +620,7 @@ export async function storyboard(d, result, settings, signal, stage, onShots) {
       );
       shots.splice(i, j - i, ...group);
       i = j;
-      onShots?.(shots.slice(0, i), shots.length);
+      publish(i);
     }
   }
   // Lip timing needs the final recording but does not depend on camera choices.

@@ -147,6 +147,7 @@ function StoryCheck({
         [
           String(i + 1).padStart(2, "0"),
           l.speakerName || l.who,
+          l.groupNames?.length ? "Group · "+l.groupNames.join(" / ") : "",
           lineInfo(l),
           l.text,
           l.sceneStart ? l.direction : review.cues?.get(i),
@@ -380,6 +381,7 @@ function StoryCheck({
             <div>
               <strong>{l.speakerName || l.who}</strong>{" "}
               <small>{lineInfo(l)}</small>
+              {l.groupNames?.length > 0 && <div>Group · {l.groupNames.join(" / ")}</div>}
               <p>{l.text}</p>
               {l.sceneStart ? (
                 <small>{l.direction}</small>

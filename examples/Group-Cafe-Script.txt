@@ -1,0 +1,27 @@
+[hook]
+[group: Arlo | Nia | Kian]
+[scene: Both | Cafe | Talk | Wide | Warm | No crowd | Confused]
+[boy: Arlo, confused]
+Who ordered three coffees on my card?
+
+[scene: Girl | Cafe | Talk | Close | Warm | No crowd | Deadpan]
+[girl: Nia, deadpan]
+You did. You said it was on you.
+
+[scene: Boy | Cafe | Talk | Close | Warm | No crowd | Shocked]
+[boy: Arlo, shocked]
+I meant the stain.
+
+[short pause]
+[group: Arlo | Nia | Kian]
+[scene: Both | Cafe | Talk | Wide | Warm | No crowd | Smirk]
+[boy: Kian, sarcastic]
+Should we cancel the cake?
+
+[scene: Boy | Cafe | Talk | Close | Warm | No crowd | Deadpan]
+[boy: Arlo, deadpan]
+What cake?
+[/hook]
+
+[narrator, calm]
+Choose your words carefully.

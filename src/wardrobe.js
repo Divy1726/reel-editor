@@ -670,6 +670,16 @@ export function dressShot(s, d, rules = wardrobePlan(d)) {
         person: { ...s.extra.person, bodyShape: d.fits[s.extra.person.id] },
       },
     };
+  if(s.discussion){
+    const discussion=s.discussion.map(member=>{
+      const {role,person}=member;
+      const outfit=resolveOutfit({...s,roleCast:{...s.roleCast,[role]:person}},role,d,rules);
+      const print=d.prints?.[role+":"+person.id];
+      const bodyShape=d.fits?.[person.id];
+      return {...member,outfit:{...outfit,...(!s.locked&&print?.text?.trim()?{print}:{}),...(!s.locked&&bodyShape?{bodyShape}:{})}};
+    });
+    return {...s,discussion,costumes};
+  }
   return { ...s, costumes };
 }
 export function wear(c, look, role) {

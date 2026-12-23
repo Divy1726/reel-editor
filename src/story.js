@@ -50,7 +50,8 @@ export function parseStory(script) {
       named[0],
       speaker[partner[1].toLowerCase()] === "Girl" ? "Boy" : "Girl",
     );
-  let who = "Narrator",
+  let groupNames,
+    who = "Narrator",
     speakerName = "",
     marked = false,
     hook = !/\[hook\]/i.test(script) && /\[\/hook\]/i.test(script),
@@ -87,11 +88,16 @@ export function parseStory(script) {
       const tag = token.slice(1, -1).trim().toLowerCase(),
         [name, ...moods] = tag.split(/,\s*/);
       if (name === "hook" || name === "/hook" || name === "outro") {
+        groupNames = undefined;
         direction = "";
         scenePending = false;
         if (name !== "outro") marked = true;
         hook = name === "hook";
         outro = name === "outro";
+        continue;
+      }
+      if (/^group\s*:/i.test(tag)) {
+        groupNames = token.slice(token.indexOf(":")+1,-1).split("|").map(n=>n.trim());
         continue;
       }
       if (/^scene\s*:/i.test(tag)) {
@@ -140,6 +146,7 @@ export function parseStory(script) {
     const text = spoken.trim().replace(/\s+/g, " ");
     if (text)
       (lines.push({
+        ...(groupNames ? { groupNames } : {}),
         who,
         ...(speakerName && {speakerName}),
         text,
@@ -153,6 +160,7 @@ export function parseStory(script) {
         section,
         lead: pending,
       }),
+        (groupNames = undefined),
         (scenePending = false),
         (pending = 0));
     else if (pieces.length) {

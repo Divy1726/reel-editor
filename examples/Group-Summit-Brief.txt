@@ -1,0 +1,247 @@
+PROJECT: THE EMERGENCY RELATIONSHIP SUMMIT
+
+STORY
+
+Create an original fictional geopolitical parody featuring animated caricatures of Donald Trump, Vladimir Putin and Narendra Modi.
+
+Three powerful political personalities attend a classified international summit. The audience initially expects a serious diplomatic discussion. Instead, the entire meeting is about Trump's relationship problems.
+
+Trump treats every relationship issue like an international crisis. Putin responds with cold, deadpan humour. Modi provides surprisingly reasonable advice while quietly judging both of them.
+
+The comedy comes from the contrast between powerful world leaders, extremely serious cinematography and embarrassingly ordinary relationship problems.
+
+The dialogue is entirely fictional political satire. It must not resemble an authentic government recording or real news footage.
+
+FORMAT AND VISUAL DIRECTION
+
+Aspect ratio: Vertical 9:16.
+Target duration: Approximately 50–55 seconds.
+Frame rate: 30 FPS.
+Rendering style: Premium restrained stylized 3D Clay.
+Genre: Political satire, dark humour, relationship comedy and meme culture.
+
+Prioritize facial acting, dramatic composition, reaction shots and comedic timing over expensive visual effects.
+
+Avoid childish cartoon rendering, excessive head bouncing, exaggerated body movement and unnecessary transitions.
+
+CAST AND CONTINUITY
+
+Lead: Boy.
+
+Boy: Trump is Donald Trump. Boy: Modi is Narendra Modi. They share one role category and have distinct named bindings.
+Use the Donald Trump character from Global Political Characters.
+Trump wears his original navy formal suit, white shirt, red tie and black formal shoes.
+Preserve his recognizable swept blond hairstyle, fuller face and distinctive proportions.
+Trump begins confident and slowly becomes defensive, uncomfortable and embarrassed.
+
+Girl represents Vladimir Putin.
+Use the Vladimir Putin character from Global Political Characters.
+The Girl role is only a technical casting slot. Putin must retain his masculine character model and masculine voice.
+Girl wears his original dark formal suit, white shirt, light blue tie and black formal shoes.
+Putin remains calm, controlled and almost expressionless throughout.
+His humour comes from small eyebrow changes, prolonged eye contact and subtle head movement.
+
+Modi speaks on lines 4, 6 and 10. Narrator is voice only after the hook.
+Modi wears a white kurta, beige or cream Nehru waistcoat and his recognizable glasses.
+Preserve his white hair and white beard.
+Modi is composed, observant, sarcastic and slightly disappointed.
+
+Use three separate authorized or original synthetic character voices. Do not present these fictional performances as genuine recordings of the politicians.
+
+CASTING
+
+Use the named character assigned to each line. On lines 2 and 9 show Trump, Putin and Modi from left to right. All three sit at the table. Only the current speaker talks. On other lines show a solo shot of the named speaker. Keep each named character in his default outfit.
+
+ENVIRONMENT
+
+Real location: Meeting Room.
+
+Create the atmosphere of an expensive international diplomatic conference room.
+
+Dark wooden conference table.
+Premium black leather chairs.
+Dark charcoal interior.
+Subtle warm overhead lighting.
+Soft cinematic rim light around the characters.
+Small United States, Russia and India desk flags, if available.
+Water glasses, microphones, documents and closed folders, if available.
+
+No crowd.
+No additional politicians.
+No soldiers.
+No unrelated locations.
+
+All characters remain in the same room throughout the animated opening.
+
+Keep wardrobe, character scale, lighting, seating positions and props consistent across shots.
+
+Use available world-library assets rather than introducing heavy external environments.
+
+CINEMATOGRAPHY
+
+Use cinematic shot-reverse-shot composition.
+
+Maintain the same camera axis throughout the meeting.
+
+Open on Trump's face, then use alternating single shots.
+Use medium framing when a character gestures.
+Use close framing for sarcasm and reactions.
+Use extreme close framing only for the strongest realization.
+
+Slow camera push-ins should build pressure during uncomfortable moments.
+
+Hard cuts should carry most comedic transitions.
+
+Do not use continuous camera rotation, unnecessary zooming, excessive camera shake or random angle changes.
+
+Keep the characters' eyes and facial expressions clearly visible in vertical framing.
+
+PERFORMANCE AND SOUND
+
+Trump voice: Confident, frustrated, defensive, sarcastic, nervous and finally deadpan.
+
+Girl voice: Calm, cold, deadpan and subtly amused.
+
+Modi voice: Calm, intelligent, dry and sarcastic.
+
+Trump should make slightly larger hand gestures than the other characters.
+
+Putin should use minimal movement. A small eyebrow raise or sideways glance should be enough.
+
+Modi should deliver his advice as though he cannot believe this meeting is actually happening.
+
+Use natural blinking, breathing, eye contact and controlled gestures.
+
+Avoid synchronizing idle movements between characters.
+
+Use a subtle low cinematic tension soundtrack resembling a serious diplomatic thriller.
+
+Keep background music significantly below dialogue.
+
+Use selective silence before important punchlines.
+
+No laugh track.
+No meme sound effects on every sentence.
+No excessive bass impacts.
+
+CAPTION DIRECTION
+
+Use clean, bold, premium white captions.
+
+Use selective red emphasis on important punch words.
+
+Highlight these phrases where appropriate:
+
+RUSSIA
+STILL ONLINE
+SURVEILLANCE
+THERAPY
+POLITICIAN
+INTERNATIONAL CRISIS
+CLASSIFIED
+
+Keep captions readable on mobile devices and away from the characters' eyes and mouths.
+
+Add a small, readable FICTIONAL PARODY label to the animated sequence.
+
+HOOK SHOTS
+
+0-4s | Boy | Meeting Room | Sit | Close | Dramatic | No crowd | Angry
+Open immediately on Trump's frustrated face. No introductory logo or establishing delay. Trump speaks as though discussing an international security emergency. Slowly push toward his face.
+Boy: "Even Russia gives me more updates than my girlfriend."
+
+4-8s | Both | Meeting Room | Sit | Wide | Dramatic | No crowd | Deadpan
+Putin speaks at the center of the group. He remains completely calm. His eyes move toward Trump. Deliver the second sentence with a small uncomfortable pause.
+Girl: "Mine said she's going to sleep. She's still online."
+
+8-10s | Girl | Meeting Room | Sit | Close | Dramatic | No crowd | Calm
+Putin offers an absurdly excessive solution with complete seriousness. This is a satirical suggestion, not an endorsed relationship practice.
+Girl: "Have you considered surveillance?"
+
+10-12s | Boy | Meeting Room | Sit | Close | Dramatic | No crowd | Deadpan
+Cut to Modi. Deliver the interruption with a small head tilt.
+Boy: "Have you considered therapy?"
+
+12-15.5s | Boy | Meeting Room | Sit | Medium | Dramatic | No crowd | Suspicious
+Trump raises an open hand to stop the conversation. Deliver the response as though therapy is an unacceptable diplomatic escalation.
+Boy: "Gentlemen. Let's not get unreasonable."
+
+15.5-19s | Boy | Meeting Room | Sit | Close | Dramatic | No crowd | Calm
+Modi looks at Trump, genuinely puzzled. Keep the delivery gentle.
+Boy: "Have you at least tried understanding her?"
+
+19-22.5s | Boy | Meeting Room | Sit | Close | Dramatic | No crowd | Deadpan
+Cut directly to Trump. He answers without hesitation. He genuinely believes his response is reasonable. Drop the background music and hold the reaction briefly.
+Boy: "I'm a politician. We don't do that."
+
+22.5-25s | Girl | Meeting Room | Sit | Medium | Dramatic | No crowd | Suspicious
+Putin tilts his head slightly. He waits for Trump's alternative plan.
+Girl: "So what's your strategy?"
+
+25-29.5s | Both | Meeting Room | Sit | Wide | Dramatic | No crowd | Happy
+Trump becomes confident again. He explains his terrible strategy like an official government policy. Trump speaks from the left. Hold the group wide.
+Boy: "Ignore the problem until it becomes an international crisis."
+
+29.5-31s | Boy | Meeting Room | Sit | Close | Dramatic | No crowd | Deadpan
+Modi delivers the verdict without smiling. Hold on his face.
+Boy: "Excellent foreign policy."
+
+31-33s | Girl | Meeting Room | Sit | Close | Dramatic | No crowd | Deadpan
+Putin gives a simple recommendation. No exaggerated selling gesture. Deliver the line naturally.
+Girl: "Just use TYP."
+
+33-34.5s | Boy | Meeting Room | Sit | Close | Dramatic | No crowd | Confused
+Trump looks genuinely confused. His eyebrow rises slightly.
+Boy: "What's that?"
+
+34.5-39.5s | Girl | Meeting Room | Sit | Close | Dramatic | No crowd | Smirk
+Putin explains the recommendation. Maintain direct eye contact with Trump. Allow a very subtle smirk on the final words.
+Girl: "Relationship intelligence. Something your administration clearly lacks."
+
+39.5-43s | Boy | Meeting Room | Sit | Close | Dramatic | No crowd | Deadpan
+Trump stops smiling. His eyes move sideways. Let the insult register before he speaks. Cut the music completely. Hold his expression after the final word.
+Boy: "This meeting is classified."
+
+END OF ANIMATED HOOK
+
+43-47.5s | Black screen, premium white kinetic typography.
+Build the sentence naturally. Emphasize INTERNATIONAL INCIDENT in dark red.
+Narrator: "Understand your partner before it becomes an international incident."
+
+47.5-49s | Black outro.
+Reveal the original TYP logo in the center. Minimal motion.
+Narrator: "T. Y. P."
+
+49-52s | Black outro.
+Keep the original logo. Reveal the official tagline underneath.
+Narrator: "Nobody Agrees On What It Means."
+
+52-55s | Black outro.
+Reveal the iOS and Android availability message. Hold the finished composition.
+Narrator: "Available on iOS and Android."
+
+FINAL QUALITY REQUIREMENTS
+
+The first frame must immediately establish an unusual, funny situation.
+
+Prioritize political character recognition and facial likeness.
+
+Maintain consistent character appearances throughout.
+
+Preserve every spoken line.
+
+Do not let camera movement distract from dialogue.
+
+Make silent reactions feel intentional.
+
+Align mouth movement with the actual speaking character.
+
+Keep listeners' mouths closed when another character is speaking.
+
+Never generate extra dialogue.
+
+Keep the TYP introduction natural and understated.
+
+The result should feel like a premium animated political meme first and a TYP advertisement second.
+
+All time ranges are estimated. Match the final animation to the generated voice timing.

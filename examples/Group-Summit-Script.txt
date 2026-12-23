@@ -1,0 +1,75 @@
+[hook]
+
+[scene: Boy | Meeting Room | Sit | Close | Dramatic | No crowd | Angry | Gesture: Easy | Move: Push in]
+[boy: Trump, frustrated]
+Even Russia gives me more updates than my girlfriend.
+
+[group: Trump | Putin | Modi]
+[scene: Both | Meeting Room | Sit | Wide | Dramatic | No crowd | Deadpan | Energy: Subtle | Move: Steady]
+[girl: Putin, deadpan]
+Mine said she's going to sleep. She's still online.
+
+[scene: Girl | Meeting Room | Sit | Close | Dramatic | No crowd | Calm | Gaze: Partner]
+[girl: Putin, calm]
+Have you considered surveillance?
+
+[scene: Boy | Meeting Room | Sit | Close | Dramatic | No crowd | Deadpan | Acting: tilt]
+[boy: Modi, calm]
+Have you considered therapy?
+[short pause]
+
+[scene: Boy | Meeting Room | Sit | Medium | Dramatic | No crowd | Suspicious | Gesture: Halt]
+[boy: Trump, sarcastic]
+Gentlemen. Let's not get unreasonable.
+
+[scene: Boy | Meeting Room | Sit | Close | Dramatic | No crowd | Calm | Energy: Subtle]
+[boy: Modi, calm]
+Have you at least tried understanding her?
+
+[scene: Boy | Meeting Room | Sit | Close | Dramatic | No crowd | Deadpan | Move: Push in | SFX: None]
+[boy: Trump, deadpan]
+I'm a politician. We don't do that.
+[pause 0.6s]
+
+[scene: Girl | Meeting Room | Sit | Medium | Dramatic | No crowd | Suspicious | Acting: tilt]
+[girl: Putin, calm]
+So what's your strategy?
+
+[group: Trump | Putin | Modi]
+[scene: Both | Meeting Room | Sit | Wide | Dramatic | No crowd | Happy | Gesture: Easy | Move: Push in]
+[boy: Trump, confident]
+Ignore the problem until it becomes an international crisis.
+
+[scene: Boy | Meeting Room | Sit | Close | Dramatic | No crowd | Deadpan | Energy: Subtle]
+[boy: Modi, sarcastic]
+Excellent foreign policy.
+[short pause]
+
+[scene: Girl | Meeting Room | Sit | Close | Dramatic | No crowd | Deadpan | Move: Steady]
+[girl: Putin, calm]
+Just use TYP.
+
+[scene: Boy | Meeting Room | Sit | Close | Dramatic | No crowd | Confused | Acting: curious]
+[boy: Trump, confused]
+What's that?
+
+[scene: Girl | Meeting Room | Sit | Close | Dramatic | No crowd | Smirk | Acting: amused | Move: Push in]
+[girl: Putin, sarcastic]
+Relationship intelligence. Something your administration clearly lacks.
+[pause 0.6s]
+
+[scene: Boy | Meeting Room | Sit | Close | Dramatic | No crowd | Deadpan | Acting: side_glance | SFX: None]
+[boy: Trump, deadpan]
+This meeting is classified.
+[pause 1.0s]
+
+[/hook]
+
+[narrator, deadpan]
+Understand your partner before it becomes an international incident.
+
+[outro]
+[narrator, calm]
+T. Y. P.
+Nobody Agrees On What It Means.
+Available on iOS and Android.

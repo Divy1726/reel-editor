@@ -151,6 +151,11 @@ export function shotManifest(d, cast, shots) {
             : { type: d.look },
           actors: s.insert
             ? []
+            : s.discussion && s.actor==="Both" && s.focus==="Performance"
+            ? s.discussion.map(({role,person,name,speaking,outfit},index)=>({
+                role,speakerName:name,speaking,actorInstanceId:"group-"+index+"-"+person.id,
+                definitionId:person.id,id:person.id,name:person.name,wardrobe:person.model?"Embedded":outfit
+              }))
             : roles.map((role) => ({
                 role,
                 actorInstanceId: s.roleCast?.[role]
