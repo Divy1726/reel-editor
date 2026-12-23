@@ -1,5 +1,8 @@
+import { designs, costumes } from "./portraitCatalog.js";
+import { portraitDesign } from "./portraitDesign.js";
 export const collection = "Global Political Characters";
 export const tailoring = {
+  ...costumes,
   "navy-red": ["Navy suit · red tie", "#172b49", "#c31c32"],
   "navy-blue": ["Navy suit · blue tie", "#172b49", "#3762a5"],
   "black-red": ["Black suit · red tie", "#17191d", "#bb2036"],
@@ -68,6 +71,12 @@ export const politicalCast = [
     ],
     notes: "Swept hair, wide lower face and defined brows.",
   },
+  ...designs.map(({ sculpt, ...c }) => ({
+    ...c,
+    notes: [sculpt.hair, sculpt.beard, sculpt.frames]
+      .filter((v) => v !== "none")
+      .join(" · "),
+  })),
 ].map((c) => ({
   ...c,
   collection,
@@ -92,12 +101,18 @@ export function suitFor(c, look = {}) {
     signature: key,
     cut: kind,
     jacket: look.color || (key === def.looks[0] ? c.jacket : cloth),
+    shirt: kind === "open" ? tie : c.shirt,
     pants:
-      c.portrait === "sweep"
-        ? "#17191d"
-        : ["polo", "shirt", "zip"].includes(kind)
-          ? "#202636"
-          : look.color || cloth,
+      portraitDesign[c.portrait].body.pants ||
+      (["kurta", "nehru", "shawl", "thobe", "bisht"].includes(kind)
+        ? "#f2eee7"
+        : kind === "robe"
+          ? cloth
+          : ["crew", "field"].includes(kind)
+            ? "#31352c"
+            : ["polo", "shirt", "zip"].includes(kind)
+              ? "#202636"
+              : look.color || cloth),
     trim: look.accent || tie,
   };
 }

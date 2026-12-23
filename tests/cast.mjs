@@ -1,6 +1,8 @@
 import { page, browser, click, errors } from "./browser.mjs";
 import assert from "node:assert/strict";
 import { originals, characterFile } from "../src/characters.js";
+import {politicalCast} from "../src/politicalCast.js";
+const portraits=politicalCast.map(c=>c.name);
 const panel = page.locator(".sr-shell");
 const label = (name) => panel.getByLabel(name, { exact: true });
 const settle = () => panel.getByRole("status").waitFor({ state: "hidden" });
@@ -155,9 +157,9 @@ try {
       await page.request.get("http://127.0.0.1:5173/personal-library/@cast")
     ).json()
   ).filter(x=>x.file!=="brunette-t.glb").map((x) => x.name);
-  assert.deepEqual(await choices(), ["Clay Boy", "Arlo", "Kian","Vladimir Putin","Donald Trump", ...installed]);
+  assert.deepEqual(await choices(), ["Clay Boy", "Arlo", "Kian",...portraits, ...installed]);
   await click("Girl");
-  assert.deepEqual(await choices(), ["Clay Girl", "Nia", "Mira","Vladimir Putin","Donald Trump", ...installed]);
+  assert.deepEqual(await choices(), ["Clay Girl", "Nia", "Mira",...portraits, ...installed]);
   await click("Mira");
   assert.deepEqual(await options("Default voice"), [
     "Use Girl voice",
@@ -200,7 +202,7 @@ try {
   assert.deepEqual(await options("Girl character"), [
     "Clay Girl",
     "Nia",
-    "Mira","Vladimir Putin","Donald Trump",
+    "Mira",...portraits,
     ...installed.filter(name=>["Brunette","Avaturn","VRoid","Princess · Blocky"].includes(name)),
   ]);
   assert.equal(await label("Girl character").inputValue(), "mira");

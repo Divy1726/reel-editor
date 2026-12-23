@@ -8,6 +8,7 @@ import {
   chooseCharacter,
 } from "../src/castRoles.js";
 
+import {politicalCast} from "../src/politicalCast.js";
 function legacy() {
   return {
     voices: [{ id: "A" }, { id: "B" }, { id: "C" }, { id: "D" }],
@@ -27,12 +28,12 @@ test("legacy library preserves saved roles and leaves unlabelled samples unassig
   assert.deepEqual(ids(voicesFor(d, "Boy")), ["default", "A"]);
   assert.deepEqual(ids(voicesFor(d, "Girl")), ["default", "B", "C"]);
   assert.deepEqual(ids(voicesFor(d, "Narrator")), ["default", "A"]);
-  assert.deepEqual(ids(charactersFor(d, "Girl")), ["girl", "nia", "mira","rf-putin","rf-trump"]);
+  assert.deepEqual(ids(charactersFor(d, "Girl")), ["girl", "nia", "mira",...ids(politicalCast)]);
   assert.deepEqual(ids(charactersFor(d, "Boy")), [
     "boy",
     "arlo",
     "kian",
-    "custom","rf-putin","rf-trump",
+    "custom",...ids(politicalCast),
   ]);
   assert.deepEqual(d.voices.at(-1).roles, []);
   assert.deepEqual(d.people.at(-1).roles, []);

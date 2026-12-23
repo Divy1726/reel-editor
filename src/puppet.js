@@ -11,6 +11,7 @@ import { clayTop } from "./fabric.js";
 import { carPose } from "./vehicle.js";
 import { phonePose, phoneTarget, handPose, leanFor } from "./worldActions.js";
 import { speechPose, performancePose } from "./acting.js";
+import { portraitDesign } from "./portraitDesign.js";
 import { portraitHead } from "./portraitHead.js";
 import { dressFormal, tailorLimbs } from "./formalSuit.js";
 import { suitFor } from "./politicalCast.js";
@@ -204,6 +205,7 @@ export function doorAngle(action, u) {
 }
 export async function puppet(k, root, c, s) {
   if (c.model) return imported(k, root, c, s);
+  const build = portraitDesign[c.portrait]?.body;
   if (c.portrait && !c.cut) c = suitFor(c);
   const { group, ball, box, curve, ring, bone, cup, phone } = k;
   const { skin, hair, jacket, shirt } = c,
@@ -227,8 +229,9 @@ export async function puppet(k, root, c, s) {
   const design = designFor(c);
   body.scale.y += design.height * 0.00094;
   if (c.portrait) {
-    head.position.y = 1.963;
-    head.scale.setScalar(0.74);
+    body.scale.y *= build.torso;
+    head.position.y = build.headY;
+    head.scale.setScalar(build.head);
   }
   const face = (c.portrait ? portraitHead : sculpt)(k, head, c, s, moods[m]);
   if (s.sunglasses && !c.portrait) {
@@ -248,18 +251,33 @@ export async function puppet(k, root, c, s) {
       ).rotation.z = 0.58;
     }
   }
-  ball(body, skin, 0, 1.59, 0, 0.159, 0.26, 0.163);
+  ball(
+    body,
+    skin,
+    0,
+    1.59,
+    0,
+    build?.neck ?? 0.159,
+    0.26,
+    build?.neck ?? 0.163,
+  );
   const tailored = c.cut && c.cut !== "original";
   const short = ["tee", "tank", "polo", "dress"].includes(c.cut);
   const sleeve =
-    c.pattern === "varsity" ? shirt : c.cut === "tank" ? skin : jacket;
+    c.cut === "nehru"
+      ? c.trim
+      : c.pattern === "varsity"
+        ? shirt
+        : c.cut === "tank"
+          ? skin
+          : jacket;
   const waist = ball(
     body,
     c.pants || "#252433",
     0,
     0.866,
     0,
-    0.298,
+    build?.hip ?? 0.298,
     0.173,
     0.197,
   );
@@ -381,7 +399,13 @@ export async function puppet(k, root, c, s) {
     const elbowCap = ball(body, short ? skin : sleeve, 0, 0, 0, 0.112),
       cuff = ball(
         body,
-        short ? skin : c.portrait ? shirt : trim,
+        short
+          ? skin
+          : build && !["suit", "cap", "coat", "open"].includes(c.cut)
+            ? sleeve
+            : c.portrait
+              ? shirt
+              : trim,
         0,
         0,
         0,
@@ -403,7 +427,29 @@ export async function puppet(k, root, c, s) {
         );
     arms.push({ articulate, upper, lower, hand, sign, elbowCap, cuff });
     const shoe = group(root);
-    box(shoe, "#1c1924", 0, 0, 0.06, 0.211, 0.159, 0.34, 0.071);
+    if (build) {
+      shoe.scale.setScalar(build.shoe);
+      const traditional = [
+        "robe",
+        "kurta",
+        "nehru",
+        "shawl",
+        "thobe",
+        "bisht",
+        "cloak",
+      ].includes(c.cut);
+      const leather = traditional
+        ? "#573625"
+        : c.cut === "polo"
+          ? "#453f3b"
+          : "#1d1c21";
+      if (traditional) {
+        shoe.scale.y *= 0.84;
+        shoe.scale.z *= 1.09;
+      }
+      ball(shoe, leather, 0, -0.008, 0.07, 0.106, 0.079, 0.178);
+      ball(shoe, leather, 0, 0.019, -0.004, 0.106, 0.093, 0.114);
+    } else box(shoe, "#1c1924", 0, 0, 0.06, 0.211, 0.159, 0.34, 0.071);
     box(
       shoe,
       c.portrait ? "#16151a" : c.trim || "#d2b493",
@@ -427,15 +473,16 @@ export async function puppet(k, root, c, s) {
     });
   }
 
-  if (c.portrait) tailorLimbs(arms, legs, short);
   fitBody(body, body, c, true);
+  if (build) tailorLimbs(arms, legs, short, build);
   const prop =
     reading || call ? phone(body) : drinking ? cup(body, 0, 0, 0) : null;
   const secondCup =
     (onPhone && a === "Freeze") || (call && s.drink)
       ? cup(body, 0, 0, 0)
       : null;
-  if (reading) prop.add(new T.PointLight("#a5dafa", 0.18, 1));
+  // The portrait phone already has an unlit screen. Avoid a new lighting shader variant on cuts.
+  if (reading && !build) prop.add(new T.PointLight("#a5dafa", 0.18, 1));
   if (a === "Pick up") root.userData.pickHand = arms[0].hand;
   root.userData.feet = legs.map((x) => x.shoe);
   root.userData.grips = [prop, secondCup].flatMap((object, i) =>
@@ -490,6 +537,7 @@ export async function puppet(k, root, c, s) {
           : 0) +
       (a === "Type" ? 0.097 : 0) +
       (startled ? -0.1 * react : sceptic ? 0.105 * react : 0.0);
+    body.userData.hem?.(seat);
     body.rotation.set(
       lean,
       acting.torso + g.twist * 0.64 + 0.025 * breath,
@@ -565,6 +613,7 @@ export async function puppet(k, root, c, s) {
       kneeCap.position.copy(knee);
       bone(thigh, hip, knee, c.portrait ? 0.146 : 0.124);
       bone(calf, knee, ankle, c.portrait ? 0.137 : 0.101);
+      thigh.userData.wrap?.(hip, knee, ankle);
       shoe.position.copy(ankle);
       shoe.userData.planted =
         (walk || a === "Take seat" || a === "Get up") && !g.foot(q).lift;
@@ -579,7 +628,11 @@ export async function puppet(k, root, c, s) {
       elbowCap,
       cuff,
     } of arms) {
-      const shoulder = v(0.336 * q, 1.449, 0);
+      const shoulder = v(
+        (build?.shoulder ?? 0.336) * q,
+        build ? 1.46 - build.drop : 1.449,
+        0,
+      );
       const wave = g.foot(q).arm;
       const goal = v(q * 0.437, 0.806, 0.117);
       if (walk)
@@ -637,7 +690,7 @@ export async function puppet(k, root, c, s) {
           if (call) {
             // A phone follows the ear through a turn. Solve the wrist last.
             prop.position
-              .set(c.portrait ? -0.36 : -0.536, -0.101, 0.052)
+              .set(build ? -build.ear : -0.536, -0.101, 0.052)
               .applyQuaternion(head.quaternion)
               .add(head.position);
           }
@@ -723,19 +776,31 @@ export async function puppet(k, root, c, s) {
       articulate.prepare(t, u, held ? null : goal);
       const grip = held ? goal.clone().sub(held.position) : null;
       const arm = goal.clone().sub(shoulder);
-      if (arm.length() > 0.762 && !a.endsWith("door")) {
-        goal.copy(shoulder).add(arm.setLength(0.762));
+      const limit = build ? build.reach * 1.99 : 0.762;
+      if (arm.length() > limit && !a.endsWith("door")) {
+        goal.copy(shoulder).add(arm.setLength(limit));
         if (grip) held.position.copy(goal).sub(grip);
       }
-      const elbow = joint(shoulder, goal, v(q * 0.694, -1, -0.781), 0.384);
+      const elbow = joint(
+        shoulder,
+        goal,
+        v(q * 0.694, -1, -0.781),
+        build?.reach ?? 0.384,
+      );
       elbowCap.position.copy(elbow);
       bone(upper, shoulder, elbow, 0.132);
       const wrist = held ? goal.clone().lerp(elbow, 0.14) : goal;
       bone(lower, elbow, wrist, 0.113);
+      upper.userData.wrap?.(shoulder, elbow, wrist);
+      if (build) hand.scale.setScalar(held ? 0.93 : build.hand);
       hand.position.copy(goal);
       articulate.fit(goal, elbow, held);
 
-      cuff.position.lerpVectors(elbow, goal, 0.794);
+      cuff.position.lerpVectors(
+        elbow,
+        build && !short ? wrist : goal,
+        build && !short ? 0.932 : 0.794,
+      );
       cuff.quaternion.copy(lower.quaternion);
     }
   };
