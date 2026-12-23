@@ -173,6 +173,9 @@
 .sr-shell .sr-cast-field .sr-pencil:hover,.sr-shell .sr-cast-field .sr-pencil[aria-expanded=true]{color:#ff7966;background:#ff594620}
 .sr-cast-field select{width:100%}
 .sr-print{margin-top:12px;padding:0 14px;border:1px solid #39393f;border-radius:10px;background:#202024}
+.sr-shell .sr-print .sr-ink-picker{display:flex;flex-direction:row;align-items:center;gap:10px;cursor:pointer}
+.sr-shell .sr-print .sr-ink-picker input[type="color"]{width:46px;height:36px;padding:3px;flex:none;cursor:pointer;border:1px solid #48484f;border-radius:7px;background:#18181b}
+.sr-print .sr-ink-picker small{display:block;font-variant-numeric:tabular-nums;margin-top:3px}
 .sr-print small{flex:1;min-width:130px;color:var(--muted)}
 .sr-fields label {
   margin: 10px 0 2px;

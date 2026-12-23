@@ -2,11 +2,31 @@ import { groupFor } from "./castChoices.js";
 import { BodyEditor } from "./BodyEditor.jsx";
 import React from "react";
 import { menu } from "./ScriptFields.jsx";
+const colors = [
+  ["White", "#ffffff"],
+  ["Black", "#111111"],
+  ["Red", "#ff3939"],
+  ["Gold", "#ffd342"],
+  ["Orange", "#ff833b"],
+  ["Pink", "#ff609f"],
+  ["Purple", "#a779ff"],
+  ["Blue", "#398aff"],
+  ["Cyan", "#31daf5"],
+  ["Green", "#32d680"],
+  ["Silver", "#c5cbd5"],
+].map(([name, id]) => ({ name, id }));
+
 export function ShirtEditor({ person, role, d, update, close }) {
   const key = role + ":" + person.id;
   const p = d.prints?.[key] || { text: "", side: "Front", color: "#ffffff" };
   const change = (fields) =>
     update({ prints: { ...d.prints, [key]: { ...p, ...fields } } });
+  const color = /^#[a-f0-9]{6}$/i.test(p.color)
+    ? p.color.toLowerCase()
+    : "#ffffff";
+  const rgb = [1, 3, 5]
+    .map((i) => parseInt(color.slice(i, i + 2), 16))
+    .join(", ");
   const flat = d.look === "Ink" && !person.model;
   return (
     <div className="sr-print">
@@ -39,16 +59,28 @@ export function ShirtEditor({ person, role, d, update, close }) {
           )}
           {menu(
             "Print color",
-            p.color,
-            [
-              { id: "#ffffff", name: "White" },
-              { id: "#111111", name: "Black" },
-              { id: "#ff3939", name: "Red" },
-              { id: "#ffd342", name: "Gold" },
-            ],
+            color,
+            colors.some((x) => x.id === color)
+              ? colors
+              : [...colors, { id: color, name: "Custom" }],
             (color) => change({ color }),
           )}
         </div>
+        <label className="sr-ink-picker">
+          <input
+            type="color"
+            aria-label="Custom print color"
+            title="Pick a color or enter RGB values"
+            value={color}
+            onChange={(e) => change({ color: e.target.value })}
+          />
+          <span>
+            Custom color{" "}
+            <small>
+              {color.toUpperCase()} · RGB({rgb})
+            </small>
+          </span>
+        </label>
         <div className="sr-row">
           <small>
             {flat
@@ -61,12 +93,13 @@ export function ShirtEditor({ person, role, d, update, close }) {
         </div>
         <div className="sr-fields">
           {[
-            ["size", "Print size", 50, 125, 100],
+            ["size", "Print size", 50, 200, 100],
             ["height", "Print height", -100, 100, 0],
             ...(!flat ? [["relief", "Ink relief", 0, 100, 55]] : []),
           ].map(([key, title, min, max, start]) => (
             <label key={key}>
               {title} · {p[key] ?? start}
+              {key === "size" ? "%" : ""}
               <input
                 aria-label={title}
                 type="range"
@@ -75,6 +108,12 @@ export function ShirtEditor({ person, role, d, update, close }) {
                 value={p[key] ?? start}
                 onChange={(e) => change({ [key]: +e.target.value })}
               />
+              {key === "relief" && (
+                <small>
+                  Zero looks flat. Higher values make the edges look raised in
+                  3D lighting.
+                </small>
+              )}
             </label>
           ))}
         </div>

@@ -50,6 +50,11 @@ try {
   await label("Print area").selectOption("Lower");
   assert.equal(await label("Lower text").inputValue(), "NOVA");
   await label("Print placement").selectOption("Both");
+  await label("Print size").fill("200");
+  await label("Print color").selectOption({ label: "Cyan" });
+  assert.equal(await label("Custom print color").inputValue(), "#31daf5");
+  await label("Custom print color").fill("#9a46ef");
+  assert.equal(await label("Print color").inputValue(), "#9a46ef");
   await page.waitForTimeout(1300);
   await page
     .locator(".sr-view canvas")
@@ -82,6 +87,8 @@ try {
   );
   assert.equal(await label("Print area").inputValue(), "Lower");
   assert.equal(await label("Lower text").inputValue(), "NOVA");
+  assert.equal(await label("Print size").inputValue(), "200");
+  assert.equal(await label("Custom print color").inputValue(), "#9a46ef");
   await label("Print area").selectOption("Shirt");
   assert.equal(await label("Print placement").inputValue(), "Both");
   await page.locator(".sr-print summary").click();
