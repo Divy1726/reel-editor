@@ -117,6 +117,16 @@ export function RoleLibrary({
   const roles = voice ? speakerRoles : castRoles;
   const itemsFor = voice ? voicesFor : charactersFor;
   const options = itemsFor(d, role);
+  // Legacy GLB imports have no card portrait. Keep their original IDs and
+  // edits accessible without duplicating the installed portrait shelf.
+  const directImports = voice
+    ? []
+    : options.filter(
+        (x) =>
+          d.people.includes(x) &&
+          (x.model || !x.jacket) &&
+          (!x.installed || !installed.some((a) => a.id === x.id)),
+      );
   const assignments = voice ? d.map : d.cast;
   const current = options.find((x) => x.id === assignments[role]);
   const imported = current && !current.installed && d[kind].includes(current);
@@ -259,7 +269,10 @@ export function RoleLibrary({
           >
             {options
               .filter(
-                (x) => !x.installed || !installed.some((a) => a.id === x.id),
+                (x) =>
+                  voice ||
+                  (!directImports.includes(x) &&
+                    (!x.installed || !installed.some((a) => a.id === x.id))),
               )
               .map((item) => {
                 const button = (
@@ -321,6 +334,28 @@ export function RoleLibrary({
                 );
               })}
           </div>
+          {directImports.length > 0 && (
+            <details>
+              <summary>Saved imports</summary>
+              <label>
+                Imported character
+                <select
+                  aria-label="Imported character"
+                  value={directImports.includes(current) ? current.id : ""}
+                  onChange={(event) => choose(event.target.value)}
+                >
+                  <option value="" disabled>
+                    Choose an imported character
+                  </option>
+                  {directImports.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </details>
+          )}
           {!voice && (
             <CastShelf
               {...{ favorites, toggleStar }}
