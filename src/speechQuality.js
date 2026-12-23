@@ -55,6 +55,8 @@ function number(n) {
 }
 function normalize(text) {
   return text
+    .replace(/\bROS\s*2\b/g, "Ross two")
+    .replace(/\bLiDAR\b/gi, "lie-dar")
     .replace(/^aww+\.\s+/i, "Aw, ")
     .replace(/\b(\d{1,2}):([0-5]\d)(?:\s*(am|pm))?\b/gi, (time, h, m, zone) =>
       +h > 23

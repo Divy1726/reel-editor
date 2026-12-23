@@ -8,6 +8,7 @@ import { inCar, carPose } from "./vehicle.js";
 import { roadster } from "./roadster.js";
 import { partners, fullBody, interaction, lift } from "./worldActions.js";
 import { worldInfo, isWater } from "./worldCatalog.js";
+import { roboticsLab } from "./roboticsLab.js";
 import { buildWorld } from "./worldStage.js";
 import { frameGuard } from "./frameCheck.js";
 import { depthLens, roomLife } from "./depthLens.js";
@@ -423,7 +424,9 @@ async function setDress(k, scene, s) {
   const environment =
     drive && p === "Car Interior" && !s.customWorld
       ? null
-      : await buildWorld(k, scene, s);
+      : s.labBeat
+        ? roboticsLab(k, scene, s)
+        : await buildWorld(k, scene, s);
   scene.userData.live =
     drive || !!environment || bespoke || !!s.sofa || !!s.family;
   const dressing = scene.children.filter((x) => !x.isLight);
@@ -435,12 +438,14 @@ async function setDress(k, scene, s) {
     ball(hinge, brass, 0.64, 1.236, 0.119, 0.076);
   }
   const desk =
+    !s.labBeat &&
     !fullBody(a) &&
     (!bespoke ||
       [
         "Candlelight Dinner",
         "Coffee Patio",
         "Beach Cafe",
+        "Lab",
         "Meeting Room",
         "Coworking",
         "Cafeteria",
@@ -453,7 +458,7 @@ async function setDress(k, scene, s) {
       (["Cafe", "Restaurant", "Classroom", "Office", "Library"].includes(p) &&
         !door &&
         !["Walk", "Run", "Dance", "Stand", "Drive", "Ride"].includes(a)));
-  scene.userData.desk = desk;
+  scene.userData.desk = desk || !!s.labBeat;
   if (desk) {
     if (!["Take seat", "Get up"].includes(a))
       box(scene, "#713620", 0, 0.402, 1.264, 3.52, 0.759, 0.154, 0.031);
@@ -480,7 +485,7 @@ async function setDress(k, scene, s) {
   }
   scene.userData.dressing = dressing;
   return (t, u, x) => {
-    environment?.(t, x);
+    environment?.(t, s.labBeat ? u : x);
     if (train) train.position.x = u * 4 - 2;
     if (hinge) hinge.rotation.y = doorAngle(a, u);
     vehicle?.(t);
@@ -1176,7 +1181,53 @@ export function stage(canvas, width, height, shadows = true) {
         }
       } else camera.zoom = 1;
       camera.updateProjectionMatrix();
-      guard.check(camera, actors, t, inspection);
+      const lab =
+        s.labBeat &&
+        !inspection &&
+        !cut &&
+        !pair &&
+        !moving &&
+        !s.family &&
+        !s.sofa;
+      const insert =
+        lab &&
+        s.cameraMove !== "Steady" &&
+        u >
+          ({ scan: 0.2, model: 0.56, world: 0.5, sensor: 0.27 }[s.labBeat] ??
+            0.4) &&
+        ["build", "motion", "scan", "model", "world", "sensor"].includes(
+          s.labBeat,
+        );
+      if (lab) {
+        const close = s.lens === "Close" || s.lens === "Reaction";
+        const distance = close
+          ? 4.1
+          : Math.max(5.6, 3.55 / camera.aspect) + (s.lens === "Wide" ? 1.5 : 0);
+        const travel = s.cameraMove === "Steady" ? 0 : ease;
+        camera.zoom = 1;
+        camera.position.set(
+          0.15 - 0.3 * travel,
+          2.15,
+          distance - 0.28 * travel,
+        );
+        camera.lookAt(-0.045, close ? 1.94 : 1.59, 0);
+        if (insert) {
+          const rover = s.labBeat === "build";
+          const distance = Math.max(2, 1.52 / camera.aspect) - 0.22 * ease;
+          camera.position.set(
+            rover ? -0.13 + 0.5 * ease : -0.25 + 0.35 * ease,
+            rover ? 1.65 : 1.53,
+            (rover ? 1.09 : 0.72) + distance,
+          );
+          camera.lookAt(
+            rover ? 0.48 : -0.66,
+            rover ? 1.13 : 1.27,
+            rover ? 1.09 : 0.72,
+          );
+        }
+        camera.updateProjectionMatrix();
+      }
+      if (!insert) guard.check(camera, actors, t, inspection);
       if (blur && !plate) backdrop();
       if (reveal)
         focusPass.render(

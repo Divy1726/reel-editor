@@ -6,6 +6,40 @@ import { direction } from "./direction.js";
 import { handPlan } from "./rig/hands.js";
 export function resolveShot(shot, d, rules) {
   const s = shotWorld(shot, d);
+  const theme =
+    s.place === "Lab"
+      ? [d.brief, d.script, ...(d.shots || []).map((x) => x.text), s.text].join(
+          " ",
+        )
+      : "";
+  if (
+    s.place === "Lab" &&
+    s.actor !== "Both" &&
+    !s.family &&
+    !s.sofa &&
+    !s.customWorld &&
+    !s.insert &&
+    /\b(robot(?:s|ic|ics)?|lidar|webots|isaac sim)\b/i.test(theme)
+  ) {
+    const t = s.text || "";
+    s.labBeat = /\?/.test(t)
+      ? "question"
+      : /lidar|obstacle|scan/i.test(t)
+        ? "scan"
+        : /webots|modelling|models/i.test(t)
+          ? "model"
+          : /isaac|realistic/i.test(t)
+            ? "world"
+            : /gazebo|movement|ros ?2/i.test(t)
+              ? "motion"
+              : /sensor|workflow/i.test(t)
+                ? "sensor"
+                : /without|mistake|error/i.test(t)
+                  ? "fault"
+                  : /build/i.test(t)
+                    ? "build"
+                    : "intro";
+  }
   return dressShot({ ...s, ...direction(s) }, d, rules);
 }
 // A binary model, custom world or replacement clip must never alias another

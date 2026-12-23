@@ -391,7 +391,7 @@ export function directedPlan(p, levels, timing, decisions) {
         return j < 0 ? null : c.wordStarts[j];
       });
     }
-    if (c.slate || c.soloLogo) continue;
+    if (c.slate || c.soloLogo || c.customEnd) continue;
     const words = c.text.trim().split(/\s+/);
     const bodyIndex =
       c.start < until

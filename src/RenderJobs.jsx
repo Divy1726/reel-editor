@@ -61,7 +61,11 @@ export function RenderJobs({ notify }) {
         "/" + j.id + "/" + op,
         op === "output" ? null : "1",
       );
-      if (op === "output") download(file, j.name + ".mp4");
+      if (op === "output")
+        download(
+          file,
+          j.name + (j.type === "hook" ? " - silent opening" : "") + ".mp4",
+        );
       await refresh();
     } catch (e) {
       warn(e.message);
@@ -133,7 +137,8 @@ export function RenderJobs({ notify }) {
                 <header>
                   <b>{j.name}</b>
                   <small>
-                    {j.type === "hook" ? "Opening" : "MP4"} · {j.percent}%
+                    {j.type === "hook" ? "Silent opening" : "Final MP4"} ·{" "}
+                    {j.percent}%
                   </small>
                 </header>
                 <progress value={j.percent} max="100" />
@@ -148,10 +153,18 @@ export function RenderJobs({ notify }) {
                     updates.
                   </p>
                 )}
+                {j.type === "hook" && (
+                  <p>
+                    Video only. For narration and captions, open the timeline
+                    and choose Export.
+                  </p>
+                )}
                 <footer>
                   {j.state === "complete" && (
                     <button onClick={() => action(j, "output")}>
-                      Download MP4
+                      {j.type === "hook"
+                        ? "Download silent opening"
+                        : "Download MP4"}
                     </button>
                   )}
                   {j.state === "failed" && (

@@ -32,6 +32,21 @@ try {
         ),
       ),
     );
+    const missing = {
+      ...empty(),
+      voice: item.id,
+      assets: [item],
+      clips: [
+        { ...mediaClip(item, 0, 0.5, "voice"), asset: "unavailable-voice" },
+        textClip("Missing audio", 0, 0.5),
+      ],
+    };
+    try {
+      await renderMP4(missing, 720, 30, () => {}, new AbortController().signal);
+      throw Error("Export silently dropped an unavailable voice");
+    } catch (e) {
+      if (!e.message.includes("Narration could not be decoded")) throw e;
+    }
     let success = 0,
       fail = [],
       maxDrift = 0,

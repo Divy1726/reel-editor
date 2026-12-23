@@ -251,6 +251,13 @@ async function encodeMP4(
         settings.hardwareAcceleration = preference;
     } catch {}
   }
+  const voiceClips = p.clips.filter(
+    (c) => c.track === "voice" && c.volume > 0 && !p.mute.voice,
+  );
+  if (voiceClips.some((c) => !cache.get(c.asset)?.buffer))
+    throw Error(
+      "Narration could not be decoded. Reload or replace the voice track before exporting.",
+    );
   const sound =
     ((!p.mute.music || p.autoSfx) &&
       (p.sfx || p.ding) &&
@@ -293,7 +300,10 @@ async function encodeMP4(
           }
         : undefined,
     });
-  let error, ae, ve;
+  let error,
+    ae,
+    ve,
+    audioPackets = 0;
   const check = () => {
     if (error) throw error;
     signal.throwIfAborted();
@@ -308,7 +318,10 @@ async function encodeMP4(
       schedule(p, offline);
       const track = await offline.startRendering();
       ae = new AudioEncoder({
-        output: (data, meta) => mux.addAudioChunk(data, meta),
+        output: (data, meta) => {
+          mux.addAudioChunk(data, meta);
+          audioPackets++;
+        },
         error: (e) => (error = e),
       });
       ae.configure(audioConfig);
@@ -338,6 +351,9 @@ async function encodeMP4(
         }
       }
       await ae.flush();
+      check();
+      if (!audioPackets)
+        throw Error("Audio encoding produced no audio. Retry export.");
     }
     let segment = [];
     ve = new VideoEncoder({

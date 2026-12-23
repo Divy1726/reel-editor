@@ -614,6 +614,17 @@ export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
       insert: true,
     });
   });
+  const customEnd =
+    p.tags !== false &&
+    /\[outro\]/i.test(p.script) &&
+    !/(?:\bt\.?\s*y\.?\s*p\b|\bios\b|\bandroid\b)/i.test(
+      p.script.split(/\[outro\]/i).at(-1),
+    ) &&
+    !!p.script
+      .split(/\[outro\]/i)
+      .at(-1)
+      .replace(/\[[^\]]+\]/g, "")
+      .trim();
   const signature = p.preset === "TYP Signature";
   let group = 0,
     previous,
@@ -622,7 +633,10 @@ export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
     const cue = { ...original };
     // [outro] may introduce several spoken lines. Only a final, non-logo
     // cue can be the store card. The ending option handles a separate CTA.
-    if (cue.slate && (original !== timed.at(-1) || logoLine(cue.text)))
+    if (
+      cue.slate &&
+      (customEnd || original !== timed.at(-1) || logoLine(cue.text))
+    )
       cue.slate = false;
     const insert = clips.find(
       (c) =>
@@ -728,7 +742,21 @@ export function plan(p, levels, analysis = analyzeTiming(p, levels)) {
   const captions = clips.filter((c) => c.track === "text");
   const last = captions.at(-1);
   const tailSlate = p.tags !== false && /\[outro\]\s*$/i.test(p.script);
-  if (last && (p.ending || last.slate || tailSlate)) {
+  if (last && customEnd) {
+    Object.assign(last, {
+      customEnd: true,
+      group: undefined,
+      plain: true,
+      align: "center",
+      x: 7,
+      y: 50,
+      topAnchor: false,
+      punch: false,
+      highlight: false,
+      underline: false,
+    });
+  }
+  if (last && !customEnd && (p.ending || last.slate || tailSlate)) {
     if (last.slate || /\b(ios|android)\b/i.test(last.text)) {
       last.slate = true;
       last.underline = true;
