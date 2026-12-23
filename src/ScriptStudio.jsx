@@ -1,10 +1,16 @@
+import { BodyEditor } from "./BodyEditor.jsx";
+import { ShirtEditor } from "./ShirtEditor.jsx";
+import { Pencil } from "lucide-react";
+import { starred, castOptions, groupFor } from "./castChoices.js";
+import { Speakers } from "./Speakers.jsx";
+import { speakerVoice } from "./speakers.js";
 import { catalog, acquire } from "./catalog.js";
 import { ShotView } from "./ShotView.jsx";
 import { sceneReview } from "./sceneReview.js";
 import { shotManifest } from "./shotRecipe.js";
 import { download } from "./media.js";
-import {MotionLibrary} from "./MotionLibrary.jsx";
-import {SetControls} from "./SetControls.jsx";
+import { MotionLibrary } from "./MotionLibrary.jsx";
+import { SetControls } from "./SetControls.jsx";
 import { DirectionMenu } from "./CastBench.jsx";
 import { carSet, inCar } from "./vehicle.js";
 import { dressShot, wardrobePlan } from "./wardrobe.js";
@@ -133,6 +139,8 @@ const voiceKey = (d) =>
     d.speed,
     d.dictionary,
     d.readings,
+    d.maxThink,
+    Object.entries(d.speakers || {}).map(([key, value]) => [key, value.voice]),
     d.planEdits,
   ]);
 function Player({ file }) {
@@ -268,19 +276,23 @@ export default function ScriptStudio(props) {
       return;
     }
     let release;
-    const hold = new Promise((resolve) => { release = resolve; });
-    const controller = new AbortController();
-    const {signal} = controller;
-    const timer = setTimeout(() => setState("waiting"), 350);
-    navigator.locks.request("reelforge:" + draftKey, {signal}, () => {
-      clearTimeout(timer);
-      if (signal.aborted) return;
-      setState("active");
-      return hold;
-    }).catch(() => {
-      clearTimeout(timer);
-      if (!signal.aborted) setState("error");
+    const hold = new Promise((resolve) => {
+      release = resolve;
     });
+    const controller = new AbortController();
+    const { signal } = controller;
+    const timer = setTimeout(() => setState("waiting"), 350);
+    navigator.locks
+      .request("reelforge:" + draftKey, { signal }, () => {
+        clearTimeout(timer);
+        if (signal.aborted) return;
+        setState("active");
+        return hold;
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        if (!signal.aborted) setState("error");
+      });
     return () => {
       clearTimeout(timer);
       controller.abort();
@@ -289,14 +301,21 @@ export default function ScriptStudio(props) {
   }, []);
   if (state === "active") return <ScriptEditor {...props} />;
   return (
-    <div className="sr-shell" role="dialog" aria-label="Script to Reel" aria-modal="true">
+    <div
+      className="sr-shell"
+      role="dialog"
+      aria-label="Script to Reel"
+      aria-modal="true"
+    >
       <div className="sr-top">
         <Clapperboard size={21} />
         <strong>Script to Reel</strong>
         <span role="status">
           {state === "waiting"
             ? "Draft open in another tab. Choose Done there to continue here."
-            : state === "error" ? "Could not open the draft safely. Close and try again." : "Opening draft…"}
+            : state === "error"
+              ? "Could not open the draft safely. Close and try again."
+              : "Opening draft…"}
         </span>
         <b />
         <button onClick={() => props.close()}>Close</button>
@@ -336,6 +355,8 @@ function ScriptEditor({ studio, ratio, close, build }) {
     setSaved(false);
     set((old) => {
       const next = { ...old, ...fields };
+      if (old?.script !== next.script || old?.brief !== next.brief)
+        delete next.maxReport;
       if (old?.script !== next.script) delete next.readings;
       if (
         old?.script !== next.script ||
@@ -350,6 +371,23 @@ function ScriptEditor({ studio, ratio, close, build }) {
     });
   };
   const [installed, setInstalled] = useState([]);
+  const [favorites, stars] = useState([]);
+  const [printing, editPrint] = useState(false);
+  const [candidate, auditionActor] = useState(null);
+  useEffect(() => {
+    store("character-browse-v1")
+      .then((ids) => stars(ids || []))
+      .catch(() => {});
+  }, []);
+  function toggleStar(id) {
+    const next = favorites.includes(id)
+      ? favorites.filter((k) => k !== id)
+      : [id, ...favorites];
+    stars(next);
+    store("character-browse-v1", next).catch(() =>
+      fail("Could not save favorites."),
+    );
+  }
   const refresh = React.useCallback(
     () =>
       catalog()
@@ -360,14 +398,25 @@ function ScriptEditor({ studio, ratio, close, build }) {
   useEffect(() => {
     refresh();
   }, [refresh, tab === "Characters"]);
-  function selectActor(role, value) {
+  function selectActor(role, value, assignment) {
     const item = installed.find((x) => x.id === value);
     const apply = (actor) => {
       const fields = chooseCharacter(d, role, value);
       const keep = new Set(Object.values(fields.cast));
       const people = d.people.filter((c) => !c.installed || keep.has(c.id));
       if (actor) people.push(actor);
-      update({ ...fields, people });
+      update({
+        ...fields,
+        people,
+        ...(assignment
+          ? { castGroups: { ...d.castGroups, [value]: role } }
+          : {}),
+      });
+      if (assignment) {
+        auditionActor(null);
+        setRole(role);
+        showCharacter(true);
+      }
       if (item)
         store("cast-recent")
           .then((old) =>
@@ -379,6 +428,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
           .catch(() => {});
     };
     if (!item || d.people.some((c) => c.id === value)) return apply();
+    if (assignment && candidate?.id === value) return apply(candidate);
     run("Preparing " + item.name, async (signal) => {
       const actor = await acquire(item);
       signal.throwIfAborted();
@@ -457,11 +507,11 @@ function ScriptEditor({ studio, ratio, close, build }) {
         place,
         actor: r,
         who: r,
-        locked: !!(sameSet && !d.wardrobe?.[r]),
+        locked: !!(sameSet && !d.wardrobe?.[r] && !printing),
         wardrobe: undefined,
       };
     },
-    [d.shots, shot, changed, d.world, plan, inspect, d.wardrobe],
+    [d.shots, shot, changed, d.world, plan, inspect, d.wardrobe, printing],
   );
   const setup = React.useMemo(() => {
     if (audition) {
@@ -505,7 +555,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
     if (inspect || tryingCast) {
       const fitted = fittingShot(role);
       // Keep a locked performance pose, but audition the chosen actor alone.
-      if (tryingCast && fitted.locked)
+      if (tryingCast && fitted.locked && !printing)
         return {
           ...shotWorld(fitted, d),
           actor: role,
@@ -578,6 +628,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
     shot,
     inspect,
     tryingCast,
+    printing,
     d.mode,
     d.look,
     d.marks,
@@ -594,7 +645,13 @@ function ScriptEditor({ studio, ratio, close, build }) {
     pose,
   ]);
   const scene = React.useMemo(() => {
-    const dressed = dressShot(setup, d, wardrobeRules);
+    const dressed = dressShot(
+      setup,
+      candidate && tryingCast
+        ? { ...d, cast: { ...d.cast, [role]: candidate.id } }
+        : d,
+      wardrobeRules,
+    );
     if (inspect && person && pose.originalId === person.id)
       dressed.costumes[role] = {
         ...dressed.costumes[role],
@@ -606,6 +663,11 @@ function ScriptEditor({ studio, ratio, close, build }) {
   }, [
     setup,
     d.wardrobe,
+    d.prints,
+    d.cast,
+    d.fits,
+    candidate,
+    tryingCast,
     d.analysis,
     wardrobeRules,
     inspect,
@@ -641,6 +703,8 @@ function ScriptEditor({ studio, ratio, close, build }) {
   function go(t, create = false) {
     if (!busy) {
       stop();
+      editPrint(false);
+      auditionActor(null);
       fail("");
       toggle(create);
       if (browsing && t !== tab)
@@ -818,28 +882,43 @@ function ScriptEditor({ studio, ratio, close, build }) {
     menu(role + " voice", d.map[role], voicesFor(d, role), (value) =>
       update({ map: { ...d.map, [role]: value } }),
     );
+  const personRole = role;
   const casting = (role) => {
-    const options = charactersFor(d, role);
-    options.push(
-      ...installed.filter(
-        (x) => !x.error && !options.some((c) => c.id === x.id),
-      ),
-    );
+    const options = castOptions(d, installed, role);
     // Preserve a legacy cross-role selection until the user picks a replacement.
-    if (!options.includes(cast[role])) options.unshift(cast[role]);
+    if (!options.some((x) => x.id === cast[role].id))
+      options.unshift(cast[role]);
     function previewRole() {
+      auditionActor(null);
       setRole(role);
       showCharacter(true);
     }
-    return menu(
-      role + " character",
-      d.cast[role],
-      options,
-      (value) => {
-        previewRole();
-        selectActor(role, value);
-      },
-      previewRole,
+    return (
+      <div className="sr-cast-field">
+        <button
+          type="button"
+          className="sr-pencil"
+          aria-label={"Edit " + role + " clothing print"}
+          title="Clothing print"
+          aria-expanded={printing && role === personRole}
+          onClick={() => {
+            previewRole();
+            editPrint(!(printing && role === personRole));
+          }}
+        >
+          <Pencil size={14} />
+        </button>
+        {menu(
+          role + " character",
+          d.cast[role],
+          starred(options, favorites, d.cast[role]),
+          (value) => {
+            previewRole();
+            selectActor(role, value);
+          },
+          previewRole,
+        )}
+      </div>
     );
   };
   function supportingActor(id) {
@@ -870,18 +949,27 @@ function ScriptEditor({ studio, ratio, close, build }) {
     const overrides = { ...shot.roleCast };
     if (!id) {
       delete overrides[role];
-      changeShot({ roleCast: overrides });
+      changeShot({
+        roleCast: overrides,
+        autoSpeaker: { ...shot.autoSpeaker, [role]: null },
+      });
       return;
     }
     const known = people.find((x) => x.id === id);
     if (known) {
-      changeShot({ roleCast: { ...overrides, [role]: known } });
+      changeShot({
+        roleCast: { ...overrides, [role]: known },
+        autoSpeaker: { ...shot.autoSpeaker, [role]: null },
+      });
       return;
     }
     run("Preparing scene character", async (signal) => {
       const actor = await acquire(installed.find((i) => i.id === id));
       signal.throwIfAborted();
-      changeShot({ roleCast: { ...overrides, [role]: actor } });
+      changeShot({
+        roleCast: { ...overrides, [role]: actor },
+        autoSpeaker: { ...shot.autoSpeaker, [role]: null },
+      });
     });
   }
   function changeShot(fields) {
@@ -908,28 +996,40 @@ function ScriptEditor({ studio, ratio, close, build }) {
         );
       if (d.mode === "Upload" && !d.upload)
         throw Error("Choose a hook video first.");
-      const result = await narration(
-        d,
-        studio.settings,
-        signal,
-        stageText,
-        redo,
-      );
+      const settings = d.maxThink
+        ? { ...studio.settings, beam: Math.max(5, studio.settings.beam || 4) }
+        : studio.settings;
+      const result = await narration(d, settings, signal, stageText, redo);
       signal.throwIfAborted();
       const { recording: r, analysis } = result;
 
-      const { shots } = await storyboard(
+      let { shots } = await storyboard(
         { ...d, mouthReady: status.mouth },
         result,
-        studio.settings,
+        settings,
         signal,
         stageText,
       );
+      let maxReport = d.maxReport;
+      if (d.maxThink && redo == null) {
+        const { cameraReview, maxSummary } = await import("./maxThink.js");
+        const review = shots.length
+          ? await cameraReview(
+              { ...d, analysis, shots },
+              cast,
+              signal,
+              stageText,
+            )
+          : null;
+        if (review) shots = review.shots;
+        maxReport = maxSummary(r.takeAudit, review?.stats);
+      }
       signal.throwIfAborted();
       setPreview({ key: voiceKey(d), recording: r });
       const next = {
         ...d,
         analysis,
+        maxReport,
         voiceChecks: r.speechReview,
         shots:
           d.mode === "Upload"
@@ -971,7 +1071,13 @@ function ScriptEditor({ studio, ratio, close, build }) {
     !d.track &&
     lines.some((l) => l.who === "Girl") &&
     lines.some((l) => l.who === "Boy") &&
-    d.map.Boy === d.map.Girl;
+    new Set(
+      lines.filter((l) => l.who !== "Narrator").map((l) => speakerVoice(d, l)),
+    ).size === 1;
+  const unknown = starred(
+    installed.filter((x) => !x.error && groupFor(d, x) === "Undefined"),
+    favorites,
+  );
   const castFields = (
     <div className="sr-fields">
       {!d.track && voiceMenu("Narrator")}
@@ -1211,9 +1317,10 @@ function ScriptEditor({ studio, ratio, close, build }) {
                   </p>
                   <p>
                     Use [boy], [girl] and [narrator] to switch voices. Try
-                    [girl, suspicious] for expressions. Add [short pause], [long
-                    pause], [laugh] or [chuckle]. Put [outro] before your
-                    ending.
+                    [girl, suspicious] for expressions. For additional speakers,
+                    use [boy: Max, calm], [boy: Sam] or [girl: Maya]. Assign
+                    each below. Add [short pause], [long pause], [laugh] or
+                    [chuckle]. Put [outro] before your ending.
                   </p>
                   <p>
                     Optional scene controls include{" "}
@@ -1265,6 +1372,59 @@ function ScriptEditor({ studio, ratio, close, build }) {
                   </div>
                 )}
                 {castFields}
+                {!!unknown.length && (
+                  <div className="sr-undefined">
+                    {menu(
+                      "Undefined character",
+                      candidate?.id || "none",
+                      [
+                        { id: "none", name: "Preview unassigned characters" },
+                        ...unknown,
+                      ],
+                      (id) => {
+                        const item = unknown.find((x) => x.id === id);
+                        if (!item) {
+                          auditionActor(null);
+                          return;
+                        }
+                        run("Preparing preview", async (signal) => {
+                          const actor = await acquire(
+                            installed.find((x) => x.id === id),
+                          );
+                          signal.throwIfAborted();
+                          editPrint(false);
+                          setRole("Boy");
+                          showCharacter(true);
+                          auditionActor(actor);
+                        });
+                      },
+                    )}
+                    {candidate && (
+                      <div className="sr-row">
+                        {["Boy", "Girl"].map((r) => (
+                          <button
+                            key={r}
+                            onClick={() => selectActor(r, candidate.id, true)}
+                          >
+                            Assign to {r}
+                          </button>
+                        ))}
+                        <button onClick={() => auditionActor(null)}>
+                          Cancel
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {printing && tryingCast && (
+                  <ShirtEditor
+                    {...{ person, role, d, update }}
+                    close={() => editPrint(false)}
+                  />
+                )}
+                <Speakers
+                  {...{ d, lines, installed, run, update, favorites }}
+                />
                 {!uploads && (
                   <Wardrobe
                     {...wardrobeFields}
@@ -1272,6 +1432,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                     update={update}
                     preview={(r) => {
                       setRole(r);
+                      auditionActor(null);
                       showCharacter(true);
                     }}
                   />
@@ -1347,6 +1508,24 @@ function ScriptEditor({ studio, ratio, close, build }) {
                     />
                   </label>
                 )}
+                <label className="sr-check">
+                  <input
+                    type="checkbox"
+                    checked={!!d.maxThink}
+                    onChange={(e) => update({ maxThink: e.target.checked })}
+                  />
+                  Max Think
+                </label>
+                {d.maxThink && (
+                  <p>
+                    Second story pass, up to three retries for unclear generated
+                    lines and camera checks before a 1080p 3D render. Allows
+                    longer processing. Locked shots stay protected.
+                  </p>
+                )}
+                {d.maxThink && d.maxReport && (
+                  <small>Last run · {d.maxReport}</small>
+                )}
                 <div className="sr-row sr-actions">
                   <button
                     disabled={!ready || !lines.length}
@@ -1364,6 +1543,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
             )}
             {(tab === "Voices" || inspect) && (
               <RoleLibrary
+                {...{ favorites, toggleStar }}
                 installed={installed}
                 refresh={refresh}
                 selectActor={selectActor}
@@ -1386,6 +1566,9 @@ function ScriptEditor({ studio, ratio, close, build }) {
                 stop={stop}
                 settings={() => go("Settings")}
               />
+            )}
+            {inspect && !adding && person && (
+              <BodyEditor {...{ person, d, update }} />
             )}
             {inspect && !adding && person && (
               <CastBench
@@ -1722,7 +1905,11 @@ function ScriptEditor({ studio, ratio, close, build }) {
                                       id: "inherit",
                                       name: "Reel cast · " + cast[r].name,
                                     },
-                                    ...actors.values(),
+                                    ...starred(
+                                      [...actors.values()],
+                                      favorites,
+                                      shot.roleCast?.[r]?.id,
+                                    ),
                                   ],
                                   (id) =>
                                     localActor(r, id === "inherit" ? null : id),
@@ -1737,13 +1924,21 @@ function ScriptEditor({ studio, ratio, close, build }) {
                               shot.extra?.person?.id || "none",
                               [
                                 { id: "none", name: "None" },
-                                ...new Map(
+                                ...starred(
                                   [
-                                    ...installed.filter((x) => !x.error),
-                                    ...people,
-                                    ...(shot.extra ? [shot.extra.person] : []),
-                                  ].map((x) => [x.id, x]),
-                                ).values(),
+                                    ...new Map(
+                                      [
+                                        ...installed.filter((x) => !x.error),
+                                        ...people,
+                                        ...(shot.extra
+                                          ? [shot.extra.person]
+                                          : []),
+                                      ].map((x) => [x.id, x]),
+                                    ).values(),
+                                  ],
+                                  favorites,
+                                  shot.extra?.person?.id,
+                                ),
                               ],
                               supportingActor,
                             )}
@@ -1905,7 +2100,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                       {(!shot.focus || shot.focus === "Performance") && (
                         <Wardrobe
                           {...wardrobeFields}
-                          cast={{...cast,...shot.roleCast}}
+                          cast={{ ...cast, ...shot.roleCast }}
                           roles={
                             shot.actor === "Both"
                               ? ["Boy", "Girl"]
@@ -1915,9 +2110,35 @@ function ScriptEditor({ studio, ratio, close, build }) {
                           update={changeShot}
                         />
                       )}
-                      <MotionLibrary key={"motion"+index} shot={shot} change={changeShot} installed={installed} run={run} cast={cast}/>
-                      <SetControls key={index} shot={shot} change={changeShot} run={run}
-                      apply={fields=>update({shots:d.shots.map(item=>item.locked||item.place!==shot.place?item:{...item,...fields,edited:true,metrics:undefined,checks:[]})})}/>
+                      <MotionLibrary
+                        key={"motion" + index}
+                        shot={shot}
+                        change={changeShot}
+                        installed={installed}
+                        run={run}
+                        cast={cast}
+                      />
+                      <SetControls
+                        key={index}
+                        shot={shot}
+                        change={changeShot}
+                        run={run}
+                        apply={(fields) =>
+                          update({
+                            shots: d.shots.map((item) =>
+                              item.locked || item.place !== shot.place
+                                ? item
+                                : {
+                                    ...item,
+                                    ...fields,
+                                    edited: true,
+                                    metrics: undefined,
+                                    checks: [],
+                                  },
+                            ),
+                          })
+                        }
+                      />
                       <label>
                         Direct this shot
                         <input
@@ -2103,15 +2324,22 @@ function ScriptEditor({ studio, ratio, close, build }) {
                 <p>
                   Changes the narration only. Captions keep your original words.
                 </p>
-                {menu(
-                  "3D hook resolution",
-                  d.quality,
-                  [
-                    { id: 1080, name: "1080p · Full" },
-                    { id: 720, name: "720p · Balanced" },
-                    { id: 540, name: "540p · Draft" },
-                  ],
-                  (v) => update({ quality: +v }),
+                {d.maxThink ? (
+                  <p>
+                    Max Think renders 3D hooks at 1080p. Turn it off in Create
+                    to use your usual resolution.
+                  </p>
+                ) : (
+                  menu(
+                    "3D hook resolution",
+                    d.quality,
+                    [
+                      { id: 1080, name: "1080p · Full" },
+                      { id: 720, name: "720p · Balanced" },
+                      { id: 540, name: "540p · Draft" },
+                    ],
+                    (v) => update({ quality: +v }),
+                  )
                 )}
                 {[
                   ["captions", "Hook captions"],
@@ -2217,8 +2445,17 @@ function ScriptEditor({ studio, ratio, close, build }) {
                   shot={scene}
                   draft={!inspect && !audition && !tryingCast ? d : null}
                   rules={wardrobeRules}
-                  cast={cast}
-                  inspect={inspect}
+                  cast={
+                    candidate && tryingCast
+                      ? { ...cast, [role]: candidate }
+                      : cast
+                  }
+                  inspect={
+                    inspect ||
+                    (tryingCast &&
+                      printing &&
+                      !(d.look === "Ink" && !person.model))
+                  }
                   ratio={inspect ? "9:16" : d.ratio}
                   pcm={
                     shot && !inspect && !audition && !tryingCast
@@ -2265,10 +2502,21 @@ function ScriptEditor({ studio, ratio, close, build }) {
                 </>
               ) : tryingCast ? (
                 <>
-                  <span>Character preview</span>
+                  <span>
+                    {candidate
+                      ? "Preview only · " + candidate.name
+                      : printing
+                        ? "Clothing preview"
+                        : "Character preview"}
+                  </span>
                   <b />
                   {(uploads || shot) && (
-                    <button onClick={() => showCharacter(false)}>
+                    <button
+                      onClick={() => {
+                        showCharacter(false);
+                        auditionActor(null);
+                      }}
+                    >
                       {uploads ? "Back to hook" : "Back to shot"}
                     </button>
                   )}

@@ -1,10 +1,12 @@
-import {transferDriver,motionFor} from "./rig/transfer.js";
-import {discoverRig} from "./rig/facial.js";
+import { transferDriver, motionFor } from "./rig/transfer.js";
+import { discoverRig } from "./rig/facial.js";
 import { bindBody } from "./rig/bindBody.js";
 import { importedFingers } from "./rig/fingers.js";
 import { faceDriver } from "./rig/facial.js";
 import { clayHand, phoneContact } from "./rig/hands.js";
 import { designFor } from "./rig/design.js";
+import { fitBody } from "./bodyShape.js";
+import { applyPrint } from "./shirtPrint.js";
 import { clayTop } from "./fabric.js";
 import { carPose } from "./vehicle.js";
 import { phonePose, phoneTarget, handPose, leanFor } from "./worldActions.js";
@@ -65,20 +67,44 @@ async function imported(k, root, c, s) {
     -origin.z * scale,
   );
   root.add(model);
+  fitBody(root, model, c);
+  if (c.print || c.shirtTint)
+    model.traverse((o) => {
+      if (!o.isMesh) return;
+      for (const m of [].concat(o.material || []))
+        if (m.userData.cleanTop) {
+          if (c.shirtTint) m.color.set(c.shirtTint);
+          if (c.print) applyPrint(o, m, root, c.print);
+        } else if (m.userData.cleanPants && c.pantsTint)
+          m.color.set(c.pantsTint);
+    });
   if (asset.userData.vrmCore) {
     const { vrmActor } = await import("./rig/vrmActor.js");
     return vrmActor(k, root, asset.userData.vrmCore, s);
   }
   const body = bindBody(k, model, root, c, s);
   let transfer;
-  if(motionFor(s)){
-    let bones=c.bones;
-    try{bones={...discoverRig(asset).bones,...bones}}catch{/* Keep the actor's manual mapping. */}
-    transfer=transferDriver(s,name=>model.getObjectByName(bones[name]),root);
-    if(!transfer)throw Error("This motion needs a complete arm and leg rig. Restore automatic motion in Scenes.");
+  if (motionFor(s)) {
+    let bones = c.bones;
+    try {
+      bones = { ...discoverRig(asset).bones, ...bones };
+    } catch {
+      /* Keep the actor's manual mapping. */
+    }
+    transfer = transferDriver(
+      s,
+      (name) => model.getObjectByName(bones[name]),
+      root,
+    );
+    if (!transfer)
+      throw Error(
+        "This motion needs a complete arm and leg rig. Restore automatic motion in Scenes.",
+      );
   }
-  const rest=[];
-  model.traverse(o=>{if(o.isBone)rest.push([o,o.quaternion.clone()])});
+  const rest = [];
+  model.traverse((o) => {
+    if (o.isBone) rest.push([o, o.quaternion.clone()]);
+  });
   const mixer = new T.AnimationMixer(model),
     clip =
       asset.animations.find(
@@ -118,23 +144,34 @@ async function imported(k, root, c, s) {
     const acting = performancePose(s, t, u),
       speech = speechPose(s, t, level);
     // Restore procedural deltas before evaluating an arbitrary timeline seek.
-    if(transfer||!clip)for(const [o,rotation] of rest)o.quaternion.copy(rotation);
+    if (transfer || !clip)
+      for (const [o, rotation] of rest) o.quaternion.copy(rotation);
     if (clip) {
       if (blend) {
         const amt = ease(t / Math.min(0.22, (s.end - s.start) * 0.42));
         blend.setEffectiveWeight(1 - amt);
         action.setEffectiveWeight(amt);
       }
-      if(!transfer)head.rotation.copy(rot);
+      if (!transfer) head.rotation.copy(rot);
       if (action) action.paused = false;
       const cycle =
         ["Walk", "Run", "Sprint"].includes(s.action) &&
         clip.name === c.animations[s.action];
-      const transition=["Take seat","Get up","Jump"].includes(s.action)&&clip.name===c.animations[s.action];
-      const period=s.action==="Walk"?1.07:s.action==="Run"?.68:.538;
-      mixer.setTime(cycle?strideTime(s,t)*clip.duration/period:transition?u*clip.duration:t);
+      const transition =
+        ["Take seat", "Get up", "Jump"].includes(s.action) &&
+        clip.name === c.animations[s.action];
+      const period =
+        s.action === "Walk" ? 1.07 : s.action === "Run" ? 0.68 : 0.538;
+      mixer.setTime(
+        cycle
+          ? (strideTime(s, t) * clip.duration) / period
+          : transition
+            ? u * clip.duration
+            : t,
+      );
       // Three skips unchanged tracks. Preserve the native pose before adding procedural layers.
-      if(transfer)for(const [o,rotation] of rest)rotation.copy(o.quaternion);
+      if (transfer)
+        for (const [o, rotation] of rest) rotation.copy(o.quaternion);
     } else
       head.rotation.set(
         rot.x + sin(t * 3) * 0.045,
@@ -146,7 +183,7 @@ async function imported(k, root, c, s) {
     head.rotation.x += acting.nod;
     head.rotation.z += acting.tilt;
     body(t, u, !clip || clip.name !== (c.animations[s.action] || s.action));
-    transfer?.(t,u);
+    transfer?.(t, u);
     fingers(t, u);
     drive(
       t,
@@ -211,8 +248,30 @@ export async function puppet(k, root, c, s) {
   ball(body, c.pants || "#252433", 0, 0.866, 0, 0.298, 0.173, 0.197);
   if (tailored) clayTop(k, body, c, s.look === "Facet");
   else {
-    box(body, shirt, 0, 1.244, 0, 0.592, 0.738, 0.423, 0.194);
-    box(body, jacket, 0, 1.229, -0.067, 0.729, 0.789, 0.372, 0.178);
+    const front = box(body, shirt, 0, 1.244, 0, 0.592, 0.738, 0.423, 0.194);
+    const back = box(
+      body,
+      jacket,
+      0,
+      1.229,
+      -0.067,
+      0.729,
+      0.789,
+      0.372,
+      0.178,
+    );
+    if (c.print)
+      for (const m of [front, back]) {
+        m.material = m.material.clone();
+        applyPrint(
+          m,
+          m.material,
+          body,
+          c.print,
+          1.16,
+          m === front ? 0.166 : 0.46,
+        );
+      }
   }
   const arms = [],
     legs = [];
@@ -325,6 +384,7 @@ export async function puppet(k, root, c, s) {
     });
   }
 
+  fitBody(body, body, c, true);
   const prop =
     reading || call ? phone(body) : drinking ? cup(body, 0, 0, 0) : null;
   const secondCup =

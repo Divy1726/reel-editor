@@ -200,6 +200,7 @@ export async function modelData(buffer) {
         m[key]?.dispose();
         m[key] = null;
       }
+      m.userData.cleanPants = /bottom/i.test(m.name);
       m.userData.cleanTop = !/bottom|shoes|footwear/i.test(m.name);
       if (m.userData.cleanTop) result.userData.plainShirt = true;
       m.color.set(

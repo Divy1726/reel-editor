@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { menu } from "./ScriptFields.jsx";
+import { menu, UploadFile } from "./ScriptFields.jsx";
 import { localFile } from "./personal.js";
 import { modelData, dispose } from "./characters.js";
 import { store } from "./media.js";
@@ -54,6 +54,26 @@ export function MotionLibrary({ shot, cast, installed, run, change }) {
   const source = bank.find((x) => x.id === pick) || bank[0];
   const apply = (value) =>
     change({ motionByRole: { ...shot.motionByRole, [role]: value } });
+  const [captures, setCaptures] = useState([]);
+  useEffect(() => {
+    store("motion-captures-v1").then((items) => setCaptures(items || []));
+  }, []);
+  const attach = (data) =>
+    apply({
+      ...data,
+      source: "BVH",
+      action: shot.action,
+      weight: 1,
+      loop: false,
+      upperOnly: [
+        "Walk",
+        "Run",
+        "Sprint",
+        "Sit",
+        "Take seat",
+        "Get up",
+      ].includes(shot.action),
+    });
   const useClip = (name) =>
     run("Adapting motion", async (signal) => {
       const key = "motion-v1:" + source.hash + ":" + name;
@@ -97,6 +117,52 @@ export function MotionLibrary({ shot, cast, installed, run, change }) {
         Transfer a performance from an installed rig. The scene controls travel
         and speech. Keep the legs on automatic for walking and seated shots.
       </p>
+      <UploadFile
+        title="Import BVH motion"
+        accept=".bvh"
+        onFile={(file) =>
+          run("Reading motion capture", async (signal) => {
+            const { captureMotion } = await import("./rig/capture.js");
+            const data = await captureMotion(file, signal);
+            signal.throwIfAborted();
+            const items = [
+              data,
+              ...captures.filter((c) => c.name !== data.name),
+            ];
+            if (items.length > 64)
+              throw Error("Remove an unused capture before adding more.");
+            await store("motion-captures-v1", items);
+            signal.throwIfAborted();
+            setCaptures(items);
+            attach(data);
+          })
+        }
+      />
+      <small>
+        Y-up humanoid · up to 20 seconds · 8 MiB. Imports limb motion only.
+      </small>
+      {captures.length > 0 && (
+        <details>
+          <summary>Saved captures · {captures.length}</summary>
+          {captures.map((c) => (
+            <div key={c.name} className="sr-row">
+              <button onClick={() => attach(c)}>{c.name}</button>
+              <button
+                aria-label={"Remove capture " + c.name}
+                onClick={() =>
+                  run("Removing capture", async () => {
+                    const next = captures.filter((x) => x !== c);
+                    await store("motion-captures-v1", next);
+                    setCaptures(next);
+                  })
+                }
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+        </details>
+      )}
       {source ? (
         <div className="sr-fields">
           {menu("Motion source", source.id, bank, select)}

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { inspectSet, groundMap } from "./terrain.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { modelData, dispose } from "./characters.js";
 
@@ -160,6 +161,7 @@ export async function readWorld(file) {
       throw Error("Invalid scene dimensions.");
     return {
       bytes,
+      walkable: !!inspectSet(scene),
       name: file.name.slice(0, -4).trim().slice(0, 56) || "Custom set",
       scale: 1,
       turn: 0,
@@ -177,7 +179,15 @@ export async function addBackdrop(scene, item) {
   const size = new T.Box3().setFromObject(rig).getSize(new T.Vector3());
   rig.scale.setScalar((9 / Math.max(size.x, size.z, 0.01)) * item.scale);
   const b = new T.Box3().setFromObject(rig);
-  rig.position.set(-(b.max.x + b.min.x) / 2, -b.min.y, -b.max.z - 1.25);
+  const terrain = item.walkable && !item.backdropOnly && inspectSet(obj);
+  if (terrain) {
+    const floor = new T.Box3();
+    for (const node of terrain.floors) floor.expandByObject(node);
+    const center = floor.getCenter(new T.Vector3());
+    rig.position.set(-center.x, -floor.min.y, -center.z);
+    rig.updateMatrixWorld(true);
+    scene.userData.ground = groundMap(terrain);
+  } else rig.position.set(-(b.max.x + b.min.x) / 2, -b.min.y, -b.max.z - 1.25);
   rig.traverse((o) => {
     if (o.isLight) o.visible = false;
     if (o.isMesh && o.visible && o.geometry.attributes.position.count < 30000)

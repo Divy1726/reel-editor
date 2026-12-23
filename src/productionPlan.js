@@ -132,10 +132,10 @@ export function describePlan(d, story, plan) {
     arc,
     other,
     ending: lines.findLast((l) => !l.outro)?.text,
-    turns: lines.reduce(
-      (counts, l) => ({ ...counts, [l.who]: (counts[l.who] || 0) + 1 }),
-      {},
-    ),
+    turns: lines.reduce((counts, l) => {
+      const key = l.speakerName ? l.speakerName + " · " + l.who : l.who;
+      return { ...counts, [key]: (counts[key] || 0) + 1 };
+    }, {}),
   };
 }
 

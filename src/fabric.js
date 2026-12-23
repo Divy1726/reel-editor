@@ -1,3 +1,4 @@
+import { printText } from "./shirtPrint.js";
 import * as T from "three";
 
 // The same original textile is wrapped around the clay torso and drawn on the
@@ -7,7 +8,7 @@ const ink = "#231d31",
   gold = "#fcca64";
 export function fabric(c) {
   const cv = document.createElement("canvas");
-  cv.width = 768;
+  cv.width = c.print ? 1024 : 768;
   cv.height = 600;
   const g = cv.getContext("2d");
   g.scale(2, 2);
@@ -57,6 +58,7 @@ export function fabric(c) {
   g.fillStyle = main;
   g.fillRect(-128, 0, 384, 300);
   g.beginPath();
+  g.save();
   g.rect(-128, 0, 256, 300);
   g.clip();
   if (p === "check") {
@@ -289,6 +291,14 @@ export function fabric(c) {
   shade.addColorStop(0.74, "#ffffe105");
   shade.addColorStop(1, "#11092347");
   band(shade, 0, 300);
+  g.restore();
+  if (c.print) {
+    g.fillStyle = main;
+    g.fillRect(128, 0, 256, 300);
+    if (c.print.side !== "Back" || c.inkFront)
+      printText(g, c.print, 0, 138, 144);
+    if (c.print.side !== "Front") printText(g, c.print, 256, 131, 183);
+  }
   return cv;
 }
 export function drawInkTop(ctx, tex, c, seat) {
@@ -376,7 +386,16 @@ export function clayTop(k, body, c, facet) {
         const v = Math.min(1, Math.max(0, (y - 0.834) / 0.76));
         const at = position.length / 3;
         position.push(rx * x, y, side * rz * Math.cos(angle));
-        uv.push(side === 1 ? (1 + x) * 0.332 : 0.83, v);
+        uv.push(
+          c.print
+            ? side === 1
+              ? (1 + x) * 0.25
+              : 0.75 - x * 0.25
+            : side === 1
+              ? (1 + x) * 0.332
+              : 0.83,
+          v,
+        );
         if (i && j) {
           const a = at - steps - 2,
             b = a + 1,

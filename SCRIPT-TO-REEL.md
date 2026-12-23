@@ -342,3 +342,28 @@ The local server indexes regular OGG, WAV, MP3 and GLB files directly inside `.l
 4. For a camera instruction try `[scene: Boy | Park | Walk | Wide | Day | No crowd | Move: Follow]`. Other moves include Orbit reveal, Crane down and Dolly zoom. Check fast moves and tall scenery in your selected aspect ratio before export.
 
 In browsers with Web Locks, a second Script to Reel tab waits for the first. Choose **Done** in the first tab to save and hand over. Closing the waiting dialog cancels its request.
+
+## Max Think
+
+Open Script to Reel → Create → **Max Think**. The switch is off until enabled and saved with the local draft. Choose **Generate complete reel** and check Story Review. Approve the story to start production. **Preview scenes** is a separate manual audition which can synthesize speech directly.
+
+- A second local planning pass reconciles the first story read with the brief when a plan is available. Manually specified direction and the story approval still matter.
+- Whisper uses at least beam 5. New generated lines with missing or extra words, low confidence or suspect timing can get up to three additional passes. A replacement must improve the score and pass the word check. A cached verified take can be reused. An uploaded recording is never resynthesized. This checks intelligibility, not voice identity or artistic delivery.
+- Before a complete 3D render, the app samples up to 30 frames per camera choice. It compares framing, visible blockers, grip, slip, movement and repeated cuts. It keeps the original on a tie. Protected shots, inserts and timed edits can bypass this pass. A single voice retake avoids a full camera search.
+- Generated hooks use 1080p at 30 fps. Select the final export resolution separately. An uploaded hook stays as supplied. Last-run counts appear on Create. Processing time varies with the material and hardware. The switch does not force a minimum wait, override thermal limits or prevent Windows sleep. The review and planning steps need the browser tab open. Background rendering starts when the opening reaches the render queue.
+
+## Casting and appearance
+
+Create separates Boy and Girl choices. **Undefined character** auditions unassigned imports, robots and other uncategorized models. Select **Assign to Boy** or **Assign to Girl** to change the draft. The pencil can move an installed character back to Undefined. Preserved selections may appear outside their usual group in older drafts. Characters → Alternate rigs exposes Brunette T. Character favorites show ★ at the start of the Create list.
+
+Use the pencil above the Boy or Girl selector to edit a clothing print. Type up to 24 characters, choose a color and select Front, Back or Both. Ink only shows the front. Clear print removes it. Separate supported garment materials and built-in tops can receive prints. Shared atlases remain untouched. Long hair, jacket panels, straps and hands can obscure lettering. Check both sides before rendering. Prints belong to the selected role and character. Locked shots keep their captured wardrobe.
+
+Body shape is available under the pencil and in Characters. Original, Natural, Defined and Athletic are editable presets. Adjust shoulder width, chest, waist, hip width and seat depth per character. A character used in multiple roles shares the same body shape within the draft. Clay Girl, Nia, Mira, Avaturn, Brunette and VRoid start with Natural. Original restores the base mesh. Changes operate on the render instance and keep the imported file intact. Rigid accessories and highly stylized rigs may limit garment fit. Ink supports the front silhouette with limited changes on long garments.
+
+For several voices, use one identity per tag, for example `[boy: Alex, calm]`, `[boy: Omar, nervous]` and `[girl: Maya, amused]`. Named speakers appear below the role selectors. Assign an existing voice and character or inherit the base role. Additional names can reuse a stage position across cuts. Boy and Girl remain the two simultaneous dialogue positions. Use separate shots for two speakers sharing a position.
+
+## Motion capture and custom sets
+
+Scenes → Boy or Girl motion → Import BVH motion accepts Y-up, named humanoid captures up to 8 MiB, 20 seconds, 2,401 frames and 180,000 joint-frames. The app keeps up to 64 baked captures locally. Reimporting the same name replaces the saved clip. Existing applied clips keep their own data. Root travel, speech and facial timing stay under scene control. Use upper body only for walking. This is file import, not webcam capture.
+
+For imported GLB sets, name upward-facing floor meshes RF_Floor and obstacles RF_Block with optional numeric suffixes. Use RF_Path_00, RF_Path_01 and subsequent numbered nodes for an authored route. World Library → Follow imported floor and path centers the set on the floor. Without a floor it stays a backdrop. The route is centered on the shot travel range and clamps at endpoints. Use a path long enough for the whole walk. Authored paths take precedence over obstacle detours. The root follows sampled height. Feet are not solved independently for every stair. Limits are 25,000 floor triangles, 32 blockers and 64 points.

@@ -51,6 +51,7 @@ export function parseStory(script) {
       speaker[partner[1].toLowerCase()] === "Girl" ? "Boy" : "Girl",
     );
   let who = "Narrator",
+    speakerName = "",
     marked = false,
     hook = !/\[hook\]/i.test(script) && /\[\/hook\]/i.test(script),
     outro = false,
@@ -99,12 +100,14 @@ export function parseStory(script) {
         scenePending = true;
         continue;
       }
-      if (aliases.has(name)) {
+      const identity = token.slice(1,-1).split(",")[0].trim().match(/^(boy|girl|narrator)\s*:\s*(.{1,48})$/i);
+      if (identity || aliases.has(name)) {
         // A [scene:] covers the speaker's whole block, including wrapped
         // captions. A new speaker tag starts a fresh block unless it follows
         // a pending direction of its own.
         if (!scenePending) direction = "";
-        who = aliases.get(name);
+        who = identity ? speaker[identity[1].toLowerCase()] : aliases.get(name);
+        speakerName = identity?.[2].trim() || "";
         emotion = moods.join(", ");
         continue;
       }
@@ -138,6 +141,7 @@ export function parseStory(script) {
     if (text)
       (lines.push({
         who,
+        ...(speakerName && {speakerName}),
         text,
         emotion,
         pieces,

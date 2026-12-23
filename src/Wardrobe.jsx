@@ -48,6 +48,23 @@ export function Wardrobe({
             return (
               <div className="sr-outfit" key={role}>
                 <label>
+                  {label} clothing palette
+                  <select
+                    value={current}
+                    onChange={(e) =>
+                      set({ style: e.target.value, color: undefined })
+                    }
+                  >
+                    {local && <option value="Inherit">Reel setting</option>}
+                    <option value="Auto">Auto</option>
+                    {choices.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
                   {label} clothing color
                   <input
                     type="color"

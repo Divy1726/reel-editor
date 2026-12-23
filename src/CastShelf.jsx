@@ -1,8 +1,18 @@
 import React, { useState, useEffect } from "react";
 import { indexCards, importPack } from "./catalog.js";
+import { alternateRig } from "./castChoices.js";
 import { store } from "./media.js";
-const prefKey = "character-browse-v1";
-export function CastShelf({ items, current, choose, refresh, role, run }) {
+
+export function CastShelf({
+  items,
+  current,
+  choose,
+  refresh,
+  role,
+  run,
+  favorites,
+  toggleStar,
+}) {
   const picker = React.useRef(null);
   const [report, record] = useState(),
     [recent, history] = useState([]);
@@ -11,13 +21,7 @@ export function CastShelf({ items, current, choose, refresh, role, run }) {
   }, [current]);
   const [cards, set] = useState({}),
     [query, search] = useState(""),
-    [filter, scope] = useState("All"),
-    [favorites, star] = useState([]);
-  useEffect(() => {
-    store(prefKey)
-      .then((v) => star(v || []))
-      .catch(() => {});
-  }, []);
+    [filter, scope] = useState("All");
   useEffect(() => {
     let closed = false;
     indexCards(
@@ -33,7 +37,15 @@ export function CastShelf({ items, current, choose, refresh, role, run }) {
   }, [items]);
   const results = items.filter(
     (x) =>
+      (filter === "Alternate rigs"
+        ? alternateRig(x)
+        : !alternateRig(x) ||
+          current === x.id ||
+          !!query.trim() ||
+          filter === "Favorites" ||
+          filter === "Recent") &&
       (filter === "All" ||
+        filter === "Alternate rigs" ||
         (filter === "Recent" && recent.includes(x.id)) ||
         filter === x.pack ||
         (filter === "Favorites" && favorites.includes(x.id))) &&
@@ -47,7 +59,7 @@ export function CastShelf({ items, current, choose, refresh, role, run }) {
   return (
     <section className="cast-shelf">
       <div className="sr-row">
-        <h3>Installed characters · {items.length}</h3>
+        <h3>Installed characters · {results.length}</h3>
         <b />
         <button onClick={() => picker.current.click()}>Import pack</button>
         <button onClick={refresh}>Refresh</button>
@@ -100,6 +112,7 @@ export function CastShelf({ items, current, choose, refresh, role, run }) {
             "All",
             "Favorites",
             "Recent",
+            ...(items.some(alternateRig) ? ["Alternate rigs"] : []),
             ...new Set(items.map((x) => x.pack)),
           ].map((n) => (
             <option key={n}>{n}</option>
@@ -161,13 +174,7 @@ export function CastShelf({ items, current, choose, refresh, role, run }) {
                 className="cast-star"
                 aria-label={"Favorite " + x.name}
                 aria-pressed={favorite}
-                onClick={() => {
-                  const next = favorite
-                    ? favorites.filter((i) => i !== x.id)
-                    : [x.id, ...favorites];
-                  star(next);
-                  store(prefKey, next);
-                }}
+                onClick={() => toggleStar(x.id)}
               >
                 {favorite ? "★" : "☆"}
               </button>

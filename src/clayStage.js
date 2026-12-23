@@ -1,5 +1,5 @@
 import { objects } from "./directorObjects.js";
-import {lane,layout} from "./staging.js";
+import { lane, layout } from "./staging.js";
 import { modelBank } from "./worldAssets.js";
 import { designFor } from "./rig/design.js";
 import { cameraBeat } from "./shotPerformance.js";
@@ -26,7 +26,7 @@ import {
 import * as T from "three";
 import { workshop } from "./workshop.js";
 import { puppet, doorAngle } from "./puppet.js";
-import {cameraCompensation,relight} from "./cinema.js";
+import { cameraCompensation, relight } from "./cinema.js";
 import { cameraPath } from "./direction.js";
 import { dispose } from "./characters.js";
 const wood = "#8e472b",
@@ -659,14 +659,23 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
       dispose(scene);
       return () => {};
     }
-    relight(scene,s);
-    const items=cut||inspection?[]:layout(s.decor);
-    if(items.length){
-      const drawProp=await modelBank(items.map(p=>p.name));
-      if(disposed)return ()=>{};
-      for(const p of items){
-        const mesh=drawProp(scene,p.name,p.x,0,p.z,p.width,p.yaw*Math.PI/180,3.7*p.scale);
-        mesh.userData.frameBlocker=true;
+    relight(scene, s);
+    const items = cut || inspection ? [] : layout(s.decor);
+    if (items.length) {
+      const drawProp = await modelBank(items.map((p) => p.name));
+      if (disposed) return () => {};
+      for (const p of items) {
+        const mesh = drawProp(
+          scene,
+          p.name,
+          p.x,
+          0,
+          p.z,
+          p.width,
+          (p.yaw * Math.PI) / 180,
+          3.7 * p.scale,
+        );
+        mesh.userData.frameBlocker = true;
       }
     }
     if (!cut && s.prop && s.prop !== "None") {
@@ -962,8 +971,19 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
       );
       scene.add(rim);
     }
-    const forward=cycling||scene.userData.live||worldInfo(s.place)?.kind!=="classic"?Math.PI/2:1.19;
-    const route=moving||cycling?lane(items,forward,pair):null;
+    const forward =
+      cycling || scene.userData.live || worldInfo(s.place)?.kind !== "classic"
+        ? Math.PI / 2
+        : 1.19;
+    const terrain =
+      !inspection && !auto && !cut && !s.family && !s.sofa
+        ? scene.userData.ground
+        : null;
+    const route =
+      moving || cycling
+        ? terrain?.route ||
+          lane([...items, ...(terrain?.blocks || [])], forward, pair)
+        : null;
     const draw = (sec, level = 0, orbit = 0) => {
       if (disposed) return;
       const t = Math.min(span, Math.max(0, sec + offset)),
@@ -984,8 +1004,11 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           ? motion.travel -
             (s.travelCenter ?? gait(s.action, strideTime(s, span * 0.5)).travel)
           : 0;
-      const position=route?.(travel);
-      const heading=position?.heading??forward,x=position?.x??Math.sin(heading)*travel,z=position?.z??Math.cos(heading)*travel;
+      const position = route?.(travel);
+      const heading = position?.heading ?? forward,
+        x = position?.x ?? Math.sin(heading) * travel,
+        z = position?.z ?? Math.cos(heading) * travel;
+      const elevation = terrain?.height(x, z) || 0;
       room(t, ease, x);
       keyFollow(scene, x, z);
       for (const {
@@ -1055,6 +1078,8 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           root.position.z = hood ? 1.722 : -0.183;
           root.rotation.y = 0;
         }
+        if (terrain)
+          root.position.y += terrain.height(root.position.x, root.position.z);
         pose(t, u, s.who === role ? level : 0);
         if (carMove) {
           root.position.x += 0.514 - 1.324 * car;
@@ -1137,7 +1162,8 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
       const distance = frameHeight * 1.538 + 0.177;
       const sitting = seated(s, u);
       const y =
-        s.action === "Couple dance"
+        elevation +
+        (s.action === "Couple dance"
           ? 1.148
           : swim
             ? 0.847
@@ -1147,7 +1173,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
                 ? 1.659
                 : wide || seatedFullBody || (s.sofa && !close)
                   ? 1.327
-                  : (close ? 1.957 : 1.717) - sitting * 0.3;
+                  : (close ? 1.957 : 1.717) - sitting * 0.3);
       const yaw = path
         ? path.yaw
         : auto
@@ -1186,12 +1212,19 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
                                     (s.who === "Narrator" || lens === "Push"
                                       ? ease
                                       : 0.5));
-      const lead=path?.lead&&moving ? path.lead*Math.cos(yaw)*Math.sin(heading)*Math.sin(Math.PI*u) : 0;
+      const lead =
+        path?.lead && moving
+          ? path.lead *
+            Math.cos(yaw) *
+            Math.sin(heading) *
+            Math.sin(Math.PI * u)
+          : 0;
       const target = auto
         ? wide || pair || hood
           ? 0
           : actors[0].root.position.x
-        : x + lead +
+        : x +
+          lead +
           (transition && s.look !== "Ink"
             ? -0.614
             : s.action.endsWith("door")
@@ -1203,7 +1236,8 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
                   : side * (lens === "Reaction" ? 0.105 : 0.037));
       camera.position.set(
         target + distance * Math.sin(yaw),
-        y +(path?.rise||0)+
+        y +
+          (path?.rise || 0) +
           (auto
             ? wide
               ? 1.027
@@ -1315,7 +1349,12 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         }
         camera.updateProjectionMatrix();
       }
-      if(path?.dolly && !reveal && !s.labBeat)cameraCompensation(camera,new T.Vector3(target,y,s.family||s.sofa?-1.1:z),path.dolly);
+      if (path?.dolly && !reveal && !s.labBeat)
+        cameraCompensation(
+          camera,
+          new T.Vector3(target, y, s.family || s.sofa ? -1.1 : z),
+          path.dolly,
+        );
       if (supporting && s.lens === "Wide") {
         // Keep the support out of the reverse shot's line of sight. Fit the
         // complete group horizontally even on a portrait canvas.

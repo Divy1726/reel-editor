@@ -8,7 +8,7 @@ export function speechGroups(lines) {
       !line.sceneStart &&
       !line.sceneReset &&
       !line.lead &&
-      ["who", "emotion", "hook", "outro", "direction", "section"].every(
+      ["who", "speakerName", "emotion", "hook", "outro", "direction", "section"].every(
         (k) => prev[k] === line[k],
       );
     const continues =

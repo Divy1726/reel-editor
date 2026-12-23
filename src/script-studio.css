@@ -168,6 +168,12 @@
   grid-template-columns: 1fr 1fr;
   gap: 0 14px;
 }
+.sr-cast-field{position:relative;min-width:0}
+.sr-shell .sr-cast-field .sr-pencil{position:absolute;z-index:1;right:0;top:4px;padding:4px;min-width:26px;height:25px;min-height:0;color:var(--muted);background:transparent;border:0}
+.sr-shell .sr-cast-field .sr-pencil:hover,.sr-shell .sr-cast-field .sr-pencil[aria-expanded=true]{color:#ff7966;background:#ff594620}
+.sr-cast-field select{width:100%}
+.sr-print{margin-top:12px;padding:0 14px;border:1px solid #39393f;border-radius:10px;background:#202024}
+.sr-print small{flex:1;min-width:130px;color:var(--muted)}
 .sr-fields label {
   margin: 10px 0 2px;
 }

@@ -124,3 +124,11 @@ This pass builds on the RF register and the local character library. No external
 Selected techniques use the existing Three.js scene graph, GLB and VRM bindings, Web Audio, IndexedDB and local assets. No Ossos code, extra motion engine, new asset pack or third-party footage bundled here. Blender authoring, glTF Transform or meshoptimizer preprocessing, RenderDoc profiling and additional world packs remain separate work. Motion Canvas, path tracing and neural video generation are outside this runtime. See the open RF items above for multi-speaker staging and validation limits.
 
 Reproduce with the local dev server and the installed character catalog. Use `node tests/combined-ui.mjs` for motion selection, preset persistence, location reuse and stereo channel energy. Use `node tests/cinematic-reel.mjs` for motion transfer, seeks, packed data and MP4 decode, and `node tests/draft-lock.mjs` for two-tab handover. The cinematic fixture is silent. Director tests use mock model responses. These checks exercise the editing pipeline and do not grade live acting or narration.
+
+## Follow-up implementation — Max Think and character controls
+
+See SCRIPT-TO-REEL.md for the controls, accepted files and limits. This update adds optional second-pass planning, scored speech retakes, sampled camera review and 1080p hook rendering. It also adds named casting, separate Boy, Girl and Undefined lists, favorite markers, alternate rig filtering, per-character shape, clothing prints, local BVH playback and optional GLB floor, obstacle and route markers. No training or additional model installation is required.
+
+Verification includes the browser, stress and script suites, tests/body-shape.mjs for 28 rig entries including variants, tests/shirt.mjs for casting and appearance persistence and tests/script-studio.mjs --max for a short local production with audio. These checks do not certify arbitrary imported rigs or long unattended runs.
+
+Remaining constraints include two simultaneous dialogue positions, file-based motion input, authored navigation surfaces and limited fit on rigid accessories. No webcam pipeline, universal garment simulation or independent stair contact solver is included.

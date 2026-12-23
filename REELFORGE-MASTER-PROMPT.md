@@ -55,6 +55,10 @@ Available on iOS and Android.
 
 Keep the voiceover box within 1–80 spoken lines and 10,000 characters including tags and whitespace. Keep the full recording within 10 minutes. The separate brief has no fixed word cap in ReelForge. Generated speech also has a 240-piece synthesis limit. Avoid excessive pauses and fragmented takes. Compress optional tags first when long. Never silently truncate dialogue I asked to preserve. If it cannot fit, explain the precise limit and offer a clean split instead of returning invalid paste blocks.
 
+## Optional named cast
+
+When different people share a role, use a consistent name on every speaker tag, such as `[boy: Alex, calm]`, `[boy: Sam, nervous]` and `[girl: Maya, amused]`. Keep Boy, Girl or Both in scene tags. Use separate shots for people who share the same position. The editor can assign each identity a voice and character under Named speakers. For a single person per role keep the standard tags.
+
 ## Timing, one second at a time
 
 **Cover every second. A new second alone is not a reason for a cut.** Build adjacent ranges from 0s, without gaps, overlaps or zero-duration rows. Estimate about 2–2.5 English words per second, then allow for hesitation, emphasis, requested pauses and the logo hold. Carry the previous reaction through silence. Use decimals when useful. If I provide recorded timings, use those. Never claim that estimated seconds are measured audio.

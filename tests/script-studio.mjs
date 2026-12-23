@@ -6,7 +6,9 @@ const b = await chromium.launch({
   args: ["--enable-unsafe-swiftshader"],
 });
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
-const live = process.argv.includes("--live");
+const max = process.argv.includes("--max");
+const live = max || process.argv.includes("--live");
+
 const click = (name) => p.getByRole("button", { name, exact: true }).click();
 const panel = p.locator(".sr-shell");
 const label = (name) => panel.getByLabel(name, { exact: true });
@@ -29,8 +31,9 @@ const silentBrief =
   "A quiet mystery. Setting: Office. Midnight. A paper crane is a secret visual clue.";
 let shotCount = 0,
   transcriptions = 0;
-const script =
-  "[hook]\n[scene: Boy | Reaction | Wide]\n[boy, nervous] I checked my phone.\n[/hook]\n[girl] Where are you?\n[narrator] The map knows.";
+const script = max
+  ? "[hook]\n[boy: Max, nervous] I checked my phone.\n[girl: Maya, suspicious] Where are you?\n[/hook]\n[narrator] The map knows."
+  : "[hook]\n[scene: Boy | Reaction | Wide]\n[boy, nervous] I checked my phone.\n[/hook]\n[girl] Where are you?\n[narrator] The map knows.";
 try {
   if (!live)
     await p.route("**/__forge/**", async (route) => {
@@ -121,6 +124,14 @@ try {
   await p.goto("http://127.0.0.1:5173/");
   await click("Script to Reel");
   await label("Full script").fill(script);
+  if (max) {
+    await label("Max Think").check();
+    await label("Max · Boy character").selectOption("arlo");
+    await label("Maya · Girl character").selectOption("nia");
+    await label("Creative brief").fill(
+      "At dusk in a park. A nervous boy checks his phone. A girl calls him from a cafe. She is amused by his excuse. Cut to her face for her question.",
+    );
+  }
   if (!live) {
     await label("Creative brief").fill(silentBrief);
     await label("Visual style").selectOption("Ink");
@@ -129,7 +140,8 @@ try {
     await label("Comic reactions").uncheck();
   }
   await click("Settings");
-  await label("3D hook resolution").selectOption("720");
+  if (max) await panel.getByText(/Max Think renders 3D hooks at 1080p/).waitFor();
+  else await label("3D hook resolution").selectOption("720");
   await click("Create");
   const wait = async () => {
     await panel
@@ -193,11 +205,13 @@ try {
     await click("Use Turbo voices");
     await click("Create");
   }
-  await click("Preview scenes");
-  await wait();
-  await label("Camera").selectOption("Push");
-  await click("Lock");
-  assert(await label("Camera").isDisabled());
+  if (!max) {
+    await click("Preview scenes");
+    await wait();
+    await label("Camera").selectOption("Push");
+    await click("Lock");
+    assert(await label("Camera").isDisabled());
+  }
   if (!live) {
     await panel.locator("summary").filter({ hasText: "Dialogue" }).click();
     await click("Regenerate line 2");
@@ -229,11 +243,26 @@ try {
     assert.equal(shotCount, 1);
     assert.equal(await label("Camera").inputValue(), "Push");
   }
+  if (max) {
+    await label("Max Think").waitFor();
+    assert.ok(await label("Max Think").isChecked());
+  }
   await click("Generate complete reel");
   const production = p.getByRole("dialog", { name: "Reel production" });
   await production
     .getByRole("button", { name: "Approve & generate" })
     .click({ timeout: live ? 1800000 : 90000 });
+  if (max)
+    await Promise.race([
+      production.waitFor({ state: "hidden", timeout: 1800000 }),
+      production
+        .locator("[role=alert]")
+        .first()
+        .waitFor({ timeout: 1800000 })
+        .then(async () => {
+          throw Error((await production.innerText()).slice(-600));
+        }),
+    ]);
   await production.waitFor({
     state: "hidden",
     timeout: live ? 1800000 : 90000,
@@ -265,6 +294,27 @@ try {
         };
     }
   });
+  if (max) {
+    const summary = await p.evaluate(async () => {
+      const { store } = await import("/src/media.js");
+      const d = await store("script-draft-v1");
+      return [
+        d.maxReport,
+        d.analysis.maxThink,
+        d.shots.map((s) => [
+          s.speakerName,
+          s.actor,
+          s.roleCast?.[s.actor]?.id,
+          s.metrics?.frames,
+        ]),
+        d.voiceChecks,
+      ];
+    });
+    console.log("Max report", summary);
+    assert.match(summary[0], /test frames/);
+    assert.equal(summary[1], true);
+    assert.ok(summary[2].every((s) => s[3] > 0));
+  }
   console.log(JSON.stringify(snapshot));
   assert(snapshot?.clips.some((c) => c[0] === "voice"));
   assert.equal(
@@ -305,7 +355,10 @@ try {
   }, fs.readFileSync(file).toString("base64"));
   console.log("Export", media);
   assert(media[4] && Math.abs(media[2] - media[3]) < 0.15);
-  if (live) await dl.saveAs(".local/Script-to-Reel-test.mp4");
+  if (live)
+    await dl.saveAs(
+      max ? ".local/Max-Think.mp4" : ".local/Script-to-Reel-test.mp4",
+    );
   assert.deepEqual(unexpected, []);
 } catch (e) {
   console.log(await panel.innerText({ timeout: 1000 }).catch(() => "no panel"));

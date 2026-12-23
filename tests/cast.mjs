@@ -154,7 +154,7 @@ try {
     await (
       await page.request.get("http://127.0.0.1:5173/personal-library/@cast")
     ).json()
-  ).map((x) => x.name);
+  ).filter(x=>x.file!=="brunette-t.glb").map((x) => x.name);
   assert.deepEqual(await choices(), ["Clay Boy", "Arlo", "Kian", ...installed]);
   await click("Girl");
   assert.deepEqual(await choices(), ["Clay Girl", "Nia", "Mira", ...installed]);
@@ -201,7 +201,7 @@ try {
     "Clay Girl",
     "Nia",
     "Mira",
-    ...installed,
+    ...installed.filter(name=>["Brunette","Avaturn","VRoid","Princess · Blocky"].includes(name)),
   ]);
   assert.equal(await label("Girl character").inputValue(), "mira");
   assert.equal(

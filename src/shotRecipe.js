@@ -1,3 +1,4 @@
+import { speakerVoice } from "./speakers.js";
 import { lessonFor } from "./lesson.js";
 import { wardrobePlan, dressShot } from "./wardrobe.js";
 import { shotWorld } from "./worldCatalog.js";
@@ -84,7 +85,7 @@ export function renderKey(first, last, levels, scene, cast, config) {
       : cast[scene.actor];
   return JSON.stringify(
     [
-      "stage-v5",
+      "stage-v6",
       first,
       last,
       config,
@@ -196,7 +197,8 @@ export function shotManifest(d, cast, shots) {
           },
           speech: {
             role: s.who,
-            voice: d.map?.[s.who],
+            name: s.speakerName,
+            voice: d.map && speakerVoice(d, s),
             text: s.text,
             delivery: s.moodHint,
             offscreen:

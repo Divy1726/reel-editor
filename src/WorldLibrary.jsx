@@ -159,6 +159,18 @@ export function WorldLibrary({
               />
             </label>
           </div>
+          {active.walkable && (
+            <label className="sr-check">
+              <input
+                type="checkbox"
+                checked={!active.backdropOnly}
+                onChange={(e) =>
+                  updateItem({ backdropOnly: !e.target.checked })
+                }
+              />{" "}
+              Follow imported floor and path
+            </label>
+          )}
           <button
             disabled={d.shots.some((s) => s.place === id)}
             onClick={() => {

@@ -1,3 +1,5 @@
+import { profile, shapeFor } from "./bodyShape.js";
+import { printText } from "./shirtPrint.js";
 import { fabric, drawInkTop } from "./fabric.js";
 import { carPose } from "./vehicle.js";
 import { phonePose, phoneTarget, handPose, leanFor } from "./worldActions.js";
@@ -95,7 +97,12 @@ export function inkActor(k, root, c, s, chairPose) {
   const design = designFor(c),
     hands = [handPlan(s, -1, true), handPlan(s, 1, true)];
   const { skin, hair, shirt, jacket, style } = c;
-  const top = c.cut && c.cut !== "original" ? fabric(c) : null;
+  const shape = shapeFor(c);
+  const outline =
+    Object.values(shape).some(Boolean) &&
+    !["long", "coat", "dress"].includes(c.cut);
+  const top =
+    c.cut && c.cut !== "original" ? fabric({ ...c, inkFront: true }) : null;
   const short = ["tee", "polo", "tank", "dress"].includes(c.cut);
   const sleeve = c.pattern === "varsity" ? shirt : jacket;
   const girl = s.side === "Girl",
@@ -579,6 +586,29 @@ export function inkActor(k, root, c, s, chairPose) {
       );
     };
     if (walk) arm(-1);
+    ctx.save();
+    const outlinePath = new Path2D();
+    if (outline) {
+      const half = (y) => 0.316 * profile(0.88 - y, shape, true).width;
+      outlinePath.moveTo(0, -0.72);
+      outlinePath.quadraticCurveTo(half(-0.63), -0.74, half(-0.6), -0.57);
+      for (let i = 0; i <= 26; i++) {
+        const y = -0.57 + i * 0.02;
+        outlinePath.lineTo(half(y), y);
+      }
+      outlinePath.quadraticCurveTo(half(0), 0.025, 0, 0.025);
+      outlinePath.quadraticCurveTo(-half(0), 0.025, -half(-0.05), -0.05);
+      for (let i = 26; i >= 0; i--) {
+        const y = -0.57 + i * 0.02;
+        outlinePath.lineTo(-half(y), y);
+      }
+      outlinePath.quadraticCurveTo(-half(-0.63), -0.74, 0, -0.72);
+      outlinePath.closePath();
+      ctx.clip(outlinePath);
+      ctx.fillStyle = jacket;
+      ctx.fillRect(-0.46, -0.77, 0.92, 0.87);
+      ctx.scale(1.29, 1.1);
+    }
     if (top) drawInkTop(ctx, top, c, seat);
     else {
       rect(-0.319, -0.733, 0.648, 0.744, 0.202, jacket, 0.026);
@@ -603,7 +633,14 @@ export function inkActor(k, root, c, s, chairPose) {
           }
       if (bob) rect(-0.307, -0.771, 0.601, 0.162, 0.071, gold);
     }
+    ctx.restore();
+    if (outline) {
+      ctx.strokeStyle = dark;
+      ctx.lineWidth = 0.025;
+      ctx.stroke(outlinePath);
+    }
     ctx.save();
+    if (!top) printText(ctx, c.print, 0.01, -0.36, 0.46);
     ctx.translate(0.018, -1.168 + 0.017 * sin(beat * 3) + 0.037 * accent);
     ctx.rotate(
       0.032 * sin(beat * 3) +

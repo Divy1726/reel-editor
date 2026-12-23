@@ -582,7 +582,12 @@ export const validColor = (c) => /^#[0-9a-f]{6}$/i.test(c);
 export function resolveOutfit(s, role, d = {}, rules = wardrobePlan(d)) {
   const per = s.wardrobe?.[role],
     base = d.wardrobe?.[role];
-  const local = per?.style && per.style !== "Inherit" ? per : base;
+  const local =
+    per?.style && per.style !== "Inherit"
+      ? per
+      : per?.color
+        ? { ...base, color: per.color }
+        : base;
   const place = s.customWorld?.name || s.place;
   const lead =
     d.analysis?.plan?.lead ||
@@ -646,11 +651,43 @@ export function dressShot(s, d, rules = wardrobePlan(d)) {
   const costumes = Object.fromEntries(
     ["Boy", "Girl"].map((role) => [role, resolveOutfit(s, role, d, rules)]),
   );
+  for (const role of ["Boy", "Girl"]) {
+    const chosen = s.roleCast?.[role] || d.cast?.[role];
+    const print = d.prints?.[role + ":" + (chosen?.id || chosen)];
+    const shape = d.fits?.[chosen?.id || chosen];
+    if (!s.locked && shape)
+      costumes[role] = { ...costumes[role], bodyShape: shape };
+    if (!s.locked && print?.text?.trim())
+      costumes[role] = { ...costumes[role], print };
+  }
+  if (s.extra?.person && d.fits?.[s.extra.person.id])
+    s = {
+      ...s,
+      extra: {
+        ...s.extra,
+        person: { ...s.extra.person, bodyShape: d.fits[s.extra.person.id] },
+      },
+    };
   return { ...s, costumes };
 }
 export function wear(c, look, role) {
-  if (c.model && c.plainShirt && validColor(look?.color))
-    return { ...c, shirtTint: look.color };
+  if (look?.bodyShape) c = { ...c, bodyShape: look.bodyShape };
+  if (look?.print && (!c.model || c.plainShirt))
+    c = { ...c, print: look.print };
+  if (c.model && c.plainShirt) {
+    const palette = byId[look?.style]?.[role];
+    const tint = validColor(look?.color)
+      ? look.color
+      : palette?.[0]
+        ? "#" + palette[0]
+        : undefined;
+    if (tint)
+      return {
+        ...c,
+        shirtTint: tint,
+        pantsTint: palette?.[3] ? "#" + palette[3] : undefined,
+      };
+  }
   if (c.model || !look) return c;
   const item = Object.hasOwn(byId, look.style)
     ? byId[look.style]

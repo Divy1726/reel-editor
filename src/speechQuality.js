@@ -201,7 +201,7 @@ export function assessTake(lines, recording) {
   });
 }
 
-// Exactly one extra take per suspect line. Rebuild the clock from the winning
+// Standard retries once. Max Think rechecks only unresolved lines. Rebuild the clock from the winning
 // PCM, never splice candidate word timestamps into another recording.
 export async function verifySpeech({
   lines,
@@ -210,39 +210,46 @@ export async function verifySpeech({
   record,
   retake,
   redo,
+  maxThink = false,
 }) {
   let recording = await record(clips);
-  const scores = assessTake(lines, recording);
+  let scores = assessTake(lines, recording);
   const keys = lines.map((line) => [
     ...new Set(line.pieces.flatMap((p) => p.keys)),
   ]);
-  const retry = scores.flatMap((s, i) =>
-    s.retry &&
-    (redo == null || redo === i) &&
-    keys[i].some((k) => !checked.has(k))
-      ? [i]
-      : [],
+  const stats = { rounds: 0, attempted: 0, replaced: 0 };
+  const eligible = keys.map(
+    (group, i) =>
+      (redo == null || redo === i) && group.some((k) => !checked.has(k)),
   );
-  if (retry.length) {
+  for (let round = 1; round <= (maxThink ? 3 : 1); round++) {
+    const retry = scores.flatMap((s, i) =>
+      eligible[i] && (s.retry || (maxThink && s.cost > 0)) ? [i] : [],
+    );
+    if (!retry.length) break;
+    stats.rounds++;
+    stats.attempted += retry.length;
     const next = new Map(clips);
     await retake(
       retry.flatMap((i) => keys[i]),
       next,
       retry.length,
+      round,
     );
     const candidate = await record(next);
     const revised = assessTake(lines, candidate);
     let accepted = 0;
     for (const i of retry) {
-      // A shorter hallucination can score better and still drop a word.
-      // Require a complete ordered match before changing the original.
       if (revised[i].retry || revised[i].cost >= scores[i].cost) continue;
       for (const k of keys[i]) clips.set(k, next.get(k));
       accepted++;
     }
+    stats.replaced += accepted;
     if (accepted === retry.length) recording = candidate;
     else if (accepted) recording = await record(clips);
+    scores = assessTake(lines, recording);
   }
+  if (maxThink) recording.takeAudit = stats;
   for (const [i, group] of keys.entries()) {
     if (redo == null || redo === i) for (const k of group) checked.add(k);
   }

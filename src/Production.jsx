@@ -146,7 +146,7 @@ function StoryCheck({
       ...story.lines.map((l, i) =>
         [
           String(i + 1).padStart(2, "0"),
-          l.who,
+          l.speakerName || l.who,
           lineInfo(l),
           l.text,
           l.sceneStart ? l.direction : review.cues?.get(i),
@@ -186,6 +186,14 @@ function StoryCheck({
               <section className="pr-box pr-summary">
                 <div className="sr-row">
                   <strong>Director’s summary</strong>
+                  {draft.maxThink && (
+                    <small>
+                      Max Think ·{" "}
+                      {draft.mode === "Upload"
+                        ? "Original footage"
+                        : "1080p hook"}
+                    </small>
+                  )}
                   <b />
                   <small>
                     {current && !dirty
@@ -370,7 +378,8 @@ function StoryCheck({
           <div className="pr-line" key={i}>
             <small>{String(i + 1).padStart(2, "0")}</small>
             <div>
-              <strong>{l.who}</strong> <small>{lineInfo(l)}</small>
+              <strong>{l.speakerName || l.who}</strong>{" "}
+              <small>{lineInfo(l)}</small>
               <p>{l.text}</p>
               {l.sceneStart ? (
                 <small>{l.direction}</small>
@@ -419,7 +428,9 @@ export default function Production({
     inspect = useRef(false),
     nextEdits = useRef(new Map());
   const [attempt, reset] = useState(0);
-  const settings = studio.settings;
+  const settings = draft.maxThink
+    ? { ...studio.settings, beam: Math.max(5, studio.settings.beam || 4) }
+    : studio.settings;
   function discard() {
     const pending = project.current;
     project.current = null;
@@ -518,7 +529,7 @@ export default function Production({
     stage("Preparing the opening");
     const built = await compileReel({
       background: localStorage.getItem("foregroundHook") !== "yes",
-      draft: d,
+      draft: d.maxThink && d.mode !== "Upload" ? { ...d, quality: 1080 } : d,
       result: res,
       cast,
       studio,
@@ -614,15 +625,31 @@ export default function Production({
         },
       );
       signal.throwIfAborted();
-      const shots = base.map((s, i) => ({
+      let shots = base.map((s, i) => ({
         ...s,
         regions: nextEdits.current.get(i) || s.regions,
       }));
+      let maxReport = project.maxReport;
+      if (d.maxThink && redo == null) {
+        const { cameraReview, maxSummary } = await import("./maxThink.js");
+        const review = shots.length
+          ? await cameraReview({ ...project, shots }, cast, signal, stage)
+          : null;
+        signal.throwIfAborted();
+        if (review)
+          shots = review.shots.map((s, i) =>
+            nextEdits.current.has(i)
+              ? { ...base[i], regions: nextEdits.current.get(i) }
+              : s,
+          );
+        maxReport = maxSummary(r.takeAudit, review?.stats);
+      }
       result.current = { ...res, duration };
       setShots(shots);
       setTotal(shots.length);
       const ready = {
         ...project,
+        maxReport,
         shots: d.mode === "Upload" ? approved.shots : shots,
       };
       checkpoint(ready, r);
@@ -886,6 +913,9 @@ export default function Production({
                     {ready ? "Your reel is ready" : "Building the timeline"}
                   </h2>
                   <p>{message}</p>
+                  {draft.maxThink && draft.maxReport && (
+                    <p>{draft.maxReport}</p>
+                  )}
                   <progress value={pct} max={100} />
                   <small>
                     {draft.ratio} · {record?.duration.toFixed(2)}s voice ·{" "}

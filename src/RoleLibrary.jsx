@@ -94,6 +94,8 @@ function RecordingInput({ replace = false, onFile }) {
 }
 
 export function RoleLibrary({
+  favorites,
+  toggleStar,
   d,
   update,
   role,
@@ -259,52 +261,69 @@ export function RoleLibrary({
               .filter(
                 (x) => !x.installed || !installed.some((a) => a.id === x.id),
               )
-              .map((item) => (
-                <button
-                  key={item.id}
-                  className="sr-choice"
-                  aria-pressed={item === current}
-                  aria-label={item.name}
-                  onClick={() => choose(item.id)}
-                >
-                  {voice ? (
-                    <span className="sr-sound-icon">
-                      {item === turbo ? (
-                        <Mic size={19} />
-                      ) : (
-                        <AudioLines size={20} />
+              .map((item) => {
+                const button = (
+                  <button
+                    key={item.id}
+                    className="sr-choice"
+                    aria-pressed={item === current}
+                    aria-label={item.name}
+                    onClick={() => choose(item.id)}
+                  >
+                    {voice ? (
+                      <span className="sr-sound-icon">
+                        {item === turbo ? (
+                          <Mic size={19} />
+                        ) : (
+                          <AudioLines size={20} />
+                        )}
+                      </span>
+                    ) : d.people.includes(item) ? (
+                      <span
+                        className="sr-custom-face"
+                        style={{ backgroundColor: item.jacket }}
+                      >
+                        <UserRound size={32} />
+                      </span>
+                    ) : (
+                      <img src={"/cast/" + item.id + ".webp"} alt="" />
+                    )}
+                    <span className="sr-choice-label">
+                      {item.name || "Untitled"}
+                      {voice && (
+                        <small>
+                          {item === turbo
+                            ? "Built-in · English"
+                            : item.duration.toFixed(1) + "s sample"}
+                        </small>
                       )}
                     </span>
-                  ) : d.people.includes(item) ? (
-                    <span
-                      className="sr-custom-face"
-                      style={{ backgroundColor: item.jacket }}
-                    >
-                      <UserRound size={32} />
-                    </span>
-                  ) : (
-                    <img src={"/cast/" + item.id + ".webp"} alt="" />
-                  )}
-                  <span className="sr-choice-label">
-                    {item.name || "Untitled"}
-                    {voice && (
-                      <small>
-                        {item === turbo
-                          ? "Built-in · English"
-                          : item.duration.toFixed(1) + "s sample"}
-                      </small>
+                    {item === current && (
+                      <span className="sr-tick">
+                        <Check size={14} strokeWidth={3} />
+                      </span>
                     )}
-                  </span>
-                  {item === current && (
-                    <span className="sr-tick">
-                      <Check size={14} strokeWidth={3} />
-                    </span>
-                  )}
-                </button>
-              ))}
+                  </button>
+                );
+                if (voice) return button;
+                return (
+                  <div className="cast-tile" key={item.id}>
+                    {button}
+                    <button
+                      className="cast-star"
+                      aria-label={"Favorite " + item.name}
+                      aria-pressed={favorites.includes(item.id)}
+                      onClick={() => toggleStar(item.id)}
+                    >
+                      {favorites.includes(item.id) ? "★" : "☆"}
+                    </button>
+                  </div>
+                );
+              })}
           </div>
           {!voice && (
             <CastShelf
+              {...{ favorites, toggleStar }}
               run={run}
               items={installed}
               choose={choose}

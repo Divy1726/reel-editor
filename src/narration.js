@@ -1,3 +1,4 @@
+import { speakerVoice, castDialogue } from "./speakers.js";
 import { takeMap } from "./reviewVoice.js";
 import { speechGroups, restoreCaptions } from "./speechGroups.js";
 import { pronounce, verifySpeech, carefulReading } from "./speechQuality.js";
@@ -158,7 +159,8 @@ export async function readNarration(file) {
 // A single whole-story read happens before TTS. Reuse it across take and timing edits.
 export async function understand(d, story, settings, signal, stage) {
   const key = planKey(d);
-  if (d.analysis?.key === key) return d.analysis;
+  if (d.analysis?.key === key && !!d.analysis.maxThink === !!d.maxThink)
+    return d.analysis;
   const brief = (d.brief || "").trim();
   const pages = briefPages(brief);
   const lines = story.lines.map((l, i) => [
@@ -166,6 +168,7 @@ export async function understand(d, story, settings, signal, stage) {
     l.who,
     l.hook ? "hook" : l.outro ? "end" : "story",
     l.text,
+    ...(l.speakerName ? [l.speakerName] : []),
   ]);
   const read = async (text, sections) =>
     (
@@ -194,15 +197,16 @@ export async function understand(d, story, settings, signal, stage) {
     results.push(await read(page));
   }
   let plan = results[0];
-  if (results.length > 1) {
+  if (results.length > 1 || (d.maxThink && plan)) {
     stage("Qwen · reconciling cast, locations and reveal");
     const choices = [
       ...new Set(results.filter(Boolean).map((p) => JSON.stringify(p))),
     ];
-    plan = await read(
-      briefContext(brief),
-      briefContext(choices.join("\n"), "", 1400),
-    );
+    plan =
+      (await read(
+        briefContext(brief),
+        briefContext(choices.join("\n"), "", 1400),
+      )) || plan;
   }
   return {
     key,
@@ -210,6 +214,7 @@ export async function understand(d, story, settings, signal, stage) {
     synopsis: plan?.synopsis || "",
     model: !!plan,
     sections: pages.length,
+    maxThink: !!d.maxThink,
   };
 }
 export async function narration(d, settings, signal, stage, redo, onTakes) {
@@ -231,6 +236,7 @@ export async function narration(d, settings, signal, stage, redo, onTakes) {
   const cache = new Map((await store("turbo-cache")) || []),
     batch = [],
     checked = new Set(cache.get("checked") || []),
+    deepChecked = new Set(cache.get("verified-max-v1") || []),
     used = new Map();
   for (const [index, line] of lines.entries()) {
     const delivery = (line.delivery = deliveryFor(line, analysis.plan));
@@ -244,7 +250,7 @@ export async function narration(d, settings, signal, stage, redo, onTakes) {
           )) ||
         override?.voice === "default"
           ? override.voice
-          : d.map[line.who],
+          : speakerVoice(d, line),
       profile = d.voices.find((v) => v.id === voice);
     line.voice = voice;
     line.version = profile?.version;
@@ -294,6 +300,7 @@ export async function narration(d, settings, signal, stage, redo, onTakes) {
             redoGroup === index
           ) {
             checked.delete(key);
+            deepChecked.delete(key);
             batch.push(request);
           }
         }
@@ -307,6 +314,7 @@ export async function narration(d, settings, signal, stage, redo, onTakes) {
     store("turbo-cache", [
       ...[...cache].filter(([k]) => used.has(k)),
       ["checked", [...checked].filter((k) => used.has(k))],
+      ["verified-max-v1", [...deepChecked].filter((k) => used.has(k))],
     ]);
   async function synthesize(requests, output, retry = false) {
     const size = onTakes && !retry ? 6 : 60;
@@ -356,21 +364,27 @@ export async function narration(d, settings, signal, stage, redo, onTakes) {
   const recording = await verifySpeech({
     lines,
     clips: cache,
-    checked,
+    checked: d.maxThink ? deepChecked : checked,
+    maxThink: d.maxThink,
     redo: redo === "all" ? undefined : redoGroup,
     record: async (clips) => {
       const r = assemble(lines, clips, d.gap);
       await timeStory({ lines }, r, settings, signal, stage);
       return r;
     },
-    retake: async (keys, output, n) => {
+    retake: async (keys, output, n, round) => {
       stage(
-        "Chatterbox Turbo · re-recording " +
+        (d.maxThink
+          ? "Max Think · pass " + round + "/3 · retrying "
+          : "Chatterbox Turbo · re-recording ") +
           n +
           (n === 1 ? " unclear take" : " unclear takes"),
       );
       await synthesize(
-        keys.map((k) => used.get(k)),
+        keys.map((k) => {
+          const q = used.get(k);
+          return round === 2 ? { ...q, retryText: q.text } : q;
+        }),
         output,
         true,
       );
@@ -379,6 +393,7 @@ export async function narration(d, settings, signal, stage, redo, onTakes) {
   if (!recording.transcript.words.length)
     throw Error("No speech detected. Check the voice samples and try again.");
   signal.throwIfAborted();
+  if (d.maxThink) for (const k of deepChecked) checked.add(k);
   await save();
   return {
     story,
@@ -568,6 +583,9 @@ export async function storyboard(d, result, settings, signal, stage, onShots) {
       x.who === s.who &&
       (x.locked ||
         (d.analysis?.key === analysis.key &&
+          (x.edited ||
+            x.regions?.length ||
+            !!x.deepDirected === !!d.maxThink) &&
           x.version === 5 &&
           x.moodHint === s.moodHint &&
           x.direction === s.direction &&
@@ -610,6 +628,7 @@ export async function storyboard(d, result, settings, signal, stage, onShots) {
   ]);
   signal.throwIfAborted();
   for (const [i, s] of shots.entries()) {
+    if (!s.locked) s.deepDirected = !!d.maxThink;
     s.mouthCues =
       s.who === "Narrator"
         ? []
@@ -622,5 +641,8 @@ export async function storyboard(d, result, settings, signal, stage, onShots) {
         : null;
     s.speechEnd = Math.min(s.end, recording.ends[s.line] || s.end);
   }
-  return { duration, shots: checkSequence(shots) };
+  return {
+    duration,
+    shots: castDialogue(checkSequence(shots), story.lines, d),
+  };
 }
