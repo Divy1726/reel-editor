@@ -12,6 +12,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { collection, politicalCast } from "./politicalCast.js";
 import { id } from "./model.js";
 import { CastShelf } from "./CastShelf.jsx";
 import { characterFile, readCharacter } from "./characters.js";
@@ -268,6 +269,7 @@ export function RoleLibrary({
             aria-label={role + (voice ? " voices" : " characters")}
           >
             {options
+              .filter((x) => !politicalCast.includes(x))
               .filter(
                 (x) =>
                   voice ||
@@ -334,6 +336,45 @@ export function RoleLibrary({
                 );
               })}
           </div>
+          {!voice && (
+            <section>
+              <h3>{collection}</h3>
+              <div
+                role="group"
+                aria-label={collection}
+                className="sr-cast-grid sr-portraits"
+              >
+                {politicalCast.map((x) => (
+                  <div key={x.id} className="cast-tile">
+                    <button
+                      type="button"
+                      className="sr-choice"
+                      aria-label={x.name}
+                      aria-pressed={current === x}
+                      onClick={() => choose(x.id)}
+                    >
+                      <img loading="lazy" alt="" src={x.thumbnail} />
+                      <span className="sr-choice-label">
+                        {x.name}
+                        <small>{x.country}</small>
+                      </span>
+                    </button>
+                    <button
+                      className="cast-star"
+                      aria-label={"Favorite " + x.name}
+                      aria-pressed={favorites.includes(x.id)}
+                      onClick={() => toggleStar(x.id)}
+                    >
+                      {favorites.includes(x.id) ? "★" : "☆"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+              {current?.portrait && (
+                <small>{current.notes} · Procedural 3D · Six outfits</small>
+              )}
+            </section>
+          )}
           {directImports.length > 0 && (
             <details>
               <summary>Saved imports</summary>

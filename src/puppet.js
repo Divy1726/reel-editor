@@ -11,6 +11,9 @@ import { clayTop } from "./fabric.js";
 import { carPose } from "./vehicle.js";
 import { phonePose, phoneTarget, handPose, leanFor } from "./worldActions.js";
 import { speechPose, performancePose } from "./acting.js";
+import { portraitHead } from "./portraitHead.js";
+import { dressFormal, tailorLimbs } from "./formalSuit.js";
+import { suitFor } from "./politicalCast.js";
 import { sculpt } from "./sculpt.js";
 import {
   gait,
@@ -201,9 +204,10 @@ export function doorAngle(action, u) {
 }
 export async function puppet(k, root, c, s) {
   if (c.model) return imported(k, root, c, s);
+  if (c.portrait && !c.cut) c = suitFor(c);
   const { group, ball, box, curve, ring, bone, cup, phone } = k;
   const { skin, hair, jacket, shirt } = c,
-    girl = s.side === "Girl",
+    girl = !c.portrait && s.side === "Girl",
     dark = "#27171b",
     gold = "#dfaa64",
     white = "#ffefdb";
@@ -222,8 +226,12 @@ export async function puppet(k, root, c, s) {
   root.userData.faceAnchor = head;
   const design = designFor(c);
   body.scale.y += design.height * 0.00094;
-  const face = sculpt(k, head, c, s, moods[m]);
-  if (s.sunglasses) {
+  if (c.portrait) {
+    head.position.y = 1.963;
+    head.scale.setScalar(0.74);
+  }
+  const face = (c.portrait ? portraitHead : sculpt)(k, head, c, s, moods[m]);
+  if (s.sunglasses && !c.portrait) {
     const glasses = group(head, 0, 0.372, 0.461);
     box(glasses, gold, 0, 0.046, 0, 0.714, 0.024, 0.024);
     for (const q of [-1, 1]) {
@@ -260,7 +268,8 @@ export async function puppet(k, root, c, s) {
     waist.material = waist.material.clone();
     applyPrint(waist, waist.material, body, c.print, 0.787, 0.29);
   }
-  if (tailored) clayTop(k, body, c, s.look === "Facet");
+  if (c.portrait && c.signature) dressFormal(k, body, c);
+  else if (tailored) clayTop(k, body, c, s.look === "Facet");
   else {
     const front = box(body, shirt, 0, 1.244, 0, 0.592, 0.738, 0.423, 0.194);
     const back = box(
@@ -370,7 +379,16 @@ export async function puppet(k, root, c, s) {
     const hand = group(body),
       articulate = clayHand(k, hand, skin, sign, s);
     const elbowCap = ball(body, short ? skin : sleeve, 0, 0, 0, 0.112),
-      cuff = ball(body, short ? skin : trim, 0, 0, 0, 0.109, 0.056, 0.109);
+      cuff = ball(
+        body,
+        short ? skin : c.portrait ? shirt : trim,
+        0,
+        0,
+        0,
+        0.109,
+        0.056,
+        0.109,
+      );
     if (!tailored)
       for (let i = 0; i < 7; i++)
         ball(
@@ -386,9 +404,20 @@ export async function puppet(k, root, c, s) {
     arms.push({ articulate, upper, lower, hand, sign, elbowCap, cuff });
     const shoe = group(root);
     box(shoe, "#1c1924", 0, 0, 0.06, 0.211, 0.159, 0.34, 0.071);
-    box(shoe, c.trim || "#d2b493", 0, -0.068, 0.06, 0.212, 0.049, 0.34, 0.021);
-    for (let i = 0; i < 3; i++)
-      box(shoe, "#f9deb6", 0, 0.068, 0.06 + i * 0.042, 0.141, 0.011, 0.018);
+    box(
+      shoe,
+      c.portrait ? "#16151a" : c.trim || "#d2b493",
+      0,
+      -0.068,
+      0.06,
+      0.212,
+      0.049,
+      0.34,
+      0.021,
+    );
+    if (!c.portrait)
+      for (let i = 0; i < 3; i++)
+        box(shoe, "#f9deb6", 0, 0.068, 0.06 + i * 0.042, 0.141, 0.011, 0.018);
     legs.push({
       kneeCap: ball(root, c.pants || "#302d39", 0, 0, 0, 0.105),
       thigh: ball(root, c.pants || "#322e39", 0, 0, 0, 1),
@@ -398,6 +427,7 @@ export async function puppet(k, root, c, s) {
     });
   }
 
+  if (c.portrait) tailorLimbs(arms, legs, short);
   fitBody(body, body, c, true);
   const prop =
     reading || call ? phone(body) : drinking ? cup(body, 0, 0, 0) : null;
@@ -533,8 +563,8 @@ export async function puppet(k, root, c, s) {
     for (const { thigh, calf, kneeCap, shoe, sign: q } of legs) {
       const { hip, ankle, knee, angle } = leg(g, q);
       kneeCap.position.copy(knee);
-      bone(thigh, hip, knee, 0.124);
-      bone(calf, knee, ankle, 0.101);
+      bone(thigh, hip, knee, c.portrait ? 0.146 : 0.124);
+      bone(calf, knee, ankle, c.portrait ? 0.137 : 0.101);
       shoe.position.copy(ankle);
       shoe.userData.planted =
         (walk || a === "Take seat" || a === "Get up") && !g.foot(q).lift;
@@ -607,7 +637,7 @@ export async function puppet(k, root, c, s) {
           if (call) {
             // A phone follows the ear through a turn. Solve the wrist last.
             prop.position
-              .set(-0.536, -0.101, 0.052)
+              .set(c.portrait ? -0.36 : -0.536, -0.101, 0.052)
               .applyQuaternion(head.quaternion)
               .add(head.position);
           }

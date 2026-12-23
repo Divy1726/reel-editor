@@ -52,6 +52,7 @@ import { ratios, dimensions } from "./model.js";
 import { activeProfile, original } from "./learning.js";
 import { localRequest } from "./director.js";
 import { parseStory, choices, soundFor, recoverShotAction } from "./story.js";
+import {politicalCast} from "./politicalCast.js";
 import { originals, guestCast } from "./characters.js";
 import {
   narration,
@@ -448,7 +449,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
       apply(actor);
     });
   }
-  const people = [...originals, ...guestCast, ...d.people];
+  const people = [...originals, ...guestCast, ...politicalCast, ...d.people];
   const cast = Object.fromEntries(
     ["Boy", "Girl"].map((r, i) => [
       r,
@@ -1457,9 +1458,9 @@ function ScriptEditor({ studio, ratio, close, build }) {
                 )}
                 {!uploads &&
                   d.look === "Ink" &&
-                  Object.values(cast).some((c) => c.model) && (
+                  Object.values(cast).some((c) => c.model || c.portrait) && (
                     <p>
-                      Custom 3D models keep their own rig. Choose a built-in
+                      Portraits and imported models stay in 3D. Choose a Clay
                       character for drawn animation.
                     </p>
                   )}
@@ -2472,7 +2473,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                     inspect ||
                     (tryingCast &&
                       printing &&
-                      !(d.look === "Ink" && !person.model))
+                      !(d.look === "Ink" && !person.model && !person.portrait))
                   }
                   ratio={inspect ? "9:16" : d.ratio}
                   pcm={

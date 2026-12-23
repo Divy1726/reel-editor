@@ -1,4 +1,5 @@
 import React from "react";
+import { tailoring } from "./politicalCast.js";
 import { Shirt } from "lucide-react";
 import { outfits, resolveOutfit, wear } from "./wardrobe.js";
 
@@ -92,7 +93,72 @@ export function Wardrobe({
             d,
             rules,
           );
-          const colors = wear(cast[role], look, role);
+          const actor = shot?.roleCast?.[role] || cast[role];
+          const colors = wear(actor, look, role);
+          if (actor.portrait) {
+            return (
+              <div key={role} className="sr-outfit">
+                <label>
+                  {role} outfit <small>{actor.name}</small>
+                  <select
+                    aria-label={label + " outfit"}
+                    onFocus={focus}
+                    value={
+                      local && !selected.signature
+                        ? "Inherit"
+                        : actor.looks.includes(selected.signature)
+                          ? selected.signature
+                          : actor.looks[0]
+                    }
+                    onChange={(e) =>
+                      change(
+                        e.target.value === "Inherit"
+                          ? {}
+                          : { style: "original", signature: e.target.value },
+                      )
+                    }
+                  >
+                    {local && <option value="Inherit">Reel setting</option>}
+                    {actor.looks.map((id) => (
+                      <option key={id} value={id}>
+                        {tailoring[id][0]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="sr-fabric-colors">
+                  {["color", "accent"].map((key, i) => (
+                    <label key={key}>
+                      <input
+                        type="color"
+                        aria-label={label + (i ? " trim color" : " main color")}
+                        value={i ? colors.trim : colors.jacket}
+                        onFocus={focus}
+                        onChange={(e) =>
+                          set({
+                            style: "original",
+                            signature: colors.signature,
+                            [key]: e.target.value,
+                          })
+                        }
+                      />
+                      {i ? "Trim" : "Main"}
+                    </label>
+                  ))}
+                  {(selected.color || selected.accent) && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        set({ color: undefined, accent: undefined })
+                      }
+                    >
+                      Reset colors
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          }
           const inline = current === "Inherit";
           const hasTint = !!(selected.color || selected.accent);
           return (

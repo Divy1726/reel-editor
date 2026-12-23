@@ -148,22 +148,24 @@ export function CastBench({ d, role, person, update, trial, setTrial }) {
             <p>Make an editable copy to keep the original intact.</p>
           ) : (
             <>
-              <div className="sr-fields">
-                {menu(
-                  "Hairstyle",
-                  person.style,
-                  hairstyles.map((id) => ({ id, name: title(id) })),
-                  (style) => edit({ style }),
-                )}
-                <label className="sr-check">
-                  <input
-                    type="checkbox"
-                    checked={!!person.stubble}
-                    onChange={(e) => edit({ stubble: e.target.checked })}
-                  />
-                  Stubble
-                </label>
-              </div>
+              {!person.portrait && (
+                <div className="sr-fields">
+                  {menu(
+                    "Hairstyle",
+                    person.style,
+                    hairstyles.map((id) => ({ id, name: title(id) })),
+                    (style) => edit({ style }),
+                  )}
+                  <label className="sr-check">
+                    <input
+                      type="checkbox"
+                      checked={!!person.stubble}
+                      onChange={(e) => edit({ stubble: e.target.checked })}
+                    />
+                    Stubble
+                  </label>
+                </div>
+              )}
               <label className="sr-check">
                 <input
                   type="checkbox"

@@ -27,12 +27,12 @@ test("legacy library preserves saved roles and leaves unlabelled samples unassig
   assert.deepEqual(ids(voicesFor(d, "Boy")), ["default", "A"]);
   assert.deepEqual(ids(voicesFor(d, "Girl")), ["default", "B", "C"]);
   assert.deepEqual(ids(voicesFor(d, "Narrator")), ["default", "A"]);
-  assert.deepEqual(ids(charactersFor(d, "Girl")), ["girl", "nia", "mira"]);
+  assert.deepEqual(ids(charactersFor(d, "Girl")), ["girl", "nia", "mira","rf-putin","rf-trump"]);
   assert.deepEqual(ids(charactersFor(d, "Boy")), [
     "boy",
     "arlo",
     "kian",
-    "custom",
+    "custom","rf-putin","rf-trump",
   ]);
   assert.deepEqual(d.voices.at(-1).roles, []);
   assert.deepEqual(d.people.at(-1).roles, []);

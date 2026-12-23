@@ -751,7 +751,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           (transition || seated(shot))
             ? chair(k, scene)
             : null;
-        const ink = s.look === "Ink" && !cast[role].model;
+        const ink = s.look === "Ink" && !cast[role].model && !cast[role].portrait;
         if (s.subtle) shot.marks = false;
         const outfit = s.costumes?.[role];
         const costume = outfit
@@ -829,7 +829,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
       };
       supporting = { root, q };
       family.push(
-        s.look === "Ink" && !person.model
+        s.look === "Ink" && !person.model && !person.portrait
           ? inkActor(k, root, person, support, false)
           : await puppet(k, root, person, support),
       );
@@ -900,7 +900,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         mouthCues: [],
         offscreen: true,
       };
-      if (s.look !== "Ink" || cast[role].model) {
+      if (s.look !== "Ink" || cast[role].model || cast[role].portrait) {
         const pose = await puppet(
           k,
           root,

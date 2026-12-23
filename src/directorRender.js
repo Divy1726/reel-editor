@@ -15,7 +15,8 @@ import {
 import { FPS, frameAt, firstFrame } from "./patchFrames.js";
 import { localRequest } from "./director.js";
 
-const people = [...originals, ...guestCast];
+import {politicalCast} from "./politicalCast.js";
+const people = [...originals, ...guestCast, ...politicalCast];
 export const castChoices = people.map(({ id, name }) => ({ id, name }));
 
 async function openSource(p, asset) {

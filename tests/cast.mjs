@@ -155,9 +155,9 @@ try {
       await page.request.get("http://127.0.0.1:5173/personal-library/@cast")
     ).json()
   ).filter(x=>x.file!=="brunette-t.glb").map((x) => x.name);
-  assert.deepEqual(await choices(), ["Clay Boy", "Arlo", "Kian", ...installed]);
+  assert.deepEqual(await choices(), ["Clay Boy", "Arlo", "Kian","Vladimir Putin","Donald Trump", ...installed]);
   await click("Girl");
-  assert.deepEqual(await choices(), ["Clay Girl", "Nia", "Mira", ...installed]);
+  assert.deepEqual(await choices(), ["Clay Girl", "Nia", "Mira","Vladimir Putin","Donald Trump", ...installed]);
   await click("Mira");
   assert.deepEqual(await options("Default voice"), [
     "Use Girl voice",
@@ -200,7 +200,7 @@ try {
   assert.deepEqual(await options("Girl character"), [
     "Clay Girl",
     "Nia",
-    "Mira",
+    "Mira","Vladimir Putin","Donald Trump",
     ...installed.filter(name=>["Brunette","Avaturn","VRoid","Princess · Blocky"].includes(name)),
   ]);
   assert.equal(await label("Girl character").inputValue(), "mira");

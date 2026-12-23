@@ -790,6 +790,7 @@
 .sr-shell .cast-star[aria-pressed="true"] {
   color: #ffc167;
 }
+.sr-cast-grid.sr-portraits img { aspect-ratio: 4/5; object-fit: contain; background:#242630; }
 .cast-tile img {
   object-position: center;
 }

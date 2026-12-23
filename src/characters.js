@@ -6,6 +6,7 @@ import { discoverRig } from "./rig/facial.js";
 import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { LoadingManager } from "three";
+import {portraitFor} from "./politicalCast.js";
 export const originals = [
   {
     id: "boy",
@@ -87,6 +88,7 @@ export function characterFile(c) {
   const manifest = JSON.stringify(
     {
       format: "ReelForge/1",
+      ...(c.portrait?{portrait:c.portrait}:{}),
       ...(c.design ? { design: designFor(c) } : {}),
       name,
       style,
@@ -326,6 +328,12 @@ export async function readCharacter(file) {
     }
   }
   const c = { name, style: spec.style, stubble: !!spec.stubble };
+  if(spec.portrait){
+    const preset=portraitFor(spec.portrait);
+    if(!preset)throw Error("Unknown portrait preset.");
+    c.portrait=preset.portrait;
+    c.looks=preset.looks;
+  }
   if (spec.design) c.design = designFor(spec);
   if (!hairstyles.includes(c.style))
     throw Error("Choose a supported hairstyle.");

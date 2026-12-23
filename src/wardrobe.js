@@ -3,6 +3,7 @@ import { sections } from "./shotSchedule.js";
 
 // Each outfit shares a cut across both procedural rigs. Palettes are jacket,
 // inner layer, trim, trousers. The source character always stays untouched.
+import {suitFor} from "./politicalCast.js";
 const styles = [
   // id, label, cut, pattern, boy palette, girl palette, explicit direction.
   [
@@ -636,6 +637,7 @@ export function resolveOutfit(s, role, d = {}, rules = wardrobePlan(d)) {
     local?.glasses && local.glasses !== "Auto" ? local.glasses : hints.glasses;
   return {
     style,
+    ...(local?.signature ? { signature: local.signature } : {}),
     color: validColor(local?.color)
       ? local.color
       : manual
@@ -674,6 +676,7 @@ export function wear(c, look, role) {
   if (look?.bodyShape) c = { ...c, bodyShape: look.bodyShape };
   if (look?.print)
     c = { ...c, print: look.print };
+  if(c.portrait)return suitFor(c,look);
   if (c.model && c.plainShirt) {
     const palette = byId[look?.style]?.[role];
     const tint = validColor(look?.color)

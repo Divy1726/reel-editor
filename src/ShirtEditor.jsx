@@ -27,7 +27,7 @@ export function ShirtEditor({ person, role, d, update, close }) {
   const rgb = [1, 3, 5]
     .map((i) => parseInt(color.slice(i, i + 2), 16))
     .join(", ");
-  const flat = d.look === "Ink" && !person.model;
+  const flat = d.look === "Ink" && !person.model && !person.portrait;
   return (
     <div className="sr-print">
       <div className="sr-row">
