@@ -45,7 +45,9 @@ function status() {
       present("node_modules/@node-llama-cpp/win-x64/package.json"),
   };
 }
+import {personalLibrary} from "./ai/personal.mjs";
 function configure(server, kind) {
+  personalLibrary(server);
   const engine = createEngine(dir);
   server.httpServer?.once("close", engine.close);
   const renders = renderQueue(server, engine, kind);

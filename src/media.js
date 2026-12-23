@@ -326,7 +326,7 @@ export async function importFile(file) {
 }
 export function schedule(p, context, t = 0) {
   const sources = [];
-  effects(p, context, t, sources);
+  effects(p, context, t, sources, (event) => cache.get(event.sampleId)?.buffer);
   for (let c of p.clips) {
     const b = cache.get(c.asset)?.buffer;
     if (!b || !c.volume || c.end <= t || p.mute[c.track]) continue;

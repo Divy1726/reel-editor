@@ -324,3 +324,12 @@ The dialogue check uses ReelForge's installed Whisper and a local ordered word c
 The current workspace draft, audio samples, character files and generated takes use local browser storage on the ReelForge origin. Use the same browser profile and address. **Clear generated dialogue** removes cached takes. Deleting a voice or actor from its library leaves previously rendered projects intact. Keep backups of original media. Models and Python packages live in the ignored `.local` directory.
 
 For automated checks, run `npm test` and `npm run build`. With ReelForge running, `npm run test:browser` exercises the regular editor, and `npm run test:script` uses test responses and real 3D encoding and MP4 export. Use `node tests/script-studio.mjs --live` for real local inference and a test movie under `.local`.
+
+## Personal library
+
+The local server indexes regular OGG, WAV, MP3 and GLB files directly inside `.local/personal/` at startup. Restart after adding files. The directory is ignored by Git and excluded from the build. Only put media intended for use by this editor there.
+
+* **Settings → Personal sound library** lets you audition, search and assign samples to scene effects. You can also assign your own short audio file directly from your computer. The limit is 12 seconds and 4 MB per effect. Mappings are saved in the current browser. Reset cue restores the automatic choice. Use synth selects the built-in sound.
+* Scene effects must be enabled. The chosen sample replaces its matching spot sound on a generated opening. An ambience layer may still play. The sample is normalized, mixed under speech and cut at the shot boundary. Each generated project stores only the samples that it uses. Changing preferences affects future generations.
+* **Characters → New character → Personal avatars** imports a selected GLB into the current role. Use Clay for a 3D actor. The existing rig checks still apply. Multiple variants can depict the same person.
+* This PC uses sounds from [Open Game SFX Index](https://github.com/Mcamento8/open-game-sfx-index/blob/main/SOURCES.md) and sample rigs from [TalkingHead](https://github.com/met4citizen/TalkingHead/tree/main/avatars). No third-party media is distributed with this commit. On a fresh installation without the optional packs, procedural audio and regular file imports remain available. Run `node tests/personal.mjs` against the local development server to exercise the installed reference pack.

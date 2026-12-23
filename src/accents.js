@@ -121,14 +121,15 @@ export function playAccent(
   seek,
   now,
   end,
+  sample,
 ) {
-  if (!bank.has(name)) {
+  if (!sample && !bank.has(name)) {
     const samples = accentBuffer(name, ctx.sampleRate);
     const b = ctx.createBuffer(1, samples.length, ctx.sampleRate);
     b.copyToChannel(samples, 0);
     bank.set(name, b);
   }
-  const buffer = bank.get(name),
+  const buffer = sample ?? bank.get(name),
     start = Math.max(when, seek),
     span = Math.min(end, when + buffer.duration) - start;
   if (span <= 0 || level <= 0) return;

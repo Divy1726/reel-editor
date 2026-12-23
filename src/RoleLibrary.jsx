@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { id } from "./model.js";
+import { PersonalCast } from "./PersonalLibrary.jsx";
 import { characterFile, readCharacter } from "./characters.js";
 import { voiceSample, speak, pronounce } from "./narration.js";
 import {
@@ -239,6 +240,7 @@ export function RoleLibrary({
                 hips, or a ZIP with character.json and model.glb. Imported
                 models use their own animation clips and facial shapes.
               </p>
+              <PersonalCast upload={upload} />
               <UploadFile
                 title="Import character"
                 accept=".json,.zip,.glb,.vrm"

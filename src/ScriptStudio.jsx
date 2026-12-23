@@ -9,6 +9,8 @@ import { CastBench, rehearsal, HandMenu, ActingMenu } from "./CastBench.jsx";
 import { Wardrobe } from "./Wardrobe.jsx";
 import "./wardrobe.css";
 import { partners } from "./worldActions.js";
+import { PersonalSounds } from "./PersonalLibrary.jsx";
+import { previewCues } from "./personal.js";
 import { effects } from "./audioTools.js";
 import { soundLayers } from "./worldAudio.js";
 import { WorldLibrary, WorldLink, worldName } from "./WorldLibrary.jsx";
@@ -513,7 +515,9 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     }
     previewSounds.current = [];
   }
+  const playGeneration = useRef(0);
   function stop() {
+    playGeneration.current++;
     silence();
     schedule.current.forEach(clearTimeout);
     schedule.current = [];
@@ -535,7 +539,21 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
   }
   async function play(pcm, from = 0, to = pcm.length / 24000) {
     stop();
+    const token = playGeneration.current;
     await audio.resume();
+    let samples;
+    if (
+      browsing ||
+      (tab === "Scenes" && d.sfx && !uploads && !(d.track && d.mixed))
+    ) {
+      try {
+        samples = await previewCues(browsing ? [scene] : d.shots);
+      } catch (err) {
+        fail(err.message);
+        return;
+      }
+    }
+    if (token !== playGeneration.current) return;
     const node = audio.createBufferSource(),
       buffer = audio.createBuffer(1, pcm.length, 24000);
     buffer.copyToChannel(
@@ -585,6 +603,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
           audio,
           from,
           previewSounds.current,
+          (e) => samples?.get(e.sound),
         );
     }
     const started = audio.currentTime;
@@ -1812,6 +1831,8 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                     {title}
                   </label>
                 ))}
+                <hr />
+                <PersonalSounds />
                 <hr />
                 <h3>Local storage</h3>
                 <button

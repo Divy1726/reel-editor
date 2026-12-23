@@ -325,7 +325,7 @@ function openingClips(p) {
   }
   return runs;
 }
-export function effects(p, ctx, t, sources) {
+export function effects(p, ctx, t, sources, sampleFor) {
   if ((p.mute.music && !p.autoSfx) || (!p.sfx && !p.ding)) return;
   const volume = p.autoSfx || p.sfxVolume != null ? sfxGain(p) : 1;
   if (!volume) return;
@@ -415,7 +415,8 @@ export function effects(p, ctx, t, sources) {
                 ? turnClock(event).stop
                 : span *
                   (event.soundAt ?? (event.sound === "Ice" ? 0.45 : 0.24)));
-        if (accents.includes(event.sound)) {
+        const sample = sampleFor?.(event);
+        if (sample || accents.includes(event.sound)) {
           const seek = Math.max(t, opening.start);
           playAccent(
             ctx,
@@ -433,6 +434,7 @@ export function effects(p, ctx, t, sources) {
             seek,
             now + seek - t,
             Math.min(opening.end, start + span),
+            sample,
           );
           continue;
         }

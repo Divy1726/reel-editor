@@ -1,4 +1,5 @@
 import { captureSource } from "./directorSource.js";
+import { loadCues } from "./personal.js";
 import { empty } from "./model.js";
 import { cache, prepare, store, importFile } from "./media.js";
 import { wav } from "./narration.js";
@@ -39,6 +40,10 @@ export async function compileReel({
     }
   }
   try {
+    const cues =
+      d.sfx && shots.length && !(d.track && d.mixed)
+        ? await loadCues(shots, signal)
+        : new Map();
     let hook = d.upload,
       reports;
     if (d.mode === "Upload") await prepare(hook);
@@ -73,13 +78,15 @@ export async function compileReel({
     const mixed = d.track && d.mixed;
     if (mixed) voice.mixed = true;
     signal.throwIfAborted();
+    const samples = new Map();
+    for (const [name, file] of cues) samples.set(name, await ingest(file));
     const project = {
       ...empty(),
       name: story.lines[0].text.slice(0, 47),
       script: d.script,
       ratio: d.ratio,
       voice: voice.id,
-      assets: [hook, voice],
+      assets: [hook, voice, ...samples.values()],
       hook: hook.id,
       hookEnd: duration,
       hookCaptions: d.captions,
@@ -130,6 +137,7 @@ export async function compileReel({
           start,
           end,
           sound,
+          sampleId: samples.get(sound)?.id,
           action,
         }),
       ),
