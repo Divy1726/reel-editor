@@ -128,13 +128,32 @@ export function printOutfit(model, root, c) {
     neck = anchor("neck") || anchor("head");
   const span = hip && neck ? neck.y - hip.y : 0;
   const relative = span > 0.15 && span < 1.65;
-  const mid = relative ? hip.clone().lerp(neck, 0.69) : new Vector3(0, 1.93, 0);
-  const width = relative ? Math.min(0.48, Math.max(0.27, span * 0.39)) : 0.31;
-  const top = (m) =>
-    m.userData.cleanTop ||
-    /onepiece|tops?[_ .-]|jacket|shirt|jersey|hoodie|dress|sweater/i.test(
-      m.name,
-    );
+  const lower = p.area === "Lower";
+  // Clear the shirt hem and the gap between the robot's articulated legs.
+  const lowerOffset =
+    c.name === "Robot · Blocky"
+      ? 0.31
+      : c.name === "Avaturn"
+        ? -0.084
+        : c.name === "AvatarSDK"
+          ? -0.07
+          : -0.035;
+  const mid = relative
+    ? hip.clone().lerp(neck, lower ? lowerOffset : 0.69)
+    : new Vector3(0, lower ? 1.33 : 1.93, 0);
+  const width =
+    (relative ? Math.min(0.48, Math.max(0.27, span * 0.39)) : 0.31) *
+    (lower ? (c.name === "Avaturn" ? 0.68 : 0.76) : 1);
+  const garment = (m) =>
+    lower
+      ? m.userData.cleanPants ||
+        /bottom|pants|trousers|skirt|onepiece|shorts|jeans|dress|avaturn_look/i.test(
+          m.name,
+        )
+      : m.userData.cleanTop ||
+        /onepiece|tops?[_ .-]|jacket|shirt|jersey|hoodie|dress|sweater/i.test(
+          m.name,
+        );
   let dedicated = false,
     tex;
   const materials = new Map();
@@ -144,13 +163,13 @@ export function printOutfit(model, root, c) {
     refs.set(o.geometry, (refs.get(o.geometry) || 0) + 1);
     for (const m of [].concat(o.material))
       materials.set(m, (materials.get(m) || 0) + 1);
-    if ([].concat(o.material).some(top)) dedicated = true;
+    if ([].concat(o.material).some(garment)) dedicated = true;
   });
   model.traverseVisible((o) => {
     if (!o.isMesh) return;
     const eligible = (m) =>
       dedicated
-        ? top(m)
+        ? garment(m)
         : !m.userData.cleanPants &&
           !/hair|eyes?|shoe|teeth|glasses|lash|head|skin\b|weapon|sword/i.test(
             m.name + " " + o.name,
@@ -165,7 +184,7 @@ export function printOutfit(model, root, c) {
     for (let i = 0; i < count; i++) {
       o.getVertexPosition(i, pos).applyMatrix4(matrix).sub(mid);
       // Keep the open back of this dress clear of ink.
-      const narrowBack = c.name === "VRoid" && pos.z < 0;
+      const narrowBack = !lower && c.name === "VRoid" && pos.z < 0;
       surface.setXYZ(
         i,
         narrowBack ? pos.x * 1.36 : pos.x,

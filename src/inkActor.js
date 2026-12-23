@@ -640,7 +640,14 @@ export function inkActor(k, root, c, s, chairPose) {
       ctx.stroke(outlinePath);
     }
     ctx.save();
-    if (!top) printText(ctx, c.print, 0.01, -0.36, 0.46);
+    if (c.print?.area === "Lower") {
+      ctx.save();
+      if (!["coat", "long", "dress"].includes(c.cut))
+        rect(-0.21, 0, 0.42, 0.12, 0.04, c.pants || "#343453");
+      ctx.scale(side, 1);
+      printText(ctx, c.print, 0, 0.058, 0.27);
+      ctx.restore();
+    } else if (!top) printText(ctx, c.print, 0.01, -0.36, 0.46);
     ctx.translate(0.018, -1.168 + 0.017 * sin(beat * 3) + 0.037 * accent);
     ctx.rotate(
       0.032 * sin(beat * 3) +

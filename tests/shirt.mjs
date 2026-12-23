@@ -46,6 +46,9 @@ try {
   await girl.selectOption({ label: "★ Brunette" });
   await click("Edit Girl clothing print");
   await label("Shirt text").fill("NOVA");
+  assert.equal(await label("Print area").inputValue(), "Shirt");
+  await label("Print area").selectOption("Lower");
+  assert.equal(await label("Lower text").inputValue(), "NOVA");
   await label("Print placement").selectOption("Both");
   await page.waitForTimeout(1300);
   await page
@@ -77,80 +80,88 @@ try {
       .count(),
     0,
   );
-  assert.equal(await label("Shirt text").inputValue(), "NOVA");
+  assert.equal(await label("Print area").inputValue(), "Lower");
+  assert.equal(await label("Lower text").inputValue(), "NOVA");
+  await label("Print area").selectOption("Shirt");
   assert.equal(await label("Print placement").inputValue(), "Both");
   await page.locator(".sr-print summary").click();
   assert.equal(await label("Hip width").inputValue(), "66");
-  const preview = await page.evaluate(async () => {
-    const { stage } = await import("/src/clayStage.js"),
-      { originals } = await import("/src/characters.js"),
-      { catalog, acquire } = await import("/src/catalog.js"),
-      { dressShot } = await import("/src/wardrobe.js");
-    const files = await catalog();
-    const canvas = document.createElement("canvas"),
-      screen = document.createElement("canvas");
-    screen.width = 1540;
-    screen.height = 710;
-    const ctx = screen.getContext("2d"),
-      view = stage(canvas, 450, 800, false, true);
-    const samples = [
-      originals[0],
-      originals[1],
-      ...(await Promise.all(
-        ["AvatarSDK", "Brunette", "Avaturn", "VRoid", "Robot · Blocky"].map(
-          (name) => acquire(files.find((i) => i.name === name)),
-        ),
-      )),
-    ];
-    for (const [i, person] of samples.entries()) {
-      const role = i % 2 ? "Girl" : "Boy",
-        cast = { Boy: person, Girl: person };
-      const shot = {
-        actor: role,
-        who: role,
-        place: "Park",
-        light: "Day",
-        crowd: "Off",
-        start: 0,
-        end: 2,
-        action: "Stand",
-        mood: "Happy",
-        look: "Clay",
-        lens: "Wide",
-        focus: "Performance",
-        wardrobe: { [role]: { style: i === 1 ? "tropical" : "original" } },
-      };
-      const d = {
-        shots: [shot],
-        cast,
-        prints: {
-          [role + ":" + person.id]: {
-            text: "NOVA",
-            side: "Both",
-            color: "#ffffff",
+  for (const area of ["Lower", "Shirt"]) {
+    const preview = await page.evaluate(async (area) => {
+      const { stage } = await import("/src/clayStage.js"),
+        { originals } = await import("/src/characters.js"),
+        { catalog, acquire } = await import("/src/catalog.js"),
+        { dressShot } = await import("/src/wardrobe.js");
+      const files = await catalog();
+      const canvas = document.createElement("canvas"),
+        screen = document.createElement("canvas");
+      screen.width = 1540;
+      screen.height = 710;
+      const ctx = screen.getContext("2d"),
+        view = stage(canvas, 450, 800, false, true);
+      const samples = [
+        originals[0],
+        originals[1],
+        ...(await Promise.all(
+          ["AvatarSDK", "Brunette", "Avaturn", "VRoid", "Robot · Blocky"].map(
+            (name) => acquire(files.find((i) => i.name === name)),
+          ),
+        )),
+      ];
+      for (const [i, person] of samples.entries()) {
+        const role = i % 2 ? "Girl" : "Boy",
+          cast = { Boy: person, Girl: person };
+        const shot = {
+          actor: role,
+          who: role,
+          place: "Park",
+          light: "Day",
+          crowd: "Off",
+          start: 0,
+          end: 2,
+          action: "Stand",
+          mood: "Happy",
+          look: "Clay",
+          lens: "Wide",
+          focus: "Performance",
+          wardrobe: { [role]: { style: i === 1 ? "tropical" : "original" } },
+        };
+        const d = {
+          shots: [shot],
+          cast,
+          prints: {
+            [role + ":" + person.id]: {
+              area,
+              text: "NOVA",
+              side: "Both",
+              color: "#ffffff",
+            },
           },
-        },
-      };
-      const draw = await view.load(dressShot(shot, d), cast, true);
-      for (const back of [0, 1]) {
-        draw(0.3, 0, Math.PI * back);
-        ctx.drawImage(
-          canvas,
-          115,
-          174,
-          220,
-          355,
-          220 * i,
-          355 * back,
-          220,
-          355,
-        );
+        };
+        const draw = await view.load(dressShot(shot, d), cast, true);
+        for (const back of [0, 1]) {
+          draw(0.3, 0, Math.PI * back);
+          ctx.drawImage(
+            canvas,
+            115,
+            174,
+            220,
+            355,
+            220 * i,
+            355 * back,
+            220,
+            355,
+          );
+        }
       }
-    }
-    view.close();
-    return screen.toDataURL().split(",")[1];
-  });
-  fs.writeFileSync(".local/shirt-check.png", Buffer.from(preview, "base64"));
+      view.close();
+      return screen.toDataURL().split(",")[1];
+    }, area);
+    fs.writeFileSync(
+      area === "Lower" ? ".local/lower-check.png" : ".local/shirt-check.png",
+      Buffer.from(preview, "base64"),
+    );
+  }
   assert.deepEqual(errors, []);
   console.log("Favorite, alternate rig, print placement and reload passed");
 } finally {

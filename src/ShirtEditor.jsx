@@ -19,7 +19,7 @@ export function ShirtEditor({ person, role, d, update, close }) {
       </div>
       <>
         <label>
-          Shirt text
+          {p.area === "Lower" ? "Lower text" : "Shirt text"}
           <input
             maxLength={24}
             value={p.text}
@@ -27,6 +27,9 @@ export function ShirtEditor({ person, role, d, update, close }) {
             onChange={(e) => change({ text: e.target.value })}
           />
         </label>
+        {menu("Print area", p.area || "Shirt", ["Shirt", "Lower"], (area) =>
+          change({ area }),
+        )}
         <div className="sr-fields">
           {menu(
             "Print placement",

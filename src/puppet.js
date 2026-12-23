@@ -245,7 +245,21 @@ export async function puppet(k, root, c, s) {
   const short = ["tee", "tank", "polo", "dress"].includes(c.cut);
   const sleeve =
     c.pattern === "varsity" ? shirt : c.cut === "tank" ? skin : jacket;
-  ball(body, c.pants || "#252433", 0, 0.866, 0, 0.298, 0.173, 0.197);
+  const waist = ball(
+    body,
+    c.pants || "#252433",
+    0,
+    0.866,
+    0,
+    0.298,
+    0.173,
+    0.197,
+  );
+  const lower = c.print?.area === "Lower";
+  if (lower && !["coat", "long", "dress"].includes(c.cut)) {
+    waist.material = waist.material.clone();
+    applyPrint(waist, waist.material, body, c.print, 0.787, 0.29);
+  }
   if (tailored) clayTop(k, body, c, s.look === "Facet");
   else {
     const front = box(body, shirt, 0, 1.244, 0, 0.592, 0.738, 0.423, 0.194);
@@ -260,7 +274,7 @@ export async function puppet(k, root, c, s) {
       0.372,
       0.178,
     );
-    if (c.print)
+    if (c.print && !lower)
       for (const m of [front, back]) {
         m.material = m.material.clone();
         applyPrint(
