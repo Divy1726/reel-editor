@@ -44,6 +44,27 @@ export function Wardrobe({
             update({ wardrobe: { ...values, [role]: fields } });
           };
           const set = (fields) => change({ ...selected, ...fields });
+          if (cast[role].plainShirt)
+            return (
+              <div className="sr-outfit" key={role}>
+                <label>
+                  {label} clothing color
+                  <input
+                    type="color"
+                    value={
+                      selected.color ||
+                      resolveOutfit(local ? shot : scene(role), role, d, rules)
+                        .color ||
+                      "#20716b"
+                    }
+                    onChange={(e) => set({ color: e.target.value })}
+                  />
+                </label>
+                <button onClick={() => set({ color: undefined })}>
+                  Reset color
+                </button>
+              </div>
+            );
           if (cast[role].model)
             return (
               <p key={role}>{cast[role].name} uses its imported 3D clothing.</p>

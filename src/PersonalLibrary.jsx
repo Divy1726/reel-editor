@@ -9,46 +9,6 @@ import {
   defaults,
 } from "./personal.js";
 
-export function PersonalCast({ upload }) {
-  const [names, setNames] = useState([]),
-    [error, setError] = useState("");
-  useEffect(() => {
-    personalFiles().then((files) =>
-      setNames(files.filter((f) => f.endsWith(".glb"))),
-    );
-  }, []);
-  if (!names.length) return null;
-  return (
-    <>
-      <label>
-        Personal avatars
-        <select
-          defaultValue=""
-          onChange={async (e) => {
-            const name = e.target.value;
-            e.target.value = "";
-            setError("");
-            if (name)
-              try {
-                upload(await localFile(name));
-              } catch (err) {
-                setError(err.message);
-              }
-          }}
-        >
-          <option value="">Choose an installed avatar</option>
-          {names.map((n) => (
-            <option key={n} value={n}>
-              {n.slice(0, -4)}
-            </option>
-          ))}
-        </select>
-      </label>
-      {error && <p role="alert">{error}</p>}
-    </>
-  );
-}
-
 export function PersonalSounds() {
   const [pref, set] = useState(),
     [files, setFiles] = useState([]),
@@ -70,7 +30,7 @@ export function PersonalSounds() {
   }
   useEffect(() => {
     personalFiles().then((all) =>
-      setFiles(all.filter((f) => !f.endsWith(".glb"))),
+      setFiles(all.filter((f) => /\.(ogg|wav|mp3)$/i.test(f))),
     );
     preferences()
       .then(set)

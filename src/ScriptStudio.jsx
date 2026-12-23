@@ -1,3 +1,4 @@
+import { catalog, acquire } from "./catalog.js";
 import { ShotView } from "./ShotView.jsx";
 import { sceneReview } from "./sceneReview.js";
 import { shotManifest } from "./shotRecipe.js";
@@ -188,6 +189,7 @@ function StageView({
       raf;
     const rendererJob = renderer.current;
     if (!rendererJob) return;
+    angle.current = 0;
     fail("");
     async function start() {
       if (dead) return;
@@ -262,6 +264,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     [status, setStatus] = useState({}),
     [busy, stageText] = useState(""),
     [tab, open] = useState("Create");
+  const [detail, zoom] = useState(false);
   const [pose, setPose] = useState(rehearsal);
   const [role, setRole] = useState("Boy"),
     [adding, toggle] = useState(false),
@@ -298,6 +301,42 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
       return next;
     });
   };
+  const [installed, setInstalled] = useState([]);
+  const refresh = React.useCallback(
+    () =>
+      catalog()
+        .then(setInstalled)
+        .catch((e) => fail(e.message)),
+    [],
+  );
+  useEffect(() => {
+    refresh();
+  }, [refresh, tab === "Characters"]);
+  function selectActor(role, value) {
+    const item = installed.find((x) => x.id === value);
+    const apply = (actor) => {
+      const fields = chooseCharacter(d, role, value);
+      const keep = new Set(Object.values(fields.cast));
+      const people = d.people.filter((c) => !c.installed || keep.has(c.id));
+      if (actor) people.push(actor);
+      update({ ...fields, people });
+      if (item)
+        store("cast-recent")
+          .then((old) =>
+            store(
+              "cast-recent",
+              [value, ...(old || []).filter((x) => x !== value)].slice(0, 10),
+            ),
+          )
+          .catch(() => {});
+    };
+    if (!item || d.people.some((c) => c.id === value)) return apply();
+    run("Preparing " + item.name, async (signal) => {
+      const actor = await acquire(item);
+      signal.throwIfAborted();
+      apply(actor);
+    });
+  }
   const people = [...originals, ...guestCast, ...d.people];
   const cast = Object.fromEntries(
     ["Boy", "Girl"].map((r, i) => [
@@ -417,9 +456,33 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     }
     if (inspect || tryingCast) {
       const fitted = fittingShot(role);
-      if (tryingCast && fitted.locked) return shotWorld(fitted, d);
+      // Keep a locked performance pose, but audition the chosen actor alone.
+      if (tryingCast && fitted.locked)
+        return {
+          ...shotWorld(fitted, d),
+          actor: role,
+          who: role,
+          roleCast: undefined,
+          extra: undefined,
+          insert: false,
+          fox: undefined,
+          hidden: false,
+          offscreen: false,
+          lens: fitted.lens === "Reveal" ? "Wide" : fitted.lens,
+        };
       return {
         ...shotWorld(fitted, d),
+        actor: role,
+        who: role,
+        roleCast: undefined,
+        fox: undefined,
+        extra: undefined,
+        portrait: true,
+        insert: false,
+        regions: [],
+        cameraPath: undefined,
+        locked: false,
+        previousAction: undefined,
         action: "Stand",
         lens: "Wide",
         focus: "Performance",
@@ -437,6 +500,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
               look: d.look === "Facet" ? "Facet" : "Clay",
               crowd: "Off",
               ...pose,
+              inspectDetail: detail,
               expression: pose.mood,
               performance: null,
               holdReaction: false,
@@ -478,6 +542,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     d.crowd,
     d.environments,
     fittingShot,
+    detail,
     pose,
   ]);
   const scene = React.useMemo(() => {
@@ -652,6 +717,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
       .catch((e) => fail(e.message));
     return () => {
       ctrl.current?.abort();
+      playGeneration.current++;
       silence();
       schedule.current.forEach(clearTimeout);
       player.current?.stop();
@@ -706,6 +772,11 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
     );
   const casting = (role) => {
     const options = charactersFor(d, role);
+    options.push(
+      ...installed.filter(
+        (x) => !x.error && !options.some((c) => c.id === x.id),
+      ),
+    );
     // Preserve a legacy cross-role selection until the user picks a replacement.
     if (!options.includes(cast[role])) options.unshift(cast[role]);
     function previewRole() {
@@ -718,11 +789,53 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
       options,
       (value) => {
         previewRole();
-        update(chooseCharacter(d, role, value));
+        selectActor(role, value);
       },
       previewRole,
     );
   };
+  function supportingActor(id) {
+    const assign = (person) =>
+      changeShot({
+        extra: person
+          ? {
+              person,
+              action: shot.extra?.action || "Stand",
+              side: shot.extra?.side || "Right",
+              mood: shot.extra?.mood || "Calm",
+            }
+          : undefined,
+        ...(person
+          ? { lens: "Wide", focus: "Performance", cameraMove: "Steady" }
+          : {}),
+      });
+    if (id === "none") return assign(null);
+    const known = people.find((x) => x.id === id);
+    if (known) return assign(known);
+    run("Preparing supporting character", async (signal) => {
+      const actor = await acquire(installed.find((x) => x.id === id));
+      signal.throwIfAborted();
+      assign(actor);
+    });
+  }
+  function localActor(role, id) {
+    const overrides = { ...shot.roleCast };
+    if (!id) {
+      delete overrides[role];
+      changeShot({ roleCast: overrides });
+      return;
+    }
+    const known = people.find((x) => x.id === id);
+    if (known) {
+      changeShot({ roleCast: { ...overrides, [role]: known } });
+      return;
+    }
+    run("Preparing scene character", async (signal) => {
+      const actor = await acquire(installed.find((i) => i.id === id));
+      signal.throwIfAborted();
+      changeShot({ roleCast: { ...overrides, [role]: actor } });
+    });
+  }
   function changeShot(fields) {
     update({
       shots: d.shots.map((s, i) =>
@@ -1203,6 +1316,9 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
             )}
             {(tab === "Voices" || inspect) && (
               <RoleLibrary
+                installed={installed}
+                refresh={refresh}
+                selectActor={selectActor}
                 d={d}
                 update={update}
                 role={role}
@@ -1532,6 +1648,142 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                             )}
                           </React.Fragment>
                         ))}
+                        {["Boy", "Girl"]
+                          .filter(
+                            (r) =>
+                              shot.actor === r ||
+                              shot.actor === "Both" ||
+                              shot.lens === "Reveal",
+                          )
+                          .map((r) => {
+                            const actors = new Map(
+                              [
+                                ...charactersFor(d, r),
+                                ...installed.filter((x) => !x.error),
+                              ].map((a) => [a.id, a]),
+                            );
+                            if (shot.roleCast?.[r])
+                              actors.set(shot.roleCast[r].id, shot.roleCast[r]);
+                            return (
+                              <React.Fragment key={"cast-" + r}>
+                                {menu(
+                                  r + " in this scene",
+                                  shot.roleCast?.[r]?.id || "inherit",
+                                  [
+                                    {
+                                      id: "inherit",
+                                      name: "Reel cast · " + cast[r].name,
+                                    },
+                                    ...actors.values(),
+                                  ],
+                                  (id) =>
+                                    localActor(r, id === "inherit" ? null : id),
+                                )}
+                              </React.Fragment>
+                            );
+                          })}
+                        {!inCar(shot.action) && !shot.family && (
+                          <>
+                            {menu(
+                              "Supporting character",
+                              shot.extra?.person?.id || "none",
+                              [
+                                { id: "none", name: "None" },
+                                ...new Map(
+                                  [
+                                    ...installed.filter((x) => !x.error),
+                                    ...people,
+                                    ...(shot.extra ? [shot.extra.person] : []),
+                                  ].map((x) => [x.id, x]),
+                                ).values(),
+                              ],
+                              supportingActor,
+                            )}
+                            {shot.extra && (
+                              <>
+                                {menu(
+                                  "Supporting action",
+                                  shot.extra.action,
+                                  [
+                                    "Stand",
+                                    "Listen",
+                                    "React",
+                                    "Wave",
+                                    "Point",
+                                    "Cheer",
+                                    "Dance",
+                                    "Clap",
+                                  ],
+                                  (action) =>
+                                    changeShot({
+                                      extra: { ...shot.extra, action },
+                                    }),
+                                )}
+                                {menu(
+                                  "Supporting side",
+                                  shot.extra.side,
+                                  ["Left", "Right"],
+                                  (side) =>
+                                    changeShot({
+                                      extra: { ...shot.extra, side },
+                                    }),
+                                )}
+                                {menu(
+                                  "Supporting mood",
+                                  shot.extra.mood,
+                                  choices.mood,
+                                  (mood) =>
+                                    changeShot({
+                                      extra: { ...shot.extra, mood },
+                                    }),
+                                )}
+                                <small>
+                                  Silent role in this shot. Use Wide for the
+                                  full group.
+                                </small>
+                              </>
+                            )}
+                          </>
+                        )}
+                        {menu(
+                          "Fox animation",
+                          shot.fox || "None",
+                          ["None", "Survey", "Walk", "Run"],
+                          (fox) =>
+                            changeShot({
+                              fox,
+                              foxStart: shot.start,
+                              foxEnd: shot.end,
+                              ...(fox !== "None"
+                                ? {
+                                    lens: "Wide",
+                                    focus: "Performance",
+                                    cameraMove: "Steady",
+                                  }
+                                : {}),
+                            }),
+                        )}
+                        {shot.fox && shot.fox !== "None" && (
+                          <small>
+                            Fox by PixelMannen, tomkranis, Asobo Studio and
+                            scurest ·{" "}
+                            <a
+                              href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox"
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Credits
+                            </a>{" "}
+                            ·{" "}
+                            <a
+                              href="https://creativecommons.org/licenses/by/4.0/"
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              CC BY 4.0
+                            </a>
+                          </small>
+                        )}
                         {shot.sound && shot.sound !== "None" && (
                           <>
                             <label>
@@ -1930,7 +2182,13 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
               {playback ? (
                 <button onClick={stop}>Stop playback</button>
               ) : inspect ? (
-                <span>Drag to rotate</span>
+                <>
+                  <span>Drag to rotate</span>
+                  <b />
+                  <button onClick={() => zoom(!detail)}>
+                    {detail ? "Full body" : "Close-up"}
+                  </button>
+                </>
               ) : audition ? (
                 <>
                   {browsing &&

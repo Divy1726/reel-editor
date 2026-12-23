@@ -582,6 +582,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
     props.forEach((o) => (o.visible = false));
   }
   async function load(s, cast, inspection = false) {
+    if (!inspection && s.roleCast) cast = { ...cast, ...s.roleCast };
     const offset = s.motionWindow ? s.start - s.motionWindow.start : 0;
     if (s.motionWindow) s = { ...s, ...s.motionWindow };
     s = recoverShotAction(s);
@@ -665,6 +666,14 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
       hood = auto && s.action === "Sit on hood";
     const reveal =
       !auto && !inspection && !cut && s.lens === "Reveal" && s.actor !== "Both";
+    const fox =
+      !inspection && !cut && s.fox && s.fox !== "None"
+        ? await (await import("./animal.js")).foxActor(scene, s)
+        : null;
+    if (disposed) {
+      dispose(scene);
+      return () => {};
+    }
     const life = roomLife(k, scene, s);
     const playProp = !cut && interaction(k, scene, s);
     const paired = partners.includes(s.action),
@@ -765,6 +774,49 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
       }
     // Silent supporting cast use their own rigs, never either caller's voice.
     const family = [];
+    let supporting;
+    if (!inspection && !cut && !auto && !s.family && s.extra?.person) {
+      const { person, side, action, mood } = s.extra;
+      const q = side === "Left" ? -1 : 1;
+      // A separate pose closure and root even when both actors share a definition.
+      const root = k.group(scene, q * (pair ? 1.83 : 1.16), 0, -0.38);
+      root.scale.setScalar(0.873);
+      root.rotation.y = -q * 0.24;
+      const role = q < 0 ? "Girl" : "Boy";
+      const support = {
+        ...s,
+        actor: role,
+        side: role,
+        action,
+        mood: mood === "Sarcastic" ? "Smirk" : mood,
+        expression: mood,
+        who: "Narrator",
+        text: "",
+        mouthCues: [],
+        words: [],
+        passive: true,
+        offscreen: true,
+        drink: false,
+        hidden: false,
+        gesture: "Auto",
+        actingCue: "Off",
+        previousAction: undefined,
+        performance: null,
+        sofa: false,
+        marks: false,
+        context: {},
+      };
+      supporting = { root, q };
+      family.push(
+        s.look === "Ink" && !person.model
+          ? inkActor(k, root, person, support, false)
+          : await puppet(k, root, person, support),
+      );
+      if (disposed) {
+        dispose(root);
+        return () => {};
+      }
+    }
     if (s.family && !cut && s.place === "Home" && !pair) {
       for (const q of s.motherOnly ? [-1] : [-1, 1]) {
         const root = k.group(
@@ -907,6 +959,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
       const move = performance && cameraBeat(performance, u, t);
       if (rim) rim.intensity = performance.accent ? 2.9 : move.pulse * 1.35;
       life(t);
+      fox?.(t);
       for (const pose of family) pose(t + s.start, u, 0);
 
       const motion = gait(s.action, strideTime(s, t));
@@ -1251,7 +1304,32 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         }
         camera.updateProjectionMatrix();
       }
-      if (!insert) guard.check(camera, actors, t, inspection);
+      if (supporting && s.lens === "Wide") {
+        // Keep the support out of the reverse shot's line of sight. Fit the
+        // complete group horizontally even on a portrait canvas.
+        const x = supporting.q * 0.55,
+          halfWidth = pair ? 1.97 : 1.38;
+        const height = Math.max(1.72, halfWidth / camera.aspect);
+        const z = 6.3;
+        camera.position.set(x, 1.54, z);
+        camera.lookAt(x, 1.31, 0);
+        camera.zoom = (z * Math.tan((camera.fov * Math.PI) / 360)) / height;
+        camera.updateProjectionMatrix();
+      }
+      if (inspection && s.inspectDetail && actors.length === 1 && !auto) {
+        const { root } = actors[0];
+        const target = (root.userData.faceAnchor || root).getWorldPosition(
+          new T.Vector3(),
+        );
+        if (!root.userData.faceAnchor) target.y += 2.06;
+        target.y -= 0.19;
+        camera.zoom = 1;
+        const distance = 1.06 / Math.tan((camera.fov * Math.PI) / 360);
+        camera.position.copy(target);
+        camera.position.z += distance;
+        camera.lookAt(target);
+        camera.updateProjectionMatrix();
+      } else if (!insert) guard.check(camera, actors, t, inspection);
       if (blur && !plate) backdrop();
       if (reveal)
         focusPass.render(

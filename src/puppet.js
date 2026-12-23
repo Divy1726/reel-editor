@@ -39,7 +39,19 @@ const moods = {
 async function imported(k, root, c, s) {
   const asset = await modelData(c.model),
     model = asset.scene;
-  const bounds = new T.Box3().setFromObject(model);
+  // Hidden accessory racks can be wider/taller than the entire actor.
+  model.updateMatrixWorld(true);
+  const bounds = new T.Box3();
+  model.traverseVisible((o) => {
+    if (!o.isMesh) return;
+    if (o.isSkinnedMesh) {
+      o.computeBoundingBox();
+      bounds.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld));
+    } else {
+      o.geometry.computeBoundingBox();
+      bounds.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+    }
+  });
   if (!(bounds.max.y > bounds.min.y))
     throw Error("The imported model has no visible geometry.");
   const origin = bounds.getCenter(v()),
@@ -84,6 +96,9 @@ async function imported(k, root, c, s) {
   const shapes = [];
   model.traverse((o) => {
     o.castShadow = true;
+    if (o.isMesh && c.shirtTint)
+      for (const material of [].concat(o.material))
+        if (material.userData.cleanTop) material.color.set(c.shirtTint);
     if (o.morphTargetDictionary) shapes.push(o);
   });
   const drive = faceDriver(shapes, c, s);
@@ -99,7 +114,10 @@ async function imported(k, root, c, s) {
       }
       head.rotation.copy(rot);
       if (action) action.paused = false;
-      mixer.setTime(t);
+      const cycle =
+        ["Walk", "Run", "Sprint"].includes(s.action) &&
+        clip.name === c.animations[s.action];
+      mixer.setTime(cycle ? t + (s.strideOffset || 0) : t);
     } else
       head.rotation.set(
         rot.x + sin(t * 3) * 0.045,

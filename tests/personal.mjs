@@ -79,12 +79,56 @@ try {
     await page.locator(".personal-sounds summary").click();
     await page.getByText(/Assigned .*error_001/).waitFor();
     await click("Characters");
-    await click("New character");
-    await page.getByLabel("Personal avatars").selectOption("brunette.glb");
-    await page
-      .getByText("brunette", { exact: true })
-      .first()
-      .waitFor({ state: "attached" });
+    page.setDefaultTimeout(45000);
+    for (const [role, name] of [
+      ["Boy", "AvatarSDK"],
+      ["Girl", "Brunette"],
+      ["Girl", "Knight"],
+      ["Boy", "Robot · Blocky"],
+    ]) {
+      await click(role);
+      const grid = page.getByRole("group", {
+        name: role + " installed characters",
+      });
+      const tile = grid.getByRole("button", { name, exact: true });
+      await tile.locator("img").waitFor();
+      await tile.click();
+      await page
+        .locator(".sr-preview strong")
+        .getByText(name, { exact: true })
+        .or(page.locator(".sr-preview strong").filter({ hasText: name }))
+        .first()
+        .waitFor();
+      await page.waitForTimeout(1400);
+      await page
+        .locator(".sr-view canvas")
+        .screenshot({ path: ".local/preview-" + name + ".png" });
+      assert.equal(await tile.getAttribute("aria-pressed"), "true");
+      if (name === "AvatarSDK") {
+        await click("Close-up");
+        await page.waitForTimeout(900);
+        await page
+          .locator(".sr-view canvas")
+          .screenshot({ path: ".local/portrait-avatar.png" });
+        await click("Full body");
+      }
+      console.log(role, name);
+    }
+    await click("Create");
+    assert.equal(
+      await page
+        .getByLabel("Boy character", { exact: true })
+        .locator("option:checked")
+        .textContent(),
+      "Robot · Blocky",
+    );
+    assert.equal(
+      await page
+        .getByLabel("Girl character", { exact: true })
+        .locator("option:checked")
+        .textContent(),
+      "Knight",
+    );
     assert.deepEqual(errors, []);
   }
 } finally {

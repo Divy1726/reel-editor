@@ -84,7 +84,7 @@ export function renderKey(first, last, levels, scene, cast, config) {
       : cast[scene.actor];
   return JSON.stringify(
     [
-      "stage-v3",
+      "stage-v4",
       first,
       last,
       config,
@@ -133,6 +133,7 @@ export function shotManifest(d, cast, shots) {
       measurements: shot.metrics,
       cuts: expandShots([shot]).map((cut) => {
         const s = resolveShot(cut, d, rules);
+        const effective = { ...cast, ...s.roleCast };
         const roles =
           s.actor === "Both" || s.lens === "Reveal"
             ? ["Boy", "Girl"]
@@ -151,12 +152,30 @@ export function shotManifest(d, cast, shots) {
             ? []
             : roles.map((role) => ({
                 role,
-                actorInstanceId: role,
-                definitionId: cast[role]?.id,
-                id: cast[role]?.id,
-                name: cast[role]?.name,
-                wardrobe: cast[role]?.model ? "Embedded" : s.costumes[role],
+                actorInstanceId: s.roleCast?.[role]
+                  ? role + "-" + effective[role].id
+                  : role,
+                definitionId: effective[role]?.id,
+                id: effective[role]?.id,
+                name: effective[role]?.name,
+                wardrobe: effective[role]?.model
+                  ? "Embedded"
+                  : s.costumes[role],
               })),
+          animal:
+            s.fox && s.fox !== "None"
+              ? { model: "Fox", clip: s.fox }
+              : undefined,
+          supporting: s.extra
+            ? {
+                actorInstanceId: "support-" + s.extra.person.id,
+                definitionId: s.extra.person.id,
+                name: s.extra.person.name,
+                side: s.extra.side,
+                action: s.extra.action,
+                mood: s.extra.mood,
+              }
+            : undefined,
           movement: s.action,
           gesture: s.insert
             ? []

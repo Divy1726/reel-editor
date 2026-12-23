@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { id } from "./model.js";
-import { PersonalCast } from "./PersonalLibrary.jsx";
+import { CastShelf } from "./CastShelf.jsx";
 import { characterFile, readCharacter } from "./characters.js";
 import { voiceSample, speak, pronounce } from "./narration.js";
 import {
@@ -23,7 +23,6 @@ import {
   changeRoles,
   voicesFor,
   charactersFor,
-  chooseCharacter,
 } from "./castRoles.js";
 import { UploadFile } from "./ScriptFields.jsx";
 
@@ -106,6 +105,9 @@ export function RoleLibrary({
   play,
   stop,
   settings,
+  installed,
+  selectActor,
+  refresh,
 }) {
   const [name, setName] = useState("");
   const kind = voice ? "voices" : "people";
@@ -115,18 +117,15 @@ export function RoleLibrary({
   const options = itemsFor(d, role);
   const assignments = voice ? d.map : d.cast;
   const current = options.find((x) => x.id === assignments[role]);
-  const imported = current && d[kind].includes(current);
+  const imported = current && !current.installed && d[kind].includes(current);
   const unassigned = d[kind].filter((x) => !x.roles.length);
   const updatedItem = (fields) => ({
     [kind]: d[kind].map((x) => (x === current ? { ...x, ...fields } : x)),
   });
   function choose(value) {
     stop();
-    update(
-      voice
-        ? { map: { ...d.map, [role]: value } }
-        : chooseCharacter(d, role, value),
-    );
+    if (!voice) return selectActor(role, value);
+    update({ map: { ...d.map, [role]: value } });
   }
   function upload(file, replace = false) {
     run(voice ? "Checking audio" : "Checking character rig", async (signal) => {
@@ -240,7 +239,7 @@ export function RoleLibrary({
                 hips, or a ZIP with character.json and model.glb. Imported
                 models use their own animation clips and facial shapes.
               </p>
-              <PersonalCast upload={upload} />
+
               <UploadFile
                 title="Import character"
                 accept=".json,.zip,.glb,.vrm"
@@ -256,50 +255,64 @@ export function RoleLibrary({
             role="group"
             aria-label={role + (voice ? " voices" : " characters")}
           >
-            {options.map((item) => (
-              <button
-                key={item.id}
-                className="sr-choice"
-                aria-pressed={item === current}
-                aria-label={item.name}
-                onClick={() => choose(item.id)}
-              >
-                {voice ? (
-                  <span className="sr-sound-icon">
-                    {item === turbo ? (
-                      <Mic size={19} />
-                    ) : (
-                      <AudioLines size={20} />
+            {options
+              .filter(
+                (x) => !x.installed || !installed.some((a) => a.id === x.id),
+              )
+              .map((item) => (
+                <button
+                  key={item.id}
+                  className="sr-choice"
+                  aria-pressed={item === current}
+                  aria-label={item.name}
+                  onClick={() => choose(item.id)}
+                >
+                  {voice ? (
+                    <span className="sr-sound-icon">
+                      {item === turbo ? (
+                        <Mic size={19} />
+                      ) : (
+                        <AudioLines size={20} />
+                      )}
+                    </span>
+                  ) : d.people.includes(item) ? (
+                    <span
+                      className="sr-custom-face"
+                      style={{ backgroundColor: item.jacket }}
+                    >
+                      <UserRound size={32} />
+                    </span>
+                  ) : (
+                    <img src={"/cast/" + item.id + ".webp"} alt="" />
+                  )}
+                  <span className="sr-choice-label">
+                    {item.name || "Untitled"}
+                    {voice && (
+                      <small>
+                        {item === turbo
+                          ? "Built-in · English"
+                          : item.duration.toFixed(1) + "s sample"}
+                      </small>
                     )}
                   </span>
-                ) : d.people.includes(item) ? (
-                  <span
-                    className="sr-custom-face"
-                    style={{ backgroundColor: item.jacket }}
-                  >
-                    <UserRound size={32} />
-                  </span>
-                ) : (
-                  <img src={"/cast/" + item.id + ".webp"} alt="" />
-                )}
-                <span className="sr-choice-label">
-                  {item.name || "Untitled"}
-                  {voice && (
-                    <small>
-                      {item === turbo
-                        ? "Built-in · English"
-                        : item.duration.toFixed(1) + "s sample"}
-                    </small>
+                  {item === current && (
+                    <span className="sr-tick">
+                      <Check size={14} strokeWidth={3} />
+                    </span>
                   )}
-                </span>
-                {item === current && (
-                  <span className="sr-tick">
-                    <Check size={14} strokeWidth={3} />
-                  </span>
-                )}
-              </button>
-            ))}
+                </button>
+              ))}
           </div>
+          {!voice && (
+            <CastShelf
+              run={run}
+              items={installed}
+              choose={choose}
+              role={role}
+              current={assignments[role]}
+              refresh={refresh}
+            />
+          )}
           {!current && (
             <p>
               Choose a {noun} for {role}. Your previous selection is still in
@@ -380,7 +393,7 @@ export function RoleLibrary({
                 </>
               )}
               <div className="sr-row">
-                {!voice && (
+                {!voice && !current.installed && (
                   <button
                     onClick={() =>
                       saveFile(

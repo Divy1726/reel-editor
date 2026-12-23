@@ -738,3 +738,49 @@
   padding: 2px;
   cursor: pointer;
 }
+.cast-shelf {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.cast-shelf .sr-row input {
+  flex: 1;
+  min-width: 0;
+}
+.cast-shelf .sr-row select {
+  width: 32%;
+}
+.cast-tile {
+  position: relative;
+  min-width: 0;
+}
+.cast-tile .sr-choice {
+  width: 100%;
+  height: 100%;
+}
+.cast-tile .sr-choice-label small {
+  display: block;
+  font-size: 11px;
+  color: #aaaab5;
+  padding-top: 4px;
+  white-space: normal;
+}
+.sr-shell .cast-tile .cast-star {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  border-radius: 50%;
+  background: #111119c9;
+  border: none;
+  font-size: 18px;
+  padding: 0;
+}
+.sr-shell .cast-star[aria-pressed="true"] {
+  color: #ffc167;
+}
+.cast-tile img {
+  object-position: center;
+}

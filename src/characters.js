@@ -1,3 +1,4 @@
+import { validateLayout } from "./rig/layout.js";
 import { checkAvatarBudget } from "./rig/avatarBudget.js";
 import { designFor, hairstyles } from "./rig/design.js";
 import { fingerBindings } from "./rig/fingers.js";
@@ -141,6 +142,7 @@ export async function modelData(buffer) {
       "Use one embedded buffer, PNG or JPEG textures and an uncompressed rig.",
     );
   checkAvatarBudget(json, view);
+  validateLayout(json, view);
   let vertices = 0;
   for (const node of json.nodes || [])
     for (const prim of json.meshes?.[node.mesh]?.primitives || []) {
@@ -168,6 +170,54 @@ export async function modelData(buffer) {
     dispose(result.scene);
     throw Error("The VRM 1.0 humanoid could not be loaded.");
   }
+  // Keep all render paths (including existing imported copies) on the same
+  // unbranded apparel. Never drop a texture from a shared skin/body atlas.
+  result.scene.traverse((node) => {
+    if (!node.isMesh) return;
+    if (
+      !node.isSkinnedMesh &&
+      /^(?:[12]H_|Knife|Throwable|Mug$|Barbarian_Round_Shield|Badge_Shield|Rectangle_Shield|Round_Shield|Spike_Shield|Skeleton_(?:Axe|Arrow|Blade|Crossbow|Staff|Shield|Quiver)|Spellbook|Wand|Dagger|Quiver|Bow$|Staff$)/i.test(
+        node.name,
+      )
+    )
+      node.visible = false;
+    for (const m of [].concat(node.material || [])) {
+      if (
+        !/^(?:.*[_ .-])?(?:outfit[_ .-]?(?:top|bottom|shoes|footwear)|t_?shirt|shirt|hoodie|jersey|sweater|jacket|avaturn_look_0_material)(?:[._ ]\d+)?$/i.test(
+          m.name,
+        )
+      )
+        continue;
+      for (const key of [
+        "map",
+        "emissiveMap",
+        "normalMap",
+        "bumpMap",
+        "roughnessMap",
+        "metalnessMap",
+        "aoMap",
+      ]) {
+        m[key]?.dispose();
+        m[key] = null;
+      }
+      m.userData.cleanTop = !/bottom|shoes|footwear/i.test(m.name);
+      if (m.userData.cleanTop) result.userData.plainShirt = true;
+      m.color.set(
+        /bottom|shoes|footwear/i.test(m.name)
+          ? 0x28304a
+          : /wolf3d/i.test(m.name)
+            ? 0xb14b62
+            : /avaturn/i.test(m.name)
+              ? 0x345381
+              : 0x20716b,
+      );
+      m.vertexColors = false;
+      m.emissive?.set(0);
+      m.metalness = 0;
+      m.roughness = 0.86;
+      m.needsUpdate = true;
+    }
+  });
   return result;
 }
 export async function readCharacter(file) {
@@ -267,6 +317,7 @@ export async function readCharacter(file) {
         animations,
         expressions,
         model,
+        plainShirt: !!obj.userData.plainShirt,
         hasFingerRig: fingerBindings(obj.scene).length > 0,
       };
     } finally {

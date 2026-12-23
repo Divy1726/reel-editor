@@ -649,6 +649,8 @@ export function dressShot(s, d, rules = wardrobePlan(d)) {
   return { ...s, costumes };
 }
 export function wear(c, look, role) {
+  if (c.model && c.plainShirt && validColor(look?.color))
+    return { ...c, shirtTint: look.color };
   if (c.model || !look) return c;
   const item = Object.hasOwn(byId, look.style)
     ? byId[look.style]

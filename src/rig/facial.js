@@ -69,6 +69,25 @@ export function discoverRig(asset) {
     for (const [name, pattern] of Object.entries(matches))
       if (pattern.test(key)) animations[name] ??= clip.name;
   }
+  // Prefer forward cycles and complete or stable phases over the first
+  // alphabetical clip (often a strafing, landing or sitting-down segment).
+  const clips = new Map(
+    asset.animations.map((a) => [keyOf(a.name.split("|").at(-1)), a.name]),
+  );
+  for (const [action, names] of Object.entries({
+    Idle: ["unarmedidle", "idle"],
+    Walk: ["walking a", "walk", "walking"],
+    Run: ["running a", "run", "running"],
+    Sprint: ["sprint", "running b", "run"],
+    Sit: ["sitchairidle", "sitchairpose", "sitidle", "sit"],
+    "Take seat": ["sitchairdown"],
+    "Get up": ["sitchairstandup"],
+    Jump: ["jumpfullshort", "jump"],
+    "Pick up": ["pickup"],
+  })) {
+    const preferred = names.map((n) => clips.get(keyOf(n))).find(Boolean);
+    if (preferred) animations[action] = preferred;
+  }
   return { bones, animations };
 }
 const emotions = {
