@@ -672,7 +672,7 @@ export function dressShot(s, d, rules = wardrobePlan(d)) {
 }
 export function wear(c, look, role) {
   if (look?.bodyShape) c = { ...c, bodyShape: look.bodyShape };
-  if (look?.print && (!c.model || c.plainShirt))
+  if (look?.print)
     c = { ...c, print: look.print };
   if (c.model && c.plainShirt) {
     const palette = byId[look?.style]?.[role];

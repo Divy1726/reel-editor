@@ -24,6 +24,18 @@ try {
     assert.equal(names.includes("AvatarSDK"), role === "Boy");
     assert.equal(names.includes("Robot · Blocky"), false);
   }
+  for (const [role, name] of [
+    ["Boy", "AvatarSDK"],
+    ["Girl", "VRoid"],
+  ]) {
+    await label(role + " character").selectOption({ label: name });
+    await click("Edit " + role + " clothing print");
+    await label("Shirt text").fill("MOTION");
+    await label("Print size").fill("94");
+    await label("Print height").fill("10");
+    await label("Ink relief").fill("80");
+    await click("Done editing");
+  }
   const unknown = label("Undefined character");
   await unknown.selectOption({ label: "Robot · Blocky" });
   await click("Assign to Boy");
@@ -43,9 +55,28 @@ try {
   await label("Hip width").fill("66");
   await click("Done editing");
   await click("Done");
+  await page.evaluate(async () => {
+    const { store } = await import("/src/media.js");
+    const d = await store("script-draft-v1");
+    const person = d.people.find((x) => x.id === d.cast.Girl);
+    if (person?.name !== "Brunette") throw Error("Missing saved character");
+    await store("script-draft-v1", {
+      ...d,
+      cast: { ...d.cast, Boy: person.id },
+      speakers: { "Boy:max": { person } },
+    });
+  });
   await page.reload();
   await click("Script to Reel");
   await click("Edit Girl clothing print");
+  assert.equal(await label("Boy character").inputValue(), "boy");
+  assert.equal(
+    await label("Boy character")
+      .locator("option")
+      .filter({ hasText: "Brunette" })
+      .count(),
+    0,
+  );
   assert.equal(await label("Shirt text").inputValue(), "NOVA");
   assert.equal(await label("Print placement").inputValue(), "Both");
   await page.locator(".sr-print summary").click();
@@ -58,7 +89,7 @@ try {
     const files = await catalog();
     const canvas = document.createElement("canvas"),
       screen = document.createElement("canvas");
-    screen.width = 1100;
+    screen.width = 1540;
     screen.height = 710;
     const ctx = screen.getContext("2d"),
       view = stage(canvas, 450, 800, false, true);
@@ -66,8 +97,8 @@ try {
       originals[0],
       originals[1],
       ...(await Promise.all(
-        ["AvatarSDK", "Brunette", "Avaturn"].map((name) =>
-          acquire(files.find((i) => i.name === name)),
+        ["AvatarSDK", "Brunette", "Avaturn", "VRoid", "Robot · Blocky"].map(
+          (name) => acquire(files.find((i) => i.name === name)),
         ),
       )),
     ];

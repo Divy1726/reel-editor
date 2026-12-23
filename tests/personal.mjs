@@ -83,7 +83,7 @@ try {
     for (const [role, name] of [
       ["Boy", "AvatarSDK"],
       ["Girl", "Brunette"],
-      ["Girl", "Knight"],
+      ["Girl", "Princess · Blocky"],
       ["Boy", "Robot · Blocky"],
     ]) {
       await click(role);
@@ -127,7 +127,7 @@ try {
         .getByLabel("Girl character", { exact: true })
         .locator("option:checked")
         .textContent(),
-      "Knight",
+      "Princess · Blocky",
     );
     assert.deepEqual(errors, []);
   }

@@ -1,7 +1,7 @@
 import { BodyEditor } from "./BodyEditor.jsx";
 import { ShirtEditor } from "./ShirtEditor.jsx";
 import { Pencil } from "lucide-react";
-import { starred, castOptions, groupFor } from "./castChoices.js";
+import { starred, castOptions, groupFor, repairCast } from "./castChoices.js";
 import { Speakers } from "./Speakers.jsx";
 import { speakerVoice } from "./speakers.js";
 import { catalog, acquire } from "./catalog.js";
@@ -398,8 +398,21 @@ function ScriptEditor({ studio, ratio, close, build }) {
   useEffect(() => {
     refresh();
   }, [refresh, tab === "Characters"]);
+  useEffect(() => {
+    if (!draft) return;
+    const fields = repairCast(d, installed);
+    if (fields) update(fields);
+  }, [draft, installed]);
   function selectActor(role, value, assignment) {
     const item = installed.find((x) => x.id === value);
+    if (item) {
+      const group = groupFor(d, item);
+      if (group === "Undefined") assignment = true;
+      else if (group !== role) {
+        role = group;
+        setRole(group);
+      }
+    }
     const apply = (actor) => {
       const fields = chooseCharacter(d, role, value);
       const keep = new Set(Object.values(fields.cast));
@@ -885,9 +898,14 @@ function ScriptEditor({ studio, ratio, close, build }) {
   const personRole = role;
   const casting = (role) => {
     const options = castOptions(d, installed, role);
-    // Preserve a legacy cross-role selection until the user picks a replacement.
-    if (!options.some((x) => x.id === cast[role].id))
-      options.unshift(cast[role]);
+    const current = cast[role];
+    if (
+      !options.some((x) => x.id === current.id) &&
+      current.installed &&
+      !installed.some((x) => x.id === current.id) &&
+      [role, "Undefined"].includes(groupFor(d, current))
+    )
+      options.unshift(current);
     function previewRole() {
       auditionActor(null);
       setRole(role);

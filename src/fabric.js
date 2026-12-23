@@ -1,4 +1,4 @@
-import { printText } from "./shirtPrint.js";
+import { applyPrint, printText } from "./shirtPrint.js";
 import * as T from "three";
 
 // The same original textile is wrapped around the clay torso and drawn on the
@@ -295,9 +295,7 @@ export function fabric(c) {
   if (c.print) {
     g.fillStyle = main;
     g.fillRect(128, 0, 256, 300);
-    if (c.print.side !== "Back" || c.inkFront)
-      printText(g, c.print, 0, 138, 144);
-    if (c.print.side !== "Front") printText(g, c.print, 256, 131, 183);
+    if (c.inkFront) printText(g, c.print, 0, 138, 144);
   }
   return cv;
 }
@@ -417,7 +415,8 @@ export function clayTop(k, body, c, facet) {
     flatShading: facet,
     side: T.DoubleSide,
   });
-  k.mesh(body, geo, mat);
+  const shirt = k.mesh(body, geo, mat);
+  if (c.print) applyPrint(shirt, shirt.material, body, c.print, 1.268, 0.45);
   if (gown || long || coat)
     k.ball(body, c.jacket, 0, rings[0][0], 0, rings[0][1], 0.046, rings[0][2]);
   if (coat || c.cut === "hood") {

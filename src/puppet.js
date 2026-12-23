@@ -6,7 +6,7 @@ import { faceDriver } from "./rig/facial.js";
 import { clayHand, phoneContact } from "./rig/hands.js";
 import { designFor } from "./rig/design.js";
 import { fitBody } from "./bodyShape.js";
-import { applyPrint } from "./shirtPrint.js";
+import { applyPrint, printOutfit } from "./shirtPrint.js";
 import { clayTop } from "./fabric.js";
 import { carPose } from "./vehicle.js";
 import { phonePose, phoneTarget, handPose, leanFor } from "./worldActions.js";
@@ -68,16 +68,16 @@ async function imported(k, root, c, s) {
   );
   root.add(model);
   fitBody(root, model, c);
-  if (c.print || c.shirtTint)
+  if (c.shirtTint || c.pantsTint)
     model.traverse((o) => {
       if (!o.isMesh) return;
       for (const m of [].concat(o.material || []))
         if (m.userData.cleanTop) {
           if (c.shirtTint) m.color.set(c.shirtTint);
-          if (c.print) applyPrint(o, m, root, c.print);
         } else if (m.userData.cleanPants && c.pantsTint)
           m.color.set(c.pantsTint);
     });
+  if (c.print) printOutfit(model, root, c);
   if (asset.userData.vrmCore) {
     const { vrmActor } = await import("./rig/vrmActor.js");
     return vrmActor(k, root, asset.userData.vrmCore, s);
@@ -269,7 +269,7 @@ export async function puppet(k, root, c, s) {
           body,
           c.print,
           1.16,
-          m === front ? 0.166 : 0.46,
+          m === front ? 0.208 : 0.46,
         );
       }
   }

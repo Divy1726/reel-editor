@@ -21,7 +21,8 @@ export function Speakers({ d, lines, update, installed, run, favorites }) {
         const options = new Map(
           castOptions(d, installed, line.who).map((c) => [c.id, c]),
         );
-        if (binding.person) options.set(binding.person.id, binding.person);
+        if (binding.person && options.has(binding.person.id))
+          options.set(binding.person.id, binding.person);
         const set = (fields) =>
           update({
             speakers: { ...d.speakers, [key]: { ...binding, ...fields } },

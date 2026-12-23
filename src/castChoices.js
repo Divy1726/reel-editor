@@ -11,6 +11,10 @@ export function starred(options, ids = [], chosen) {
 
 export function groupFor(d, x) {
   const override = d.castGroups?.[x.id];
+  const name = x.name?.trim() || "";
+  if (/^(Brunette( T)?|Avaturn|VRoid|Princess · Blocky)$/i.test(name))
+    return "Girl";
+  if (/^AvatarSDK$/i.test(name)) return "Boy";
   if (["Boy", "Girl", "Undefined"].includes(override)) return override;
   if (x.pack === "Imported" || x.pack === "Local") return "Undefined";
   if (
@@ -27,8 +31,45 @@ export function groupFor(d, x) {
     return "Boy";
   return "Undefined";
 }
+// Migrate stale cross-role selections without touching the generated shots or assets.
+export function repairCast(d, installed) {
+  const cast = { ...d.cast },
+    speakers = { ...d.speakers };
+  const mismatched = (role, person) => {
+    if (!person) return false;
+    const item = installed.find((x) => x.id === person.id);
+    if (!item && !person.installed && !person.model) return false;
+    const group = groupFor(d, item || person);
+    return group !== "Undefined" && group !== role;
+  };
+  let changed = false;
+  for (const role of ["Boy", "Girl"]) {
+    if (
+      mismatched(
+        role,
+        d.people.find((x) => x.id === cast[role]),
+      )
+    ) {
+      cast[role] = role.toLowerCase();
+      changed = true;
+    }
+  }
+  for (const [key, binding] of Object.entries(speakers)) {
+    const role = key.split(":")[0];
+    if (["Boy", "Girl"].includes(role) && mismatched(role, binding.person)) {
+      speakers[key] = { ...binding, person: undefined };
+      changed = true;
+    }
+  }
+  return changed ? { cast, speakers } : null;
+}
+
 export function castOptions(d, installed, role) {
-  const list = charactersFor(d, role).filter((c) => !c.installed);
+  const list = charactersFor(d, role).filter(
+    (c) =>
+      !c.installed &&
+      (!c.model || ["Undefined", role].includes(groupFor(d, c))),
+  );
   for (const item of installed)
     if (
       !item.error &&
