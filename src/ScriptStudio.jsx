@@ -3,6 +3,8 @@ import { ShotView } from "./ShotView.jsx";
 import { sceneReview } from "./sceneReview.js";
 import { shotManifest } from "./shotRecipe.js";
 import { download } from "./media.js";
+import {MotionLibrary} from "./MotionLibrary.jsx";
+import {SetControls} from "./SetControls.jsx";
 import { DirectionMenu } from "./CastBench.jsx";
 import { carSet, inCar } from "./vehicle.js";
 import { dressShot, wardrobePlan } from "./wardrobe.js";
@@ -256,7 +258,53 @@ function StageView({
     </>
   );
 }
-export default function ScriptStudio({ studio, ratio, close, build }) {
+// Mount the editor only after ownership so a queued tab reads a fresh
+// IndexedDB snapshot, even when the first tab is generating in the background.
+export default function ScriptStudio(props) {
+  const [state, setState] = useState("opening");
+  useEffect(() => {
+    if (!navigator.locks?.request) {
+      setState("active");
+      return;
+    }
+    let release;
+    const hold = new Promise((resolve) => { release = resolve; });
+    const controller = new AbortController();
+    const {signal} = controller;
+    const timer = setTimeout(() => setState("waiting"), 350);
+    navigator.locks.request("reelforge:" + draftKey, {signal}, () => {
+      clearTimeout(timer);
+      if (signal.aborted) return;
+      setState("active");
+      return hold;
+    }).catch(() => {
+      clearTimeout(timer);
+      if (!signal.aborted) setState("error");
+    });
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+      release();
+    };
+  }, []);
+  if (state === "active") return <ScriptEditor {...props} />;
+  return (
+    <div className="sr-shell" role="dialog" aria-label="Script to Reel" aria-modal="true">
+      <div className="sr-top">
+        <Clapperboard size={21} />
+        <strong>Script to Reel</strong>
+        <span role="status">
+          {state === "waiting"
+            ? "Draft open in another tab. Choose Done there to continue here."
+            : state === "error" ? "Could not open the draft safely. Close and try again." : "Opening draft…"}
+        </span>
+        <b />
+        <button onClick={() => props.close()}>Close</button>
+      </div>
+    </div>
+  );
+}
+function ScriptEditor({ studio, ratio, close, build }) {
   const form = useRef();
   const [production, showProduction] = useState(false);
   const [draft, set] = useState(null),
@@ -1857,6 +1905,7 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                       {(!shot.focus || shot.focus === "Performance") && (
                         <Wardrobe
                           {...wardrobeFields}
+                          cast={{...cast,...shot.roleCast}}
                           roles={
                             shot.actor === "Both"
                               ? ["Boy", "Girl"]
@@ -1866,6 +1915,9 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                           update={changeShot}
                         />
                       )}
+                      <MotionLibrary key={"motion"+index} shot={shot} change={changeShot} installed={installed} run={run} cast={cast}/>
+                      <SetControls key={index} shot={shot} change={changeShot} run={run}
+                      apply={fields=>update({shots:d.shots.map(item=>item.locked||item.place!==shot.place?item:{...item,...fields,edited:true,metrics:undefined,checks:[]})})}/>
                       <label>
                         Direct this shot
                         <input

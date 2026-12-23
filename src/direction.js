@@ -1,4 +1,5 @@
 // Direction is resolved once per shot, independent of playback order.
+import {cinemaMove} from "./cinema.js";
 export const directing = {
   gazeTarget: ["Auto", "Camera", "Partner", "Away", "Down", "Phone"],
   cameraMove: [
@@ -7,7 +8,7 @@ export const directing = {
     "Push in",
     "Pull back",
     "Arc left",
-    "Arc right",
+    "Arc right","Follow","Orbit reveal","Dolly zoom","Crane down",
   ],
   energy: ["Auto", "Subtle", "Natural", "Expressive"],
 };
@@ -42,6 +43,10 @@ const notes = {
       /\b(?:camera |slow |slowly )?(?:push(?:es)?|doll(?:y|ies))[- ]in\b/i,
     ],
     ["Pull back", /\b(?:pulls? back|doll(?:y|ies) out)\b/i],
+    ["Follow", /\b(?:follow(?:ing)? (?:camera|shot|the actor|the subject)|tracking shot|camera follows)\b/i],
+    ["Orbit reveal",/\borbit(?:ing)? reveal\b/i],
+    ["Dolly zoom",/\b(?:dolly zoom|vertigo effect)\b/i],
+    ["Crane down",/\bcrane down\b/i],
     ["Arc left", /\b(?:arc|orbit)s? (?:to the )?left\b/i],
     ["Arc right", /\b(?:arc|orbit)s? (?:to the )?right\b/i],
   ],
@@ -139,6 +144,7 @@ export function cameraPath(s, clock) {
     Math.min(1, (clock - start) / Math.max(1 / 30, end - start)),
   );
   const t = u * u * (3 - 2 * u);
+  const cinematic=cinemaMove(mode,t);if(cinematic)return cinematic;
   const scale =
     mode === "Push in"
       ? 1.1 - 0.19 * t

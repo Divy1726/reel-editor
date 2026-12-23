@@ -1,3 +1,4 @@
+import {lighting} from "./cinema.js";
 import { objects } from "./directorObjects.js";
 import { choices, actionRules } from "./story.js";
 import { outfits, clothing, colors } from "./wardrobe.js";
@@ -15,7 +16,7 @@ export const controls = {
   place: choices.place,
   action: choices.action,
   lens: choices.lens,
-  cameraMove: directing.cameraMove,
+  cameraMove: directing.cameraMove,grade: lighting,
   focus: choices.focus,
   mood: choices.mood,
   actingCue: ["Off", ...actingOptions],
@@ -156,7 +157,12 @@ export function parseFields(request, strict = false) {
     choices.lens,
   );
   if (lens && !(lens === "Push" && /push in/.test(s))) f.lens = lens;
-  if (/zoom in|push in|dolly in|closer/.test(s)) f.cameraMove = "Push in";
+  for(const name of lighting.slice(1))if(s.includes(name.toLowerCase()))f.grade=name;
+  if(/dolly zoom|vertigo effect/.test(s))f.cameraMove="Dolly zoom";
+  else if(/crane down/.test(s))f.cameraMove="Crane down";
+  else if(/orbit reveal/.test(s))f.cameraMove="Orbit reveal";
+  else if(/tracking shot|follow camera|camera follow/.test(s))f.cameraMove="Follow";
+  else if (/zoom in|push in|dolly in|closer/.test(s)) f.cameraMove = "Push in";
   else if (/zoom out|pull back|dolly out/.test(s)) f.cameraMove = "Pull back";
   else if (/steady|static camera|stop zoom/.test(s)) f.cameraMove = "Steady";
   else if (/arc left|orbit left/.test(s)) f.cameraMove = "Arc left";

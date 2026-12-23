@@ -329,7 +329,7 @@ export function effects(p, ctx, t, sources, sampleFor) {
   if ((p.mute.music && !p.autoSfx) || (!p.sfx && !p.ding)) return;
   const volume = p.autoSfx || p.sfxVolume != null ? sfxGain(p) : 1;
   if (!volume) return;
-  const bus = ctx.createGain();
+  const masterBus=ctx.createGain();let bus=masterBus;
   bus.gain.value = volume;
   bus.connect(ctx.destination);
   const now = ctx.currentTime;
@@ -392,7 +392,7 @@ export function effects(p, ctx, t, sources, sampleFor) {
       clipLevel = Math.min(2, Math.max(0, opening.fxLevel ?? 1));
       minTime = Math.max(t, opening.start);
       maxTime = opening.end;
-      atmosphere(p, opening, ctx, t, sources, bus, now, clipLevel);
+      atmosphere(p, opening, ctx, t, sources, masterBus, now, clipLevel);
       for (const event of p.sceneSounds || []) {
         const start = opening.start + event.start - (opening.offset || 0);
         if (
@@ -405,6 +405,8 @@ export function effects(p, ctx, t, sources, sampleFor) {
           Math.min(2, Math.max(0, opening.fxLevel ?? 1)) *
           (event.soundLevel ?? 1);
         if (!clipLevel) continue;
+        bus=masterBus;
+        if(Number.isFinite(event.soundPan)&&event.soundPan&&ctx.createStereoPanner){bus=ctx.createStereoPanner();bus.pan.value=Math.max(-1,Math.min(1,event.soundPan));bus.connect(masterBus)}
         const at =
           start +
           (event.soundAt != null
@@ -588,6 +590,7 @@ export function effects(p, ctx, t, sources, sampleFor) {
       }
     }
   }
+  bus=masterBus;
   minTime = t;
   maxTime = Infinity;
   for (const c of p.clips) {

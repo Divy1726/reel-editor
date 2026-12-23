@@ -121,7 +121,7 @@ function modify(scene, change, people, cast) {
     "actingCue",
     "gesture",
     "lens",
-    "cameraMove",
+    "cameraMove","grade",
     "gazeTarget",
     "energy",
     "light",

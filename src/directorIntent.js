@@ -7,7 +7,7 @@ export const labels = {
   place: "Location",
   action: "Action",
   lens: "Framing",
-  cameraMove: "Camera move",
+  cameraMove: "Camera move",grade:"Light treatment",
   focus: "Cutaway",
   mood: "Expression",
   actingCue: "Acting",
@@ -80,7 +80,7 @@ export function noteRange(request) {
 export const wardrobeTerms =
   /\b(outfit|clothes|dress|wear|hoodie|jacket|shirt|sunglasses|costume|suit|kurta|blazer|shades|gown|tee|cardigan|jersey|sweater|pajamas|overshirt|apron)\b/;
 const shotTerms =
-  /\b(3d|cast|actor|animation shot|acting|mood|gesture|expression|face|camera|close ?up|zoom|location|background crowd|weather|lighting|hand|gaze|blink|walk(?:ing)?|running|sitting|dancing|phone call|smile|framing|outdoors?|prop|palm trees?|bicycle|park bench|cutaway|restore original|crowd|wide shot|wink|eye roll|beach|sunset|sunglasses|driving|nod|fidget|rain|snow|fog|tilt|arc left|arc right|gussa|khush|ghabra|light crowd)\b/;
+  /\b(3d|cast|actor|animation shot|acting|mood|gesture|expression|face|camera|close ?up|zoom|location|background crowd|weather|lighting|hand|gaze|blink|walk(?:ing)?|running|sitting|dancing|phone call|smile|framing|outdoors?|prop|palm trees?|bicycle|park bench|cutaway|restore original|crowd|wide shot|wink|eye roll|beach|sunset|sunglasses|driving|nod|fidget|rain|snow|fog|tilt|arc left|arc right|dolly zoom|crane down|orbit reveal|follow camera|tracking shot|soft studio|golden hour|moonlight|neon split|noir|gussa|khush|ghabra|light crowd)\b/;
 export function wantsShot(request) {
   if (controlList(request)) return true;
   const s = request.toLowerCase();

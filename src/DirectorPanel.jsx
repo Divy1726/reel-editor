@@ -44,7 +44,7 @@ const sections = [
     [
       "place",
       "lens",
-      "cameraMove",
+      "cameraMove","grade",
       "focus",
       "light",
       "crowd",

@@ -4,6 +4,7 @@ import { modelData, dispose } from "./characters.js";
 
 // Cache compressed files, never a mutable mesh or GPU object shared by two stages.
 const files = new Map();
+let fileBytes = 0;
 const templates = new Map();
 let geometryBytes = 0;
 const pending = new Map();
@@ -41,15 +42,22 @@ async function propSource(name) {
 }
 async function bake(name) {
   if (!/^[a-z_]+$/.test(name)) throw Error("Unknown world prop");
-  if (!files.has(name)) {
-    const file = fetch("/worlds/" + name + ".glb").then((r) => {
-      if (!r.ok) throw Error("Missing world prop: " + name);
-      return r.arrayBuffer();
-    });
-    files.set(name, file);
-    file.catch(() => files.delete(name));
+  let bytes = files.get(name);
+  if (bytes) files.delete(name);
+  else {
+    // propSource already coalesces requests for each name.
+    const response = await fetch("/worlds/" + name + ".glb");
+    if (!response.ok) throw Error("Missing world prop: " + name);
+    bytes = await response.arrayBuffer();
+    fileBytes += bytes.byteLength;
   }
-  const { scene } = await modelData((await files.get(name)).slice(0));
+  files.set(name, bytes);
+  while (fileBytes > 32 * 1024 ** 2) {
+    const oldest = files.keys().next().value;
+    fileBytes -= files.get(oldest).byteLength;
+    files.delete(oldest);
+  }
+  const { scene } = await modelData(bytes.slice(0));
   scene.updateMatrixWorld(true);
   const parts = [];
   // The city kit uses a flat palette. Bake solid colours to vertex attributes

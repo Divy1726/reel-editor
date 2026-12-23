@@ -6,6 +6,7 @@ import { handFrame, handPlan } from "./hands.js";
 
 // VRM 1.0 normalized bones use a +Z forward T-pose, independent of author bone names.
 const p = (n) => n.getWorldPosition(new Vector3());
+import {transferDriver} from "./transfer.js";
 import { reach } from "./reach.js";
 const feelings = {
   Happy: "happy",
@@ -37,6 +38,7 @@ export function vrmActor(k, root, core, s) {
       ),
     };
   });
+  const transfer=transferDriver(s,node,root);
   const call =
     s.action === "Call" ||
     (s.hidden &&
@@ -146,6 +148,7 @@ export function vrmActor(k, root, core, s) {
         reach(arm, fore, wrist, target, pole);
       }
     }
+    transfer?.(t,u);
     if (face) {
       face.resetValues();
       const set = (key, v) => {

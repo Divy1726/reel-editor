@@ -188,13 +188,16 @@ export function soundRegions(p, opening, t) {
       origin + (ev.holdReaction ? (ev.speechEnd ?? ev.end) : ev.end),
     );
     if (!(to > from)) continue;
+    const gain=Number.isFinite(ev.ambienceLevel)?Math.min(1.5,Math.max(0,ev.ambienceLevel)):1;
+    if(!gain)continue;
     for (const kind of soundLayers(ev)) {
       const last = prev.get(kind);
-      if (last && last.lift === ev.lift && from - last.to < 0.045) {
+      if (last && (last.gain??1)===gain && last.lift === ev.lift && from - last.to < 0.045) {
         last.to = Math.max(to, last.to);
         continue;
       }
       const region = { kind, from, to, offset: (from - origin) % duration };
+      if(gain!==1)region.gain=gain;
       if (ev.lift) region.lift = true;
       prev.set(kind, region);
       regions.push(region);
@@ -204,7 +207,7 @@ export function soundRegions(p, opening, t) {
 }
 export function atmosphere(p, opening, ctx, t, sources, bus, now, level) {
   const buffers = new Map();
-  for (const { kind, from, to, offset, lift } of soundRegions(p, opening, t)) {
+  for (const { kind, from, to, offset, lift,gain:factor=1 } of soundRegions(p, opening, t)) {
     if (!buffers.has(kind)) {
       const data = synth(kind),
         buffer = ctx.createBuffer(1, data.length, rate);
@@ -219,7 +222,7 @@ export function atmosphere(p, opening, ctx, t, sources, bus, now, level) {
       end = now + to - t,
       fade = Math.min(0.075, (end - start) * 0.3);
     const gain =
-      level * (kind === "Club" && p.bed ? 0.34 : 0.79) * (lift ? 2.18 : 1);
+      level *factor* (kind === "Club" && p.bed ? 0.34 : 0.79) * (lift ? 2.18 : 1);
     amp.gain.setValueAtTime(0, start);
     amp.gain.linearRampToValueAtTime(gain, start + fade);
     amp.gain.setValueAtTime(gain, end - fade);

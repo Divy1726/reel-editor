@@ -1,3 +1,5 @@
+import {transferDriver,motionFor} from "./rig/transfer.js";
+import {discoverRig} from "./rig/facial.js";
 import { bindBody } from "./rig/bindBody.js";
 import { importedFingers } from "./rig/fingers.js";
 import { faceDriver } from "./rig/facial.js";
@@ -68,6 +70,15 @@ async function imported(k, root, c, s) {
     return vrmActor(k, root, asset.userData.vrmCore, s);
   }
   const body = bindBody(k, model, root, c, s);
+  let transfer;
+  if(motionFor(s)){
+    let bones=c.bones;
+    try{bones={...discoverRig(asset).bones,...bones}}catch{/* Keep the actor's manual mapping. */}
+    transfer=transferDriver(s,name=>model.getObjectByName(bones[name]),root);
+    if(!transfer)throw Error("This motion needs a complete arm and leg rig. Restore automatic motion in Scenes.");
+  }
+  const rest=[];
+  model.traverse(o=>{if(o.isBone)rest.push([o,o.quaternion.clone()])});
   const mixer = new T.AnimationMixer(model),
     clip =
       asset.animations.find(
@@ -106,18 +117,24 @@ async function imported(k, root, c, s) {
   return (t, u, level) => {
     const acting = performancePose(s, t, u),
       speech = speechPose(s, t, level);
+    // Restore procedural deltas before evaluating an arbitrary timeline seek.
+    if(transfer||!clip)for(const [o,rotation] of rest)o.quaternion.copy(rotation);
     if (clip) {
       if (blend) {
         const amt = ease(t / Math.min(0.22, (s.end - s.start) * 0.42));
         blend.setEffectiveWeight(1 - amt);
         action.setEffectiveWeight(amt);
       }
-      head.rotation.copy(rot);
+      if(!transfer)head.rotation.copy(rot);
       if (action) action.paused = false;
       const cycle =
         ["Walk", "Run", "Sprint"].includes(s.action) &&
         clip.name === c.animations[s.action];
-      mixer.setTime(cycle ? t + (s.strideOffset || 0) : t);
+      const transition=["Take seat","Get up","Jump"].includes(s.action)&&clip.name===c.animations[s.action];
+      const period=s.action==="Walk"?1.07:s.action==="Run"?.68:.538;
+      mixer.setTime(cycle?strideTime(s,t)*clip.duration/period:transition?u*clip.duration:t);
+      // Three skips unchanged tracks. Preserve the native pose before adding procedural layers.
+      if(transfer)for(const [o,rotation] of rest)rotation.copy(o.quaternion);
     } else
       head.rotation.set(
         rot.x + sin(t * 3) * 0.045,
@@ -129,6 +146,7 @@ async function imported(k, root, c, s) {
     head.rotation.x += acting.nod;
     head.rotation.z += acting.tilt;
     body(t, u, !clip || clip.name !== (c.animations[s.action] || s.action));
+    transfer?.(t,u);
     fingers(t, u);
     drive(
       t,

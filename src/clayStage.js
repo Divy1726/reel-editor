@@ -1,4 +1,5 @@
 import { objects } from "./directorObjects.js";
+import {lane,layout} from "./staging.js";
 import { modelBank } from "./worldAssets.js";
 import { designFor } from "./rig/design.js";
 import { cameraBeat } from "./shotPerformance.js";
@@ -25,6 +26,7 @@ import {
 import * as T from "three";
 import { workshop } from "./workshop.js";
 import { puppet, doorAngle } from "./puppet.js";
+import {cameraCompensation,relight} from "./cinema.js";
 import { cameraPath } from "./direction.js";
 import { dispose } from "./characters.js";
 const wood = "#8e472b",
@@ -657,6 +659,16 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
       dispose(scene);
       return () => {};
     }
+    relight(scene,s);
+    const items=cut||inspection?[]:layout(s.decor);
+    if(items.length){
+      const drawProp=await modelBank(items.map(p=>p.name));
+      if(disposed)return ()=>{};
+      for(const p of items){
+        const mesh=drawProp(scene,p.name,p.x,0,p.z,p.width,p.yaw*Math.PI/180,3.7*p.scale);
+        mesh.userData.frameBlocker=true;
+      }
+    }
     if (!cut && s.prop && s.prop !== "None") {
       await placeObject(scene, s);
       scene.userData.live = true;
@@ -950,6 +962,8 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
       );
       scene.add(rim);
     }
+    const forward=cycling||scene.userData.live||worldInfo(s.place)?.kind!=="classic"?Math.PI/2:1.19;
+    const route=moving||cycling?lane(items,forward,pair):null;
     const draw = (sec, level = 0, orbit = 0) => {
       if (disposed) return;
       const t = Math.min(span, Math.max(0, sec + offset)),
@@ -963,19 +977,15 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
       for (const pose of family) pose(t + s.start, u, 0);
 
       const motion = gait(s.action, strideTime(s, t));
-      const heading = cycling
-        ? Math.PI / 2
-        : scene.userData.live || worldInfo(s.place)?.kind !== "classic"
-          ? Math.PI / 2
-          : 1.19;
+
       const travel = cycling
         ? (t - span * 0.5) * 2.036
         : moving
           ? motion.travel -
             (s.travelCenter ?? gait(s.action, strideTime(s, span * 0.5)).travel)
           : 0;
-      const x = Math.sin(heading) * travel,
-        z = Math.cos(heading) * travel;
+      const position=route?.(travel);
+      const heading=position?.heading??forward,x=position?.x??Math.sin(heading)*travel,z=position?.z??Math.cos(heading)*travel;
       room(t, ease, x);
       keyFollow(scene, x, z);
       for (const {
@@ -1176,11 +1186,12 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
                                     (s.who === "Narrator" || lens === "Push"
                                       ? ease
                                       : 0.5));
+      const lead=path?.lead&&moving ? path.lead*Math.cos(yaw)*Math.sin(heading)*Math.sin(Math.PI*u) : 0;
       const target = auto
         ? wide || pair || hood
           ? 0
           : actors[0].root.position.x
-        : x +
+        : x + lead +
           (transition && s.look !== "Ink"
             ? -0.614
             : s.action.endsWith("door")
@@ -1192,7 +1203,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
                   : side * (lens === "Reaction" ? 0.105 : 0.037));
       camera.position.set(
         target + distance * Math.sin(yaw),
-        y +
+        y +(path?.rise||0)+
           (auto
             ? wide
               ? 1.027
@@ -1304,6 +1315,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         }
         camera.updateProjectionMatrix();
       }
+      if(path?.dolly && !reveal && !s.labBeat)cameraCompensation(camera,new T.Vector3(target,y,s.family||s.sofa?-1.1:z),path.dolly);
       if (supporting && s.lens === "Wide") {
         // Keep the support out of the reverse shot's line of sight. Fit the
         // complete group horizontally even on a portrait canvas.

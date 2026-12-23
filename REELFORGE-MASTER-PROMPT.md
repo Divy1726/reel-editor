@@ -222,7 +222,7 @@ Example sequences for different genres. Each arrow represents a possible new sho
 All 10 lens values — Medium, Wide, Close, Extreme, Shoulder, Reveal, Pan, Push, Track, Reaction.
 
 - Establish geography with Wide. Medium shows gestures. Close brings out the reaction. Save Extreme for one important detail. Shoulder helps a shared conversation. Reveal introduces new information. Reaction emphasizes the listener. Pan, Push and Track are framing choices for movement.
-- `Move:` Auto, Steady, Push in, Pull back, Arc left, Arc right. Choose Steady when movement would hide the point. Use Push in for pressure and Pull back to reveal the setting. Keep arcs short and motivated. Avoid conflicting lens and motion requests. A Reveal lens alone does not control which actor is hidden.
+- `Move:` Auto, Steady, Push in, Pull back, Arc left, Arc right, Follow, Orbit reveal, Dolly zoom, Crane down. Use Follow for travel, Dolly zoom for a surprise, and Crane down to establish a location. Choose Steady when movement would hide the point. Use Push in for pressure and Pull back to reveal the setting. Keep arcs short and motivated. Avoid conflicting lens and motion requests. A Reveal lens alone does not control which actor is hidden.
 - Light — Night, Day, Warm, Dramatic. Sunset Beach can imply Warm. Always put the chosen light after the place.
 - Crowd — `No crowd`, `Light crowd`, `Busy crowd`, `Party crowd`. Omit for Auto. Repeat the crowd across reverse shots on the same set. A close shot can frame people out while leaving the party audible.
 - Weather — `Clear weather`, `Rain`, `Snow`, `Fog`. Omit for Auto. Write the weather after the location, especially for Snow Valley. Choose an outdoor setting where the effect makes sense.
