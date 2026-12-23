@@ -7,6 +7,7 @@ export function sceneReview(shots) {
     run = 0;
   for (const shot of shots) {
     const issues = new Set(shot.checks || []);
+    if (shot.metrics?.occluded) issues.add("Check face hidden behind a prop");
     if (shot.metrics?.spike > 1) issues.add("Review camera speed");
     if (shot.metrics?.slip > 0.01) issues.add("Review foot contact");
     if (shot.metrics?.grip > 0.008) issues.add("Review hand contact");

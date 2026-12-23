@@ -1,8 +1,9 @@
-import { Vector3 } from "three";
+import { Vector3, Raycaster } from "three";
 
 // Measure actual projected positions, including imported head bones. Keep all
 // camera corrections deterministic so preview seeks and exports agree.
-export function frameGuard() {
+export function frameGuard({ blockers = [], wide = false } = {}) {
+  const ray = new Raycaster();
   const footHistory = new WeakMap();
   let last = -1,
     prevSpeed = null,
@@ -11,7 +12,31 @@ export function frameGuard() {
   function check(camera, actors, t, inspection) {
     if (inspection || !actors.length) return;
     camera.updateMatrixWorld();
+    const heads = actors
+      .map(({ root }) =>
+        root.userData.faceAnchor?.getWorldPosition(new Vector3()),
+      )
+      .filter(Boolean);
     let scale = 1;
+    if (
+      heads.some((point) => {
+        const depth = -point.clone().applyMatrix4(camera.matrixWorldInverse).z;
+        return depth <= camera.near || depth >= camera.far;
+      })
+    ) {
+      const center = heads
+        .reduce((sum, v) => sum.add(v), new Vector3())
+        .divideScalar(heads.length);
+      const radius = Math.max(...heads.map((p) => p.distanceTo(center)));
+      const distance = Math.max(camera.near + radius + 0.5, 2.8 + radius);
+      camera.position
+        .copy(center)
+        .addScaledVector(camera.getWorldDirection(new Vector3()), -distance);
+      camera.far = Math.max(camera.far, distance + radius + 1);
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
+      measurements.reframed++;
+    }
     for (const { root } of actors) {
       root.updateMatrixWorld(true);
       const head = root.userData.faceAnchor;
@@ -20,6 +45,30 @@ export function frameGuard() {
         if (![p.x, p.y, p.z].every(Number.isFinite))
           throw Error("Invalid pose. Check character size and bones.");
         scale = Math.max(scale, Math.abs(p.x) / 0.64, Math.abs(p.y) / 0.69);
+        if (blockers.length && measurements.frames % 6 === 0) {
+          const origin = camera.getWorldPosition(new Vector3());
+          const delta = head.getWorldPosition(new Vector3()).sub(origin);
+          ray.far = delta.length() - 0.06;
+          ray.near = camera.near;
+          ray.set(origin, delta.normalize());
+          for (const b of blockers) b.updateWorldMatrix(true, false);
+          if (ray.intersectObjects(blockers, false).length)
+            measurements.occluded = (measurements.occluded || 0) + 1;
+        }
+        if (wide) {
+          for (const obj of [
+            ...(root.userData.feet || []),
+            ...(root.userData.grips || []).map((g) => g.object),
+          ]) {
+            const q = obj.getWorldPosition(new Vector3()).project(camera);
+            if (q.z >= -1 && q.z <= 1)
+              scale = Math.max(
+                scale,
+                Math.abs(q.x) / 0.94,
+                Math.abs(q.y) / 0.94,
+              );
+          }
+        }
       }
       for (const { object, hand, maxDistance } of root.userData.grips || []) {
         const gap =

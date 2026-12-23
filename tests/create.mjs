@@ -20,6 +20,8 @@ try {
   await page.route("**/__forge/**", async (route) => {
     const key = route.request().url().split("/").at(-1);
     if (key === "references") return route.fulfill({ json: [] });
+    if (key === "jobs" && route.request().method() === "GET")
+      return route.fulfill({ json: { jobs: [] } });
     if (key !== "status") requests.push(key);
     if (key === "voice") {
       assert.equal(route.request().postDataBuffer().length, 96000);

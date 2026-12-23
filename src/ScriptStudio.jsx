@@ -104,7 +104,7 @@ const initial = {
   dictionary: "",
   mode: "Auto",
   seconds: 8,
-  quality: 1080,
+  quality: 720,
   shots: [],
   bed: true,
   sfx: true,
@@ -171,7 +171,7 @@ function StageView({
     el.current.replaceChildren(canvas);
     const [w, h] = dimensions(ratio, 360);
     try {
-      const view = stage(canvas, w, h);
+      const view = stage(canvas, w, h, false);
       renderer.current = { view, queue: Promise.resolve() };
       return () => {
         renderer.current = null;
@@ -575,7 +575,8 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
             ],
             sfx: true,
             bed: d.bed,
-            sfxVolume: 55,
+            sfxVolume: d.sfxVolume ?? 55,
+            voice: browsing ? undefined : "narration",
             sceneSounds: events.map((s) => ({
               ...s,
               ambience: d.ambience ? "Auto" : "Off",
@@ -1512,6 +1513,61 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                             )}
                           </React.Fragment>
                         ))}
+                        {shot.sound && shot.sound !== "None" && (
+                          <>
+                            <label>
+                              Effect volume ·{" "}
+                              {Math.round((shot.soundLevel ?? 1) * 100)}%
+                              <input
+                                type="range"
+                                min="0"
+                                max="150"
+                                value={Math.round((shot.soundLevel ?? 1) * 100)}
+                                onChange={(e) =>
+                                  changeShot({
+                                    soundLevel: +e.target.value / 100,
+                                  })
+                                }
+                              />
+                            </label>
+                            {![
+                              "Applause",
+                              "Splash",
+                              "Surf",
+                              "Laugh",
+                              "Keys jingle",
+                              "Car door",
+                              "Crowd",
+                              "Rise",
+                              "Keys",
+                              "Steps",
+                              "Engine",
+                              "Whoosh",
+                            ].includes(shot.sound) && (
+                              <label>
+                                Effect start ·{" "}
+                                {(
+                                  (shot.soundAt ?? 0.24) *
+                                  (shot.end - shot.start)
+                                ).toFixed(2)}
+                                s
+                                <input
+                                  type="range"
+                                  min="0"
+                                  max="98"
+                                  value={Math.round(
+                                    (shot.soundAt ?? 0.24) * 100,
+                                  )}
+                                  onChange={(e) =>
+                                    changeShot({
+                                      soundAt: +e.target.value / 100,
+                                    })
+                                  }
+                                />
+                              </label>
+                            )}
+                          </>
+                        )}
                         {(!shot.focus || shot.focus === "Performance") && (
                           <>
                             <ActingMenu shot={shot} change={changeShot} />
@@ -1729,7 +1785,8 @@ export default function ScriptStudio({ studio, ratio, close, build }) {
                   d.quality,
                   [
                     { id: 1080, name: "1080p · Full" },
-                    { id: 720, name: "720p · Faster" },
+                    { id: 720, name: "720p · Balanced" },
+                    { id: 540, name: "540p · Draft" },
                   ],
                   (v) => update({ quality: +v }),
                 )}

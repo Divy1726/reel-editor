@@ -1,3 +1,4 @@
+import { styledClip } from "./patchFrames.js";
 import { syncVoice } from "./sync.js";
 export const id = () => crypto.randomUUID();
 export const clamp = (v, l, h) => Math.max(l, Math.min(h, v));
@@ -856,18 +857,29 @@ export function subtitleFile(p) {
       String(ms % 1000).padStart(3, "0")
     );
   };
-  const text = p.clips.filter((c) => c.track === "text" && c.text.trim());
-  const boundaries = [...new Set(text.flatMap((c) => [c.start, c.end]))].sort(
-    (a, b) => a - b,
-  );
+  const text = p.clips.filter((c) => c.track === "text");
+  const boundaries = [
+    ...new Set(
+      text.flatMap((c) => [
+        c.start,
+        c.end,
+        ...(c.reviewStyles || []).flatMap((r) =>
+          [r.from, r.to].map((x) => clamp(x + c.start, c.start, c.end)),
+        ),
+      ]),
+    ),
+  ].sort((a, b) => a - b);
   const cues = [];
   for (let i = 0; i < boundaries.length - 1; i++) {
     const start = boundaries[i],
       end = boundaries[i + 1];
-    const c = text.findLast((c) => c.start <= start && c.end > start);
-    if (!c) continue;
+    const entry = text.findLast((c) => c.start <= start && c.end > start);
+    if (!entry || Math.round(end * 1000) <= Math.round(start * 1000)) continue;
+    const c = styledClip(entry, start);
+    if (!c.text?.trim()) continue;
     const prev = cues.at(-1);
-    if (prev?.id === c.id && prev.end === start) prev.end = end;
+    if (prev?.id === c.id && prev.text === c.text && prev.end === start)
+      prev.end = end;
     else cues.push({ id: c.id, start, end, text: c.text });
   }
   return cues

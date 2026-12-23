@@ -1,3 +1,4 @@
+import { bindBody } from "./rig/bindBody.js";
 import { importedFingers } from "./rig/fingers.js";
 import { faceDriver } from "./rig/facial.js";
 import { clayHand, phoneContact } from "./rig/hands.js";
@@ -54,6 +55,7 @@ async function imported(k, root, c, s) {
     const { vrmActor } = await import("./rig/vrmActor.js");
     return vrmActor(k, root, asset.userData.vrmCore, s);
   }
+  const body = bindBody(k, model, root, c, s);
   const mixer = new T.AnimationMixer(model),
     clip =
       asset.animations.find(
@@ -108,8 +110,15 @@ async function imported(k, root, c, s) {
       head.rotation.y += acting.head;
     head.rotation.x += acting.nod;
     head.rotation.z += acting.tilt;
+    body(t, u, !clip || clip.name !== (c.animations[s.action] || s.action));
     fingers(t, u);
-    drive(t, u, speech, acting, Math.max(blink(t), acting.blink));
+    drive(
+      t,
+      u,
+      speech,
+      acting,
+      Math.max(blink((s.start || 0) + t), acting.blink),
+    );
   };
 }
 const blink = (t) => Math.pow(Math.max(0, cos((t - 0.94) * 2.7)), 75);

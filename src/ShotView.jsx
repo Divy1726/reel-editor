@@ -17,7 +17,7 @@ export function ShotView({
   const [index, set] = useState(0);
   const cuts = useMemo(
     () =>
-      shot.regions?.length && draft
+      draft && (shot.regions?.length || shot.place === "Lab")
         ? expandShots([shot]).map((s) => resolveShot(s, draft, rules))
         : [{ ...shot, ...direction(shot) }],
     [shot, draft, rules],

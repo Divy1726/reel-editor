@@ -12,6 +12,29 @@ export function discoverRig(asset) {
   asset.scene.traverse((obj) => {
     if (!obj.isBone) return;
     const key = keyOf(obj.name);
+    for (const side of ["left", "right"]) {
+      const tag = side[0];
+      for (const [part, aliases] of Object.entries({
+        UpperArm: ["upperarm", "arm"],
+        LowerArm: ["lowerarm", "forearm"],
+        Hand: ["hand", "wrist"],
+        UpperLeg: ["upleg", "thigh", "upperleg"],
+        LowerLeg: ["lowerleg", "leg", "shin", "calf"],
+        Foot: ["foot", "ankle"],
+      })) {
+        if (
+          aliases.some((id) =>
+            [side + id, "jbip" + tag + id, id + tag, "def" + id + tag].includes(
+              key,
+            ),
+          )
+        )
+          bones[side + part] ??= obj.name;
+      }
+    }
+    if (["spine", "jbipcspine", "defspine"].includes(key))
+      bones.spine ??= obj.name;
+    if (["neck", "jbipcneck", "defneck"].includes(key)) bones.neck ??= obj.name;
     if (["head", "head01", "jbipchead", "defhead"].includes(key))
       bones.head ??= obj.name;
     if (["hips", "pelvis", "jbipchips", "defpelvis", "defspine"].includes(key))

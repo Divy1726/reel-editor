@@ -1,3 +1,4 @@
+import { accents } from "./accents.js";
 import { carRules } from "./vehicle.js";
 import {
   locationsIn,
@@ -309,6 +310,7 @@ export const choices = {
     "Rise",
     "Rain",
     "Surf",
+    ...accents,
   ],
 };
 

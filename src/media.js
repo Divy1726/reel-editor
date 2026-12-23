@@ -28,7 +28,12 @@ export async function store(key, value) {
     // the write is queued rather than relying on an idle event loop.
     if (value !== undefined) tx.commit?.();
     tx.oncomplete = () => resolve(req.result);
-    tx.onabort = () => reject(tx.error);
+    tx.onabort = () =>
+      reject(
+        tx.error?.name === "QuotaExceededError"
+          ? Error("Local storage is full. Free space before trying again.")
+          : tx.error,
+      );
   });
 }
 // Debounced edits should survive a quick refresh or a switch to another app.
@@ -181,6 +186,7 @@ function gifReader(data) {
     return { image: copy, end };
   });
   return {
+    decodedBytes: w * h * 4 * frames.length,
     duration: end,
     frame: (t) =>
       pictures.find((f) => f.end > t % end)?.image || pictures[0].image,
@@ -195,6 +201,32 @@ export function playbackAssets(project) {
     for (const item of clip.renders || [])
       if (item.id) files.set(item.id, item);
   return [...files.values()];
+}
+// Only evict records that have left the editor history. Script Studio and
+// provisional reviews may own other entries even when the editor is hidden.
+export function releasePastMedia(retired, live, budget = 384 * 1024 ** 2) {
+  if (!retired.length) return;
+  let total = 0;
+  for (const item of cache.values()) total += item.decodedBytes || 0;
+  if (total <= budget && cache.size < 80) return;
+  const pinned = new Set(live.flatMap(playbackAssets).map((a) => a.id));
+  for (const { id } of retired.flatMap(playbackAssets)) {
+    const item = cache.get(id);
+    if (
+      !item ||
+      pinned.has(id) ||
+      preparing.has(id) ||
+      item.el === current ||
+      item.el?.paused === false
+    )
+      continue;
+    if (item.el instanceof HTMLVideoElement) {
+      item.el.removeAttribute("src");
+      item.el.load();
+    }
+    if (item.url?.startsWith("blob:")) URL.revokeObjectURL(item.url);
+    cache.delete(id);
+  }
 }
 export async function prepare(a, blob) {
   if (cache.has(a.id)) return cache.get(a.id);
@@ -259,6 +291,13 @@ async function decodeAsset(a, blob) {
       await im.decode();
       r.el = im;
     }
+    r.decodedBytes ??=
+      (r.buffer ? r.buffer.length * r.buffer.numberOfChannels * 4 : 0) +
+      (r.el
+        ? (r.el.videoWidth || r.el.naturalWidth || 0) *
+          (r.el.videoHeight || r.el.naturalHeight || 0) *
+          4
+        : 0);
     cache.set(a.id, r);
     return r;
   } catch (error) {
@@ -294,14 +333,14 @@ export function schedule(p, context, t = 0) {
     const node = context.createBufferSource(),
       gain = context.createGain();
     node.buffer = b;
-    node.loop = c.track === "music";
+    node.loop = c.track === "music" && !c.oneShot;
     gain.gain.value = c.volume;
     if (p.master && c.track === "voice") {
       const media = cache.get(c.asset);
       media.norm ??= voiceGain(b);
       gain.gain.value *= media.norm;
     }
-    if (p.duck && c.track === "music")
+    if (p.duck && c.track === "music" && !c.oneShot)
       automateMusic(context, gain.gain, c, b, p, cache.get(p.voice), t);
     node.connect(gain);
     // A separate gain stage preserves music ducking and voice mastering.

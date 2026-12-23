@@ -1,7 +1,7 @@
 import { performanceDirection } from "./direction.js";
 import { nuance } from "./rig/nuance.js";
 import { beatPose } from "./shotPerformance.js";
-import { ease } from "./gait.js";
+import { ease, strideTime, gait } from "./gait.js";
 
 // Continuous poses at absolute voice time. A, X are closed. F, E are rounded.
 // The word-clock estimate remains available on systems without Rhubarb.
@@ -276,13 +276,36 @@ export function checkSequence(shots) {
         previous &&
         previous.actor === s.actor &&
         previous.action === s.action &&
-        previous.place === s.place;
+        previous.place === s.place &&
+        Math.abs(previous.end - s.start) < 0.001;
       s.strideOffset = continues
-        ? (previous.strideOffset || 0) +
-          (previous.end - previous.start) * (previous.cadence || 1)
+        ? strideTime(previous, previous.end - previous.start)
         : 0;
     }
+    delete s.travelCenter;
     s.checks = issues;
+  }
+  // Center the complete walking pass once, not on every camera cut.
+  for (let i = 0; i < shots.length;) {
+    const start = i++;
+    if (!["Walk", "Run", "Sprint"].includes(shots[start].action)) continue;
+    while (
+      i < shots.length &&
+      shots[i].action === shots[start].action &&
+      shots[i].strideOffset > 0
+    )
+      i++;
+    if (i - start < 2) continue;
+    const last = shots[i - 1],
+      travel = gait(
+        last.action,
+        strideTime(last, last.end - last.start),
+      ).travel;
+    if (travel > 12) {
+      last.checks.push("Long travel · check set boundaries");
+      continue;
+    }
+    for (let j = start; j < i; j++) shots[j].travelCenter = travel / 2;
   }
   return shots;
 }

@@ -1,3 +1,4 @@
+import { accents, playAccent } from "./accents.js";
 import { atmosphere } from "./worldAudio.js";
 import { turnClock } from "./acting.js";
 // 20 ms frames with zero padding. Cache spectral features when a slider moves.
@@ -234,12 +235,11 @@ export function automateMusic(ctx, gain, c, b, project, voice, t) {
     for (const v of b.getChannelData(i)) peak = Math.max(peak, Math.abs(v));
   const base = peak ? (c.volume * 0.1) / (0.22 * peak) : 0;
   const speech = activity(voice, project.noiseDb ?? 12) || [];
-  const vo = project.clips.find((x) => x.track === "voice");
-  const logos = project.clips.filter((x) => x.soloLogo || x.logoReveal);
-  const opening = project.clips.find(
-    (x) => x.isHook && x.asset === project.sceneAsset,
+  const voices = project.clips.filter(
+    (x) => x.track === "voice" && x.volume !== 0,
   );
-  const pauses =
+  const logos = project.clips.filter((x) => x.soloLogo || x.logoReveal);
+  const pauses = openingClips(project).flatMap((opening) =>
     opening && !opening.fxMuted && project.sfx && !project.mute.visual
       ? (project.sceneSounds || [])
           .filter(
@@ -279,9 +279,11 @@ export function automateMusic(ctx, gain, c, b, project, voice, t) {
               Math.min(opening.end, at + 0.45),
             ];
           })
-      : [];
+      : [],
+  );
   let prev = NaN;
   for (let sec = start; sec < c.end; sec += 0.02) {
+    const vo = voices.find((v) => sec >= v.start && sec < v.end);
     const idx = Math.floor((sec - (vo?.start || 0) + (vo?.offset || 0)) * 50);
     const duck = vo && !project.mute.voice && sec < vo.end && speech[idx] > 0;
     const swell = logos.some((x) => sec >= x.start && sec < x.start + 0.6);
@@ -303,6 +305,26 @@ export function automateMusic(ctx, gain, c, b, project, voice, t) {
   }
 }
 import { sceneCues, sfxGain } from "./motion.js";
+// Rejoin adjacent slices only while both their source clocks and mix match.
+function openingClips(p) {
+  const runs = [];
+  for (const c of p.clips
+    .filter((c) => c.isHook && c.asset === p.sceneAsset)
+    .sort((a, b) => a.start - b.start)) {
+    const prev = runs.at(-1);
+    if (
+      prev &&
+      Math.abs(prev.end - c.start) < 1e-6 &&
+      Math.abs((prev.offset || 0) + c.start - prev.start - (c.offset || 0)) <
+        1e-6 &&
+      prev.fxLevel === c.fxLevel &&
+      prev.fxMuted === c.fxMuted
+    )
+      prev.end = c.end;
+    else runs.push({ ...c });
+  }
+  return runs;
+}
 export function effects(p, ctx, t, sources) {
   if ((p.mute.music && !p.autoSfx) || (!p.sfx && !p.ding)) return;
   const volume = p.autoSfx || p.sfxVolume != null ? sfxGain(p) : 1;
@@ -311,17 +333,23 @@ export function effects(p, ctx, t, sources) {
   bus.gain.value = volume;
   bus.connect(ctx.destination);
   const now = ctx.currentTime;
-  let clipLevel = 1;
+  let clipLevel = 1,
+    minTime = t,
+    maxTime = Infinity;
   function tone(when, hz, endHz, span, level) {
     level *= clipLevel;
-    if (when < t) return;
+    if (when < minTime || when >= maxTime || level <= 0) return;
+    span = Math.min(span, maxTime - when);
     const node = ctx.createOscillator(),
       amp = ctx.createGain(),
       at = now + when - t;
     node.frequency.setValueAtTime(hz, at);
     node.frequency.exponentialRampToValueAtTime(endHz, at + span);
     amp.gain.setValueAtTime(0.0001, at);
-    amp.gain.exponentialRampToValueAtTime(level, at + 0.012);
+    amp.gain.exponentialRampToValueAtTime(
+      level,
+      at + Math.min(0.012, span * 0.35),
+    );
     amp.gain.exponentialRampToValueAtTime(0.0001, at + span);
     node.connect(amp).connect(bus);
     node.start(at);
@@ -329,7 +357,8 @@ export function effects(p, ctx, t, sources) {
     sources.push(node);
   }
   function whoosh(when, span = 0.36, level = 0.18, from = 380, to = 3800) {
-    if (when < t) return;
+    if (when < minTime || when >= maxTime || level <= 0) return;
+    span = Math.min(span, maxTime - when);
     level *= clipLevel;
     const at = now + when - t;
     const burst = ctx.createBuffer(
@@ -357,170 +386,208 @@ export function effects(p, ctx, t, sources) {
     node.start(at);
     sources.push(node);
   }
-  const opening = p.clips.find((c) => c.isHook && c.asset === p.sceneAsset);
-  if (p.sfx && opening && !opening.fxMuted && !p.mute.visual) {
-    clipLevel = Math.min(2, Math.max(0, opening.fxLevel ?? 1));
-    atmosphere(p, opening, ctx, t, sources, bus, now, clipLevel);
-    for (const event of p.sceneSounds || []) {
-      const start = opening.start + event.start - (opening.offset || 0);
-      if (start < opening.start || start >= opening.end) continue;
-      const span = Math.min(opening.end - start, event.end - event.start);
-      const at =
-        start +
-        (event.holdReaction && event.sound === "Bass"
-          ? Math.min(span, (event.speechEnd ?? event.end) - event.start)
-          : event.action === "Turn"
-            ? turnClock(event).stop
-            : span * (event.soundAt ?? (event.sound === "Ice" ? 0.45 : 0.24)));
-      switch (event.sound) {
-        case "Applause":
-          for (let j = 0.25; j < span; j += 0.5) {
-            whoosh(start + j, 0.077, 0.281, 2683, 1102);
-            whoosh(start + j + 0.024, 0.058, 0.106, 4141, 1660);
-          }
-          break;
-        case "Splash":
-        case "Surf":
-          whoosh(start, span, 0.195, 446, 2310);
-          whoosh(start + 0.09, span * 0.82, 0.128, 3220, 574);
-          break;
-        case "Bass":
-          tone(at, 138, 46, 0.311, 0.201);
-          tone(at + 0.018, 86, 51, 0.366, 0.073);
-          break;
-        case "Snap":
-          whoosh(at, 0.045, 0.23, 5100, 1741);
-          tone(at, 798, 413, 0.04, 0.084);
-          break;
-        case "Laugh":
-          for (let j = 0; j < Math.min(span, 0.53); j += 0.16) {
-            tone(start + j, 360 - j * 116, 215, 0.124, 0.046);
-            whoosh(start + j, 0.128, 0.085, 1534, 931);
-          }
-          break;
-        case "Keys jingle":
-          for (let j = 0; j < 4; j++)
-            tone(
-              start + span * 0.49 + j * 0.032,
-              2960 + 374 * j,
-              2550 + 312 * j,
-              0.137,
-              0.038,
-            );
-          break;
-        case "Car door":
-          whoosh(start, 0.17, 0.21, 1111, 334);
-          tone(start + span * 0.805, 126, 45, 0.188, 0.171);
-          whoosh(start + span * 0.792, 0.133, 0.197, 860, 212);
-          break;
-        case "Crowd":
-          whoosh(start, span, 0.194, 488, 1733);
-          tone(at, 1113, 1552, 0.322, 0.013);
-          break;
-        case "Rise":
-          whoosh(start, span * 0.84, 0.116, 276, 2514);
-          tone(at, 366, 550, span * 0.62, 0.031);
-          break;
-        case "Rain":
-          whoosh(start, span, 0.122, 2711, 3777);
-          break;
-        case "Buzz":
-          for (const lag of [0, 0.17]) {
-            tone(start + lag, 123, 112, 0.13, 0.063);
-            whoosh(start + lag, 0.108, 0.056, 430, 196);
-          }
-          break;
-        case "Pulse":
-          tone(at, 98, 49, 0.31, 0.067);
-          tone(at + 0.13, 220, 215, 0.25, 0.016);
-          break;
-        case "Chair":
-          whoosh(at, 0.22, 0.114, 278, 659);
-          tone(at + 0.045, 232, 155, 0.15, 0.027);
-          tone(at + 0.105, 368, 313, 0.127, 0.014);
-          break;
-        case "Ice":
-          for (const [j, hz] of [2360, 1844, 2880].entries()) {
-            tone(
-              at + j * 0.053,
-              hz,
-              hz * 0.993,
-              0.175 - j * 0.025,
-              0.034 - j * 0.006,
-            );
-            whoosh(at + j * 0.053, 0.026, 0.113, 4320, 2190);
-          }
-          break;
-        case "Steam":
-          whoosh(start, span * 0.77, 0.142, 1470, 5240);
-          tone(at, 84, 122, span * 0.54, 0.033);
-          break;
-        case "Strum":
-          for (const [j, hz] of [147, 220, 294, 370, 440].entries()) {
-            const delay = j * 0.024;
-            tone(start + delay, hz, hz * 0.998, Math.min(0.76, span), 0.036);
-            tone(start + delay, hz * 2, hz * 2, 0.16, 0.013);
-          }
-          break;
-        case "Shutter":
-          whoosh(at, 0.036, 0.26, 3000, 410);
-          whoosh(at + 0.073, 0.062, 0.24, 520, 3800);
-          tone(at, 672, 313, 0.049, 0.054);
-          break;
-        case "Paper":
-          whoosh(at, 0.254, 0.195, 680, 3890);
-          whoosh(at + 0.13, 0.153, 0.11, 3190, 654);
-          break;
-        case "Chime":
-          tone(at, 890, 887, 0.24, 0.083);
-          tone(at + 0.09, 1335, 1335, 0.28, 0.063);
-          break;
-        case "Steps":
-        case "Keys":
-          for (
-            let n = 0;
-            n < span;
-            n +=
-              event.sound === "Keys"
-                ? 0.138
-                : event.action === "Sprint"
-                  ? 0.269
-                  : event.action === "Run"
-                    ? 0.34
-                    : 0.535
-          ) {
-            const step = event.sound === "Steps";
-            whoosh(
-              start + n,
-              step ? 0.11 : 0.037,
-              0.158,
-              step ? 640 : 2700,
-              step ? 89 : 630,
-            );
-            tone(start + n, step ? 138 : 860, step ? 55 : 450, 0.068, 0.061);
-          }
-          break;
-        case "Door":
-          whoosh(at, 0.24, 0.164, 1300, 194);
-          tone(at + 0.1, 174, 48, 0.183, 0.157);
-          break;
-        case "Cup":
-          tone(at, 1820, 1750, 0.122, 0.047);
-          tone(at + 0.03, 1312, 1312, 0.146, 0.036);
-          break;
-        case "Engine":
-          tone(start, 56, 103, span, 0.079);
-          whoosh(start, span, 0.106, 97, 296);
-          break;
-        case "Whoosh":
-          whoosh(start, 0.305, 0.19, 230, 2880);
-          break;
-        case "Hit":
-          tone(at, 162, 42, 0.34, 0.134);
-          break;
+  const bank = new Map();
+  for (const opening of openingClips(p)) {
+    if (p.sfx && opening && !opening.fxMuted && !p.mute.visual) {
+      clipLevel = Math.min(2, Math.max(0, opening.fxLevel ?? 1));
+      minTime = Math.max(t, opening.start);
+      maxTime = opening.end;
+      atmosphere(p, opening, ctx, t, sources, bus, now, clipLevel);
+      for (const event of p.sceneSounds || []) {
+        const start = opening.start + event.start - (opening.offset || 0);
+        if (
+          start >= opening.end ||
+          start + event.end - event.start <= Math.max(t, opening.start)
+        )
+          continue;
+        const span = event.end - event.start;
+        clipLevel =
+          Math.min(2, Math.max(0, opening.fxLevel ?? 1)) *
+          (event.soundLevel ?? 1);
+        if (!clipLevel) continue;
+        const at =
+          start +
+          (event.soundAt != null
+            ? span * event.soundAt
+            : event.holdReaction && event.sound === "Bass"
+              ? Math.min(span, (event.speechEnd ?? event.end) - event.start)
+              : event.action === "Turn"
+                ? turnClock(event).stop
+                : span *
+                  (event.soundAt ?? (event.sound === "Ice" ? 0.45 : 0.24)));
+        if (accents.includes(event.sound)) {
+          const seek = Math.max(t, opening.start);
+          playAccent(
+            ctx,
+            bus,
+            sources,
+            bank,
+            event.sound,
+            at,
+            clipLevel *
+              (p.voice &&
+              !p.mute.voice &&
+              at < start + (event.speechEnd ?? event.end) - event.start
+                ? 0.68
+                : 1),
+            seek,
+            now + seek - t,
+            Math.min(opening.end, start + span),
+          );
+          continue;
+        }
+        switch (event.sound) {
+          case "Applause":
+            for (let j = 0.25; j < span; j += 0.5) {
+              whoosh(start + j, 0.077, 0.281, 2683, 1102);
+              whoosh(start + j + 0.024, 0.058, 0.106, 4141, 1660);
+            }
+            break;
+          case "Splash":
+          case "Surf":
+            whoosh(start, span, 0.195, 446, 2310);
+            whoosh(start + 0.09, span * 0.82, 0.128, 3220, 574);
+            break;
+          case "Bass":
+            tone(at, 138, 46, 0.311, 0.201);
+            tone(at + 0.018, 86, 51, 0.366, 0.073);
+            break;
+          case "Snap":
+            whoosh(at, 0.045, 0.23, 5100, 1741);
+            tone(at, 798, 413, 0.04, 0.084);
+            break;
+          case "Laugh":
+            for (let j = 0; j < Math.min(span, 0.53); j += 0.16) {
+              tone(start + j, 360 - j * 116, 215, 0.124, 0.046);
+              whoosh(start + j, 0.128, 0.085, 1534, 931);
+            }
+            break;
+          case "Keys jingle":
+            for (let j = 0; j < 4; j++)
+              tone(
+                start + span * 0.49 + j * 0.032,
+                2960 + 374 * j,
+                2550 + 312 * j,
+                0.137,
+                0.038,
+              );
+            break;
+          case "Car door":
+            whoosh(start, 0.17, 0.21, 1111, 334);
+            tone(start + span * 0.805, 126, 45, 0.188, 0.171);
+            whoosh(start + span * 0.792, 0.133, 0.197, 860, 212);
+            break;
+          case "Crowd":
+            whoosh(start, span, 0.194, 488, 1733);
+            tone(at, 1113, 1552, 0.322, 0.013);
+            break;
+          case "Rise":
+            whoosh(start, span * 0.84, 0.116, 276, 2514);
+            tone(at, 366, 550, span * 0.62, 0.031);
+            break;
+          case "Rain":
+            whoosh(start, span, 0.122, 2711, 3777);
+            break;
+          case "Buzz":
+            for (const lag of [0, 0.17]) {
+              tone(start + lag, 123, 112, 0.13, 0.063);
+              whoosh(start + lag, 0.108, 0.056, 430, 196);
+            }
+            break;
+          case "Pulse":
+            tone(at, 98, 49, 0.31, 0.067);
+            tone(at + 0.13, 220, 215, 0.25, 0.016);
+            break;
+          case "Chair":
+            whoosh(at, 0.22, 0.114, 278, 659);
+            tone(at + 0.045, 232, 155, 0.15, 0.027);
+            tone(at + 0.105, 368, 313, 0.127, 0.014);
+            break;
+          case "Ice":
+            for (const [j, hz] of [2360, 1844, 2880].entries()) {
+              tone(
+                at + j * 0.053,
+                hz,
+                hz * 0.993,
+                0.175 - j * 0.025,
+                0.034 - j * 0.006,
+              );
+              whoosh(at + j * 0.053, 0.026, 0.113, 4320, 2190);
+            }
+            break;
+          case "Steam":
+            whoosh(start, span * 0.77, 0.142, 1470, 5240);
+            tone(at, 84, 122, span * 0.54, 0.033);
+            break;
+          case "Strum":
+            for (const [j, hz] of [147, 220, 294, 370, 440].entries()) {
+              const delay = j * 0.024;
+              tone(start + delay, hz, hz * 0.998, Math.min(0.76, span), 0.036);
+              tone(start + delay, hz * 2, hz * 2, 0.16, 0.013);
+            }
+            break;
+          case "Shutter":
+            whoosh(at, 0.036, 0.26, 3000, 410);
+            whoosh(at + 0.073, 0.062, 0.24, 520, 3800);
+            tone(at, 672, 313, 0.049, 0.054);
+            break;
+          case "Paper":
+            whoosh(at, 0.254, 0.195, 680, 3890);
+            whoosh(at + 0.13, 0.153, 0.11, 3190, 654);
+            break;
+          case "Chime":
+            tone(at, 890, 887, 0.24, 0.083);
+            tone(at + 0.09, 1335, 1335, 0.28, 0.063);
+            break;
+          case "Steps":
+          case "Keys":
+            for (
+              let n = 0;
+              n < span;
+              n +=
+                event.sound === "Keys"
+                  ? 0.138
+                  : event.action === "Sprint"
+                    ? 0.269
+                    : event.action === "Run"
+                      ? 0.34
+                      : 0.535
+            ) {
+              const step = event.sound === "Steps";
+              whoosh(
+                start + n,
+                step ? 0.11 : 0.037,
+                0.158,
+                step ? 640 : 2700,
+                step ? 89 : 630,
+              );
+              tone(start + n, step ? 138 : 860, step ? 55 : 450, 0.068, 0.061);
+            }
+            break;
+          case "Door":
+            whoosh(at, 0.24, 0.164, 1300, 194);
+            tone(at + 0.1, 174, 48, 0.183, 0.157);
+            break;
+          case "Cup":
+            tone(at, 1820, 1750, 0.122, 0.047);
+            tone(at + 0.03, 1312, 1312, 0.146, 0.036);
+            break;
+          case "Engine":
+            tone(start, 56, 103, span, 0.079);
+            whoosh(start, span, 0.106, 97, 296);
+            break;
+          case "Whoosh":
+            whoosh(start, 0.305, 0.19, 230, 2880);
+            break;
+          case "Hit":
+            tone(at, 162, 42, 0.34, 0.134);
+            break;
+        }
       }
     }
   }
+  minTime = t;
+  maxTime = Infinity;
   for (const c of p.clips) {
     if (c.fxMuted) continue;
     clipLevel = Math.min(2, Math.max(0.05, c.fxLevel ?? 1));

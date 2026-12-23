@@ -1,3 +1,4 @@
+import { lessonFor } from "./lesson.js";
 import { wardrobePlan, dressShot } from "./wardrobe.js";
 import { shotWorld } from "./worldCatalog.js";
 import { expandShots } from "./productionPlan.js";
@@ -40,6 +41,21 @@ export function resolveShot(shot, d, rules) {
                     ? "build"
                     : "intro";
   }
+  if (
+    s.place === "Lab" &&
+    s.actor !== "Both" &&
+    !s.customWorld &&
+    !s.insert &&
+    !s.family &&
+    !s.sofa &&
+    ["Type", "Talk", "Point", "Stand", "React", "Listen"].includes(s.action)
+  ) {
+    const lesson = lessonFor(d.brief, s.line ?? 0);
+    if (lesson) {
+      s.lesson = lesson;
+      s.labBeat = "lesson";
+    }
+  }
   return dressShot({ ...s, ...direction(s) }, d, rules);
 }
 // A binary model, custom world or replacement clip must never alias another
@@ -60,11 +76,15 @@ function identify(key, value) {
 export function renderKey(first, last, levels, scene, cast, config) {
   const { metrics, checks, ...shot } = scene;
   const visible =
-    scene.actor === "Both" || scene.family || scene.focus !== "Performance"
+    scene.actor === "Both" ||
+    scene.lens === "Reveal" ||
+    scene.family ||
+    scene.focus !== "Performance"
       ? cast
       : cast[scene.actor];
   return JSON.stringify(
     [
+      "stage-v3",
       first,
       last,
       config,
@@ -84,6 +104,9 @@ export function combineReports(originals, cuts, reports) {
     return list.reduce(
       (a, r) => ({
         frames: a.frames + (r.frames || 0),
+        ...(a.occluded || r.occluded
+          ? { occluded: (a.occluded || 0) + (r.occluded || 0) }
+          : {}),
         reframed: a.reframed + (r.reframed || 0),
         external: a.external + (r.external || 0),
         slip: Math.max(a.slip, r.slip || 0),
@@ -110,7 +133,10 @@ export function shotManifest(d, cast, shots) {
       measurements: shot.metrics,
       cuts: expandShots([shot]).map((cut) => {
         const s = resolveShot(cut, d, rules);
-        const roles = s.actor === "Both" ? ["Boy", "Girl"] : [s.actor];
+        const roles =
+          s.actor === "Both" || s.lens === "Reveal"
+            ? ["Boy", "Girl"]
+            : [s.actor];
         return {
           start: s.start,
           end: s.end,
@@ -125,6 +151,8 @@ export function shotManifest(d, cast, shots) {
             ? []
             : roles.map((role) => ({
                 role,
+                actorInstanceId: role,
+                definitionId: cast[role]?.id,
                 id: cast[role]?.id,
                 name: cast[role]?.name,
                 wardrobe: cast[role]?.model ? "Embedded" : s.costumes[role],
@@ -169,6 +197,9 @@ export function shotManifest(d, cast, shots) {
               ]),
           },
           sound: s.sound,
+          soundLevel: s.soundLevel,
+          soundAt: s.soundAt,
+          diagram: s.lesson,
         };
       }),
     })),

@@ -4,6 +4,8 @@ try {
   let requests = [];
   await page.route("**/__forge/**", async (route) => {
     const key = route.request().url().split("/").at(-1);
+    if (key === "jobs" && route.request().method() === "GET")
+      return route.fulfill({ json: { jobs: [] } });
     if (key === "references") return route.fulfill({ json: [] });
     if (key === "status")
       return route.fulfill({ json: { director: true, voice: false } });

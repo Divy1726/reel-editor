@@ -448,6 +448,10 @@ export async function interpret(
   if (directions.length) {
     const { directRanges } = await import("./directorRender.js");
     const rest = notes.filter((n) => !n.director);
+    if (rest.some((n) => n.syncMouth))
+      throw Error(
+        "Apply voice lip sync and other Director edits in separate batches.",
+      );
     const rendered = await directRanges(
       p,
       directions,
@@ -496,6 +500,54 @@ export async function interpret(
           targets: [],
           reason: "Enable AI Powered to re-record narration with local Turbo.",
         }));
+    if (ai && p.sceneAsset && recordings.some((n) => n.syncMouth)) {
+      const { directRanges } = await import("./directorRender.js");
+      const staged = [];
+      try {
+        for (const [i, requests] of takes.entries()) {
+          if (!recordings[i].syncMouth) continue;
+          for (const item of requests) {
+            const take = item.patches?.[0]?.take;
+            if (!take) continue;
+            const visual = p.clips.findLast(
+              (c) =>
+                c.track === "visual" && c.start <= take.at && take.at < c.end,
+            );
+            if (!visual?.isHook || visual.asset !== p.sceneAsset) continue;
+            const [change] = await directRanges(
+              p,
+              [
+                {
+                  ...item,
+                  at: take.at,
+                  end: take.until,
+                  fields: {},
+                  voicePatches: item.patches,
+                },
+              ],
+              ai,
+              settings,
+              signal,
+              stage,
+              retry,
+            );
+            if (!change?.render) {
+              delete item.patches;
+              item.ops = [];
+              item.reason =
+                change?.reason ||
+                "Could not sync this shot. Retry with audio only.";
+              continue;
+            }
+            staged.push(change);
+            Object.assign(item, change, { ops: ["direct", "retake"] });
+          }
+        }
+      } catch (e) {
+        disposeRenders(staged);
+        throw e;
+      }
+    }
     return {
       ...result,
       changes: notes.flatMap((n) =>

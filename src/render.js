@@ -1,9 +1,9 @@
-import { videoSource, styledProject } from "./patchFrames.js";
+import { videoSource, styledProject, firstFrame } from "./patchFrames.js";
 import { kinetic } from "./kinetic";
 import { masterMix } from "./audioTools";
 import { active, duration, dimensions, clamp } from "./model";
 import { cache, videoAt, schedule } from "./media";
-import { Muxer, ArrayBufferTarget } from "mp4-muxer";
+import { movieWriter, videoSettings, soundSettings } from "./movieWriter.js";
 const unit = (t) => clamp(t, 0, 1);
 import { title } from "./typography";
 export { face } from "./typography";
@@ -230,27 +230,15 @@ async function encodeMP4(
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  const settings = {
-    codec: fps === 60 || width > 1920 ? "avc1.4d4033" : "avc1.4d4028",
-    width,
-    height,
-    framerate: fps,
-    bitrate: short === 1080 ? 10000000 : 4800000,
-  };
-  if (
-    !window.VideoEncoder ||
-    !(await VideoEncoder.isConfigSupported(settings)).supported
-  )
-    throw Error(
-      "Use desktop Chrome or Edge with H.264 support, or try 720p / 30 fps.",
-    );
-  if (preference !== "no-preference") {
-    try {
-      const candidate = { ...settings, hardwareAcceleration: preference };
-      if ((await VideoEncoder.isConfigSupported(candidate)).supported)
-        settings.hardwareAcceleration = preference;
-    } catch {}
-  }
+  const settings = await videoSettings(
+    {
+      width,
+      height,
+      framerate: fps,
+      bitrate: short === 1080 ? 10000000 : 4800000,
+    },
+    preference,
+  );
   const voiceClips = p.clips.filter(
     (c) => c.track === "voice" && c.volume > 0 && !p.mute.voice,
   );
@@ -270,6 +258,11 @@ async function encodeMP4(
               c.scene ||
               c.soundHit ||
               (p.autoSfx && c.track === "text"))) ||
+          (p.sfx &&
+            !p.mute.visual &&
+            c.isHook &&
+            !c.fxMuted &&
+            p.sceneSounds?.length) ||
           c.ding ||
           c.logoReveal ||
           c.hookBoundary ||
@@ -278,28 +271,17 @@ async function encodeMP4(
     p.clips.some(
       (c) => c.volume && !p.mute[c.track] && cache.get(c.asset)?.buffer,
     );
-  const audioConfig = {
-    codec: "mp4a.40.2",
-    numberOfChannels: 2,
-    sampleRate: 48000,
-    bitrate: 160000,
-  };
-  if (sound && !(await AudioEncoder.isConfigSupported(audioConfig)).supported)
-    audioConfig.codec = "opus";
-  const target = new ArrayBufferTarget(),
-    mux = new Muxer({
-      target,
-      fastStart: "in-memory",
-      firstTimestampBehavior: "offset",
-      video: { codec: "avc", width, height, frameRate: fps },
-      audio: sound
-        ? {
-            codec: audioConfig.codec === "opus" ? "opus" : "aac",
-            numberOfChannels: 2,
-            sampleRate: 48000,
-          }
-        : undefined,
-    });
+  const audioConfig = sound ? await soundSettings() : null;
+  const { mux, finish } = movieWriter({
+    video: { codec: "avc", width, height, frameRate: fps },
+    audio: sound
+      ? {
+          codec: audioConfig.codec === "opus" ? "opus" : "aac",
+          numberOfChannels: 2,
+          sampleRate: 48000,
+        }
+      : undefined,
+  });
   let error,
     ae,
     ve,
@@ -372,7 +354,7 @@ async function encodeMP4(
       throw videoError(e);
     }
     await document.fonts.ready;
-    const count = Math.ceil(seconds * fps);
+    const count = firstFrame(seconds, fps);
     for (let i = 0; i < count; i++) {
       check();
       if (checkpoints && i % (4 * fps) === 0) {
@@ -418,8 +400,7 @@ async function encodeMP4(
       throw videoError(e);
     }
     check();
-    mux.finalize();
-    return new Blob([target.buffer], { type: "video/mp4" });
+    return finish();
   } finally {
     for (let encoder of [ae, ve])
       if (encoder && encoder.state !== "closed") encoder.close();

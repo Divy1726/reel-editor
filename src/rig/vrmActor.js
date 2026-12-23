@@ -6,37 +6,7 @@ import { handFrame, handPlan } from "./hands.js";
 
 // VRM 1.0 normalized bones use a +Z forward T-pose, independent of author bone names.
 const p = (n) => n.getWorldPosition(new Vector3());
-function aim(node, child, goal) {
-  const at = p(node),
-    parent = node.parent.getWorldQuaternion(new Quaternion());
-  const world = new Quaternion().setFromUnitVectors(
-    p(child).sub(at).normalize(),
-    goal.clone().sub(at).normalize(),
-  );
-  node.quaternion.premultiply(
-    parent.clone().invert().multiply(world).multiply(parent),
-  );
-}
-function reach(upper, lower, hand, goal, pole) {
-  const base = p(upper),
-    elbow = p(lower),
-    axis = goal.clone().sub(base);
-  const a = base.distanceTo(elbow),
-    b = elbow.distanceTo(p(hand));
-  if (Math.min(a, b, axis.length()) < 1e-5) return;
-  const d = Math.min(a + b, Math.max(Math.abs(a - b) + 1e-6, axis.length()));
-  axis.normalize();
-  const along = (a * a - b * b + d * d) / (2 * d);
-  pole.addScaledVector(axis, -pole.dot(axis)).normalize();
-  aim(
-    upper,
-    lower,
-    base
-      .addScaledVector(axis, along)
-      .addScaledVector(pole, Math.sqrt(Math.max(0, a * a - along * along))),
-  );
-  aim(lower, hand, goal);
-}
+import { reach } from "./reach.js";
 const feelings = {
   Happy: "happy",
   Smirk: "happy",
@@ -74,6 +44,9 @@ export function vrmActor(k, root, core, s) {
       ["Turn", "Freeze"].includes(s.action));
   const phone = call || phonePose(s.action) ? k.phone(root) : null;
   const base = core.scene.position.clone();
+  root.userData.feet = sides
+    .map(({ side }) => humanoid.getRawBoneNode(side + "Foot"))
+    .filter(Boolean);
   if (phone)
     root.userData.grips = [
       {
@@ -100,6 +73,8 @@ export function vrmActor(k, root, core, s) {
     );
     for (const { q, side, plan, digits } of sides) {
       const foot = walk.foot(q);
+      const rawFoot = humanoid.getRawBoneNode(side + "Foot");
+      if (rawFoot) rawFoot.userData.planted = walk.moving && foot.lift < 0.001;
       const bend = 1.5 * seat + Math.min(1.35, foot.lift * 3.2);
       node(side + "UpperLeg").rotation.x =
         -1.5 * seat - (walk.moving ? foot.z * 0.86 + bend * 0.55 : 0);
@@ -121,6 +96,31 @@ export function vrmActor(k, root, core, s) {
       );
       fore.rotation.y = -q * (0.21 + (point ? 0 : up * 0.8));
       if (wave) fore.rotation.z = q * (0.92 + 0.2 * Math.sin(11 * t));
+      if (s.action === "Dance" || s.action === "Cheer") {
+        arm.rotation.z = q * (0.5 + 0.44 * Math.sin(time * 6 + q));
+        fore.rotation.z = q * 0.67;
+      }
+      if (s.action === "Type" || s.action === "Clap" || s.action === "Drive") {
+        const clap = s.action === "Clap",
+          type = s.action === "Type";
+        const goal = root.localToWorld(
+          new Vector3(
+            q *
+              (clap ? 0.06 + 0.2 * (1 + Math.cos(t * 14)) : type ? 0.18 : 0.33),
+            type ? 0.95 + 0.032 * Math.sin(19 * t + q) : clap ? 1.52 : 1.26,
+            type ? 0.61 : 0.53,
+          ),
+        );
+        reach(
+          arm,
+          fore,
+          wrist,
+          goal,
+          new Vector3(0.54 * q, -1, -0.26).applyQuaternion(
+            root.getWorldQuaternion(new Quaternion()),
+          ),
+        );
+      }
       wrist.rotation.z = q * pose[20] * 0.4;
       digits.forEach((chain, i) =>
         chain.forEach((part, j) => {
@@ -163,6 +163,7 @@ export function vrmActor(k, root, core, s) {
       set("lookLeft", acting.gaze);
       set("lookRight", -acting.gaze);
       set("lookDown", acting.lower);
+      set("lookUp", -acting.lower);
       const vowel =
         { B: "ih", C: "ee", E: "oh", F: "ou" }[speech.shape] || "aa";
       set(face.getExpression(vowel) ? vowel : "aa", speech.volume);

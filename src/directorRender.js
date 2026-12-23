@@ -12,7 +12,7 @@ import {
   buildCuts,
   summarize,
 } from "./directorPlan.js";
-import { FPS, frameAt } from "./patchFrames.js";
+import { FPS, frameAt, firstFrame } from "./patchFrames.js";
 import { localRequest } from "./director.js";
 
 const people = [...originals, ...guestCast];
@@ -152,6 +152,10 @@ async function linkedTakes(
   stage,
   retry,
 ) {
+  const recorded = group.changes.flatMap(
+    (c) => notes[c.order].voicePatches || [],
+  );
+  if (recorded.length) return recorded;
   const linked = group.changes.filter(
     (c) => notes[c.order].match && c.fields.mood && !c.fields.restore,
   );
@@ -251,19 +255,22 @@ export async function directRanges(
         if (n.match && !ai)
           throw Error("Turn AI Powered on for a matching voice retake.");
         const ranges = editRanges(source, clip, n);
-        let fields = n.fields?.restore
-          ? n.fields
-          : { ...parseFields(n.request, true), ...n.fields };
+        let fields = n.voicePatches
+          ? {}
+          : n.fields?.restore
+            ? n.fields
+            : { ...parseFields(n.request, true), ...n.fields };
         if (n.suggest) {
           if (!ai) throw Error("Turn AI Powered on to ask the local director.");
           stage("Qwen · planning the performance");
           const index = frameAt(n.at - clip.start + (clip.offset || 0));
-          const shot = source.shots.find(
-            (s) => Math.ceil(s.end * FPS - 1e-7) > index,
-          );
+          const shot = source.shots.find((s) => firstFrame(s.end) > index);
           fields = { ...(await suggest(n, shot, signal, settings)), ...fields };
         }
-        if (!Object.keys(fields).some((k) => k !== "wardrobeRole"))
+        if (
+          !n.voicePatches &&
+          !Object.keys(fields).some((k) => k !== "wardrobeRole")
+        )
           throw Error(
             "Use the Director controls to choose a supported change, or ask Qwen for framing and expression.",
           );
@@ -384,7 +391,9 @@ export async function directRanges(
           Object.assign(item, {
             ops: ["direct"],
             ...(patches.length ? { patches } : {}),
-            description: summarize(group),
+            description: group.changes.some((c) => notes[c.order].voicePatches)
+              ? "Refresh mouth movement"
+              : summarize(group),
             targets: cuts.map((s) => s.line),
           });
         } catch (e) {

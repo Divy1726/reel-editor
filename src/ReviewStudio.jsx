@@ -230,6 +230,7 @@ export function ReviewStudio({
   );
   const [reading, readAs] = useState(""),
     [voiceChoice, chooseVoice] = useState(""),
+    [syncMouth, setSyncMouth] = useState(false),
     [profiles, setProfiles] = useState([]);
   const [panel, direct] = useState(false),
     [fields, setFields] = useState({}),
@@ -547,7 +548,13 @@ export function ReviewStudio({
       box,
       points,
       request: request.trim(),
-      ...(needsTake ? { reading: reading.trim(), voiceChoice } : {}),
+      ...(needsTake
+        ? {
+            reading: reading.trim(),
+            voiceChoice,
+            syncMouth: syncMouth && !!p.sceneAsset,
+          }
+        : {}),
       end: to,
       crop: intent || directing ? undefined : capture(canvas.current, box),
       image: intent || directing ? undefined : capture(canvas.current),
@@ -557,6 +564,7 @@ export function ReviewStudio({
     resetDirector();
     readAs("");
     chooseVoice("");
+    setSyncMouth(false);
     until("");
     reset();
     choose("Frame");
@@ -959,7 +967,11 @@ export function ReviewStudio({
                     )}
                     <p>
                       {n.reason ||
-                        (n.render ? "Scene direction" : null) ||
+                        (n.render
+                          ? n.patches?.length
+                            ? "Scene and voice retake"
+                            : "Scene direction"
+                          : null) ||
                         n.ops.map((k) => actions[k]).join(" · ") ||
                         "No matching edit. Rephrase or select another caption."}
                     </p>
@@ -1209,7 +1221,22 @@ export function ReviewStudio({
                     <div className="rv-take">
                       <small>
                         Voice retake · Re-record the spoken line with local
-                        Turbo. Captions and video stay in place.
+                        Turbo. Captions stay in place.
+                      </small>
+                      {p.sceneAsset && (
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={syncMouth}
+                            onChange={(e) => setSyncMouth(e.target.checked)}
+                          />{" "}
+                          Refresh mouth movement in the generated opening
+                        </label>
+                      )}
+                      <small>
+                        {syncMouth
+                          ? "Renders the spoken range only. Apply other Director edits separately."
+                          : "Audio only. Existing mouth animation stays unchanged."}
                       </small>
                       <input
                         type="text"
@@ -1323,6 +1350,7 @@ export function ReviewStudio({
                         setMatch(!!n.match);
                         readAs(n.reading || "");
                         chooseVoice(n.voiceChoice || "");
+                        setSyncMouth(!!n.syncMouth);
                         scopeTo(n.scope);
                         until(n.end ?? "");
                         queue(notes.filter((x) => x.id !== n.id));

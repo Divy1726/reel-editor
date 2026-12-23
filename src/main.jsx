@@ -1,3 +1,4 @@
+import { trimReview } from "./patchFrames.js";
 import { RenderJobs } from "./RenderJobs.jsx";
 import { enqueueExport } from "./renderClient.js";
 import { ActiveTasks } from "./Performance.jsx";
@@ -71,6 +72,7 @@ import {
   flushOnExit,
   prepare,
   playbackAssets,
+  releasePastMedia,
   importFile,
   audio,
   schedule,
@@ -86,10 +88,14 @@ import SyncPreview from "./SyncPreview";
 import Timeline from "./Timeline";
 import { WandSparkles } from "lucide-react";
 import { layout as measureStudioText } from "./typography";
-import { ReviewStudio } from "./ReviewStudio";
+const ReviewStudio = React.lazy(() =>
+  import("./ReviewStudio.jsx").then((m) => ({ default: m.ReviewStudio })),
+);
 import { remembered, modes as reviewModes } from "./reviewEdits.js";
 import { activeProfile } from "./learning.js";
-import { AIStudio } from "./AIStudio";
+const AIStudio = React.lazy(() =>
+  import("./AIStudio.jsx").then((m) => ({ default: m.AIStudio })),
+);
 import { localRequest } from "./director";
 import {
   freshStudio,
@@ -376,6 +382,7 @@ function App({ initial, problem, memory }) {
     stop();
     if (group !== false) {
       const h = history.current;
+      const retired = h.next.slice();
       if (
         typeof group !== "string" ||
         group === "drag" ||
@@ -383,9 +390,10 @@ function App({ initial, problem, memory }) {
         Date.now() - last.current.ms > 550
       ) {
         h.back.push(current.current);
-        if (h.back.length > 80) h.back.shift();
+        if (h.back.length > 80) retired.push(h.back.shift());
       }
       h.next = [];
+      releasePastMedia(retired, [next, current.current, ...h.back]);
       last.current = { group, ms: Date.now() };
     }
     current.current = next;
@@ -501,14 +509,16 @@ function App({ initial, problem, memory }) {
     )
       return;
     const next = {
-      ...c,
+      ...trimReview(c, time, c.end),
       id: id(),
-      start: time,
       offset: (c.offset || 0) + time - c.start,
     };
     edit({
       ...p,
-      clips: [...p.clips.map((a) => (a === c ? { ...c, end: time } : a)), next],
+      clips: [
+        ...p.clips.map((a) => (a === c ? trimReview(c, c.start, time) : a)),
+        next,
+      ],
     });
     select(next.id);
   }
@@ -616,7 +626,7 @@ function App({ initial, problem, memory }) {
         : at + (a.duration || 3);
     const clip = mediaClip(a, at, end, track);
     const others = project.clips.filter(
-      (c) => track === "visual" || c.track !== track,
+      (c) => track === "visual" || c.track !== track || c.oneShot,
     );
     if (track === "visual" && a.type === "video" && !project.voice)
       clip.volume = 1;
@@ -893,8 +903,13 @@ function App({ initial, problem, memory }) {
           if (!stale) setStatus("Saved locally");
           return true;
         })
-        .catch(() => {
-          if (!stale) setStatus("Save failed");
+        .catch((err) => {
+          if (!stale) {
+            setStatus("Save failed");
+            notify(
+              err.message || "Local save failed. Check available disk space.",
+            );
+          }
           return false;
         }));
     }
@@ -1872,6 +1887,29 @@ function App({ initial, problem, memory }) {
                     >
                       Use as music
                     </button>
+                    <button
+                      className="secondary wide"
+                      onClick={() => {
+                        if (locked.music)
+                          return notify("Unlock the music track first.");
+                        const length = cache.get(details.id).buffer.duration;
+                        const end =
+                          total > time
+                            ? Math.min(time + length, total)
+                            : time + length;
+                        const clip = {
+                          ...mediaClip(details, time, end, "music"),
+                          oneShot: true,
+                          volume: 0.38,
+                        };
+                        edit({ ...p, clips: [...p.clips, clip] });
+                        select(clip.id);
+                        show("");
+                        notify("Sound effect added at playhead");
+                      }}
+                    >
+                      Add sound effect at playhead
+                    </button>
                     {details.type === "video" && (
                       <button
                         className="secondary wide"
@@ -1935,40 +1973,45 @@ function App({ initial, problem, memory }) {
     <>
       {editor}
       {reviewWindow && (
-        <ReviewStudio
-          p={p}
-          start={reviewWindow.time}
-          initialTab={reviewWindow.tab}
-          auto={reviewWindow.auto}
-          studio={studio}
-          ai={ai}
-          close={(at) => {
-            openReview(null);
-            seek(at);
-          }}
-          commit={(next, rules, at) => {
-            edit(next);
-            openReview(null);
-            seek(at);
-            select(cueAt(next, at)?.id);
-            if (rules.length)
-              setStudio((prev) => ({
-                ...prev,
-                profiles: prev.profiles.map((a) => {
-                  if (a.id !== studio.active) return a;
-                  const stored = [...(a.reviewRules || [])];
-                  for (const r of rules) {
-                    const i = stored.findIndex(
-                      (s) => s.role === r.role && s.ops.join() === r.ops.join(),
-                    );
-                    if (i < 0) stored.push(r);
-                  }
-                  return { ...a, reviewRules: stored.slice(-32) };
-                }),
-              }));
-            notify("Review edits applied · Undo to restore the timeline");
-          }}
-        />
+        <React.Suspense
+          fallback={<div className="rf-studio">Loading review…</div>}
+        >
+          <ReviewStudio
+            p={p}
+            start={reviewWindow.time}
+            initialTab={reviewWindow.tab}
+            auto={reviewWindow.auto}
+            studio={studio}
+            ai={ai}
+            close={(at) => {
+              openReview(null);
+              seek(at);
+            }}
+            commit={(next, rules, at) => {
+              edit(next);
+              openReview(null);
+              seek(at);
+              select(cueAt(next, at)?.id);
+              if (rules.length)
+                setStudio((prev) => ({
+                  ...prev,
+                  profiles: prev.profiles.map((a) => {
+                    if (a.id !== studio.active) return a;
+                    const stored = [...(a.reviewRules || [])];
+                    for (const r of rules) {
+                      const i = stored.findIndex(
+                        (s) =>
+                          s.role === r.role && s.ops.join() === r.ops.join(),
+                      );
+                      if (i < 0) stored.push(r);
+                    }
+                    return { ...a, reviewRules: stored.slice(-32) };
+                  }),
+                }));
+              notify("Review edits applied · Undo to restore the timeline");
+            }}
+          />
+        </React.Suspense>
       )}
       {scriptOpen && (
         <React.Suspense
@@ -1983,31 +2026,35 @@ function App({ initial, problem, memory }) {
         </React.Suspense>
       )}
       {studioOpen && (
-        <AIStudio
-          launchReview={() => showReview("Review")}
-          startCreating={studioOpen === "new"}
-          s={studio}
-          set={setStudio}
-          error={studioError}
-          p={p}
-          update={update}
-          ai={ai}
-          toggle={toggleAI}
-          close={() => openStudio(false)}
-          choose={(i) => {
-            const next = selectCut(p, i);
-            edit(next);
-            setTime(0);
-            select(cueAt(next, 0)?.id);
-            openStudio(false);
-          }}
-          inspect={(issue) => {
-            switchView(false, "Scenes");
-            seek(issue.at);
-            select(issue.id);
-            openStudio(false);
-          }}
-        />
+        <React.Suspense
+          fallback={<div className="rf-studio">Loading AI Studio…</div>}
+        >
+          <AIStudio
+            launchReview={() => showReview("Review")}
+            startCreating={studioOpen === "new"}
+            s={studio}
+            set={setStudio}
+            error={studioError}
+            p={p}
+            update={update}
+            ai={ai}
+            toggle={toggleAI}
+            close={() => openStudio(false)}
+            choose={(i) => {
+              const next = selectCut(p, i);
+              edit(next);
+              setTime(0);
+              select(cueAt(next, 0)?.id);
+              openStudio(false);
+            }}
+            inspect={(issue) => {
+              switchView(false, "Scenes");
+              seek(issue.at);
+              select(issue.id);
+              openStudio(false);
+            }}
+          />
+        </React.Suspense>
       )}
     </>
   );

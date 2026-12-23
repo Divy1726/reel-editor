@@ -223,9 +223,10 @@ export function expandShots(shots) {
       if (s.action === base.action)
         s.motionWindow = { start: base.start, end: base.end };
       else {
-        const motion=edits.findLast(r=>Object.hasOwn(r.fields,"action"));
-        s.motionWindow={start:at(motion.from),end:at(motion.to)};
-        s.strideOffset=0;
+        const motion = edits.findLast((r) => Object.hasOwn(r.fields, "action"));
+        s.motionWindow = { start: at(motion.from), end: at(motion.to) };
+        s.strideOffset = 0;
+        delete s.travelCenter;
       }
       if (index && s.sound === shot.sound) s.sound = "None";
       return s;

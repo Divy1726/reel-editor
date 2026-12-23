@@ -37,6 +37,7 @@ export async function backgroundHook(shots, cast, pcm, d, signal, stage) {
   const { quality, ratio, look, marks, wardrobe, brief, environments } = d;
   stage("Saving opening for background rendering");
   const packet = pack({
+    rendererVersion: 3,
     shots,
     cast,
     pcm,
@@ -46,6 +47,7 @@ export async function backgroundHook(shots, cast, pcm, d, signal, stage) {
       look,
       marks,
       wardrobe,
+      script: d.script,
       brief,
       environments,
       shots: d.shots,

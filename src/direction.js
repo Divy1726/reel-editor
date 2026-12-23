@@ -85,10 +85,11 @@ export function direction(s) {
       .match(new RegExp("\\b" + label + "\\s*:\\s*([a-z ]+)", "i"))?.[1]
       .trim()
       .toLowerCase();
-    out[field] = directing[field].includes(s[field])
-      ? s[field]
-      : directing[field].find((v) => v.toLowerCase() === hint) ||
-        fromNotes(field, text);
+    out[field] =
+      s[field] !== "Auto" && directing[field].includes(s[field])
+        ? s[field]
+        : directing[field].find((v) => v.toLowerCase() === hint) ||
+          fromNotes(field, text);
   }
   return out;
 }

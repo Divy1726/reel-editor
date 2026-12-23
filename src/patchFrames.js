@@ -1,8 +1,25 @@
 // The clip keeps its original transform, fade, offset and audio. A director
 // edit only changes which silent video supplies the current source frame.
 export const FPS = 30;
-export const firstFrame = (seconds) => Math.ceil(seconds * FPS - 1e-7);
+export const firstFrame = (seconds, fps = FPS) =>
+  Math.ceil(seconds * fps - 1e-7) + 0;
 export const frameAt = (seconds) => Math.floor(seconds * FPS + 1e-7);
+// Review patches use timeline-local seconds. Render patches stay in asset frames.
+export function trimReview(c, start, end) {
+  const result = { ...c, start, end };
+  for (const key of ["reviewLevels", "reviewStyles"]) {
+    if (!c[key]) continue;
+    const shift = start - c.start;
+    result[key] = c[key]
+      .map((r) => ({
+        ...r,
+        from: Math.max(0, r.from - shift),
+        to: Math.min(end - start, r.to - shift),
+      }))
+      .filter((r) => r.to > r.from);
+  }
+  return result;
+}
 export function videoSource(c, t) {
   const time = (c.offset || 0) + t - c.start;
   const frame = frameAt(time);

@@ -4,7 +4,42 @@ import { modelData, dispose } from "./characters.js";
 
 // Cache compressed files, never a mutable mesh or GPU object shared by two stages.
 const files = new Map();
+const templates = new Map();
+let geometryBytes = 0;
+const pending = new Map();
 async function propSource(name) {
+  let item = templates.get(name);
+  if (item) {
+    templates.delete(name);
+    templates.set(name, item);
+  } else {
+    if (!pending.has(name))
+      pending.set(
+        name,
+        bake(name)
+          .then((result) => {
+            const bytes = Object.values(result.geo.attributes).reduce(
+              (n, a) => n + a.array.byteLength,
+              0,
+            );
+            if (bytes <= 24 * 1024 ** 2) {
+              while (geometryBytes + bytes > 24 * 1024 ** 2) {
+                const oldest = templates.keys().next().value;
+                geometryBytes -= templates.get(oldest).bytes;
+                templates.delete(oldest);
+              }
+              geometryBytes += bytes;
+              templates.set(name, { ...result, bytes });
+            }
+            return result;
+          })
+          .finally(() => pending.delete(name)),
+      );
+    item = await pending.get(name);
+  }
+  return { geo: item.geo.clone(), size: item.size };
+}
+async function bake(name) {
   if (!/^[a-z_]+$/.test(name)) throw Error("Unknown world prop");
   if (!files.has(name)) {
     const file = fetch("/worlds/" + name + ".glb").then((r) => {
@@ -58,7 +93,7 @@ export async function modelBank(names) {
     roughness: 0.86,
     side: T.DoubleSide,
   });
-  return (parent, name, x, y, z, width, yaw = 0, limit = 99) => {
+  const draw = (parent, name, x, y, z, width, yaw = 0, limit = 99) => {
     const { geo, size } = models.get(name);
     const o = new T.Mesh(geo, paint);
     o.scale.setScalar(
@@ -73,6 +108,27 @@ export async function modelBank(names) {
     parent.add(o);
     return o;
   };
+  // Batch only explicitly static props. Vehicles and animated boats keep individual transforms.
+  draw.batch = (parent, name, transforms) => {
+    const { geo, size } = models.get(name),
+      mesh = new T.InstancedMesh(geo, paint, transforms.length);
+    const pose = new T.Object3D();
+    transforms.forEach(([x, y, z, w, yaw, limit], i) => {
+      pose.position.set(x, y, z);
+      pose.rotation.y = yaw;
+      pose.scale.setScalar(
+        Math.min(
+          w / Math.max(size.x, size.z, 0.01),
+          limit / Math.max(size.y, 0.01),
+        ),
+      );
+      pose.updateMatrix();
+      mesh.setMatrixAt(i, pose.matrix);
+    });
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+  };
+  return draw;
 }
 export async function readWorld(file) {
   if (
@@ -116,6 +172,8 @@ export async function addBackdrop(scene, item) {
   rig.position.set(-(b.max.x + b.min.x) / 2, -b.min.y, -b.max.z - 1.25);
   rig.traverse((o) => {
     if (o.isLight) o.visible = false;
+    if (o.isMesh && o.visible && o.geometry.attributes.position.count < 30000)
+      o.userData.frameBlocker = true;
   });
   scene.add(rig);
 }

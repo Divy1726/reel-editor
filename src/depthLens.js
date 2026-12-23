@@ -3,6 +3,9 @@ import * as T from "three";
 // Only the reveal pays for an extra pass. The depth buffer keeps near shoulders
 // soft while the lens settles on the second actor several metres away.
 export function depthLens(engine, width, height, camera) {
+  const scale = Math.min(1, 1280 / Math.max(width, height));
+  width = Math.round(width * scale);
+  height = Math.round(height * scale);
   const target = new T.WebGLRenderTarget(width, height, {
     depthTexture: new T.DepthTexture(width, height),
     type: T.UnsignedByteType,

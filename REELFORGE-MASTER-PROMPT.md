@@ -230,9 +230,13 @@ All 10 lens values — Medium, Wide, Close, Extreme, Shoulder, Reveal, Pan, Push
 
 ### Sound design
 
-Pick at most one explicit effect per shot with `SFX:` and the exact value. All 28 values follow.
+For an educational shot, use Lab with one presenter and Point, Talk, Type, React, Stand or Listen. In the silent creative brief, a separate line such as `Diagram 2: pendulum`, `Diagram 3: wave` or `Diagram 4: map | Sense -> Plan -> Act` selects a simulated monitor for that 1-based spoken line. A map accepts 2–5 short labels. Omit the number to reuse the diagram across eligible Lab lines. Use a push in for a monitor cut or Steady to stay with the presenter. Keep these directions out of narration.
 
-`SFX: None`, `SFX: Chime`, `SFX: Steps`, `SFX: Buzz`, `SFX: Chair`, `SFX: Ice`, `SFX: Pulse`, `SFX: Door`, `SFX: Engine`, `SFX: Keys`, `SFX: Steam`, `SFX: Strum`, `SFX: Paper`, `SFX: Shutter`, `SFX: Cup`, `SFX: Whoosh`, `SFX: Hit`, `SFX: Applause`, `SFX: Splash`, `SFX: Bass`, `SFX: Snap`, `SFX: Laugh`, `SFX: Keys jingle`, `SFX: Car door`, `SFX: Crowd`, `SFX: Rise`, `SFX: Rain`, `SFX: Surf`.
+Pick at most one explicit effect per shot with `SFX:` and the exact value. All 38 values follow.
+
+`SFX: None`, `SFX: Chime`, `SFX: Steps`, `SFX: Buzz`, `SFX: Chair`, `SFX: Ice`, `SFX: Pulse`, `SFX: Door`, `SFX: Engine`, `SFX: Keys`, `SFX: Steam`, `SFX: Strum`, `SFX: Paper`, `SFX: Shutter`, `SFX: Cup`, `SFX: Whoosh`, `SFX: Hit`, `SFX: Applause`, `SFX: Splash`, `SFX: Bass`, `SFX: Snap`, `SFX: Laugh`, `SFX: Keys jingle`, `SFX: Car door`, `SFX: Crowd`, `SFX: Rise`, `SFX: Rain`, `SFX: Surf`, `SFX: Radar`, `SFX: Servo`, `SFX: Confirm`, `SFX: Error`, `SFX: Switch`, `SFX: Whip`, `SFX: Heartbeat`, `SFX: Sparkle`, `SFX: Impact`, `SFX: Rewind`.
+
+Use Radar for a sensor sweep, Servo for mechanical movement, Switch for a control, Confirm or Error for feedback, Whip for a fast reveal, Heartbeat for tension, Sparkle for a discovery, Impact for a landing and Rewind for a flashback. Use None to keep a reaction silent.
 
 A story benefits from a few meaningful sounds. Chime on a message, Buzz for a vibration, Steps for an entrance, Chair for getting up, Shutter for a picture, Rise before a reveal, Hit on the cut. For natural timing leave the field out. Use `SFX: None` to suppress that shot's selected effect. Narration, background music, automatic effects and ambience have separate controls. For an absolute drop to silence describe the intent and check the actual mix in review.
 

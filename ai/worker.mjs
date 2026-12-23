@@ -113,6 +113,18 @@ export function worker(root, task, config, hw, body, beam = 4) {
           throw Error("Vision offload not confirmed");
         resolve(opts.parse(stdout));
       } catch (e) {
+        if (!reason && e instanceof Error)
+          e.message =
+            task +
+            " · " +
+            e.message +
+            " (" +
+            (layers ? "GPU " + layers + " layers" : "CPU") +
+            ", " +
+            threads +
+            " threads, exit " +
+            code +
+            ")";
         reject(e);
       } finally {
         opts.clean?.();

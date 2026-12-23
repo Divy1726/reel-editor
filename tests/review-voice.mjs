@@ -3,8 +3,20 @@ import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 const live = process.env.FORGE_LIVE_VOICE === "1";
 try {
+  await page.routeWebSocket(/.*/, () => {});
+  if (live)
+    page.on("response", (r) => {
+      if (r.url().includes("/__forge/"))
+        console.log(r.url().split("/").at(-1), r.status());
+    });
   await page.goto("http://127.0.0.1:5173/");
   await page.getByText("Create reel", { exact: true }).first().waitFor();
+  await page
+    .locator(".save")
+    .getByText("Saved locally", { exact: false })
+    .or(page.getByText("Saved locally", { exact: true }))
+    .first()
+    .waitFor();
   const original = await page.evaluate(async () => {
     const { store, importFile } = await import("/src/media.js");
     const { empty, textClip, mediaClip } = await import("/src/model.js");

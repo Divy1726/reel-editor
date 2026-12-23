@@ -73,8 +73,8 @@ export function monitor(root) {
             driver,
             total: +total,
             free: +free || 0,
-            load: Number.isFinite(+load) ? +load : null,
-            temp: Number.isFinite(+temp) ? +temp : null,
+            load: load?.trim() && Number.isFinite(+load) ? +load : null,
+            temp: temp?.trim() && Number.isFinite(+temp) ? +temp : null,
           }
         : null;
     const index = adapter && name === adapter.name ? adapter.index : null;

@@ -1,7 +1,9 @@
+import { firstFrame } from "./patchFrames.js";
 import { wardrobePlan } from "./wardrobe.js";
 import { resolveShot, renderKey } from "./shotRecipe.js";
 import { clipFrames } from "./clipSource.js";
-import { ArrayBufferTarget, Muxer } from "mp4-muxer";
+import { movieWriter, videoSettings } from "./movieWriter.js";
+import { performanceMode } from "./performance.js";
 import { dimensions } from "./model.js";
 import { stage } from "./clayStage.js";
 
@@ -26,29 +28,20 @@ export async function renderHook(
   const [width, height] = dimensions(d.ratio, d.quality),
     duration = shots.at(-1).end,
     fps = 30;
-  const config = {
-    codec: Math.max(width, height) > 1920 ? "avc1.4d4033" : "avc1.4d4028",
-    width,
-    height,
-    framerate: fps,
-    bitrate: d.quality >= 1080 ? 14000000 : 5600000,
-    ...(checkpoints?.software
-      ? { hardwareAcceleration: "prefer-software" }
-      : {}),
-  };
-  if (
-    !window.VideoEncoder ||
-    !(await VideoEncoder.isConfigSupported(config)).supported
-  )
-    throw Error(
-      "Use desktop Chrome or Edge with H.264 encoding, or select 720p.",
-    );
-  const target = new ArrayBufferTarget(),
-    muxer = new Muxer({
-      target,
-      fastStart: "in-memory",
-      video: { codec: "avc", width, height, frameRate: fps },
-    });
+  const config = await videoSettings(
+    {
+      width,
+      height,
+      framerate: fps,
+      bitrate: d.quality >= 1080 ? 14000000 : 5600000,
+    },
+    checkpoints?.software || performanceMode() === "cpu"
+      ? "prefer-software"
+      : "prefer-hardware",
+  );
+  const { mux: muxer, finish } = movieWriter({
+    video: { codec: "avc", width, height, frameRate: fps },
+  });
   const canvas = document.createElement("canvas");
   let error, chunks, view, clip;
   const limit = 64 * 1024 * 1024;
@@ -80,18 +73,18 @@ export async function renderHook(
     // Keep a full guard frame. Some H.264 muxers round away the final partial
     // frame. The timeline still trims to the exact voice boundary.
     const origin = range?.first ?? 0;
-    const frames = range ? range.last - origin : Math.ceil(duration * fps) + 1;
+    const frames = range ? range.last - origin : firstFrame(duration) + 1;
     // Cache complete independently decodable shots only for this review.
     // Reuse requires identical times, staging, wardrobe and recording.
 
     const next = new Map();
     for (const [index, shot] of shots.entries()) {
-      const first = range ? shot.firstFrame : Math.ceil(shot.start * fps),
+      const first = range ? shot.firstFrame : firstFrame(shot.start),
         last = range
           ? shot.lastFrame
           : index === shots.length - 1
             ? frames
-            : Math.ceil(shot.end * fps);
+            : firstFrame(shot.end);
       if (first >= last) continue;
       signal.throwIfAborted();
       const scene = range ? shot : resolveShot(shot, d, wardrobe);
@@ -120,7 +113,7 @@ export async function renderHook(
           draw = null;
           reports[index] = { frames: last - first, external: last - first };
         } else {
-          view ??= stage(canvas, width, height);
+          view ??= stage(canvas, width, height, d.quality > 540, false);
           draw = await view.load(
             scene,
             range ? { ...cast, ...scene.replacements } : cast,
@@ -186,8 +179,7 @@ export async function renderHook(
       for (const [key, value] of next) encoded.set(key, value);
     }
     await encoder.flush();
-    muxer.finalize();
-    const movie = new File([target.buffer], "Clay opening.mp4", {
+    const movie = new File([finish()], "Clay opening.mp4", {
       type: "video/mp4",
     });
     movie.shotReports = reports;

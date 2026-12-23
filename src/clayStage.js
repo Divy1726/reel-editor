@@ -503,15 +503,25 @@ async function placeObject(scene, s) {
   const w = width * scale;
   const distance = 0.52 + Math.max(0.75, w * 0.5);
   const x = side * ((s.actor === "Both" ? 0.97 : 0.55) + w * 0.21);
-  place(scene, key, x, 0, -distance, w, -side * 0.38, 3.7 * scale);
+  place(
+    scene,
+    key,
+    x,
+    0,
+    -distance,
+    w,
+    -side * 0.38,
+    3.7 * scale,
+  ).userData.frameBlocker = true;
 }
 
-export function stage(canvas, width, height, shadows = true) {
+export function stage(canvas, width, height, shadows = true, preserve = true) {
   const engine = new T.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: shadows || preserve,
+    powerPreference: "high-performance",
     alpha: false,
-    preserveDrawingBuffer: true,
+    preserveDrawingBuffer: preserve,
   });
   engine.setSize(width, height, false);
   engine.shadowMap.enabled = shadows;
@@ -850,7 +860,14 @@ export function stage(canvas, width, height, shadows = true) {
           s.place !== "Station"));
     const span = Math.max(0.01, s.end - s.start),
       side = s.actor === "Girl" ? -1 : 1;
-    const guard = frameGuard();
+    const blockers = [];
+    scene.traverse((o) => {
+      if (blockers.length < 12 && o.userData.frameBlocker) blockers.push(o);
+    });
+    const guard = frameGuard({
+      blockers,
+      wide: wide && !auto && !reveal && !cut && !scene.userData.desk,
+    });
     const seatedFullBody =
       !pair &&
       !wide &&
@@ -901,7 +918,8 @@ export function stage(canvas, width, height, shadows = true) {
       const travel = cycling
         ? (t - span * 0.5) * 2.036
         : moving
-          ? motion.travel - gait(s.action, strideTime(s, span * 0.5)).travel
+          ? motion.travel -
+            (s.travelCenter ?? gait(s.action, strideTime(s, span * 0.5)).travel)
           : 0;
       const x = Math.sin(heading) * travel,
         z = Math.cos(heading) * travel;
@@ -1195,9 +1213,15 @@ export function stage(canvas, width, height, shadows = true) {
         u >
           ({ scan: 0.2, model: 0.56, world: 0.5, sensor: 0.27 }[s.labBeat] ??
             0.4) &&
-        ["build", "motion", "scan", "model", "world", "sensor"].includes(
-          s.labBeat,
-        );
+        [
+          "lesson",
+          "build",
+          "motion",
+          "scan",
+          "model",
+          "world",
+          "sensor",
+        ].includes(s.labBeat);
       if (lab) {
         const close = s.lens === "Close" || s.lens === "Reaction";
         const distance = close

@@ -83,6 +83,7 @@ function modify(scene, change, people, cast) {
         end: Math.min(scene.motionWindow?.end ?? scene.end, win.end),
       };
       s.strideOffset = 0;
+      delete s.travelCenter;
       s.sofa = false;
       s.family = false;
       s.hidden = false;

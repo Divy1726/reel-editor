@@ -1,3 +1,4 @@
+import { accentFor } from "./accents.js";
 import { playBeat } from "./shotPerformance.js";
 import { carBeats, vehicleBeat, inCar, carSet } from "./vehicle.js";
 import {
@@ -702,6 +703,18 @@ export function directBeat(shot, model, previous, plan) {
             ? "Turn"
             : "Performance";
   playBeat(s, previous);
+  if (
+    !directed.sound &&
+    !manual.sound &&
+    s.sound === "None" &&
+    !s.musicDrop &&
+    !s.holdReaction &&
+    !(shot.timing?.block && previous?.timing?.first === shot.timing.first) &&
+    !s.hidden
+  ) {
+    const accent = accentFor(s);
+    if (accent !== previous?.sound) s.sound = accent;
+  }
   return s;
 }
 // On a long silent reaction, show the reveal inside the original hook.

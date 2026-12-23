@@ -303,28 +303,28 @@ export async function wild(k, scene, s, info) {
         peak.position.z,
       );
   }
+  const trees = [];
   if (!dry)
     for (let i = -5; i <= 5; i++) {
       if (Math.abs(i) < 1 && p !== "forest") continue;
-      const tree = model(
-        scene,
-        p === "garden" ? "ipe_amarelo" : "araucaria",
+      const tree = [
         i * 1.82 - 0.7,
         0,
         -(lake ? 7 : 3.8) - 2 * k.random(),
         1.71,
         k.random() * 3,
         3.7 + k.random() * 0.94,
-      );
+      ];
+      trees.push(tree);
       if (p !== "garden")
         for (let n = 0; n < 3; n++)
           k.mesh(
             scene,
             new T.ConeGeometry(0.923 - n * 0.13, 1.69, 9),
             snowy ? "#dceafa" : ["#164239", "#236453", "#3c885a"][n],
-            tree.position.x,
+            tree[0],
             1.648 + 0.586 * n,
-            tree.position.z,
+            tree[2],
           );
 
       if (snowy)
@@ -337,6 +337,8 @@ export async function wild(k, scene, s, info) {
           -4.52,
         );
     }
+  if (trees.length)
+    model.batch(scene, p === "garden" ? "ipe_amarelo" : "araucaria", trees);
   const waves = lake
     ? water(k, scene, s.light, {
         edge: s.action === "Swim" ? 4.25 : -1.64,

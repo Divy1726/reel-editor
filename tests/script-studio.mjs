@@ -37,6 +37,7 @@ try {
       const name = route.request().url().split("/").pop();
       stages.push(name);
       const send = (json) => route.fulfill({ json });
+      if (name === "jobs") return send({ jobs: [] });
       if (name === "references") return send([]);
       if (name === "status")
         return send({ speech: true, voice: true, director: true });
@@ -113,6 +114,10 @@ try {
       if (name === "align") return send({ words: [] });
       return send({});
     });
+  // Exercise foreground generation with the fixture models. production.mjs exercises real render jobs.
+  if (!live)
+    await p.addInitScript(() => localStorage.setItem("foregroundHook", "yes"));
+  await p.routeWebSocket(/.*/, () => {});
   await p.goto("http://127.0.0.1:5173/");
   await click("Script to Reel");
   await label("Full script").fill(script);

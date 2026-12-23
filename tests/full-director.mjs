@@ -339,6 +339,25 @@ try {
   assert.equal(captionEdit.clips[2].reviewStyles[0].set.text, "Get home.");
   assert.equal(captionEdit.voice, linked.voice);
   assert.deepEqual(captionEdit.clips[0], linked.clips[0]);
+  if (!live) {
+    await click("Ask AI");
+    await rv.getByLabel("Edit request").fill("0-1s Retake voice");
+    await rv.getByLabel(/Refresh mouth movement/).check();
+    await click("Add to chat");
+    await rv.locator(".rv-primary").click();
+    await rv.getByText("Proposed changes").waitFor();
+    if (!(await rv.getByText(/30 frames rendered/).count()))
+      throw Error(await rv.innerText());
+    await rv.locator(".rv-primary").click();
+    await rv.waitFor({ state: "hidden" });
+    await page.waitForTimeout(700);
+    const synced = await saved();
+    assert.notEqual(synced.voice, captionEdit.voice);
+    const patch = synced.clips[0].renders.at(-1);
+    assert.deepEqual([patch.first, patch.last], [0, 30]);
+    assert.equal(calls, 2);
+    console.log("Standalone voice retake with scoped mouth refresh passed.");
+  }
   assert.deepEqual(errors, []);
   console.log(
     "Director accepted, persisted, undo/redo and MP4 export passed. Exactly 27 frames encoded and changed. Remaining 33 identical.",

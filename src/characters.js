@@ -140,6 +140,14 @@ export async function modelData(buffer) {
     throw Error(
       "Use one embedded buffer, PNG or JPEG textures and an uncompressed rig.",
     );
+  checkAvatarBudget(json, view);
+  let vertices = 0;
+  for (const node of json.nodes || [])
+    for (const prim of json.meshes?.[node.mesh]?.primitives || []) {
+      vertices += json.accessors?.[prim.attributes?.POSITION]?.count || 0;
+      if (vertices > 600000)
+        throw Error("Simplify this model to 600,000 vertices or fewer.");
+    }
   const manager = new LoadingManager();
   manager.setURLModifier((u) => {
     if (!u.startsWith("blob:" + location.origin + "/"))
@@ -151,7 +159,7 @@ export async function modelData(buffer) {
   if (vrm) {
     if (vrm.specVersion !== "1.0" || !json.extensionsUsed?.includes("VRMC_vrm"))
       throw Error("Use a VRM 1.0 humanoid.");
-    checkAvatarBudget(json, view);
+
     const { VRMCoreLoaderPlugin } = await import("@pixiv/three-vrm-core");
     loader.register((parser) => new VRMCoreLoaderPlugin(parser));
   }
@@ -171,13 +179,16 @@ export async function readCharacter(file) {
     spec = { format: "ReelForge/1", name: file.name.slice(0, -4) };
     model = bytes.buffer;
   } else if (/\.zip$/i.test(file.name)) {
+    const names = new Set();
     const data = unzipSync(bytes, {
       filter: (e) => {
         if (
           !["character.json", "model.glb"].includes(e.name) ||
-          e.originalSize > 33554432
+          names.has(e.name) ||
+          e.originalSize > (e.name === "character.json" ? 262144 : 33554432)
         )
           throw Error("Include only character.json and model.glb.");
+        names.add(e.name);
         return true;
       },
     });
@@ -274,9 +285,13 @@ export async function readCharacter(file) {
   return c;
 }
 export function dispose(scene) {
-  const used = new Set();
+  const used = new Set(),
+    geometries = new Set();
   scene.traverse((n) => {
-    n.geometry?.dispose();
+    if (n.geometry && !geometries.has(n.geometry)) {
+      n.geometry.dispose();
+      geometries.add(n.geometry);
+    }
     n.skeleton?.dispose();
     for (const m of [].concat(n.material || []))
       if (!used.has(m)) {

@@ -1,3 +1,4 @@
+import { drawLesson } from "./lesson.js";
 import * as T from "three";
 const cyan = "#49f6ed",
   orange = "#ff9148",
@@ -80,6 +81,7 @@ export function roboticsLab(k, scene, s) {
         0.045,
       );
   const rover = group(scene, 0.54, 0.89, 1.09);
+  if (s.lesson) rover.visible = false;
   const tires = [];
   for (const side of [-1, 1])
     for (const dz of [-0.134, 0.134]) {
@@ -247,6 +249,11 @@ export function roboticsLab(k, scene, s) {
   }
   return (t, u) => {
     const now = s.start + t;
+    if (s.lesson) {
+      drawLesson(c, s.lesson, now, u);
+      map.needsUpdate = true;
+      return;
+    }
     screen(now, u);
     const drive = mode === "motion" || mode === "build";
     rover.position.x = 0.53 + (drive ? 0.34 * (0.5 - u) : 0);

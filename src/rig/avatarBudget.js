@@ -69,7 +69,7 @@ export function checkAvatarBudget(json, view) {
     pixels += w * h;
     if (!w || !h || Math.max(w, h) > 4096 || pixels > 16777216)
       throw Error(
-        "Use VRM textures up to 4096 px per edge and 16 megapixels combined.",
+        "Use model textures up to 4096 px per edge and 16 megapixels combined.",
       );
   }
 }

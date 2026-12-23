@@ -1,3 +1,4 @@
+import { trimReview } from "./patchFrames.js";
 import React, { useState, useEffect, useRef } from "react";
 import {
   Scissors,
@@ -183,7 +184,9 @@ export default function Timeline({
         clips: d.origin.clips.map((v) =>
           v.id === c.id
             ? {
-                ...c,
+                ...(d.side === "start" || d.side === "end"
+                  ? trimReview(c, round(start), round(end))
+                  : c),
                 start: round(start),
                 end: round(end),
                 offset: round(offset),
