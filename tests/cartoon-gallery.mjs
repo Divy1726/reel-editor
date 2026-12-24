@@ -10,7 +10,7 @@ page.on("console", (m) => {
 });
 try {
   await page.goto("http://127.0.0.1:5173/");
-  const result = await page.evaluate(async ({group,m2d}) => {
+  const result = await page.evaluate(async ({group,m2d,toonOnly}) => {
     const { originals, guestCast } = await import("/src/characters.js");
     const { politicalCast, suitFor } = await import("/src/politicalCast.js");
     const { stage } = await import("/src/clayStage.js");
@@ -50,7 +50,7 @@ try {
         gesture: role === "Girl" ? "Crossed" : "Auto",
         mouthCues: [[0, 2, "D"]],
       };
-      for (const look of (m2d ? ["M2D"] : ["Toon", "Facet"])) {
+      for (const look of (m2d ? ["M2D"] : toonOnly ? ["Toon"] : ["Toon", "Facet"])) {
         const draw = await out.load(
           { ...base, look },
           { Boy: c, Girl: c },
@@ -79,7 +79,7 @@ try {
     }
     out.close();
     return { cards, sheet: sheet.toDataURL().split(",")[1] };
-  }, {group,m2d:!!process.env.M2D});
+  }, {group,m2d:!!process.env.M2D,toonOnly:!!process.env.TOON_ONLY});
   fs.writeFileSync(
     ".local/" + (process.env.M2D?"m2d-":"") + group + ".png",
     Buffer.from(result.sheet, "base64"),

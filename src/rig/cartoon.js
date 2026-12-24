@@ -1,3 +1,4 @@
+import { traceTorso } from "../pure2d/body.js";
 import { portraitDesign } from "../portraitDesign.js";
 const ink = "#181420",
   light = "#fff9e7";
@@ -207,7 +208,7 @@ export function toonParts(c, ctx, oval, rect, line, stroke) {
         0.129,
       );
   }
-  function coat() {
+  function coat(body) {
     const kind = c.cut;
     const long = [
       "robe",
@@ -219,7 +220,12 @@ export function toonParts(c, ctx, oval, rect, line, stroke) {
       "cloak",
     ].includes(kind);
     const w = p.body.width * 0.996;
-    rect(-w, -0.743, 2 * w, long ? 1.11 : 0.813, 0.112, c.jacket, 0.028);
+    if (body) {
+      // Shaped adult silhouette from the single body table: shoulder cap,
+      // chest, waist (belly-aware), hip — clothing follows the person.
+      traceTorso(ctx, body, long);
+      stroke(c.jacket, 0.028);
+    } else rect(-w, -0.743, 2 * w, long ? 1.11 : 0.813, 0.112, c.jacket, 0.028);
     if (["suit", "open", "coat", "cap"].includes(kind)) {
       path([-0.176, -0.693, 0.16, -0.693, 0, -0.143], c.shirt || light);
 
