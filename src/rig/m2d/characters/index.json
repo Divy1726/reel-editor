@@ -1,0 +1,117 @@
+[
+  {
+    "id": "rf-shah",
+    "slug": "amit-shah",
+    "name": "Amit Shah"
+  },
+  {
+    "id": "arlo",
+    "slug": "arlo",
+    "name": "Arlo"
+  },
+  {
+    "id": "boy",
+    "slug": "clay-boy",
+    "name": "Clay Boy"
+  },
+  {
+    "id": "girl",
+    "slug": "clay-girl",
+    "name": "Clay Girl"
+  },
+  {
+    "id": "rf-erdogan",
+    "slug": "erdogan",
+    "name": "Recep Tayyip Erdogan"
+  },
+  {
+    "id": "rf-khamenei",
+    "slug": "khamenei",
+    "name": "Ali Khamenei"
+  },
+  {
+    "id": "kian",
+    "slug": "kian",
+    "name": "Kian"
+  },
+  {
+    "id": "rf-kim",
+    "slug": "kim-jong-un",
+    "name": "Kim Jong Un"
+  },
+  {
+    "id": "rf-macron",
+    "slug": "macron",
+    "name": "Emmanuel Macron"
+  },
+  {
+    "id": "mira",
+    "slug": "mira",
+    "name": "Mira"
+  },
+  {
+    "id": "rf-modi",
+    "slug": "modi",
+    "name": "Narendra Modi"
+  },
+  {
+    "id": "rf-mbs",
+    "slug": "mohammed-bin-salman",
+    "name": "Mohammed bin Salman"
+  },
+  {
+    "id": "rf-netanyahu",
+    "slug": "netanyahu",
+    "name": "Benjamin Netanyahu"
+  },
+  {
+    "id": "nia",
+    "slug": "nia",
+    "name": "Nia"
+  },
+  {
+    "id": "rf-pezeshkian",
+    "slug": "pezeshkian",
+    "name": "Masoud Pezeshkian"
+  },
+  {
+    "id": "rf-putin",
+    "slug": "putin",
+    "name": "Vladimir Putin"
+  },
+  {
+    "id": "rf-rahul",
+    "slug": "rahul-gandhi",
+    "name": "Rahul Gandhi"
+  },
+  {
+    "id": "rf-sharif",
+    "slug": "shehbaz-sharif",
+    "name": "Shehbaz Sharif"
+  },
+  {
+    "id": "rf-starmer",
+    "slug": "starmer",
+    "name": "Keir Starmer"
+  },
+  {
+    "id": "rf-trump",
+    "slug": "trump",
+    "name": "Donald Trump"
+  },
+  {
+    "id": "rf-xi",
+    "slug": "xi-jinping",
+    "name": "Xi Jinping"
+  },
+  {
+    "id": "rf-yogi",
+    "slug": "yogi-adityanath",
+    "name": "Yogi Adityanath"
+  },
+  {
+    "id": "rf-zelenskyy",
+    "slug": "zelenskyy",
+    "name": "Volodymyr Zelenskyy"
+  }
+]

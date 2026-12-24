@@ -6,6 +6,8 @@ import { lane, layout } from "./staging.js";
 import { modelBank } from "./worldAssets.js";
 import { designFor } from "./rig/design.js";
 import { cameraBeat } from "./shotPerformance.js";
+import { cameraLanguage, colorScript } from "./performance/cameraEdit.js";
+import { backgroundLife } from "./performance/world.js";
 import { wear } from "./wardrobe.js";
 import { recoverShotAction } from "./story.js";
 import { inCar, carPose } from "./vehicle.js";
@@ -613,6 +615,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
     const offset = s.motionWindow ? s.start - s.motionWindow.start : 0;
     if (s.motionWindow) s = { ...s, ...s.motionWindow };
     s = recoverShotAction(s);
+    s = {...s, performanceLayer: s.performanceLayer ?? (s.look === 'M2D')};
     if (s.mood === "Sarcastic")
       s = { ...s, mood: "Smirk", expression: "Sarcastic" };
     if (partners.includes(s.action) && !s.hidden && !s.context?.remote)
@@ -675,7 +678,8 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
     clear();
     scene = new T.Scene();
     const k = workshop(s.look);
-    if (s.look === "Toon") k.makeCutout = (await import("./rig/cutout.js")).makeCutout;
+    if (s.look === "M2D") k.motion = await import("./rig/m2d/performance.js");
+    if (s.look === "Toon" || s.look === "M2D") k.makeCutout = (await import("./rig/cutout.js")).makeCutout;
     const room = await setDress(
         k,
         scene,
@@ -687,7 +691,8 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
     }
     if(!cut && paperSet(s)){
       for(const obj of scene.userData.dressing) obj.visible=false;
-      drawSet(scene,s,width,height);
+      await drawSet(scene,s,width,height);
+      if (disposed) return () => {};
     }
     relight(scene, s);
     const items = cut || inspection ? [] : layout(s.decor);
@@ -750,6 +755,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         const shot = {
           ...s,
           ...(s.score?.presenter && !pair && !group && {who:role,offscreen:false}),
+          adult: !!person?.portrait,
           passive: !active,
           actingCue: active ? s.actingCue : "Off",
           gesture: active ? s.gesture : "Auto",
@@ -797,7 +803,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
             ? chair(k, scene)
             : null;
         const ink = flatCast(s.look, person);
-        if (ink && s.look==="Toon") {
+        if (ink && (s.look==="Toon" || s.look==="M2D")) {
           if(seat) seat.visible=false;
           shot.observeInk=trackDrawing(coverage,shot);
         }
@@ -1523,6 +1529,23 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         camera.lookAt(target);
         camera.updateProjectionMatrix();
       } else if (!insert) guard.check(camera, actors, t, inspection);
+      // Universal camera language + color script + background life:
+      // punch-in/whip/shake/OTS deltas over the existing solve, restored
+      // after render so seeks stay deterministic. All styles identical.
+      const uniCam = !cut && !insert && !group && !s.family && s.cameraMove !== 'Steady' && cameraLanguage(s, t);
+      const uniBase = uniCam && { zoom: camera.zoom, pos: camera.position.clone(), rot: camera.rotation.z };
+      if (uniCam) {
+        camera.zoom *= Math.min(1.08, uniCam.zoom);
+        camera.position.x += uniCam.panX + uniCam.shakeX + uniCam.ots * 0.4;
+        camera.position.y += uniCam.panY + uniCam.shakeY;
+        camera.rotation.z += uniCam.dutch;
+        camera.updateProjectionMatrix();
+      }
+      const exposure=engine.toneMappingExposure;
+      if(s.performanceLayer && !insert && !cut){
+        const grade=colorScript(s,t), life=backgroundLife(s,t);
+        engine.toneMappingExposure=exposure*(1+grade.flash*.22+grade.warmth*.07+life.neon*.03);
+      }
       if (blur && !plate) backdrop();
       if (reveal)
         focusPass.render(
@@ -1530,6 +1553,13 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           foreground ? 4.27 + 3.87 * smooth((u - 0.035) * 2.65) : 8.14,
         );
       else engine.render(scene, camera);
+      engine.toneMappingExposure=exposure;
+      if (uniBase) {
+        camera.zoom = uniBase.zoom;
+        camera.position.copy(uniBase.pos);
+        camera.rotation.z = uniBase.rot;
+        camera.updateProjectionMatrix();
+      }
     };
     if(group) draw.groupCenters=()=>actors.map(({root})=>(root.userData.faceAnchor||root).getWorldPosition(new T.Vector3()).project(camera).x);
     draw.metrics = guard.measurements;

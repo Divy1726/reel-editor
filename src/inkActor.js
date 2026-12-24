@@ -1,4 +1,6 @@
 import { cartoonBeat, toonMouth, toonParts } from "./rig/cartoon.js";
+
+import { canvasAdapter } from "./performance/adapters.js";
 import { drawToonFace } from "./rig/toonFace.js";
 import { suitFor } from "./politicalCast.js";
 import { profile, shapeFor } from "./bodyShape.js";
@@ -27,8 +29,10 @@ const { PI, sin, cos } = Math;
 import { designFor, hairMotion, expressionAt } from "./rig/design.js";
 import { inkHand, handPlan, handFrame } from "./rig/hands.js";
 export function inkActor(k, root, c, s, chairPose) {
-  const toon = s.look === "Toon";
+  const m2d = s.look === "M2D";
+  const toon = s.look === "Toon" || m2d;
   const adult = toon && !!c.portrait;
+  const track = m2d ? k.motion.performanceTrack(c,s,adult) : null;
   if (adult && !c.cut) c = suitFor(c);
   const instruction = [s.gesture, s.direction, s.note, s.timing?.notes]
     .filter(Boolean)
@@ -222,6 +226,12 @@ export function inkActor(k, root, c, s, chairPose) {
       if (s.gazeTarget === "Evidence") gaze = 0.054;
       if (s.gazeTarget === "Auto" && s.directorBeat?.lie)
         gaze = -0.055 * B.build;
+      const motion=B.m2d;
+      if(motion){
+        if(!look && (!s.gazeTarget||s.gazeTarget==="Auto")) gaze+=motion.gaze;
+        acting={...acting,brow:acting.brow+motion.frame.brow+(motion.channels.browRaise||0)*.002,
+          squint:acting.squint+motion.frame.squint*.4,lower:acting.lower+(motion.channels.gazeY||0)*.12};
+      }
       B.gaze = gaze;
       drawToonFace({
         ctx,
@@ -232,9 +242,9 @@ export function inkActor(k, root, c, s, chairPose) {
         rect,
         stroke,
         beat: B,
-        blink,
+        blink:motion?Math.max(blink,motion.frame.blink):blink,
         gaze,
-        sway,
+        sway:motion?sway+motion.frame.hair*.48:sway,
         acting,
         face,
         t,
@@ -255,8 +265,13 @@ export function inkActor(k, root, c, s, chairPose) {
         ctx.translate(0.013, 0.107);
         ctx.scale(0.78, 0.56);
       }
-      toonMouth(ctx, s, speech, smile, B, oval, line);
+      if(motion){
+        const scale=1+Math.max(-.1,Math.min(.13,(motion.channels.mouthWidth||0)*.17));
+        ctx.scale(scale,1);
+      }
+      toonMouth(ctx,s,speech,smile+(motion?.frame.corner||0),B,oval,line);
       ctx.restore();
+      if (m2d && s.marks !== false && !s.subtle) k.motion.drawM2DOverlays(ctx,s,B.build*B.energy,adult);
       return;
     }
     if (longHair) oval(-0.026, 0.055, 0.532, bob ? 0.64 : 0.532, hair);
@@ -482,7 +497,11 @@ export function inkActor(k, root, c, s, chairPose) {
   return (t, u, volume) => {
     if (toon)
       root.userData.wobble.value = Math.floor(((s.start || 0) + t) * 8) * 2.1;
-    const B = toon ? cartoonBeat(s, t) : null;
+    const B = toon
+      ? m2d
+        ? track.sample(t, cartoonBeat(s,t))
+        : cartoonBeat(s, t)
+      : null;
     const seat = seated(s, u),
       g = gait(a, strideTime(s, t), seat, u),
       beat = t + (s.start || 0) + 0.32,
@@ -545,6 +564,22 @@ export function inkActor(k, root, c, s, chairPose) {
     if (toon) rig.body(ctx, B, beat, m);
     if (adult) ctx.scale(1, rig.family.torso);
     ctx.rotate(0.5 * leanFor(a, t, u));
+    if (m2d && B?.m2d) {
+      const f=B.m2d.frame;
+      ctx.translate(f.shift, f.bob);
+      ctx.rotate(B.m2d.lean*.56);
+      ctx.scale(f.chest+B.m2d.puff*.035,1);
+      const squash = Math.max(-0.18, Math.min(0.18, B.m2d.squash));
+      ctx.scale(1 - squash * 0.5, 1 + squash * 0.5);
+    }
+    // Universal Performance Layer (all canvas looks, adult-damped upstream)
+    const uni = canvasAdapter(acting.universal, s.look);
+    if (uni) {
+      ctx.translate(uni.translateX, uni.translateY);
+      ctx.rotate(uni.rotate + uni.spin);
+      ctx.scale(uni.scaleX, uni.scaleY);
+      if (uni.tremble) ctx.translate(uni.tremble, 0);
+    }
     ctx.rotate(
       (walk ? (run ? 0.196 : 0.077) : 0.013 * sin(beat * 3)) +
         0.21 * seat * (1 - seat) * 4,
@@ -657,6 +692,20 @@ export function inkActor(k, root, c, s, chairPose) {
         y += ((raise ? -0.75 : -0.44) - y) * lift;
       }
       if (toon && !walk && !dance && !driving) {
+        if(m2d && !s.drink && !crossed && !handsUp && !phonePose(a) && !call &&
+          ["Talk","Stand","Point","Listen","React"].includes(a)){
+          const p=B.m2d, h=q<0?p.handL:p.handR;
+          const limit=(n,max)=>Math.max(-max,Math.min(max,n));
+          x+=limit(h.x*.36,.32);
+          y+=limit(h.y*.44,.53);
+          ex+=limit(h.bend*.16,.14);
+          ey+=p.frame.cloth*.11;
+          if(p.preset==="facepalm" && q>0){
+            const lift=Math.min(1,Math.abs(h.y)*1.35);
+            x+=(.13-x)*lift;
+            y+=((adult?-1.13:-1.39)-y)*lift;
+          }
+        }
         if (
           q > 0 &&
           ["Talk", "Point", "Listen", "React", "Call"].includes(a) &&
@@ -670,7 +719,7 @@ export function inkActor(k, root, c, s, chairPose) {
             line(dark, 0.012, x - 0.081, y + 0.184, x + 0.015, y + 0.074);
           }
         }
-        if (!call && !phonePose(a) && (crossed || a === "Arms crossed")) {
+        if (!call && !phonePose(a) && (crossed || a === "Arms crossed" || (B.m2d?.preset === "unimpressed-hold" && !s.drink && ["Talk","Stand","Listen","React"].includes(a)))) {
           x = -q * 0.25;
           y = -0.401 + q * 0.069;
           ex = q * 0.375;
@@ -688,6 +737,10 @@ export function inkActor(k, root, c, s, chairPose) {
         }
         if (!call && !driving && !phonePose(a) && !goal)
           [ex, ey] = rig.elbow(q, x, y, ex, ey);
+      }
+      if (uni && q>0 && !s.drink && !driving && !hands[1].grip && !crossed && !goal) {
+        x+=uni.handMicro.x;
+        y+=uni.handMicro.y;
       }
       const sx = walk ? 0 : q * 0.245,
         sy = toon && !adult ? -0.448 : -0.562;
@@ -770,6 +823,7 @@ export function inkActor(k, root, c, s, chairPose) {
         u,
         x,
         y,
+        q>0 && !s.drink && !driving ? acting.universal?.hands : null,
       );
       if (adult) ctx.restore();
     };
@@ -843,7 +897,7 @@ export function inkActor(k, root, c, s, chairPose) {
       ctx.restore();
     } else if (!top) printText(ctx, c.print, 0.01, -0.36, 0.46);
     if (toon)
-      rig.head(ctx, B, beat, acting.head * 0.26 + acting.tilt, acting.nod);
+      rig.head(ctx, B, beat, acting.head * 0.26 + acting.tilt + (B.m2d?.headTilt||0)+(B.m2d?.frame.boil||0), acting.nod);
     else {
       ctx.translate(0.018, -1.168 + 0.017 * sin(beat * 3) + 0.037 * accent);
       ctx.rotate(
@@ -857,7 +911,8 @@ export function inkActor(k, root, c, s, chairPose) {
       );
       ctx.rotate(acting.head * 0.26 + acting.tilt);
     }
-    const speech = speechPose(s, t, volume);
+    const rawSpeech=speechPose(s,t,volume);
+    const speech=track?track.speak(t,volume,rawSpeech):rawSpeech;
     head(t, u, speech.volume, beat, accent, acting, speech.round, B, speech);
     ctx.restore();
     if (driving) {
@@ -889,7 +944,7 @@ export function inkActor(k, root, c, s, chairPose) {
         gaze: B.gaze,
         mouth: speech.volume,
       });
-    if (s.marks && !s.subtle && react > 0.1 && (shock || suspicious || tense)) {
+    if (s.marks && !(m2d && shock) && !s.subtle && react > 0.1 && (shock || suspicious || tense)) {
       ctx.save();
       ctx.translate(0.499, -1.61);
       ctx.scale(react * side, react);

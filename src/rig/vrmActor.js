@@ -20,6 +20,7 @@ const feelings = {
   Angry: "angry",
   Calm: "relaxed",
 };
+import { importedAdapter } from "../performance/adapters.js";
 const digits = ["Index", "Middle", "Ring", "Little", "Thumb"];
 export function vrmActor(k, root, core, s) {
   const { humanoid, expressionManager: face } = core;
@@ -76,7 +77,9 @@ export function vrmActor(k, root, core, s) {
     const step = walk.foot(-1).arm * (walk.run ? 0.72 : 0.46);
     core.scene.position.copy(base);
     core.scene.position.y += walk.height - 0.941 - 0.21 * seat;
-    node("head").rotation.set(acting.nod, acting.head, acting.tilt);
+    const extra=importedAdapter(acting.universal);
+    const delta=!phone && extra?.headRot;
+    node("head").rotation.set(acting.nod+(delta?.x||0), acting.head+(delta?.y||0), acting.tilt+(delta?.z||0));
     node("spine").rotation.set(
       0.03 * Math.sin(time * 2),
       acting.torso,
@@ -136,7 +139,9 @@ export function vrmActor(k, root, core, s) {
       digits.forEach((chain, i) =>
         chain.forEach((part, j) => {
           if (!part) return;
-          const amount = Math.max(0, Math.min(1.38, pose[i * 3 + j]));
+          const finger = extra?.fingerChains[(i+1)%5];
+          const change = finger && !plan.grip && q>0 && !wave && !point && acting.universal.hands.mode!=="open";
+          const amount = Math.max(0, Math.min(1.38, change ? pose[i*3+j]*.4+finger.curl*.6 : pose[i * 3 + j]));
           if (i === 4) part.rotation.y = q * amount * 0.55;
           else
             part.rotation.z = -q * (plan.grip ? [0.55, 0.9, 0.45][j] : amount);
@@ -173,6 +178,8 @@ export function vrmActor(k, root, core, s) {
         if (key && face.getExpression(key))
           face.setValue(key, Math.max(0, Math.min(1, v)));
       };
+      if(extra) for(const [key,value] of Object.entries(extra.blendshapes))
+        if(key!=="aa" && key!=="blink")set(key,value*.45);
       set(feelings[s.mood], 0.45 + acting.smileShift);
       set(
         "blink",

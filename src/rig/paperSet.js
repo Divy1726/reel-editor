@@ -3,8 +3,9 @@ const places =
   /^(Cafe|Home|Beach|Sunset Beach|Beach Party|Nightclub|Club|Library|Office|Meeting Room)$/;
 export function paperSet(s) {
   return (
-    places.test(s.place) &&
-    s.look === "Toon" &&
+    ((s.look === "Toon" && places.test(s.place)) ||
+      (s.look === "M2D" &&
+        (places.test(s.place) || ["Street", "Bedroom"].includes(s.place)))) &&
     !s.insert &&
     (!s.focus || s.focus === "Performance") &&
     !s.customWorld &&
@@ -16,7 +17,12 @@ export function paperSet(s) {
 }
 // Draw at shot load, including the paper fibre. Camera moves never trigger
 // noise resampling. A small overscan allows counter-motion during pans.
-export function drawSet(scene, s, w, h) {
+export async function drawSet(scene, s, w, h) {
+  if (s.look === "M2D" && s.place !== "Beach Party") {
+    const { loadPlate } = await import("./m2d/plates.js");
+    const plate = await loadPlate(s, w, h);
+    if (plate) return attach(scene, plate);
+  }
   const canvas = document.createElement("canvas");
   const width = (canvas.width = Math.min(
     2160,
@@ -265,6 +271,10 @@ export function drawSet(scene, s, w, h) {
     for (let j = 0; j < 3; j++) frame.data[i + j] += n;
   }
   ctx.putImageData(frame, 0, 0);
+  return attach(scene, canvas);
+}
+
+function attach(scene, canvas) {
   const plate = new T.CanvasTexture(canvas);
   plate.colorSpace = T.SRGBColorSpace;
   scene.background = plate;

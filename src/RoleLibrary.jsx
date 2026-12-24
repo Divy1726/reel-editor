@@ -93,7 +93,7 @@ export function RoleLibrary({
 }) {
   const [name, setName] = useState("");
   const card = (item) =>
-    d.look === "Toon" || d.look === "Facet"
+    d.look === "Toon" || d.look === "M2D" || d.look === "Facet"
       ? "/cast/" + d.look + "/" + item.id + ".webp"
       : item.thumbnail || "/cast/" + item.id + ".webp";
   const kind = voice ? "voices" : "people";

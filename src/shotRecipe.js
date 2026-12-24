@@ -86,7 +86,7 @@ export function renderKey(first, last, levels, scene, cast, config) {
       : cast[scene.actor];
   return JSON.stringify(
     [
-      "stage-v16",
+      scene.look === "M2D" || scene.performanceLayer ? "stage-v17" : "stage-v16",
       first,
       last,
       config,

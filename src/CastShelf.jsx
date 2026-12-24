@@ -160,7 +160,7 @@ export function CastShelf({
                 onClick={() => choose(x.id)}
               >
                 {data?.thumbnail ? (
-                  <img src={data.previews?.[look === "Toon" ? "Ink" : look === "Facet" ? "Facet" : "Clay"] || data.thumbnail} alt="" />
+                  <img src={data.previews?.[look === "Toon" || look === "M2D" ? "Ink" : look === "Facet" ? "Facet" : "Clay"] || data.thumbnail} alt="" />
                 ) : (
                   <span className="sr-custom-face">
                     {reason ? "Unavailable" : "Loading…"}

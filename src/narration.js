@@ -591,7 +591,7 @@ export async function storyboard(d, result, settings, signal, stage, onShots) {
     await timeStory(story, recording, settings, signal, stage);
   const duration = hookTime(d, story, recording);
   if (d.mode === "Upload") return { duration, shots: [] };
-  if (d.look === "Toon") await refineCartoonWords(story, recording, settings, signal, stage);
+  if (d.look === "Toon" || d.look === "M2D") await refineCartoonWords(story, recording, settings, signal, stage);
   const plan = analysis.plan;
   const shots = useReactionPause(
     planShots(shotsFor(story, recording, duration, plan), plan),

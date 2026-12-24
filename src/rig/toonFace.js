@@ -111,7 +111,7 @@ export function drawToonFace({
       (1 +
         Math.max(-0.06, Math.min(0.12, face.wide * 0.23)) +
         beat.eyes * (adult ? 0.043 : 0.115));
-    const h = r * blinkScale * (adult ? parts.p.aperture : 1.0);
+    const h = r * blinkScale * (adult ? parts.p.aperture : 1.0) * (beat.m2d?.open ?? 1);
     const tilt =
       (mood === "Angry"
         ? -0.071
@@ -169,8 +169,8 @@ export function drawToonFace({
         oval(
           px,
           py,
-          rig.family.pupil,
-          Math.min(h * 0.88, rig.family.pupil * 1.32),
+          rig.family.pupil * (beat.m2d?.pupil ?? 1),
+          Math.min(h * 0.88, rig.family.pupil * 1.32 * (beat.m2d?.pupil ?? 1)),
           ink,
           0,
         );

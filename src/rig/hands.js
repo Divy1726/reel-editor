@@ -330,7 +330,7 @@ export function clayHand(k, hand, skin, q, s) {
   }
   return { prepare, fit };
 }
-export function inkHand(ctx, oval, line, skin, dark, plan, s, q, t, u, x, y) {
+export function inkHand(ctx, oval, line, skin, dark, plan, s, q, t, u, x, y, performance) {
   const { pose, angle, lift } = handFrame(plan, s, q, t, u);
   ctx.save();
   ctx.translate(x, y);
@@ -350,7 +350,7 @@ export function inkHand(ctx, oval, line, skin, dark, plan, s, q, t, u, x, y) {
     const color = outline ? dark : skin;
     for (let j = 0; j < 4; j++) {
       const curl = clamp(
-        (pose[j * 3] + pose[j * 3 + 1] + pose[j * 3 + 2]) / 2.6,
+        performance && performance.mode!=="open" && !plan.grip && plan.name!=="Point" ? performance.fingers[j+1] : (pose[j * 3] + pose[j * 3 + 1] + pose[j * 3 + 2]) / 2.6,
       );
       const len = phone
         ? 0.124 - j * 0.004

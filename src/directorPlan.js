@@ -131,6 +131,7 @@ function modify(scene, change, people, cast) {
     "focus",
   ])
     if (f[k]) s[k] = f[k];
+  if (f.look && f.look !== scene.look) s.performanceLayer = f.look === "M2D";
   if (f.cadence) s.cadence = Number(f.cadence);
   if (f.drink) s.drink = f.drink === "On";
   if (f.marks) {

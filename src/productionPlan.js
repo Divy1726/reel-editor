@@ -30,9 +30,9 @@ export function reviewNotes(d, plan) {
   const matching = timed.filter((row) => row.first != null);
   const unmatched = timed.filter((row) => row.quoted && row.first == null);
   const style = d.brief
-    ?.match(/\b(?:style|look)\s*[:=-]\s*(?:3d\s+)?(clay|ink|low poly|pure 2d|2d|toon)\b/i)?.[1]
+    ?.match(/\b(?:style|look)\s*[:=-]\s*(?:3d\s+)?(m2d|clay|ink|low poly|pure 2d|2d|toon)\b/i)?.[1]
     ?.toLowerCase();
-  const preferred = { toon:"Toon", "pure 2d":"Toon", "2d":"Toon", clay: "Clay", ink: "Ink", "low poly": "Facet" }[style];
+  const preferred = { m2d:"M2D", toon:"Toon", "pure 2d":"Toon", "2d":"Toon", clay: "Clay", ink: "Ink", "low poly": "Facet" }[style];
   const mismatch = preferred && preferred !== d.look && preferred;
   const cues = new Map();
   for (const shot of matching) {

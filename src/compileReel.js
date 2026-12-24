@@ -1,3 +1,4 @@
+import { accentSounds } from "./performance/cameraEdit.js";
 import { captureSource } from "./directorSource.js";
 import { loadCues } from "./personal.js";
 import { empty } from "./model.js";
@@ -21,7 +22,7 @@ export async function compileReel({
   background = false,
 }) {
   const { story, recording: r, analysis } = result;
-  const shots = d.mode === "Upload" ? [] : expandShots(d.shots);
+  const shots = d.mode === "Upload" ? [] : accentSounds(expandShots(d.shots), d);
   const duration = result.duration;
   const pending = [];
   async function ingest(file) {

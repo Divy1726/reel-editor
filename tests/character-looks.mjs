@@ -14,6 +14,7 @@ try {
   for (const [text, value] of [
     ["Low 3D", "Facet"],
     ["3D", "Clay"],
+    ["M2D", "M2D"],
     ["2D", "Toon"],
   ]) {
     const btn = group.getByRole("button", { name: text, exact: true });
@@ -67,7 +68,7 @@ try {
     const cv = document.createElement("canvas"),
       out = stage(cv, 360, 640, false, true);
     const sheet = document.createElement("canvas");
-    sheet.width = 3 * 216;
+    sheet.width = 4 * 216;
     sheet.height = Math.min(6, list.length) * 384;
     const ctx = sheet.getContext("2d");
     const rows = [];
@@ -80,7 +81,7 @@ try {
           : "Boy";
       const cast = { Boy: actor, Girl: actor };
       const result = new Set();
-      for (const [j, look] of ["Toon", "Clay", "Facet"].entries()) {
+      for (const [j, look] of ["Toon", "M2D", "Clay", "Facet"].entries()) {
         const shot = {
           place: "Park",
           look,
@@ -114,7 +115,7 @@ try {
   if (process.env.LOOK_SHEET)
     fs.writeFileSync(".local/looks.png", Buffer.from(report.sheet, "base64"));
   assert.deepEqual(errors, []);
-  for (const [name, count] of report.rows) assert.equal(count, 3, name);
+  for (const [name, count] of report.rows) assert.equal(count, 4, name);
 } finally {
   await browser.close();
 }

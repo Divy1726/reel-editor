@@ -1,0 +1,430 @@
+{
+  "schema_version": "1.0",
+  "slug": "khamenei",
+  "name": "Ali Khamenei",
+  "family": "political-adult",
+  "identity_lock": false,
+  "canvas": {
+    "width": 600,
+    "height": 900
+  },
+  "proportions": {
+    "style": "adult_caricature",
+    "head_body_ratio": "1:5.4",
+    "head": {
+      "cx": 300,
+      "cy": 212,
+      "rx": 72,
+      "ry": 97
+    },
+    "jaw_factor": 0.66,
+    "squash_stretch": {
+      "squash": [
+        1.04,
+        0.96
+      ],
+      "stretch": [
+        0.97,
+        1.05
+      ]
+    }
+  },
+  "palette": {
+    "skin": "#dca87c",
+    "skin_shadow": "#c1936d",
+    "hair": "#23201e",
+    "outline": "#241611",
+    "top": "#3a3128",
+    "bottoms": "#2e2822",
+    "accent": "#17130f"
+  },
+  "hair": {
+    "style": "turban",
+    "color": "#23201e",
+    "highlight": "#72706f",
+    "shadow": "#191715",
+    "strand_layers": true,
+    "highlight_shape": true,
+    "beard_texture_strokes": true
+  },
+  "face": {
+    "eye_style": "adult_almond",
+    "eye_scale": 0.42,
+    "pupil_radius": 3,
+    "lashes": false,
+    "brow_style": "thick_straight",
+    "nose_style": "defined_bridge",
+    "mouth_default": "neutral",
+    "beard": {
+      "style": "long_white",
+      "color": "#e9e6df"
+    },
+    "glasses": {
+      "style": "rect"
+    },
+    "tilak": false,
+    "nose_variant": "hooked",
+    "ear_inner_detail": true,
+    "wrinkle_lines": 3,
+    "nasolabial_folds": true,
+    "crows_feet": true,
+    "glasses_detail": {
+      "hinges": true,
+      "nose_pads": true,
+      "lens_glare": true
+    }
+  },
+  "build": {
+    "shoulder_half_width": 112,
+    "belly": 0.15,
+    "arm_style": "sleeved"
+  },
+  "costume": "clerical",
+  "wardrobe": {
+    "default_look": "look-1",
+    "looks": [
+      {
+        "id": "look-1",
+        "name": "Black turban, brown clerical cloak",
+        "top": "#3a3128",
+        "bottoms": "#2e2822",
+        "accent": "#17130f"
+      },
+      {
+        "id": "look-2",
+        "name": "Black turban, black cloak",
+        "top": "#23201e",
+        "bottoms": "#1c1917",
+        "accent": "#3a3128"
+      },
+      {
+        "id": "look-3",
+        "name": "Black turban, grey-brown aba",
+        "top": "#4a4238",
+        "bottoms": "#3a342c",
+        "accent": "#17130f"
+      },
+      {
+        "id": "look-4",
+        "name": "Ceremonial cloak, patterned trim",
+        "top": "#2e2822",
+        "bottoms": "#23201e",
+        "accent": "#8a6d4a"
+      },
+      {
+        "id": "look-5",
+        "name": "Dark cloak, white inner robe",
+        "top": "#3a3128",
+        "bottoms": "#f0ead8",
+        "accent": "#17130f"
+      },
+      {
+        "id": "look-6",
+        "name": "Winter cloak",
+        "top": "#2b2620",
+        "bottoms": "#211d19",
+        "accent": "#5e4a33"
+      }
+    ]
+  },
+  "expressions": [
+    "neutral",
+    "speaking",
+    "serious",
+    "smile",
+    "concerned",
+    "determined",
+    "surprised",
+    "displeased",
+    "blush",
+    "sweat_drop",
+    "anger_vein",
+    "tears",
+    "shock",
+    "love_hearts",
+    "sparkle",
+    "dizzy",
+    "steam_angry",
+    "exclaim"
+  ],
+  "mouth_variants": {
+    "A_closed": "lips closed (M/B/P)",
+    "B_teeth": "teeth slightly apart (S/T/K)",
+    "C_open_small": "small open (EH)",
+    "D_open_wide": "wide open (AA)",
+    "E_rounded": "rounded (OH)",
+    "F_teeth_lip": "upper teeth on lower lip (F/V)",
+    "G_pucker": "puckered (OO/W)",
+    "H_tongue": "tongue visible (L)",
+    "X_rest": "rest / pause shape",
+    "grin": "held grin",
+    "smirk": "asymmetric smirk",
+    "shout": "shout / laugh open",
+    "pout": "pushed-out pout",
+    "grimace_teeth": "clenched teeth grimace",
+    "tongue_out": "tongue sticking out",
+    "cat_mouth": "small w cat mouth",
+    "wail": "open wail with tongue",
+    "lip_bite": "lower lip bite",
+    "flat_line": "deadpan flat line",
+    "open_smile_teeth": "open smile, upper teeth row",
+    "o_small": "small o surprise",
+    "scream": "tall scream oval"
+  },
+  "hand_variants": [
+    "open",
+    "point",
+    "fist",
+    "thumbs_up",
+    "phone_grip",
+    "cup_grip",
+    "wave",
+    "crossed_arms",
+    "hands_on_hips",
+    "palm_up",
+    "index_raised",
+    "counting"
+  ],
+  "default_pose": "standing_address",
+  "pivots": {
+    "head_center": [
+      300,
+      212
+    ],
+    "neck": [
+      300,
+      332
+    ],
+    "shoulder_l": [
+      196,
+      388
+    ],
+    "shoulder_r": [
+      404,
+      388
+    ],
+    "elbow_l": [
+      166,
+      500
+    ],
+    "elbow_r": [
+      434,
+      500
+    ],
+    "wrist_l": [
+      162,
+      606
+    ],
+    "wrist_r": [
+      438,
+      606
+    ],
+    "hip_l": [
+      262,
+      606
+    ],
+    "hip_r": [
+      338,
+      606
+    ],
+    "knee_l": [
+      260,
+      712
+    ],
+    "knee_r": [
+      340,
+      712
+    ]
+  },
+  "layers": [
+    "background",
+    "legs",
+    "shoes",
+    "neck",
+    "torso-wardrobe",
+    "arms",
+    "head",
+    "beard",
+    "face",
+    "hair",
+    "glasses",
+    "detail-shading",
+    "detail-clothing",
+    "detail-shoes",
+    "detail-face",
+    "detail-hair",
+    "rim-light",
+    "expression-overlays",
+    "paper-grain",
+    "paper-grain-v2"
+  ],
+  "detail_version": "2.0",
+  "brow_variants": [
+    "neutral_arc",
+    "raised",
+    "furrowed_angry",
+    "worried_inner_up",
+    "one_raised_skeptic",
+    "flat_deadpan",
+    "soft_sad",
+    "determined_low",
+    "surprised_high",
+    "asymmetric_smirk"
+  ],
+  "eye_variants": [
+    "open_round",
+    "half_lidded",
+    "side_eye_l",
+    "side_eye_r",
+    "wide_shock",
+    "happy_closed_arc",
+    "squint",
+    "wink_l",
+    "wink_r",
+    "dizzy_spiral",
+    "heart_eyes",
+    "sleepy_heavy_lid",
+    "angry_triangle",
+    "teary_gloss"
+  ],
+  "expression_overlays": [
+    {
+      "id": "fx-blush",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-blush"
+    },
+    {
+      "id": "fx-sweat",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-sweat"
+    },
+    {
+      "id": "fx-vein",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-vein"
+    },
+    {
+      "id": "fx-tears",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-tears"
+    },
+    {
+      "id": "fx-shock",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-shock"
+    },
+    {
+      "id": "fx-hearts",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-hearts"
+    },
+    {
+      "id": "fx-sparkle",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-sparkle"
+    },
+    {
+      "id": "fx-dizzy",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-dizzy"
+    },
+    {
+      "id": "fx-steam",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-steam"
+    },
+    {
+      "id": "fx-exclaim",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-exclaim"
+    }
+  ],
+  "art_detail": {
+    "style_reference": "2d-reference/CLAY-PAIR-SOURCE-OF-TRUTH.webp",
+    "outline": "#241611",
+    "line_wobble": {
+      "filter": "line-wobble",
+      "type": "feTurbulence+feDisplacementMap",
+      "amplitude_px": 2.6,
+      "base_frequency": 0.013
+    },
+    "paper_grain": {
+      "layers": [
+        "paper-grain",
+        "paper-grain-v2"
+      ],
+      "speckles": 230,
+      "fibres": 46,
+      "fine_filter": "paper-fine"
+    },
+    "cel_shadow_parts": [
+      "head",
+      "torso",
+      "legs",
+      "shoes",
+      "hair",
+      "under_chin_ao"
+    ],
+    "rim_light": {
+      "layer": "rim-light",
+      "color": "#ffe9b8",
+      "side": "left"
+    },
+    "hatching": "diagonal hatch marks on shadow sides (reference style)",
+    "detail_element_counts": {
+      "detail-shading": 13,
+      "detail-clothing": 27,
+      "detail-shoes": 18,
+      "detail-face": 45,
+      "detail-hair": 23,
+      "rim-light": 2,
+      "expression-overlays": 50
+    },
+    "detail_elements_total": 178
+  },
+  "likeness": {
+    "age_lines_level": 3,
+    "brow": "white_bushy",
+    "nose_variant": "hooked",
+    "chin": "beard_long",
+    "cheek": "hollow",
+    "mouth_width_factor": 0.84,
+    "hairline": "black_turban",
+    "distinguishing_features": [
+      "black turban",
+      "long white beard",
+      "rectangular glasses",
+      "clerical cloak"
+    ],
+    "proportions": "adult, never childish"
+  },
+  "wardrobe_detail": {
+    "costume": "clerical",
+    "folds": true,
+    "stitching": true,
+    "buttons": true,
+    "pockets": true,
+    "collar_detail": true,
+    "cuff_buttons": 3,
+    "trouser_crease_cuff": true
+  },
+  "footwear": {
+    "type": "oxford",
+    "laces": "3 crosses",
+    "toe_cap_stitch": true,
+    "heel_block": true,
+    "sole_tread": true,
+    "shine": true
+  },
+  "id": "rf-khamenei"
+}

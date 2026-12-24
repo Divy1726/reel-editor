@@ -13,6 +13,7 @@ import { clayTop } from "./fabric.js";
 import { carPose } from "./vehicle.js";
 import { phonePose, phoneTarget, handPose, leanFor } from "./worldActions.js";
 import { speechPose, performancePose } from "./acting.js";
+import { boneAdapter, importedAdapter } from "./performance/adapters.js";
 import { portraitDesign } from "./portraitDesign.js";
 import { portraitHead } from "./portraitHead.js";
 import { dressFormal, tailorLimbs } from "./formalSuit.js";
@@ -186,6 +187,12 @@ async function imported(k, root, c, s) {
       head.rotation.y += acting.head;
     head.rotation.x += acting.nod;
     head.rotation.z += acting.tilt;
+    const extra=importedAdapter(acting.universal);
+    if(extra && !phonePose(s.action)){
+      head.rotation.x+=extra.headRot.x;
+      head.rotation.y+=extra.headRot.y;
+      head.rotation.z+=extra.headRot.z;
+    }
     if (
       !clip &&
       [
@@ -240,7 +247,7 @@ export function doorAngle(action, u) {
 }
 export async function puppet(k, root, c, s) {
   const pose = await buildPuppet(k, root, c, s);
-  if (s.look !== "Ink") illustrateRig(root, s.look === "Toon" ? "Ink" : s.look);
+  if (s.look !== "Ink") illustrateRig(root, s.look === "Toon" || s.look === "M2D" ? "Ink" : s.look);
   return pose;
 }
 async function buildPuppet(k, root, c, s) {
@@ -578,14 +585,22 @@ async function buildPuppet(k, root, c, s) {
       (a === "Type" ? 0.097 : 0) +
       (startled ? -0.1 * react : sceptic ? 0.105 * react : 0.0);
     body.userData.hem?.(seat);
+    // Universal Performance Layer: bone-scale squash/stretch + reaction
+    // deltas, identical score as 2D (Clay full, Facet gentler, adult damped).
+    const uni = boneAdapter(acting.universal, s.look);
+    if (uni) {
+      if (!body.userData.uniBase) body.userData.uniBase = body.scale.clone();
+      const b0 = body.userData.uniBase;
+      body.scale.set(b0.x * uni.bodyScale.x, b0.y * uni.bodyScale.y, b0.z * uni.bodyScale.z);
+    }
     body.rotation.set(
-      lean,
-      acting.torso + g.twist * 0.64 + 0.025 * breath,
-      a === "Dance"
+      lean + (uni ? uni.headRot.x * 0.4 : 0),
+      acting.torso + g.twist * 0.64 + 0.025 * breath + (uni ? uni.spinY : 0),
+      (a === "Dance"
         ? -track[2] * 1.4
         : walk
           ? g.shift * 0.93
-          : 0.018 * cos(beat * 2.12),
+          : 0.018 * cos(beat * 2.12)) + (uni ? uni.torsoRotZ + uni.rootRotZ : 0),
     );
     body.position.set(
       g.shift + 0.87 * body.rotation.z,
