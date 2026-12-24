@@ -1,4 +1,30 @@
 import * as T from "three";
+// Replace the raised zipper and jacket panels with a continuous fitted surface.
+// Smoothly blend into the original armholes and ribcage, preserving skin weights.
+export function fittedDepth(x, y, z, chest) {
+  const a = Math.abs(x),
+    smooth = T.MathUtils.smoothstep;
+  const weight =
+    smooth(z, 0.057, 0.105) *
+    (1 - smooth(a, 0.112, 0.164)) *
+    smooth(y, 1.057, 1.127) *
+    (1 - smooth(y, 1.451, 1.512));
+  if (!weight) return z;
+  const scale = Math.max(-1, Math.min(1, chest / 100));
+  const bell = (t) => Math.exp(-t * t);
+  const rib =
+    0.13 -
+    0.009 * bell((y - 1.19) / 0.058) -
+    0.019 * (a / 0.138) ** 2 +
+    0.011 * bell((y - 1.368) / 0.09) -
+    0.026 * smooth(y, 1.433, 1.51);
+  const lift = bell((y - 1.368) / 0.083);
+  const curve = bell((a - 0.068) / 0.063);
+  const depth =
+    lift *
+    ((0.049 + 0.032 * scale) * curve - 0.017 * bell(a / 0.024) + 0.014 * scale);
+  return z + weight * (rib + depth + 0.004 * (z - 0.15) - z);
+}
 // Front panel UV spans 0.48 m across the centre. Y follows the rig's rest pose.
 // Keep sleeves and the back outside the front panel.
 export function eveningUV(x, y, z) {
@@ -52,68 +78,104 @@ export function eveningTexture(c) {
     [1, 0.52],
   ])
     satin.addColorStop(at, "#" + tint.clone().multiplyScalar(b).getHexString());
-  const shade = g.createRadialGradient(0, 157, 1, 0, 151, 57);
-  shade.addColorStop(0, "#6f25188a");
-  shade.addColorStop(1, "#89342900");
-  g.save();
-  g.scale(0.43, 1);
-  g.fillStyle = shade;
-  g.fillRect(-65, 90, 130, 130);
-  g.restore();
+  // Build an occlusion pass in the same rest-space coordinates as the fabric.
+  const relief = document.createElement("canvas");
+  relief.width = 512;
+  relief.height = 1024;
+  const h = relief.getContext("2d");
+  h.fillStyle = "#808080";
+  h.fillRect(0, 0, 512, 1024);
+  h.translate(256, 0);
+  const glow = (x, y, w, r, color) => {
+    g.save();
+    g.translate(x, y);
+    g.scale(w, r);
+    const gradient = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    gradient.addColorStop(0, color);
+    gradient.addColorStop(1, "transparent");
+    g.fillStyle = gradient;
+    g.fillRect(-1, -1, 2, 2);
+    g.restore();
+  };
+  const seam = (line, width) => {
+    const path = new Path2D(line);
+    h.lineWidth = width + 3;
+    h.strokeStyle = "#aaa";
+    h.stroke(path);
+    h.lineWidth = width;
+    h.strokeStyle = "#ddd";
+    h.stroke(path);
+    g.save();
+    g.shadowBlur = 11;
+    g.shadowColor = "#481708ac";
+    g.shadowOffsetY = -3;
+    stroke(line, gold, width);
+    g.restore();
+  };
+  const edge = c.swim
+    ? "M 0 191 Q 19 156 53 134 Q 91 118 133 181 L 183 191"
+    : style === "scarlet"
+      ? "M 0 201 Q 67 152 116 116 L 190 55"
+      : style === "pearl"
+        ? "M 0 204 Q 66 146 31 45 L 59 40 Q 72 135 180 189"
+        : style === "orchid"
+          ? "M 0 190 Q 66 164 132 142 L 186 139"
+          : "M 0 191 C 28 139 83 140 134 157 L 190 161";
+  const hem = c.swim ? 207 : 233;
+  glow(0, 164, 43, 65, "#8c352680");
+  glow(0, 163, 14, 50, "#58201699");
+  glow(0, hem, 165, 27, "#83351c9c");
   for (const side of [-1, 1]) {
     g.save();
+    h.save();
     g.scale(side, 1);
+    h.scale(side, 1);
+    glow(52, 130, 52, 34, "#fff1da60");
+    glow(120, 161, 22, 60, "#86352041");
     stroke("M 8 84 Q 37 72 83 82", "#99573b55", 2);
-    if (c.swim) {
-      stroke("M 24 143 L 103 20", ink, 9);
-      fill(
-        "M 0 188 Q 13 153 42 116 Q 77 104 118 164 L 173 191 L 172 210 L 0 207 Z",
-        satin,
-      );
-      stroke("M 0 188 Q 13 153 42 116 Q 77 104 118 164", gold, 2);
-    } else {
-      const edge =
-        style === "scarlet"
-          ? "M 0 195 Q 51 151 117 99 L 190 45"
-          : style === "pearl"
-            ? "M 0 202 Q 58 149 29 45 L 62 40 Q 77 129 169 180"
-            : style === "orchid"
-              ? "M 0 182 Q 70 177 126 120 L 185 115"
-              : "M 0 176 C 31 127 82 132 131 150 L 191 160";
-      fill(edge + " L 192 370 L 0 370 Z", satin);
-      stroke(edge, gold, 2.4);
-      if (style === "emerald") stroke("M 99 146 L 116 18", ink, 17);
-      if (style === "noir")
-        for (let j = 0; j < 12; j++)
-          jewel(j * 10, 143 + 33 * (1 - j / 7) ** 2, 5, ink);
-      for (let j = 0; j < 5; j++) {
-        const y = 206 + 16 * j;
-        stroke(
-          "M 0 " + y + " Q 78 " + (y - 13) + " 140 " + (y - 31),
-          "#ffffff27",
-          2.5,
-        );
+    const panel = new Path2D(edge + " L 212 " + hem + " L 0 " + hem + " Z");
+    g.save();
+    g.clip(panel);
+    g.fillStyle = satin;
+    g.fillRect(0, 0, 222, hem);
+    glow(61, 155, 65, 52, "#fff7e337");
+    glow(63, hem - 3, 92, 28, "#160310aa");
+    glow(0, 188, 26, 43, "#11091483");
+    if (!c.swim) {
+      for (let j = 0; j < 3; j++) {
+        const y = 201 + 11 * j;
+        const fold = "M 0 " + y + " Q 50 " + (y + 8) + " 141 " + (y - 24);
+        stroke(fold, "#18081733", 4);
+        g.save();
+        g.translate(0, -3);
+        stroke(fold, "#ffffff26", 2);
+        g.restore();
       }
     }
     g.restore();
+    if (c.swim) stroke("M 53 137 L 103 24", ink, 10);
+    if (style === "emerald") stroke("M 99 155 L 116 18", ink, 17);
+    seam(edge, 2.6);
+    if (style === "noir")
+      for (let j = 0; j < 12; j++)
+        jewel(j * 10, 150 + 41 * (1 - j / 6.7) ** 2, 4, ink);
+    g.restore();
+    h.restore();
   }
-  const rect = (x, y, w, h, color) => {
+  const rect = (x, y, w, l, color) => {
     g.fillStyle = color;
-    g.fillRect(x, y, w, h);
+    g.fillRect(x, y, w, l);
   };
-  if (c.swim) {
-    rect(-256, 190, 512, 19, satin);
-    rect(-256, 204, 512, 3, gold);
-    jewel(0, 188, 8, gold);
-  } else {
-    rect(-256, 158, 80, 205, satin);
-    rect(176, 158, 80, 205, satin);
-    rect(-256, 239, 512, 123, satin);
-    if (style === "scarlet" || style === "orchid") {
-      stroke("M -129 153 Q -18 222 138 258", "#0003", 12);
-      stroke("M -129 150 Q -18 219 138 255", gold, 2);
-    }
-    rect(-256, 302, 512, 6, gold);
+  const back = c.swim ? 187 : 161;
+  for (const x of [-256, 176]) rect(x, back, 80, hem - back, satin);
+  rect(-256, hem - 12, 512, 12, satin);
+  seam("M -256 " + (hem - 2) + " H 256", 2.5);
+  if (c.swim) jewel(0, 191, 8, gold);
+  else {
+    if (style === "scarlet" || style === "orchid")
+      seam("M -128 157 Q -31 216 88 230", 2);
+    rect(-256, 286, 512, 44, satin);
+    rect(-256, 289, 512, 4, gold);
   }
   if (style !== "pearl") {
     stroke("M -74 42 Q 0 176 74 42", gold, 3);
@@ -138,5 +200,6 @@ export function eveningTexture(c) {
   // Keep the back UV seam local where faces cross x=0.
   const map = new T.CanvasTexture(cv);
   map.colorSpace = T.SRGBColorSpace;
-  return map;
+  const bumpMap = new T.CanvasTexture(relief);
+  return { map, bumpMap };
 }

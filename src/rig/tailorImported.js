@@ -1,5 +1,6 @@
 import * as T from "three";
-import { eveningTexture, eveningUV } from "./eveningTexture.js";
+import { shapeFor } from "../bodyShape.js";
+import { fittedDepth, eveningTexture, eveningUV } from "./eveningTexture.js";
 
 // The two bundled human rigs are authored in metres, Y up, facing +Z.
 // Project once in their rest pose so seams follow skinning and body edits.
@@ -308,6 +309,7 @@ export function tailorImported(model, c) {
     const g = o.geometry,
       p = g.attributes.position;
     const uv = new T.Float32BufferAttribute(new Float32Array(p.count * 2), 2);
+    const chest = shapeFor(c).chest;
     const top = onePiece ? 1.62 : 1.54;
     const bulk =
       {
@@ -328,13 +330,7 @@ export function tailorImported(model, c) {
       const u = arm ? (x > 0 ? 0.84 : 0.16) : 0.5 + a / (2 * Math.PI);
       if (c.bottom && onePiece) {
         uv.setXY(i, ...eveningUV(x, y, z));
-        if (y > 1.25 && y < 1.49 && z > 0.06 && Math.abs(x) < 0.15) {
-          const taper = Math.exp(-(((y - 1.374) / 0.061) ** 2));
-          const curve =
-            0.011 * Math.exp(-(((Math.abs(x) - 0.069) / 0.044) ** 2)) -
-            0.013 * Math.exp(-((x / 0.028) ** 2));
-          p.setZ(i, z + curve * taper);
-        }
+        p.setZ(i, fittedDepth(x, y, z, chest));
         continue;
       }
       uv.setXY(i, u, 1 - v);
@@ -374,8 +370,9 @@ export function tailorImported(model, c) {
       o.geometry = surface;
       if (surface !== g) g.dispose();
     }
-    o.material.map =
-      c.bottom && onePiece ? eveningTexture(c) : fabric(c, onePiece);
+    if (c.bottom && onePiece) {
+      Object.assign(o.material, eveningTexture(c), { bumpScale: 0.0028 });
+    } else o.material.map = fabric(c, onePiece);
     o.material.color.set(0xffffff);
     o.material.roughness = c.bottom ? 0.57 : c.pattern === "zip" ? 0.45 : 0.84;
     o.material.needsUpdate = true;
