@@ -193,6 +193,8 @@
   margin: 16px 0;
   flex-wrap: wrap;
 }
+.rf-model > div:last-child { text-align: right; font-size: 12px; }
+.rf-model small { display: block; color: #aaaab4; margin-top: 4px; }
 .rs-line:first-child {
   margin-top: 0;
 }

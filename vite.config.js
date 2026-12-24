@@ -8,8 +8,13 @@ import { defineConfig } from "vite";
 const dir = path.resolve(".local/ai");
 
 function present(file, size) {
-  const s = statSync(path.join(dir, file), { throwIfNoEntry: false });
-  return !!s && (size ? s.size === size : s.isFile());
+  try {
+    const s = statSync(path.join(dir, file), { throwIfNoEntry: false });
+    return !!s && s.isFile() && (!size || s.size === size);
+  } catch {
+    // One unreadable optional package must not disable the other tools.
+    return false;
+  }
 }
 function status() {
   return {
@@ -19,6 +24,11 @@ function status() {
       present("../py/cpython-3.12-windows-x86_64-none/python.exe") &&
       present("speech/venv/Lib/site-packages/chatterbox/tts_turbo.py") &&
       present("speech/ready") &&
+      present("speech/model/ve.safetensors", 5695784) &&
+      present("speech/model/conds.pt", 169454) &&
+      present("speech/model/vocab.json", 999186) &&
+      present("speech/model/merges.txt", 456318) &&
+      present("speech/model/tokenizer_config.json", 3878) &&
       present("speech/model/t3_turbo_v1.safetensors", 1915480052) &&
       present("speech/model/s3gen_meanflow.safetensors", 1064875036),
     visualReasoning:
@@ -36,9 +46,9 @@ function status() {
       present("runtime/python.exe") &&
       present("libs/faster_whisper/__init__.py") &&
       present("voice/model.bin", 483546902) &&
-      present("voice/tokenizer.json") &&
-      present("voice/vocabulary.txt") &&
-      present("voice/config.json"),
+      present("voice/tokenizer.json", 2203239) &&
+      present("voice/vocabulary.txt", 459861) &&
+      present("voice/config.json", 2370),
     director:
       present("director.gguf", 2497280256) &&
       present("node_modules/node-llama-cpp/package.json") &&

@@ -10,6 +10,9 @@ import "@fontsource/bebas-neue/latin-400.css";
 import "@fontsource/anton/latin-400.css";
 import "@fontsource/oswald/latin-600.css";
 import "./style.css";
+// These sheets also style the always-visible studio launchers and preview bar.
+import "./ai-studio.css";
+import "./review.css";
 import {
   Undo2,
   Redo2,

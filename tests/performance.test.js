@@ -109,6 +109,7 @@ test("GPU failure replays the same bytes on CPU once, then cooldown", async () =
   jobs[1].resolve("ok");
   assert.equal(await p, "ok");
   assert.match((await engine.report()).history[0].reason, /CPU retry/);
+  assert.equal((await engine.report()).latest.visual.device, "CPU");
   assert.equal((await engine.report()).next[0].layers, 0);
   engine.close();
 });
@@ -125,6 +126,7 @@ test("queued and running cancellations never become retries", async () => {
   await wait(5);
   assert.equal(jobs.length, 1);
   assert.equal((await engine.report()).queued, 0);
+  assert.deepEqual((await engine.report()).latest, {});
   engine.close();
 });
 test("preloads one Director while matching speech and reuses it", async () => {

@@ -194,6 +194,7 @@ export function AIStudio({
     [query, search] = useState("");
   const [scope, setScope] = useState(a.remember ? scopes[1] : scopes[0]),
     [parts, pick] = useState(traits);
+  const [runtime, setRuntime] = useState(null);
   const [status, models] = useState({}),
     [message, tell] = useState(""),
     [task, start] = useState(""),
@@ -267,7 +268,7 @@ export function AIStudio({
     if (!startCreating) back.current.focus();
     localRequest("status")
       .then(models)
-      .catch(() => models({ voice: false }));
+      .catch(() => models({ offline: true, voice: false }));
   }, []);
   useEffect(() => {
     function key(e) {
@@ -1348,7 +1349,7 @@ export function AIStudio({
           )}
           {page === 5 && (
             <>
-              <Performance />
+              <Performance onReport={setRuntime} />
               <div className="rs-card">
                 <h2>Learning · {a.name}</h2>
                 {locked && (
@@ -1395,21 +1396,32 @@ export function AIStudio({
               </div>
               <div className="rs-card">
                 <h2>Local models</h2>
-                {Object.entries({
-                  voice: "Whisper small · voice timing",
-                  director: "Qwen3 4B · direction",
-                  vision: "CLIP + RapidOCR · reference video",
-                }).map(([k, label]) => (
-                  <div className="rs-line" key={k}>
-                    {label}
-                    <small className={status[k] ? "rs-live" : ""}>
-                      {status[k] ? "Ready" : "Unavailable"}
-                    </small>
+                <p>Installed checks local files. Last use shows the latest completed task since ReelForge started. Optional tools run only when needed.</p>
+                {[
+                  ["voice", "Whisper small", "Voice timing and alignment", ["voice","align"]],
+                  ["director", "Qwen3 4B", "Story and direction", ["director"]],
+                  ["speech", "Chatterbox Turbo", "Script to Reel narration", ["speech"]],
+                  ["mouth", "Rhubarb", "Lip sync", ["mouth"]],
+                  ["vision", "CLIP + RapidOCR", "Reference and frame analysis", ["study","audit"]],
+                  ["visualReasoning", "Qwen Vision", "Detailed frame review", ["visual"]],
+                ].map(([k,label,purpose,tasks]) => {
+                  const last=tasks.map(task=>runtime?.latest?.[task]).filter(Boolean).sort((a,b)=>b.at-a.at)[0];
+                  const running=runtime?.active?.find(x=>tasks.includes(x.task));
+                  const state=status[k] == null ? (status.offline?"Disconnected":"Not reported") : status[k]?"Installed":"Unavailable";
+                  return <div className="rs-line rf-model" key={k}>
+                    <div><strong>{label}</strong><small>{purpose}</small></div>
+                    <div>
+                      <span className={running || (status[k] && !last?.failed)?"rs-live":""}>{running ? running.name+" · "+running.device : state}</span>
+                      <small>{last ? (last.failed?"Failed":"Last use")+" · "+new Date(last.at).toLocaleTimeString()+" · "+last.device : runtime && status[k] ? "No completed task yet" : ""}</small>
+                    </div>
                   </div>
-                ))}
-                {!ready && (
+                })}
+                {!ready && status.voice != null && !status.offline && (
                   <p>Run Install Local AI.cmd, then restart ReelForge.</p>
                 )}
+                {status.offline && <p>Local server unavailable. Restart ReelForge.</p>}
+                {(status.speech === false || status.mouth === false) && <p>Run Install Script to Reel.cmd to set up narration and lip sync.</p>}
+                {status.visualReasoning === false && <p>Optional model · Run Install Review Vision.cmd for detailed frame review.</p>}
                 {Object.entries({
                   threads: "CPU threads",
                   beam: "Whisper beam size",

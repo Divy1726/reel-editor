@@ -516,7 +516,9 @@ function ScriptEditor({ studio, ratio, close, build }) {
       const place =
         saved?.place ||
         plan?.staging?.cast?.[r]?.place ||
-        (d.world !== "Auto" ? d.world : inspect ? "Home" : "Cafe");
+        (d.world !== "Auto" ? d.world :
+          wardrobeRules.find(rule => rule.role === r && rule.places.length && (!rule.range || rule.range[0] === 0))?.places[0] ||
+          (inspect ? "Home" : "Cafe"));
       return {
         ...demo,
         ...(saved || {}),
@@ -527,7 +529,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
         wardrobe: undefined,
       };
     },
-    [d.shots, shot, changed, d.world, plan, inspect, d.wardrobe, printing],
+    [d.shots, shot, changed, d.world, plan, inspect, d.wardrobe, printing, wardrobeRules],
   );
   const setup = React.useMemo(() => {
     if (audition) {
@@ -845,7 +847,10 @@ function ScriptEditor({ studio, ratio, close, build }) {
       .catch(() => fail("Unable to read local draft storage."));
     localRequest("status")
       .then(setStatus)
-      .catch((e) => fail(e.message));
+      .catch((e) => {
+        setStatus({ voice: false, director: false });
+        fail(e.message);
+      });
     return () => {
       ctrl.current?.abort();
       playGeneration.current++;
@@ -1118,6 +1123,20 @@ function ScriptEditor({ studio, ratio, close, build }) {
       {casting("Girl")}
     </div>
   );
+  // Never expose a blank draft during a lock handover or storage read.
+  // If loading fails, leave the saved draft untouched and allow closing.
+  if (!draft)
+    return (
+      <div className="sr-shell" role="dialog" aria-modal="true" aria-label="Script to Reel">
+        <div className="sr-top">
+          <Clapperboard size={21} />
+          <strong>Script to Reel</strong>
+          <span role={error ? "alert" : "status"}>{error || "Loading saved draft…"}</span>
+          <b />
+          <button onClick={close}>Close</button>
+        </div>
+      </div>
+    );
   if (production)
     return (
       <Production
@@ -1162,7 +1181,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
         <span className={ready ? "sr-ready" : ""}>
           {ready
             ? "Local AI ready"
-            : status.speech === false
+            : status.director === false || status.voice === false || (!d.track && status.speech === false)
               ? "Setup required"
               : "Checking local AI"}
         </span>

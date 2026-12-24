@@ -18,7 +18,7 @@ function Meter({ label, value, detail }) {
     </div>
   );
 }
-export function Performance() {
+export function Performance({ onReport }) {
   const [mode, set] = useState(performanceMode),
     [error, tell] = useState(""),
     [testing, test] = useState(false),
@@ -30,6 +30,7 @@ export function Performance() {
     return () => window.removeEventListener("storage", sync);
   }, []);
   const pc = usePerformance(mode, revision);
+  useEffect(() => { onReport?.(pc); }, [pc, onReport]);
   useEffect(() => () => task.current?.abort(), []);
   async function calibrate() {
     if (testing) {

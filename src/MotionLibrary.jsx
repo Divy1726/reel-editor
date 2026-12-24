@@ -33,7 +33,7 @@ export function MotionLibrary({ shot, cast, installed, run, change }) {
       fetch("/personal-library/@portraits")
         .then((r) => r.json())
         .catch(() => ({})),
-      Promise.all(installed.map((x) => store(cardKey(x)))),
+      Promise.all(installed.map((x) => store(cardKey(x)).catch(() => null))),
     ]).then(([cards, local]) => {
       if (dead) return;
       set(
@@ -49,15 +49,19 @@ export function MotionLibrary({ shot, cast, installed, run, change }) {
       dead = true;
     };
   }, [installed]);
+  const [captures,setCaptures] = useState([]);
+  useEffect(() => {
+    let active = true;
+    store("motion-captures-v1").then((items) => {
+      if (active && Array.isArray(items)) setCaptures(items);
+    }).catch(() => { if(active) setCaptures([]); });
+    return () => { active = false; };
+  }, []);
   if (!actor?.model || blocked.includes(shot.action) || shot.insert)
     return null;
   const source = bank.find((x) => x.id === pick) || bank[0];
   const apply = (value) =>
     change({ motionByRole: { ...shot.motionByRole, [role]: value } });
-  const [captures, setCaptures] = useState([]);
-  useEffect(() => {
-    store("motion-captures-v1").then((items) => setCaptures(items || []));
-  }, []);
   const attach = (data) =>
     apply({
       ...data,

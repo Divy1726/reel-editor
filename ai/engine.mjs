@@ -38,6 +38,7 @@ export function createEngine(root, sample = monitor(root), start = worker) {
   const waiting = [],
     active = new Set(),
     history = [];
+  const latest = {};
   function record(info) {
     history.unshift({ ...info, at: Date.now() });
     history.length = Math.min(history.length, 6);
@@ -111,6 +112,7 @@ export function createEngine(root, sample = monitor(root), start = worker) {
             : [],
         ),
       history,
+      latest: { ...latest },
       queued: waiting.length,
       next: ["director", "visual"].map((k) =>
         describe(k, policy(hw, mode, k, 4)),
@@ -242,6 +244,7 @@ export function createEngine(root, sample = monitor(root), start = worker) {
         entry.task === "benchmark"
           ? await calibrate(entry, hw)
           : await run(entry, hw, config);
+      if (entry.task !== "benchmark") latest[entry.task] = { device: entry.info.device, at: Date.now() };
       entry.resolve(result);
     } catch (e) {
       if (warm?.owner === entry) dropWarm();
@@ -259,7 +262,11 @@ export function createEngine(root, sample = monitor(root), start = worker) {
             ? "power or memory change"
             : "GPU error");
         retry = true;
-      } else entry.reject(e);
+      } else {
+        if (!stopped && !entry.signal.aborted && entry.task !== "benchmark")
+          latest[entry.task] = { device: entry.info.device, at: Date.now(), failed: true };
+        entry.reject(e);
+      }
     } finally {
       active.delete(entry);
       if (retry) waiting.unshift(entry);

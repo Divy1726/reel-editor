@@ -16,16 +16,12 @@ try {
   await click("Script to Reel");
   const brief = p.getByLabel("Creative brief", { exact: true });
   await brief.waitFor();
-  await p.locator(".sr-top button").first().waitFor();
-  await p.waitForFunction(
-    () => document.querySelector(".sr-top button")?.disabled === false,
-  );
+  await p.locator(".sr-shell fieldset:enabled").first().waitFor();
   await brief.fill("Save this brief.");
   await p.reload();
   await click("Script to Reel");
-  await p.waitForFunction(
-    () => document.querySelector(".sr-top button")?.disabled === false,
-  );
+  // The lock screen also has an enabled Close button before IndexedDB loads.
+  await p.locator(".sr-shell fieldset:enabled").first().waitFor();
   assert.equal(await brief.inputValue(), "Save this brief.");
   const media = await p.evaluate(async () => {
     const url = performance
