@@ -3,6 +3,7 @@ import { performanceDirection } from "./direction.js";
 import { nuance } from "./rig/nuance.js";
 import { beatPose } from "./shotPerformance.js";
 import { ease, strideTime, gait } from "./gait.js";
+import { universalPerformance } from "./performance/score.js";
 
 // Continuous poses at absolute voice time. A, X are closed. F, E are rounded.
 // The word-clock estimate remains available on systems without Rhubarb.
@@ -233,6 +234,9 @@ export function performancePose(s, t, u) {
         Math.exp(-(((t - stop - 0.17) / 0.042) ** 2)) *
           (s.action === "Turn" ? 1 : 0),
       ),
+      // Universal Performance Layer: same score for Toon/M2D/Clay/Facet/
+      // Ink/imported; adapters translate per renderer. Additive delta.
+      universal: universalPerformance(s, t),
       gesture:
         motion?.gesture ??
         0.5 - 0.5 * Math.cos(Math.PI * 2 * ease((u - 0.045) * 1.17)),

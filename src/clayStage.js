@@ -6,6 +6,8 @@ import { lane, layout } from "./staging.js";
 import { modelBank } from "./worldAssets.js";
 import { designFor } from "./rig/design.js";
 import { cameraBeat } from "./shotPerformance.js";
+import { cameraLanguage, colorScript } from "./performance/cameraEdit.js";
+import { backgroundLife } from "./performance/world.js";
 import { wear } from "./wardrobe.js";
 import { recoverShotAction } from "./story.js";
 import { inCar, carPose } from "./vehicle.js";
@@ -1523,6 +1525,20 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         camera.lookAt(target);
         camera.updateProjectionMatrix();
       } else if (!insert) guard.check(camera, actors, t, inspection);
+      // Universal camera language + color script + background life:
+      // punch-in/whip/shake/OTS deltas over the existing solve, restored
+      // after render so seeks stay deterministic. All styles identical.
+      const uniCam = cameraLanguage(s, t);
+      const uniBase = uniCam && { zoom: camera.zoom, pos: camera.position.clone(), rot: camera.rotation.z };
+      if (uniCam) {
+        camera.zoom *= uniCam.zoom;
+        camera.position.x += uniCam.panX + uniCam.shakeX + uniCam.ots * 0.4;
+        camera.position.y += uniCam.panY + uniCam.shakeY;
+        camera.rotation.z += uniCam.dutch;
+        camera.updateProjectionMatrix();
+        s.universalColor = colorScript(s, t);
+        s.universalBackground = backgroundLife(s, t);
+      }
       if (blur && !plate) backdrop();
       if (reveal)
         focusPass.render(
@@ -1530,6 +1546,12 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           foreground ? 4.27 + 3.87 * smooth((u - 0.035) * 2.65) : 8.14,
         );
       else engine.render(scene, camera);
+      if (uniBase) {
+        camera.zoom = uniBase.zoom;
+        camera.position.copy(uniBase.pos);
+        camera.rotation.z = uniBase.rot;
+        camera.updateProjectionMatrix();
+      }
     };
     if(group) draw.groupCenters=()=>actors.map(({root})=>(root.userData.faceAnchor||root).getWorldPosition(new T.Vector3()).project(camera).x);
     draw.metrics = guard.measurements;

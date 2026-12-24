@@ -1,5 +1,6 @@
 import { cartoonBeat, toonMouth, toonParts } from "./rig/cartoon.js";
 import { m2dBeat, drawM2DOverlays } from "./rig/m2d/style.js";
+import { canvasAdapter } from "./performance/adapters.js";
 import { drawToonFace } from "./rig/toonFace.js";
 import { suitFor } from "./politicalCast.js";
 import { profile, shapeFor } from "./bodyShape.js";
@@ -259,7 +260,7 @@ export function inkActor(k, root, c, s, chairPose) {
       }
       toonMouth(ctx, s, speech, smile, B, oval, line);
       ctx.restore();
-      if (m2d) drawM2DOverlays(ctx, s, B.build, adult);
+      if (toon) drawM2DOverlays(ctx, s, B.build * (m2d ? 1 : 0.7), adult); // universal overlays
       return;
     }
     if (longHair) oval(-0.026, 0.055, 0.532, bob ? 0.64 : 0.532, hair);
@@ -556,6 +557,14 @@ export function inkActor(k, root, c, s, chairPose) {
       ctx.rotate(B.m2d.lean * 0.6 + B.m2d.headTilt * 0.25);
       const squash = Math.max(-0.18, Math.min(0.18, B.m2d.squash));
       ctx.scale(1 - squash * 0.5, 1 + squash * 0.5);
+    }
+    // Universal Performance Layer (all canvas looks, adult-damped upstream)
+    const uni = canvasAdapter(acting.universal, s.look);
+    if (uni) {
+      ctx.translate(uni.translateX, uni.translateY + (uni.prop?.y || 0) * 0.3);
+      ctx.rotate(uni.rotate + uni.spin);
+      ctx.scale(uni.scaleX, uni.scaleY);
+      if (uni.tremble) ctx.translate(uni.tremble, 0);
     }
     ctx.rotate(
       (walk ? (run ? 0.196 : 0.077) : 0.013 * sin(beat * 3)) +
