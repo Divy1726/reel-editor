@@ -28,6 +28,7 @@ const dark = "#221b2d",
 const { PI, sin, cos } = Math;
 import { designFor, hairMotion, expressionAt } from "./rig/design.js";
 import { inkHand, handPlan, handFrame } from "./rig/hands.js";
+import { bodyFor, postureFor, applyPosture, solveArm, torsoStations } from "./pure2d/body.js";
 export function inkActor(k, root, c, s, chairPose) {
   const m2d = s.look === "M2D";
   const toon = s.look === "Toon" || m2d;
@@ -140,6 +141,7 @@ export function inkActor(k, root, c, s, chairPose) {
     hands = [handPlan(s, -1, true), handPlan(s, 1, true)];
   const { skin, hair, shirt, jacket, style } = c;
   const shape = shapeFor(c);
+  const body = bodyFor(c, { adult, shape });
   const outline =
     !adult &&
     Object.values(shape).some(Boolean) &&
@@ -510,7 +512,9 @@ export function inkActor(k, root, c, s, chairPose) {
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.setTransform(320 * side, 0, 0, 320, 352, 1043);
     ctx.lineCap = ctx.lineJoin = "round";
-    oval(0, 0, 0.468, 0.044, "#240d363d", 0);
+    const posture = applyPosture(body,
+      postureFor(s, { seat, walk }), { t: beat });
+    oval(posture.hipShift, 0, 0.468, 0.044, "#240d363d", 0);
     if (toon && seat > 0.02) {
       ctx.save();
       ctx.globalAlpha = seat;
@@ -529,11 +533,12 @@ export function inkActor(k, root, c, s, chairPose) {
       // Draw both knees slightly forward in the actor's facing direction.
       const x = chairPose ? q * 0.194 + 0.047 : proj(ankle);
       const kneeX = chairPose ? q * 0.177 + 0.054 + seat * 0.101 : proj(knee);
+      oval(x, -ankle.y + 0.055, 0.19, 0.032, "#240d3630", 0);
       limb(
         c.pants || (q < 0 ? "#343453" : "#434665"),
         0.192,
-        walk ? 0 : 0.136 * q,
-        hip,
+        walk ? 0 : (q < 0 ? posture.left.hip[0] : posture.right.hip[0]),
+        hip + (q < 0 ? posture.left.hip[1] : posture.right.hip[1]),
         kneeX,
         -knee.y,
         x,
@@ -570,6 +575,11 @@ export function inkActor(k, root, c, s, chairPose) {
       (walk ? (run ? 0.196 : 0.077) : 0.013 * sin(beat * 3)) +
         0.21 * seat * (1 - seat) * 4,
     );
+    if (!walk) {
+      ctx.translate(posture.hipShift * 0.5, 0);
+      ctx.rotate(posture.torsoLean);
+      ctx.scale(1, posture.squashY);
+    }
     const arm = (q) => {
       const swing = g.foot(q).arm;
       let x = q * 0.422,
@@ -707,12 +717,34 @@ export function inkActor(k, root, c, s, chairPose) {
           x = 0.331 * q;
           y = -0.295 + 0.012 * sin(t * 3);
         }
-        if (!call && !driving && !phonePose(a) && !goal)
-          [ex, ey] = rig.elbow(q, x, y, ex, ey);
       }
-      const sx = walk ? 0 : q * 0.245,
-        sy = toon && !adult ? -0.448 : -0.562;
-      limb(short ? skin : sleeve, 0.164, sx, sy, ex, ey, x, y);
+      // Single body table: socket inside shoulder cap at torso edge,
+      // cap+seam+clavicle drawn over the joint (reference construction).
+      const anch = q < 0 ? posture.left : posture.right;
+      const sx = walk ? anch.socket[0] * 0.25 : anch.socket[0],
+        sy = anch.socket[1];
+      if (!driving) {
+        const solved = solveArm(body, [sx, sy], [x, y], [ex, ey]);
+        [ex, ey] = solved.elbow;
+        [x, y] = solved.hand;
+        var wrist = solved.wrist;
+      }
+      limb(short ? skin : sleeve, body.armWidth, sx, sy, ex, ey,
+        wrist ? wrist[0] : x, wrist ? wrist[1] : y);
+      if (wrist) // wrist narrowing + cuff before the hand
+        limb(skin, body.wristWidth, wrist[0], wrist[1], x, y);
+      if (toon || true) {
+        const [cx, cy] = walk ? [sx, sy - body.capR * 0.18] : anch.cap;
+        oval(cx, cy, body.capR, body.capR * 0.92,
+          short && c.cut === "tank" ? skin : sleeve, 0.02);
+        // Sleeve seam arc + clavicle line, moving with the cap.
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, body.capR * 0.78, body.capR * 0.72,
+          q * 0.5, q > 0 ? -0.4 : PI - 1.2, q > 0 ? 1.5 : PI + 0.7);
+        ctx.strokeStyle = dark; ctx.lineWidth = 0.014; ctx.stroke();
+        line("#00000033", 0.016, posture.neck[0] + q * body.neckHalf * 0.7,
+          posture.neck[1] + 0.045, cx - q * body.capR * 0.45, cy + 0.01);
+      }
       if (short && c.cut !== "tank") {
         const amount = c.cut === "dress" ? 0.23 : 0.63;
         line(
@@ -818,15 +850,44 @@ export function inkActor(k, root, c, s, chairPose) {
       ctx.fillRect(-0.46, -0.77, 0.92, 0.87);
       ctx.scale(1.29, 1.1);
     }
-    if (adult) parts.coat();
+    // Neck trapezoid: head sits on body, width per character.
+    ctx.beginPath();
+    ctx.moveTo(posture.neck[0] - body.neckHalf, body.torsoTop + 0.06);
+    ctx.lineTo(posture.neck[0] - body.neckHalf * 0.82, body.torsoTop - 0.13);
+    ctx.lineTo(posture.neck[0] + body.neckHalf * 0.82, body.torsoTop - 0.13);
+    ctx.lineTo(posture.neck[0] + body.neckHalf, body.torsoTop + 0.06);
+    ctx.closePath(); stroke(skin, 0.018);
+    if (adult) parts.coat(body);
     else if (toon && !top) {
-      rect(-0.31, -0.735, 0.62, 0.762, 0.122, jacket, 0.024);
+      // Shaped torso silhouette: cap/chest/waist/belly/hip stations,
+      // clothing follows body shape (no rectangle torso).
+      const st = torsoStations(body);
+      ctx.beginPath();
+      ctx.moveTo(-st[0][1], st[0][0]);
+      for (let i = 1; i < st.length; i++)
+        ctx.quadraticCurveTo(-st[i - 1][1] - 0.012,
+          (st[i - 1][0] + st[i][0]) / 2, -st[i][1], st[i][0]);
+      ctx.lineTo(st.at(-1)[1], st.at(-1)[0]);
+      for (let i = st.length - 2; i >= 0; i--)
+        ctx.quadraticCurveTo(st[i + 1][1] + 0.012,
+          (st[i + 1][0] + st[i][0]) / 2, st[i][1], st[i][0]);
+      ctx.closePath(); stroke(jacket, 0.024);
       line("#34132545", 0.052, -0.269, -0.52, -0.261, -0.122, -0.204, -0.023);
       line("#27151971", 0.012, -0.263, -0.036, 0.232, -0.036);
       oval(0.012, -0.677, 0.138, 0.069, skin, 0.022);
     } else if (top) drawInkTop(ctx, top, c, seat);
     else {
-      rect(-0.319, -0.733, 0.648, 0.744, 0.202, jacket, 0.026);
+      const st = torsoStations(body);
+      ctx.beginPath();
+      ctx.moveTo(-st[0][1], st[0][0]);
+      for (let i = 1; i < st.length; i++)
+        ctx.quadraticCurveTo(-st[i - 1][1] - 0.012,
+          (st[i - 1][0] + st[i][0]) / 2, -st[i][1], st[i][0]);
+      ctx.lineTo(st.at(-1)[1], st.at(-1)[0]);
+      for (let i = st.length - 2; i >= 0; i--)
+        ctx.quadraticCurveTo(st[i + 1][1] + 0.012,
+          (st[i + 1][0] + st[i][0]) / 2, st[i][1], st[i][0]);
+      ctx.closePath(); stroke(jacket, 0.026);
       rect(-0.137, -0.708, 0.293, 0.702, 0.048, shirt);
       line(paper, 0.026, -0.161, -0.624, -0.151, -0.421);
       line(paper, 0.026, 0.179, -0.611, 0.172, -0.419);

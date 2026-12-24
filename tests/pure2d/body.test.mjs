@@ -1,0 +1,73 @@
+// Body table tests (pure module only; no existing repo code executed).
+import assert from "node:assert";
+import { BUILDS, bodyFor, torsoStations, postureFor, applyPosture,
+  solveArm, turnaroundAnchors, qaBody, BODY_CONTACT_SHEET }
+  from "../../src/pure2d/body.js";
+
+const poses = [[0.65, -0.49], [-0.25, -0.33], [0.48, -1.49], [0.42, 0],
+  [-0.5, -1.01], [0.24, -0.12]];
+// All 23 characters: QA clean, socket in cap at torso edge, never ribs.
+assert.equal(Object.keys(BUILDS).length, 23);
+for (const slug of Object.keys(BUILDS)) {
+  const adult = !["boy", "girl", "arlo", "nia", "kian", "mira"].includes(slug);
+  const body = bodyFor({ id: slug, portrait: adult ? slug : null }, { adult });
+  const qa = qaBody(body, poses);
+  assert.ok(qa.ok, `${slug}: ${qa.issues.join("; ")}`);
+  const p = applyPosture(body, {});
+  assert.ok(p.right.socket[1] < body.chestY, `${slug} socket above chest`);
+  assert.ok(Math.abs(p.right.socket[0]) > body.shoulderHalf * 0.55,
+    `${slug} socket at edge`);
+  if (adult) assert.ok(body.elastic <= 0.035, `${slug} adult damped`);
+}
+// Per-character builds differ: Kim widest, Macron slim, girl waist < boy.
+const kim = bodyFor({ portrait: "kim-jong-un" }, { adult: true });
+const macron = bodyFor({ portrait: "macron" }, { adult: true });
+assert.ok(kim.shoulderHalf > macron.shoulderHalf + 0.05);
+assert.ok(kim.bellyHalf > macron.bellyHalf);
+assert.ok(bodyFor({ id: "girl" }).waistHalf < bodyFor({ id: "boy" }).waistHalf);
+// New/imported character auto-wires with sane table.
+const fresh = bodyFor({ id: "zoya", build: 0.7 });
+assert.ok(qaBody(fresh, poses).ok);
+// Posture: shrug lifts both sockets, slump drops+leans, puff raises chest,
+// contrapposto tilts shoulders opposite hips, cap moves WITH socket.
+const core = bodyFor({ id: "boy" });
+const base = applyPosture(core, {});
+const shrug = applyPosture(core, postureFor({ gesture: "shrug whatever" }));
+assert.ok(shrug.right.socket[1] < base.right.socket[1] - 0.03);
+assert.ok(Math.abs((shrug.right.cap[1] - base.right.cap[1]) -
+  (shrug.right.socket[1] - base.right.socket[1])) < 1e-9, "cap follows socket");
+const slump = applyPosture(core, postureFor({ mood: "Sad" }));
+assert.ok(slump.right.socket[1] > base.right.socket[1]);
+assert.ok(slump.squashY < 1 && slump.torsoLean > 0);
+const puff = applyPosture(core, postureFor({ gesture: "puff proud perfect" }));
+assert.ok(puff.chestOut > 0 && puff.right.socket[1] < base.right.socket[1]);
+const contra = applyPosture(core, { weight: 1, weightSide: 1 });
+assert.ok(contra.hipShift > 0 && contra.shoulderTilt < 0);
+// Adult posture damped vs core.
+const adultShrug = applyPosture(macron, postureFor({ gesture: "shrug" }));
+const adultBase = applyPosture(macron, {});
+assert.ok(Math.abs(adultShrug.right.socket[1] - adultBase.right.socket[1]) <
+  Math.abs(shrug.right.socket[1] - base.right.socket[1]));
+// IK: fixed ratio, stretch capped, wrist inset, elbow bends outward.
+for (const target of poses) {
+  const r = solveArm(core, base.right.socket, target);
+  assert.ok(Math.abs(r.upperLen / r.foreLen -
+    core.upperArm / core.forearm) < 0.02);
+  assert.ok(r.stretch <= 1.28);
+  assert.ok(Math.hypot(r.hand[0] - r.wrist[0], r.hand[1] - r.wrist[1]) > 0.05);
+}
+const far = solveArm(core, base.right.socket, [3, -3]);
+assert.ok(Math.hypot(far.hand[0] - base.right.socket[0],
+  far.hand[1] - base.right.socket[1]) <= core.reach * 1.28 + 1e-9);
+// Torso stations curved: waist narrower than shoulder for core girl.
+const st = torsoStations(bodyFor({ id: "girl" }));
+assert.ok(st[3][1] < st[1][1] && st[5][1] > st[3][1]);
+// Turnaround anchors all views finite, side narrower, back no face.
+for (const view of BODY_CONTACT_SHEET.views) {
+  const a = turnaroundAnchors(core, view);
+  assert.ok(a.stations.every(([y, w]) => Number.isFinite(y + w)));
+  if (view === "back") assert.equal(a.faceVisible, false);
+  if (view === "side") assert.ok(a.stations[1][1] < torsoStations(core)[1][1]);
+}
+assert.equal(BODY_CONTACT_SHEET.characters.length, 23);
+console.log("body.test.mjs: all pass");
