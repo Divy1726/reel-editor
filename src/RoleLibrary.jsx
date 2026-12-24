@@ -8,6 +8,7 @@ import {
   Play,
   Plus,
   Square,
+  Star,
   Trash2,
   UserRound,
   X,
@@ -175,7 +176,9 @@ export function RoleLibrary({
       <p>
         {adding
           ? "Choose a role for the new " + noun + "."
-          : "Choose a role, then select a " + noun + " to use in your reel."}
+          : voice && role !== "Narrator" && options.length > 1
+            ? "Star a voice to make it available in Narrator."
+            : "Choose a role, then select a " + noun + " to use in your reel."}
       </p>
       <div
         className="sr-roles"
@@ -299,7 +302,36 @@ export function RoleLibrary({
                     )}
                   </button>
                 );
-                if (voice) return button;
+                if (voice) {
+                  if (item === turbo || role === "Narrator") return button;
+                  const shared = item.roles.includes("Narrator");
+                  const active = d.map.Narrator === item.id;
+                  const hint = !shared
+                    ? "Show in Narrator"
+                    : active
+                      ? "Remove from Narrator and switch narration to Turbo original"
+                      : "Remove from Narrator";
+                  return (
+                    <div className="sr-voice-row" key={item.id}>
+                      {button}
+                      <button
+                        type="button"
+                        className="sr-voice-star"
+                        aria-label={"Share " + item.name + " with Narrator"}
+                        aria-pressed={shared}
+                        title={hint}
+                        onClick={() => {
+                          const next = shared
+                            ? item.roles.filter((r) => r !== "Narrator")
+                            : [...item.roles, "Narrator"];
+                          update(changeRoles(d, "voices", item.id, next));
+                        }}
+                      >
+                        <Star size={18} fill={shared ? "currentColor" : "none"} />
+                      </button>
+                    </div>
+                  );
+                }
                 return (
                   <div className="cast-tile" key={item.id}>
                     {button}
@@ -450,6 +482,7 @@ export function RoleLibrary({
                     </div>
                   )}
                   <RoleEditor
+                    key={current.roles.join("|")}
                     item={current}
                     roles={roles}
                     onSave={(chosen) => {

@@ -145,10 +145,22 @@ try {
   assert.deepEqual(await choices(), ["Turbo original", "Another"]);
   await click("Play sample");
   await click("Stop playback");
+  const share = (name) =>
+    panel.getByRole("button", { name: "Share " + name + " with Narrator", exact: true });
+  await share("Another").click();
+  await click("Narrator");
+  assert.deepEqual(await choices(), ["Turbo original", "Another"]);
+  await click("Another");
+  await click("Girl");
+  await share("Another").click();
   await click("Narrator");
   assert.deepEqual(await choices(), ["Turbo original"]);
   await click("Boy");
   await details("Edit voice");
+  await share("Studio A").click();
+  assert(await panel.getByRole("checkbox", { name: "Narrator" }).isChecked());
+  await share("Studio A").click();
+  assert(!(await panel.getByRole("checkbox", { name: "Narrator" }).isChecked()));
   await panel.getByRole("checkbox", { name: "Narrator" }).check();
   await click("Save roles");
   await click("Narrator");
