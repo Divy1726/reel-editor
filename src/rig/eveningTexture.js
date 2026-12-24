@@ -21,9 +21,17 @@ export function fittedDepth(x, y, z, chest) {
   const high = Math.max(0, (scale - 0.56) / 0.44);
   const lift = bell((y - 1.368) / (0.083 + 0.009 * high));
   const curve = bell((a - 0.068) / (0.063 + 0.006 * high));
+  const dome = Math.max(
+    0,
+    1 - ((a - 0.068) / 0.104) ** 2 - ((y - 1.363) / 0.131) ** 2,
+  );
   const depth =
-    lift *
-    ((0.049 + 0.032 * scale) * curve - 0.017 * bell(a / 0.024) + 0.014 * scale);
+    high * 0.085 * dome ** 1.18 +
+    (1 - 0.87 * high) *
+      lift *
+      ((0.049 + 0.032 * scale) * curve -
+        0.017 * bell(a / 0.024) +
+        0.014 * scale);
   return z + weight * (rib + depth + 0.004 * (z - 0.15) - z);
 }
 // Front panel UV spans 0.48 m across the centre. Y follows the rig's rest pose.

@@ -82,7 +82,7 @@ async function imported(k, root, c, s) {
         } else if (m.userData.cleanPants && c.pantsTint)
           m.color.set(c.pantsTint);
     });
-  tailorImported(model, c);
+  const drape = tailorImported(model, c);
   if (c.print) printOutfit(model, root, c);
   if (asset.userData.vrmCore) {
     const { vrmActor } = await import("./rig/vrmActor.js");
@@ -219,6 +219,10 @@ async function imported(k, root, c, s) {
     transfer?.(t, u);
     fingers(t, u);
     body.grip?.(t);
+    if (drape) {
+      model.updateMatrixWorld(true);
+      drape();
+    }
     drive(
       t,
       u,

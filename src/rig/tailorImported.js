@@ -1,3 +1,4 @@
+import { fitSkirt } from "./fitSkirt.js";
 import * as T from "three";
 import { refineTop, brunetteFit } from "./brunetteFit.js";
 import { shapeFor, volumeFit } from "../bodyShape.js";
@@ -236,6 +237,7 @@ function addHem(o, c, top) {
           : c.cut === "long"
             ? 0.39
             : 0.31;
+  if (c.bottom) return fitSkirt(o, c, waist, depth, joints[0]);
   const attr = o.geometry.attributes.position;
   let width = 0.165,
     radius = 0.127;
@@ -246,38 +248,7 @@ function addHem(o, c, top) {
     width = Math.max(width, x + 0.012);
     radius = Math.max(radius, Math.abs(attr.getZ(i) + 0.01) + 0.017);
   }
-  // Brunette's waist is much narrower than her hips. Fit each ring to the
-  // lower garment rather than using the widest hip radius at the belt.
-  const profile = c.bottom && /^Brunette( T)?$/.test(c.name) ? [] : null;
-  if (profile) {
-    for (let row = 0; row <= 36; row++) {
-      const y = waist - Math.min(0.206, (depth * row) / 36);
-      let extent = 0,
-        front = -Infinity,
-        back = Infinity;
-      for (let i = 0; i < attr.count; i++) {
-        if (Math.abs(attr.getY(i) - y) > 0.017) continue;
-        extent = Math.max(extent, Math.abs(attr.getX(i)));
-        front = Math.max(front, attr.getZ(i));
-        back = Math.min(back, attr.getZ(i));
-      }
-      const pad = row === 0 ? 0.001 : 0.007;
-      profile.push(
-        extent
-          ? [extent + pad, (front - back) * 0.5 + pad, (front + back) * 0.5]
-          : profile.at(-1),
-      );
-    }
-  }
-  if (profile) {
-    // Smooth the radius sampling across the rest-pose trouser seams.
-    const raw = profile.slice();
-    for (let i = 1; i < 36; i++)
-      profile[i] = raw[i].map(
-        (v, j) => (raw[i - 1][j] + 2 * v + raw[i + 1][j]) / 4,
-      );
-  }
-  const geo = new T.CylinderGeometry(1, 1, 1, 64, c.bottom ? 36 : 12, true);
+  const geo = new T.CylinderGeometry(1, 1, 1, 64, 12, true);
   const pos = geo.attributes.position,
     indices = [],
     weights = [],
@@ -295,37 +266,16 @@ function addHem(o, c, top) {
       (dress ? 0.34 : 0.09) * t * t +
       (dress ? 0.026 : 0.008) * Math.sin(Math.atan2(x, z) * 14) * t;
     const fit = 0.89 + 0.13 * T.MathUtils.smoothstep(t, 0, 0.29);
-    const ring = profile?.[Math.round(t * 36)];
-    const contour = (v) => (ring ? Math.sign(v) * Math.abs(v) ** 0.79 : v);
     pos.setXYZ(
       i,
-      contour(x) * (ring?.[0] ?? width * fit) * drape,
+      x * width * fit * drape,
       waist - t * depth,
-      contour(z) * (ring?.[1] ?? radius * fit) * drape + (ring?.[2] ?? -0.01),
+      z * radius * fit * drape - 0.01,
     );
     indices.push(...joints, 0);
     weights.push(1 - legs, legs * side, legs * (1 - side), 0);
     const color = t > 0.99 || t < 0.01 ? edge : cloth;
     colors.push(color.r, color.g, color.b);
-  }
-  if (profile) {
-    // Tuck the concealed layer inside the skirt. Never affect exposed legs.
-    for (let i = 0; i < attr.count; i++) {
-      const drop = waist - attr.getY(i);
-      const inset =
-        T.MathUtils.smoothstep(drop, 0, 0.065) *
-        (1 -
-          T.MathUtils.smoothstep(
-            drop,
-            Math.min(0.27, depth - 0.08),
-            Math.min(0.34, depth),
-          ));
-      attr.setX(i, attr.getX(i) * (1 - 0.125 * inset));
-      attr.setZ(i, 0.025 + (attr.getZ(i) - 0.025) * (1 - 0.24 * inset));
-    }
-    attr.needsUpdate = true;
-    o.geometry.computeBoundingBox();
-    o.geometry.computeBoundingSphere();
   }
   geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
   geo.setAttribute("skinIndex", new T.Uint16BufferAttribute(indices, 4));
@@ -347,6 +297,7 @@ function addHem(o, c, top) {
 
 export function tailorImported(model, c) {
   if (!c.cut || c.cut === "original") return;
+  let drape;
   const parts = [];
   const brunette = c.bottom && /^Brunette( T)?$/.test(c.name);
   let clothMaps;
@@ -366,6 +317,30 @@ export function tailorImported(model, c) {
     parts.push({ o, onePiece });
   });
   for (const { o, onePiece, lower } of parts) {
+    if (brunette && !lower) {
+      // The rolled sleeve ends just above the exported forearm mesh. Bridge
+      // that open seam at the elbow pivot as the forearm rotates.
+      for (const side of ["left", "right"]) {
+        const joint = model.getObjectByName(c.bones?.[side + "LowerArm"]);
+        if (!joint) continue;
+        const hand = model.getObjectByName(c.bones?.[side + "Hand"]);
+        if (!hand) continue;
+        const axis = joint.worldToLocal(hand.getWorldPosition(new T.Vector3()));
+        const radius =
+          (0.034 * o.getWorldScale(new T.Vector3()).x) /
+          joint.getWorldScale(new T.Vector3()).x;
+        const elbow = new T.Mesh(
+          new T.CapsuleGeometry(radius, axis.length() * 0.38, 6, 20),
+          new T.MeshStandardMaterial({ color: 0xe7a575, roughness: 0.65 }),
+        );
+        elbow.position.copy(axis).multiplyScalar(0.24);
+        elbow.quaternion.setFromUnitVectors(
+          new T.Vector3(0, 1, 0),
+          axis.normalize(),
+        );
+        joint.add(elbow);
+      }
+    }
     if (brunette && !lower) o.geometry = refineTop(o.geometry);
     const g = o.geometry,
       p = g.attributes.position;
@@ -451,7 +426,7 @@ export function tailorImported(model, c) {
     o.material.roughness = c.bottom ? 0.57 : c.pattern === "zip" ? 0.45 : 0.84;
     o.material.needsUpdate = true;
     if (["dress", "long", "coat"].includes(c.cut) && (!brunette || lower))
-      addHem(o, c, brunette ? 1.64 : top);
+      drape = addHem(o, c, brunette ? 1.64 : top);
     if (["hood", "coat", "crew"].includes(c.cut)) {
       const neck = model.getObjectByName(c.bones?.neck);
       if (!neck) continue;
@@ -472,4 +447,5 @@ export function tailorImported(model, c) {
       neck.attach(collar);
     }
   }
+  return drape;
 }

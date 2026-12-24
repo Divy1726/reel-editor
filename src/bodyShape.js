@@ -70,25 +70,25 @@ export function volumeFit(x, y, z, shape, brunette) {
     const width = 1 + 0.235 * support;
     return [
       x * width,
-      y + (y - center) * 0.36 * support,
+      y + (y - center) * 0.24 * support,
       z +
         support *
-          (0.021 * cup +
+          (0.012 * cup +
             0.006 -
-            0.007 * bell(a / 0.025) +
-            0.022 * cup * bell((y - center + 0.057) / 0.037)),
+            0.004 * bell(a / 0.025) +
+            0.012 * cup * bell((y - center + 0.057) / 0.037)),
     ];
   }
   if (y < 1.18 && (hips || seat)) {
     const h = brunette ? 0.966 : 0.954;
-    const flank = peak(Math.max(0, Math.abs(y - h) - 0.044), 0, 0.165);
+    const flank = peak(Math.max(0, Math.abs(y - h) - 0.014), 0, 0.196);
     const rear = peak(Math.max(z + 0.075, 0), 0, 0.075);
     const curve = bell((a - 0.094) / 0.089);
     return [
-      x * (1 + flank * (0.076 * hips + 0.035 * seat * rear)),
+      x * (1 + flank * (0.059 * hips + 0.019 * seat * rear)),
       y + 0.014 * seat * rear * flank,
       z -
-        seat * rear * flank * (0.014 + 0.024 * curve - 0.01 * bell(a / 0.031)),
+        seat * rear * flank * (0.012 + 0.029 * curve - 0.007 * bell(a / 0.031)),
     ];
   }
   return [x, y, z];
