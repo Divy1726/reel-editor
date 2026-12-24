@@ -1450,3 +1450,472 @@ export const characterDetail = {
   "mean-man": { background: "Bluto villain", likes: "Olive, bullying", catchphraseGesture: "angry stomp + beard shake" },
 };
 for (const c of stageTwoCast) Object.assign(c, characterDetail[c.id] || {}, { world: stageTwoWorlds[c.show] });
+
+// ---- Deep detail pass 2026-12-25: face geometry, body shaping, hair, outfit, expression sheet, timing ----
+export const stageTwoDeepDetail = {
+ "joey": {
+  "face": {
+   "eye": "almond, heavy upper lid",
+   "eye_spacing": 0.42,
+   "nose": "straight medium, rounded tip",
+   "mouth": "wide grin, upper teeth row",
+   "brow": "thick straight, low",
+   "jaw": "square-soft, strong chin",
+   "cheek": "full, dimple left"
+  },
+  "body": {
+   "head_body": "1:3.4",
+   "height_cm": 178,
+   "shoulder": "broad 112px",
+   "torso": "athletic, slight belly 0.25",
+   "limbs": "upper arm thick, forearm normal"
+  },
+  "hair": "dark brown side-part, forehead lock falling, strand layers, volume top",
+  "outfit": "leather jacket option, fitted tee, blue jeans, boots; sandwich normal 18cm two-hand grip",
+  "expr": [
+   "how-you-doin smirk",
+   "food protect glare",
+   "confused squint",
+   "big grin",
+   "puppy eyes"
+  ],
+  "timing": "tilt 180ms, hold 600ms, sandwich raise on stress"
+ },
+ "rachel": {
+  "face": {
+   "eye": "large almond, lashes, blue-green iris",
+   "eye_spacing": 0.44,
+   "nose": "small straight",
+   "mouth": "full lips, glossy",
+   "brow": "arched thin",
+   "jaw": "soft oval, pointed chin",
+   "cheek": "high cheekbone blush"
+  },
+  "body": {
+   "head_body": "1:3.6",
+   "height_cm": 165,
+   "shoulder": "narrow 92px",
+   "torso": "slim hourglass",
+   "limbs": "long slender arms, handbag on forearm"
+  },
+  "hair": "The Rachel layered dirty-blonde, face-framing layers, blowout volume, strand highlights",
+  "outfit": "Ralph Lauren shirt tucked, handbag structured, skirt/jeans, boots",
+  "expr": [
+   "hair flip smile",
+   "shopping shock",
+   "eye roll",
+   "pout",
+   "fashion proud"
+  ],
+  "timing": "hair flip 240ms arc, handbag swing lag 120ms"
+ },
+ "monica": {
+  "face": {
+   "eye": "sharp almond, blue iris",
+   "eye_spacing": 0.43,
+   "nose": "straight defined",
+   "mouth": "thin lips, tight competitive smile",
+   "brow": "strong arched",
+   "jaw": "defined angular",
+   "cheek": "lean, high bone"
+  },
+  "body": {
+   "head_body": "1:3.6",
+   "height_cm": 163,
+   "shoulder": "medium 96px, posture straight",
+   "torso": "slim athletic chef",
+   "limbs": "quick precise arms, spatula wrist flick"
+  },
+  "hair": "dark brown long layered, centre part, sometimes ponytail, strand shine",
+  "outfit": "chef apron over turtleneck/cardigan, jeans, spatula normal size",
+  "expr": [
+   "competitive glare",
+   "cleaning panic",
+   "proud chef",
+   "annoyed squint",
+   "victory grin"
+  ],
+  "timing": "spatula point snap 90ms, bounce 2 beats"
+ },
+ "dekisugi": {
+  "face": {
+   "eye": "round neat, calm",
+   "eye_spacing": 0.4,
+   "nose": "small button",
+   "mouth": "gentle closed smile",
+   "brow": "soft straight",
+   "jaw": "round kid, small chin",
+   "cheek": "smooth, light blush"
+  },
+  "body": {
+   "head_body": "1:2.6",
+   "height_cm": 140,
+   "shoulder": "kid narrow 78px",
+   "torso": "neat slim, posture perfect",
+   "limbs": "tidy arms, book held chest"
+  },
+  "hair": "black neat side sweep, pointed fringe tuft, clean strands",
+  "outfit": "light blue polo, navy shorts, white socks, blue shoes, book prop",
+  "expr": [
+   "smart nod",
+   "gentle smile",
+   "surprised polite",
+   "focused study"
+  ],
+  "timing": "nod 200ms, page turn 300ms"
+ },
+ "shizuka": {
+  "face": {
+   "eye": "large round sparkle, lashes",
+   "eye_spacing": 0.42,
+   "nose": "tiny dot",
+   "mouth": "small sweet smile",
+   "brow": "thin soft arc",
+   "jaw": "round soft",
+   "cheek": "pink blush circles"
+  },
+  "body": {
+   "head_body": "1:2.6",
+   "height_cm": 140,
+   "shoulder": "kid narrow 74px",
+   "torso": "pink dress A-line",
+   "limbs": "graceful arms, violin bow arm long"
+  },
+  "hair": "dark brown twin low pigtails, pink bows, fringe, strand shine",
+  "outfit": "pink dress white bow collar, white socks, pink shoes, violin",
+  "expr": [
+   "sweet smile",
+   "violin focus",
+   "shy blush",
+   "surprised O mouth"
+  ],
+  "timing": "bow sway 800ms loop, blink soft"
+ },
+ "nobita": {
+  "face": {
+   "eye": "big round behind glasses, dot pupils",
+   "eye_spacing": 0.46,
+   "nose": "small round",
+   "mouth": "wide cry open / small wobble",
+   "brow": "worried raised inner",
+   "jaw": "round, weak chin",
+   "cheek": "chubby kid"
+  },
+  "body": {
+   "head_body": "1:2.5",
+   "height_cm": 140,
+   "shoulder": "slumped 80px",
+   "torso": "soft kid, posture droop",
+   "limbs": "thin arms, begging hands clasp"
+  },
+  "hair": "straight black, straight bangs, cowlick strands",
+  "outfit": "yellow polo white collar, navy shorts, white socks, blue shoes, big round glasses black frame",
+  "expr": [
+   "cry fountain",
+   "begging puppy",
+   "zero-marks shock",
+   "sleepy",
+   "determined rare"
+  ],
+  "timing": "cry shake 120ms, tears arc, beg bounce"
+ },
+ "shinchan": {
+  "face": {
+   "eye": "oval black dot, thick brow above",
+   "eye_spacing": 0.38,
+   "nose": "tiny bump",
+   "mouth": "huge open grin, cheek bulge",
+   "brow": "very thick black arcs",
+   "jaw": "wide round potato head",
+   "cheek": "massive round cheeks"
+  },
+  "body": {
+   "head_body": "1:2.2",
+   "height_cm": 105,
+   "shoulder": "tiny 70px",
+   "torso": "pot belly kid",
+   "limbs": "short stubby, butt dance hips"
+  },
+  "hair": "black buzz sides, thick brow hairline, few top strands",
+  "outfit": "red tee, yellow shorts, white socks, orange shoes",
+  "expr": [
+   "cheeky grin",
+   "puppy flirt",
+   "Action Kamen serious",
+   "butt dance joy",
+   "blank stare"
+  ],
+  "timing": "hip wiggle 4 beats 160ms, grin hold"
+ },
+ "nene": {
+  "face": {
+   "eye": "round, angry half-lid variant",
+   "eye_spacing": 0.4,
+   "nose": "small",
+   "mouth": "pout / angry flat",
+   "brow": "angled when angry",
+   "jaw": "round kid",
+   "cheek": "full"
+  },
+  "body": {
+   "head_body": "1:2.3",
+   "height_cm": 105,
+   "shoulder": "kid 72px",
+   "torso": "dress straight",
+   "limbs": "rabbit punch arm fast"
+  },
+  "hair": "auburn twin pigtails, fringe, red ties, strand clumps",
+  "outfit": "yellow top pink skirt / orange dress, red shoes, rabbit plush large",
+  "expr": [
+   "sweet fake smile",
+   "rabbit punch rage",
+   "bossy point",
+   "pout"
+  ],
+  "timing": "punch 3 hits 110ms, rabbit squash"
+ },
+ "ai-chan": {
+  "face": {
+   "eye": "large glam lashes, wink",
+   "eye_spacing": 0.44,
+   "nose": "small pointed",
+   "mouth": "rich laugh open, glossy lips",
+   "brow": "thin high arc",
+   "jaw": "pointed pretty",
+   "cheek": "blush + sparkle"
+  },
+  "body": {
+   "head_body": "1:2.4",
+   "height_cm": 108,
+   "shoulder": "kid 72px, pose S-curve",
+   "torso": "frill dress",
+   "limbs": "hair flip arm sweep"
+  },
+  "hair": "long blonde waves to waist, big red bow, strand layers, shine bands",
+  "outfit": "pink frill dress red bow, white socks, pink shoes",
+  "expr": [
+   "rich laugh",
+   "hair flip smug",
+   "flirt wink",
+   "rival glare"
+  ],
+  "timing": "hair flip 300ms, sparkle pop"
+ },
+ "peter": {
+  "face": {
+   "eye": "round glasses same size as eyeballs, dot pupils",
+   "eye_spacing": 0.48,
+   "nose": "round ball",
+   "mouth": "wide, double chin cleft below",
+   "brow": "barely visible",
+   "jaw": "huge cleft chin two lobes, head-neck merge",
+   "cheek": "massive round"
+  },
+  "body": {
+   "head_body": "1:4 heads tall total, pear teardrop",
+   "height_cm": 183,
+   "shoulder": "wide 130px sloped",
+   "torso": "huge belly, belt under gut",
+   "limbs": "thin tube legs, small stubby 4-finger hands, sleeves above elbow"
+  },
+  "hair": "short red-brown, receding, side tufts",
+  "outfit": "white dress shirt stretched buttons, green pants, black belt gold buckle, brown shoes",
+  "expr": [
+   "belly laugh",
+   "dumb blank",
+   "gasp",
+   "grin teeth",
+   "pain shin hold"
+  ],
+  "timing": "laugh squash 3 beats, chin wobble lag"
+ },
+ "lois": {
+  "face": {
+   "eye": "almond, lashes, half-lid tired",
+   "eye_spacing": 0.44,
+   "nose": "pointed medium",
+   "mouth": "thin lips, scold open",
+   "brow": "arched",
+   "jaw": "long oval, pointed chin",
+   "cheek": "lean"
+  },
+  "body": {
+   "head_body": "1:3.8",
+   "height_cm": 173,
+   "shoulder": "medium 94px",
+   "torso": "slim, hands on hips",
+   "limbs": "long arms, piano fingers"
+  },
+  "hair": "red-orange bob flip ends, side part, strand shine",
+  "outfit": "teal shirt, beige pants, earrings",
+  "expr": [
+   "scold",
+   "exhausted eye roll",
+   "sweet fake",
+   "shock"
+  ],
+  "timing": "hip hands snap, head shake"
+ },
+ "brian": {
+  "face": {
+   "eye": "half-lid deadpan, dot pupils",
+   "eye_spacing": 0.36,
+   "nose": "black dog nose oval",
+   "mouth": "long muzzle, flat line / smirk",
+   "brow": "raised one brow",
+   "jaw": "dog muzzle, chin small",
+   "cheek": "white fur, ear flop"
+  },
+  "body": {
+   "head_body": "1:2.8 dog upright",
+   "height_cm": 90,
+   "shoulder": "dog narrow 68px",
+   "torso": "white barrel, belly",
+   "limbs": "dog arms, paw fingers, tail wag slow, hind legs"
+  },
+  "hair": "white fur, floppy ears",
+  "outfit": "red collar gold tag, martini glass prop",
+  "expr": [
+   "deadpan",
+   "martini smug",
+   "writer serious",
+   "eye roll"
+  ],
+  "timing": "sip 400ms, ear lag, tail 600ms"
+ },
+ "johnny-bravo": {
+  "face": {
+   "eye": "hidden black sunglasses rectangular",
+   "eye_spacing": 0.46,
+   "nose": "strong straight",
+   "mouth": "smirk / frown chin",
+   "brow": "hidden under shades",
+   "jaw": "massive square jaw",
+   "cheek": "angular"
+  },
+  "body": {
+   "head_body": "inverted triangle, huge upper tiny legs",
+   "height_cm": 188,
+   "shoulder": "extreme 150px",
+   "torso": "V taper, tiny waist",
+   "limbs": "massive biceps, toothpick legs"
+  },
+  "hair": "towering blonde pompadour flat-top wall, height = head, slick sides, comb lines",
+  "outfit": "tight black tee high bicep sleeves tucked, blue jeans, black boots, pocket comb",
+  "expr": [
+   "flex smirk",
+   "karate chop",
+   "rejected shock",
+   "comb hair proud"
+  ],
+  "timing": "flex pop 150ms, chop whoosh, hair bounce"
+ },
+ "mitzi": {
+  "face": {
+   "eye": "almond sassy lashes",
+   "eye_spacing": 0.44,
+   "nose": "small",
+   "mouth": "smirk glossy",
+   "brow": "high arc",
+   "jaw": "soft pointed",
+   "cheek": "blush"
+  },
+  "body": {
+   "head_body": "1:3.6",
+   "height_cm": 165,
+   "shoulder": "narrow 90px",
+   "torso": "curvy slim",
+   "limbs": "hair toss arm"
+  },
+  "hair": "dark long waves, volume",
+  "outfit": "fitted top, jeans/skirt, heels",
+  "expr": [
+   "eye roll",
+   "sassy smirk",
+   "laugh at Johnny"
+  ],
+  "timing": "eye roll 250ms, hair toss"
+ },
+ "popeye": {
+  "face": {
+   "eye": "one squint closed, one dot",
+   "eye_spacing": 0.4,
+   "nose": "bulbous round",
+   "mouth": "pipe in corner, grin, cleft chin prominent",
+   "brow": "thick raised",
+   "jaw": "huge cleft chin",
+   "cheek": "round sailor"
+  },
+  "body": {
+   "head_body": "1:3.0",
+   "height_cm": 160,
+   "shoulder": "medium 105px",
+   "torso": "sailor shirt loose slightly wrinkled not scalloped",
+   "limbs": "ENORMOUS forearms anchor tattoos, thin upper arms, big shoes"
+  },
+  "hair": "bald under sailor cap, few strands",
+  "outfit": "black sailor shirt red collar gold buttons, blue pants, brown shoes, corncob pipe, spinach can green label",
+  "expr": [
+   "squint grin",
+   "spinach power",
+   "mumble",
+   "fight determined"
+  ],
+  "timing": "spinach gulp, muscle pop 200ms overshoot, pipe bob"
+ },
+ "olive": {
+  "face": {
+   "eye": "large round lashes, dot pupils",
+   "eye_spacing": 0.42,
+   "nose": "long pointed",
+   "mouth": "small O / dramatic open",
+   "brow": "thin high",
+   "jaw": "long narrow, small chin",
+   "cheek": "hollow thin"
+  },
+  "body": {
+   "head_body": "1:4.2 tall thin",
+   "height_cm": 175,
+   "shoulder": "very narrow 70px",
+   "torso": "stick thin, red top",
+   "limbs": "noodle arms/legs, huge feet shoes"
+  },
+  "hair": "black bun tight, centre part, strand lines",
+  "outfit": "red long-sleeve top white collar, long black skirt, big brown/black shoes",
+  "expr": [
+   "swoon",
+   "dramatic shock",
+   "angry point",
+   "love eyes"
+  ],
+  "timing": "noodle sway sine, swoon lean 500ms"
+ },
+ "mean-man": {
+  "face": {
+   "eye": "small angry under heavy brow",
+   "eye_spacing": 0.38,
+   "nose": "big bulbous",
+   "mouth": "gritted teeth in beard",
+   "brow": "thick low V",
+   "jaw": "protruding jaw, neck wider than head, thick bull neck",
+   "cheek": "beard mass"
+  },
+  "body": {
+   "head_body": "1:3.2 bulky, waist halfway shoulders-feet",
+   "height_cm": 190,
+   "shoulder": "huge 145px",
+   "torso": "barrel chest, belly",
+   "limbs": "massive arms, big fists"
+  },
+  "hair": "black thick beard full, short hair, beard texture strokes white gaps",
+  "outfit": "black/blue shirt, blue/brown pants, belt, brown boots",
+  "expr": [
+   "menace glare",
+   "gritted grin",
+   "stomp rage",
+   "shock spinach"
+  ],
+  "timing": "stomp shake 180ms, beard shake lag"
+ }
+};
+for (const c of stageTwoCast) Object.assign(c, { deepDetail: stageTwoDeepDetail[c.id] });

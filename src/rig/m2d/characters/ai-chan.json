@@ -94,5 +94,31 @@
   "smug",
   "sleepy"
  ],
- "notes": "Rich girl, pink frill"
+ "notes": "Rich girl, pink frill",
+ "face_geometry": {
+  "eye": "large glam lashes, wink",
+  "eye_spacing": 0.44,
+  "nose": "small pointed",
+  "mouth": "rich laugh open, glossy lips",
+  "brow": "thin high arc",
+  "jaw": "pointed pretty",
+  "cheek": "blush + sparkle"
+ },
+ "body_shaping": {
+  "head_body": "1:2.4",
+  "height_cm": 108,
+  "shoulder": "kid 72px, pose S-curve",
+  "torso": "frill dress",
+  "limbs": "hair flip arm sweep"
+ },
+ "hair_detail": "long blonde waves to waist, big red bow, strand layers, shine bands",
+ "outfit_construction": "pink frill dress red bow, white socks, pink shoes",
+ "expression_sheet": [
+  "rich laugh",
+  "hair flip smug",
+  "flirt wink",
+  "rival glare"
+ ],
+ "animation_timing": "hair flip 300ms, sparkle pop",
+ "detail_pass": "deep-2026-12-25"
 }

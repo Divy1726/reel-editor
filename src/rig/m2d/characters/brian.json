@@ -94,5 +94,31 @@
   "smug",
   "sleepy"
  ],
- "notes": "White dog, red collar"
+ "notes": "White dog, red collar",
+ "face_geometry": {
+  "eye": "half-lid deadpan, dot pupils",
+  "eye_spacing": 0.36,
+  "nose": "black dog nose oval",
+  "mouth": "long muzzle, flat line / smirk",
+  "brow": "raised one brow",
+  "jaw": "dog muzzle, chin small",
+  "cheek": "white fur, ear flop"
+ },
+ "body_shaping": {
+  "head_body": "1:2.8 dog upright",
+  "height_cm": 90,
+  "shoulder": "dog narrow 68px",
+  "torso": "white barrel, belly",
+  "limbs": "dog arms, paw fingers, tail wag slow, hind legs"
+ },
+ "hair_detail": "white fur, floppy ears",
+ "outfit_construction": "red collar gold tag, martini glass prop",
+ "expression_sheet": [
+  "deadpan",
+  "martini smug",
+  "writer serious",
+  "eye roll"
+ ],
+ "animation_timing": "sip 400ms, ear lag, tail 600ms",
+ "detail_pass": "deep-2026-12-25"
 }

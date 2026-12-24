@@ -94,5 +94,32 @@
   "smug",
   "sleepy"
  ],
- "notes": "Chef, neat, competitive"
+ "notes": "Chef, neat, competitive",
+ "face_geometry": {
+  "eye": "sharp almond, blue iris",
+  "eye_spacing": 0.43,
+  "nose": "straight defined",
+  "mouth": "thin lips, tight competitive smile",
+  "brow": "strong arched",
+  "jaw": "defined angular",
+  "cheek": "lean, high bone"
+ },
+ "body_shaping": {
+  "head_body": "1:3.6",
+  "height_cm": 163,
+  "shoulder": "medium 96px, posture straight",
+  "torso": "slim athletic chef",
+  "limbs": "quick precise arms, spatula wrist flick"
+ },
+ "hair_detail": "dark brown long layered, centre part, sometimes ponytail, strand shine",
+ "outfit_construction": "chef apron over turtleneck/cardigan, jeans, spatula normal size",
+ "expression_sheet": [
+  "competitive glare",
+  "cleaning panic",
+  "proud chef",
+  "annoyed squint",
+  "victory grin"
+ ],
+ "animation_timing": "spatula point snap 90ms, bounce 2 beats",
+ "detail_pass": "deep-2026-12-25"
 }

@@ -94,5 +94,30 @@
   "smug",
   "sleepy"
  ],
- "notes": "Sassy"
+ "notes": "Sassy",
+ "face_geometry": {
+  "eye": "almond sassy lashes",
+  "eye_spacing": 0.44,
+  "nose": "small",
+  "mouth": "smirk glossy",
+  "brow": "high arc",
+  "jaw": "soft pointed",
+  "cheek": "blush"
+ },
+ "body_shaping": {
+  "head_body": "1:3.6",
+  "height_cm": 165,
+  "shoulder": "narrow 90px",
+  "torso": "curvy slim",
+  "limbs": "hair toss arm"
+ },
+ "hair_detail": "dark long waves, volume",
+ "outfit_construction": "fitted top, jeans/skirt, heels",
+ "expression_sheet": [
+  "eye roll",
+  "sassy smirk",
+  "laugh at Johnny"
+ ],
+ "animation_timing": "eye roll 250ms, hair toss",
+ "detail_pass": "deep-2026-12-25"
 }

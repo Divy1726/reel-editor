@@ -94,5 +94,32 @@
   "smug",
   "sleepy"
  ],
- "notes": "Red shirt yellow shorts"
+ "notes": "Red shirt yellow shorts",
+ "face_geometry": {
+  "eye": "oval black dot, thick brow above",
+  "eye_spacing": 0.38,
+  "nose": "tiny bump",
+  "mouth": "huge open grin, cheek bulge",
+  "brow": "very thick black arcs",
+  "jaw": "wide round potato head",
+  "cheek": "massive round cheeks"
+ },
+ "body_shaping": {
+  "head_body": "1:2.2",
+  "height_cm": 105,
+  "shoulder": "tiny 70px",
+  "torso": "pot belly kid",
+  "limbs": "short stubby, butt dance hips"
+ },
+ "hair_detail": "black buzz sides, thick brow hairline, few top strands",
+ "outfit_construction": "red tee, yellow shorts, white socks, orange shoes",
+ "expression_sheet": [
+  "cheeky grin",
+  "puppy flirt",
+  "Action Kamen serious",
+  "butt dance joy",
+  "blank stare"
+ ],
+ "animation_timing": "hip wiggle 4 beats 160ms, grin hold",
+ "detail_pass": "deep-2026-12-25"
 }

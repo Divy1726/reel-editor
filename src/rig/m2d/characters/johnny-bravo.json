@@ -94,5 +94,31 @@
   "smug",
   "sleepy"
  ],
- "notes": "Black tee, sunglasses, huge chest"
+ "notes": "Black tee, sunglasses, huge chest",
+ "face_geometry": {
+  "eye": "hidden black sunglasses rectangular",
+  "eye_spacing": 0.46,
+  "nose": "strong straight",
+  "mouth": "smirk / frown chin",
+  "brow": "hidden under shades",
+  "jaw": "massive square jaw",
+  "cheek": "angular"
+ },
+ "body_shaping": {
+  "head_body": "inverted triangle, huge upper tiny legs",
+  "height_cm": 188,
+  "shoulder": "extreme 150px",
+  "torso": "V taper, tiny waist",
+  "limbs": "massive biceps, toothpick legs"
+ },
+ "hair_detail": "towering blonde pompadour flat-top wall, height = head, slick sides, comb lines",
+ "outfit_construction": "tight black tee high bicep sleeves tucked, blue jeans, black boots, pocket comb",
+ "expression_sheet": [
+  "flex smirk",
+  "karate chop",
+  "rejected shock",
+  "comb hair proud"
+ ],
+ "animation_timing": "flex pop 150ms, chop whoosh, hair bounce",
+ "detail_pass": "deep-2026-12-25"
 }

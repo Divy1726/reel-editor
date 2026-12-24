@@ -94,5 +94,31 @@
   "smug",
   "sleepy"
  ],
- "notes": "Rabbit plush"
+ "notes": "Rabbit plush",
+ "face_geometry": {
+  "eye": "round, angry half-lid variant",
+  "eye_spacing": 0.4,
+  "nose": "small",
+  "mouth": "pout / angry flat",
+  "brow": "angled when angry",
+  "jaw": "round kid",
+  "cheek": "full"
+ },
+ "body_shaping": {
+  "head_body": "1:2.3",
+  "height_cm": 105,
+  "shoulder": "kid 72px",
+  "torso": "dress straight",
+  "limbs": "rabbit punch arm fast"
+ },
+ "hair_detail": "auburn twin pigtails, fringe, red ties, strand clumps",
+ "outfit_construction": "yellow top pink skirt / orange dress, red shoes, rabbit plush large",
+ "expression_sheet": [
+  "sweet fake smile",
+  "rabbit punch rage",
+  "bossy point",
+  "pout"
+ ],
+ "animation_timing": "punch 3 hits 110ms, rabbit squash",
+ "detail_pass": "deep-2026-12-25"
 }

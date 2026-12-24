@@ -94,5 +94,31 @@
   "smug",
   "sleepy"
  ],
- "notes": "Bluto, big beard, mean"
+ "notes": "Bluto, big beard, mean",
+ "face_geometry": {
+  "eye": "small angry under heavy brow",
+  "eye_spacing": 0.38,
+  "nose": "big bulbous",
+  "mouth": "gritted teeth in beard",
+  "brow": "thick low V",
+  "jaw": "protruding jaw, neck wider than head, thick bull neck",
+  "cheek": "beard mass"
+ },
+ "body_shaping": {
+  "head_body": "1:3.2 bulky, waist halfway shoulders-feet",
+  "height_cm": 190,
+  "shoulder": "huge 145px",
+  "torso": "barrel chest, belly",
+  "limbs": "massive arms, big fists"
+ },
+ "hair_detail": "black thick beard full, short hair, beard texture strokes white gaps",
+ "outfit_construction": "black/blue shirt, blue/brown pants, belt, brown boots",
+ "expression_sheet": [
+  "menace glare",
+  "gritted grin",
+  "stomp rage",
+  "shock spinach"
+ ],
+ "animation_timing": "stomp shake 180ms, beard shake lag",
+ "detail_pass": "deep-2026-12-25"
 }

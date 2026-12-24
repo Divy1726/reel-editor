@@ -94,5 +94,32 @@
   "smug",
   "sleepy"
  ],
- "notes": "Glasses, big belly, white shirt"
+ "notes": "Glasses, big belly, white shirt",
+ "face_geometry": {
+  "eye": "round glasses same size as eyeballs, dot pupils",
+  "eye_spacing": 0.48,
+  "nose": "round ball",
+  "mouth": "wide, double chin cleft below",
+  "brow": "barely visible",
+  "jaw": "huge cleft chin two lobes, head-neck merge",
+  "cheek": "massive round"
+ },
+ "body_shaping": {
+  "head_body": "1:4 heads tall total, pear teardrop",
+  "height_cm": 183,
+  "shoulder": "wide 130px sloped",
+  "torso": "huge belly, belt under gut",
+  "limbs": "thin tube legs, small stubby 4-finger hands, sleeves above elbow"
+ },
+ "hair_detail": "short red-brown, receding, side tufts",
+ "outfit_construction": "white dress shirt stretched buttons, green pants, black belt gold buckle, brown shoes",
+ "expression_sheet": [
+  "belly laugh",
+  "dumb blank",
+  "gasp",
+  "grin teeth",
+  "pain shin hold"
+ ],
+ "animation_timing": "laugh squash 3 beats, chin wobble lag",
+ "detail_pass": "deep-2026-12-25"
 }

@@ -94,5 +94,31 @@
   "smug",
   "sleepy"
  ],
- "notes": "Sailor, huge forearms, anchor tattoo"
+ "notes": "Sailor, huge forearms, anchor tattoo",
+ "face_geometry": {
+  "eye": "one squint closed, one dot",
+  "eye_spacing": 0.4,
+  "nose": "bulbous round",
+  "mouth": "pipe in corner, grin, cleft chin prominent",
+  "brow": "thick raised",
+  "jaw": "huge cleft chin",
+  "cheek": "round sailor"
+ },
+ "body_shaping": {
+  "head_body": "1:3.0",
+  "height_cm": 160,
+  "shoulder": "medium 105px",
+  "torso": "sailor shirt loose slightly wrinkled not scalloped",
+  "limbs": "ENORMOUS forearms anchor tattoos, thin upper arms, big shoes"
+ },
+ "hair_detail": "bald under sailor cap, few strands",
+ "outfit_construction": "black sailor shirt red collar gold buttons, blue pants, brown shoes, corncob pipe, spinach can green label",
+ "expression_sheet": [
+  "squint grin",
+  "spinach power",
+  "mumble",
+  "fight determined"
+ ],
+ "animation_timing": "spinach gulp, muscle pop 200ms overshoot, pipe bob",
+ "detail_pass": "deep-2026-12-25"
 }

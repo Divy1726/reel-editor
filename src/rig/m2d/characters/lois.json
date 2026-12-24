@@ -94,5 +94,31 @@
   "smug",
   "sleepy"
  ],
- "notes": "Red hair, teal shirt"
+ "notes": "Red hair, teal shirt",
+ "face_geometry": {
+  "eye": "almond, lashes, half-lid tired",
+  "eye_spacing": 0.44,
+  "nose": "pointed medium",
+  "mouth": "thin lips, scold open",
+  "brow": "arched",
+  "jaw": "long oval, pointed chin",
+  "cheek": "lean"
+ },
+ "body_shaping": {
+  "head_body": "1:3.8",
+  "height_cm": 173,
+  "shoulder": "medium 94px",
+  "torso": "slim, hands on hips",
+  "limbs": "long arms, piano fingers"
+ },
+ "hair_detail": "red-orange bob flip ends, side part, strand shine",
+ "outfit_construction": "teal shirt, beige pants, earrings",
+ "expression_sheet": [
+  "scold",
+  "exhausted eye roll",
+  "sweet fake",
+  "shock"
+ ],
+ "animation_timing": "hip hands snap, head shake",
+ "detail_pass": "deep-2026-12-25"
 }

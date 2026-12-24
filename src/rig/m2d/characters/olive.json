@@ -94,5 +94,31 @@
   "smug",
   "sleepy"
  ],
- "notes": "Tall thin, red top"
+ "notes": "Tall thin, red top",
+ "face_geometry": {
+  "eye": "large round lashes, dot pupils",
+  "eye_spacing": 0.42,
+  "nose": "long pointed",
+  "mouth": "small O / dramatic open",
+  "brow": "thin high",
+  "jaw": "long narrow, small chin",
+  "cheek": "hollow thin"
+ },
+ "body_shaping": {
+  "head_body": "1:4.2 tall thin",
+  "height_cm": 175,
+  "shoulder": "very narrow 70px",
+  "torso": "stick thin, red top",
+  "limbs": "noodle arms/legs, huge feet shoes"
+ },
+ "hair_detail": "black bun tight, centre part, strand lines",
+ "outfit_construction": "red long-sleeve top white collar, long black skirt, big brown/black shoes",
+ "expression_sheet": [
+  "swoon",
+  "dramatic shock",
+  "angry point",
+  "love eyes"
+ ],
+ "animation_timing": "noodle sway sine, swoon lean 500ms",
+ "detail_pass": "deep-2026-12-25"
 }

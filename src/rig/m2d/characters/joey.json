@@ -94,5 +94,32 @@
   "smug",
   "sleepy"
  ],
- "notes": "Cheerful food lover, big grin"
+ "notes": "Cheerful food lover, big grin",
+ "face_geometry": {
+  "eye": "almond, heavy upper lid",
+  "eye_spacing": 0.42,
+  "nose": "straight medium, rounded tip",
+  "mouth": "wide grin, upper teeth row",
+  "brow": "thick straight, low",
+  "jaw": "square-soft, strong chin",
+  "cheek": "full, dimple left"
+ },
+ "body_shaping": {
+  "head_body": "1:3.4",
+  "height_cm": 178,
+  "shoulder": "broad 112px",
+  "torso": "athletic, slight belly 0.25",
+  "limbs": "upper arm thick, forearm normal"
+ },
+ "hair_detail": "dark brown side-part, forehead lock falling, strand layers, volume top",
+ "outfit_construction": "leather jacket option, fitted tee, blue jeans, boots; sandwich normal 18cm two-hand grip",
+ "expression_sheet": [
+  "how-you-doin smirk",
+  "food protect glare",
+  "confused squint",
+  "big grin",
+  "puppy eyes"
+ ],
+ "animation_timing": "tilt 180ms, hold 600ms, sandwich raise on stress",
+ "detail_pass": "deep-2026-12-25"
 }
