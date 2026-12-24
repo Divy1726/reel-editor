@@ -59,12 +59,13 @@ export function eveningTexture(c) {
     g.arc(x, y, r, 0, Math.PI * 2);
     g.fill();
   };
+  const brunette = /^Brunette( T)?$/.test(c.name);
   const skin = g.createLinearGradient(0, 0, 0, 320);
   skin.addColorStop(0, "#c27a56");
-  skin.addColorStop(0.32, "#f5be95");
-  skin.addColorStop(0.58, "#edaf87");
+  skin.addColorStop(0.32, brunette ? "#eca978" : "#f5be95");
+  skin.addColorStop(0.58, brunette ? "#e6a073" : "#edaf87");
   skin.addColorStop(0.74, "#c98a67");
-  skin.addColorStop(1, "#ebb18a");
+  skin.addColorStop(1, brunette ? "#e7a575" : "#ebb18a");
   g.fillStyle = skin;
   g.fillRect(-256, 0, 512, 1024);
   const satin = g.createLinearGradient(-170, 0, 170, 0);

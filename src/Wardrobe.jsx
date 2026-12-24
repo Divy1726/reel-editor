@@ -75,6 +75,7 @@ export function Wardrobe({
           };
           const set = (fields) => change({ ...selected, ...fields });
           if (
+            available ||
             actorHere.plainShirt ||
             (actorHere.model && /^(AvatarSDK|Avaturn)$/i.test(actorHere.name))
           )
@@ -148,8 +149,8 @@ export function Wardrobe({
                 )}
                 {special && (
                   <small>
-                    Fitted to Avaturn · Clothing prints are hidden for this
-                    look.
+                    Fitted to {actorHere.name} · Clothing prints are hidden for
+                    this look.
                   </small>
                 )}
                 <button onClick={() => set({ color: undefined })}>

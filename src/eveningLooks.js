@@ -1,4 +1,4 @@
-// Fitted to the adult Avaturn one-piece rig. Keep these out of automatic outfit matching.
+// Fitted to the bundled adult Avaturn and Brunette rigs. Keep these out of automatic outfit matching.
 export const eveningLooks = [
   ["emerald", "Emerald sweetheart", "00614b", "ffcf77"],
   ["scarlet", "Scarlet satin wrap", "b00b2b", "ffd38c"],
@@ -20,7 +20,7 @@ export const supportsEvening = (actor, role) =>
   role === "Girl" &&
   !!actor?.installed &&
   !!actor.model &&
-  actor.name === "Avaturn";
+  ["Avaturn","Brunette","Brunette T"].includes(actor.name);
 export function lengths(item) {
   return item.swim
     ? ["Swim briefs", "Shorts", "¾ leggings"]

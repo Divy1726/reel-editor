@@ -1,4 +1,49 @@
 import test from "node:test";
+import * as T from "three";
+import { refineTop, brunetteFit } from "../src/rig/brunetteFit.js";
+test("Brunette fits follow the chest setting and preserve lower positions", () => {
+  for (const name of ["Brunette", "Brunette T"]) {
+    const person = { name, installed: true, model: true };
+    for (const item of eveningLooks)
+      for (const bottom of lengths(item)) {
+        const look = { style: item.id, bottom };
+        assert.equal(wear(person, look, "Girl").bottom, bottom);
+        assert.equal(wear(person, look, "Boy"), person);
+      }
+  }
+  assert.ok(
+    brunetteFit(0.06, 1.34, 0.15, 90, false)[2] >
+      brunetteFit(0.06, 1.34, 0.15, 0, false)[2],
+  );
+  assert.deepEqual(
+    brunetteFit(0.13, 0.84, 0.1, 80, true).slice(0, 3),
+    [0.13, 0.84, 0.1],
+  );
+});
+test("Refining interleaved meshes preserves the original bone indices and normalized weights", () => {
+  const g = new T.BufferGeometry();
+  const packed = new T.InterleavedBuffer(
+    new Float32Array([0, 0, 0, 999, 1, 0, 0, 999, 0, 1, 0, 999]),
+    4,
+  );
+  g.setAttribute("position", new T.InterleavedBufferAttribute(packed, 3, 0));
+  g.setAttribute(
+    "skinIndex",
+    new T.Uint16BufferAttribute([3, 0, 0, 0, 5, 0, 0, 0, 7, 0, 0, 0], 4),
+  );
+  g.setAttribute(
+    "skinWeight",
+    new T.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4),
+  );
+  g.setIndex([0, 1, 2]);
+  const r = refineTop(g);
+  assert.equal(r.index.count, 12);
+  assert.equal(r.attributes.position.count, 6);
+  assert.equal(r.attributes.position.getX(3), 0.5);
+  assert.equal(r.attributes.skinIndex.getY(3), 5);
+  assert.equal(r.attributes.skinWeight.getX(3), 0.5);
+  assert.equal(r.attributes.skinWeight.getY(3), 0.5);
+});
 import { fittedDepth } from "../src/rig/eveningTexture.js";
 test("Evening fit preserves limbs, back and neck and follows chest presets", () => {
   for (const x of [0.21, 0.33, -0.24])
