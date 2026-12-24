@@ -1,3 +1,6 @@
+import {trackDrawing} from "./rig/drawingQA.js";
+import {paperSet,drawSet} from "./rig/paperSet.js";
+import { flatCast } from "./characterLooks.js";
 import { objects } from "./directorObjects.js";
 import { lane, layout } from "./staging.js";
 import { modelBank } from "./worldAssets.js";
@@ -173,6 +176,12 @@ async function setDress(k, scene, s) {
     -3,
   );
   add(scene, new T.PointLight("#ff8540", 8, 5), -1.5, 2.8, -1.25);
+  if(paperSet(s)){
+    scene.userData.live=true;
+    scene.userData.dressing=[];
+    map.dispose();
+    return ()=>{};
+  }
   box(
     scene,
     beach ? "#d59963" : park ? "#55836a" : outdoor ? "#414555" : "#854a30",
@@ -542,6 +551,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
   function clear() {
     conference?.close();
     conference = undefined;
+    if(scene?.background?.isTexture && scene.background!==plate)scene.background.dispose();
     plate?.dispose();
     focusPass?.dispose();
     focusPass = null;
@@ -664,15 +674,20 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
     }
     clear();
     scene = new T.Scene();
-    const k = workshop(s.look),
-      room = await setDress(
+    const k = workshop(s.look);
+    if (s.look === "Toon") k.makeCutout = (await import("./rig/cutout.js")).makeCutout;
+    const room = await setDress(
         k,
         scene,
-        cut ? { ...s, action: "Stand", context: {} } : s,
+        cut ? { ...s, action: "Stand", context: {} } : { ...s, drawnDriver: flatCast(s.look,cast[s.actor === "Both" ? "Boy" : s.actor]) },
       );
     if (disposed) {
       dispose(scene);
       return () => {};
+    }
+    if(!cut && paperSet(s)){
+      for(const obj of scene.userData.dressing) obj.visible=false;
+      drawSet(scene,s,width,height);
     }
     relight(scene, s);
     const items = cut || inspection ? [] : layout(s.decor);
@@ -781,7 +796,11 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           (transition || seated(shot))
             ? chair(k, scene)
             : null;
-        const ink = s.look === "Ink" && !person.model && !person.portrait;
+        const ink = flatCast(s.look, person);
+        if (ink && s.look==="Toon") {
+          if(seat) seat.visible=false;
+          shot.observeInk=trackDrawing(coverage,shot);
+        }
         if (s.subtle) shot.marks = false;
         const outfit = member?.outfit || s.costumes?.[role];
         const costume = outfit
@@ -860,7 +879,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
       };
       supporting = { root, q };
       family.push(
-        s.look === "Ink" && !person.model && !person.portrait
+        flatCast(s.look, person)
           ? inkActor(k, root, person, support, false)
           : await puppet(k, root, person, support),
       );
@@ -878,7 +897,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           -1.152,
         );
         root.scale.setScalar(0.946);
-        root.rotation.y = s.look === "Ink" ? 0 : -q * 0.137;
+        root.rotation.y = flatCast(s.look, {}) ? 0 : -q * 0.137;
         const relative = {
           style: q < 0 ? "bob" : "curly",
           skin: q < 0 ? "#c68858" : "#ab6239",
@@ -908,7 +927,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           vacation: false,
         };
         family.push(
-          s.look === "Ink"
+          flatCast(s.look, relative)
             ? inkActor(k, root, relative, shot, true)
             : await puppet(k, root, relative, shot),
         );
@@ -931,7 +950,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         mouthCues: [],
         offscreen: true,
       };
-      if (s.look !== "Ink" || cast[role].model || cast[role].portrait) {
+      if (!flatCast(s.look, cast[role])) {
         const pose = await puppet(
           k,
           root,
@@ -1145,7 +1164,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           root.rotation.y+=side*(.038*Math.sin(time*1.38)+.048*lift);
         }
         pose(t, u, (group ? active : s.who === role || s.score?.presenter) ? level : 0);
-        if(coverage.voiced) Object.assign(guard.measurements,coverage);
+        if(coverage.voiced || coverage.drawn) Object.assign(guard.measurements,coverage);
         if (carMove) {
           root.position.x += 0.514 - 1.324 * car;
           root.position.z += 0.222 - 1.153 * car;
@@ -1262,7 +1281,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
                     : s.portrait
                       ? 0
                       : transition
-                        ? s.look === "Ink"
+                        ? actors.some(a => a.ink)
                           ? 0
                           : 0.97
                         : lens === "Pan"
@@ -1290,7 +1309,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           : actors[0].root.position.x
         : x +
           lead +
-          (transition && s.look !== "Ink"
+          (transition && !actors.some(a => a.ink)
             ? -0.614
             : s.action.endsWith("door")
               ? -0.25

@@ -134,14 +134,14 @@ try {
   }
   if (!live) {
     await label("Creative brief").fill(silentBrief);
-    await label("Visual style").selectOption("Ink");
+    await label("Visual style").selectOption(process.env.CARTOON ? "Toon" : "Ink");
     await label("Boy character").selectOption("arlo");
     await label("Girl character").selectOption("nia");
     await label("Comic reactions").uncheck();
   }
   await click("Settings");
   if (max) await panel.getByText(/Max Think renders 3D hooks at 1080p/).waitFor();
-  else await label("3D hook resolution").selectOption("720");
+  else await label(process.env.CARTOON ? "2D hook resolution" : "3D hook resolution").selectOption("720");
   await click("Create");
   const wait = async () => {
     await panel
@@ -182,7 +182,7 @@ try {
     assert(await mixed.isChecked());
     await click("Create");
     assert.equal(await label("Creative brief").inputValue(), silentBrief);
-    assert.equal(await label("Visual style").inputValue(), "Ink");
+    assert.equal(await label("Visual style").inputValue(), process.env.CARTOON ? "Toon" : "Ink");
     assert.equal(await label("Girl character").inputValue(), "nia");
     assert.equal(await label("Boy character").inputValue(), "arlo");
     assert(!(await label("Comic reactions").isChecked()));

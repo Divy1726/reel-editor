@@ -1,3 +1,4 @@
+import { characterLooks } from "./characterLooks.js";
 import React, { useState } from "react";
 import {
   AudioLines,
@@ -91,6 +92,10 @@ export function RoleLibrary({
   refresh,
 }) {
   const [name, setName] = useState("");
+  const card = (item) =>
+    d.look === "Toon" || d.look === "Facet"
+      ? "/cast/" + d.look + "/" + item.id + ".webp"
+      : item.thumbnail || "/cast/" + item.id + ".webp";
   const kind = voice ? "voices" : "people";
   const noun = voice ? "voice" : "character";
   const roles = voice ? speakerRoles : castRoles;
@@ -161,6 +166,23 @@ export function RoleLibrary({
     <>
       <div className="sr-library-title">
         <h2>{voice ? "Voices" : "Characters"}</h2>
+        {!voice && (
+          <div className="sr-look-switch" role="group" aria-label="Character style">
+            {characterLooks.map(({ id, label, name }) => (
+              <button
+                key={id}
+                type="button"
+                title={name}
+                aria-pressed={d.look === id || (id === "Toon" && d.look === "Ink")}
+                onClick={() => {
+                  if (d.look !== id) update({ look: id });
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         <button
           className={adding ? "" : "sr-new"}
           onClick={() => {
@@ -283,7 +305,7 @@ export function RoleLibrary({
                         <UserRound size={32} />
                       </span>
                     ) : (
-                      <img src={"/cast/" + item.id + ".webp"} alt="" />
+                      <img src={card(item)} alt="" />
                     )}
                     <span className="sr-choice-label">
                       {item.name || "Untitled"}
@@ -364,7 +386,7 @@ export function RoleLibrary({
                       aria-pressed={current === x}
                       onClick={() => choose(x.id)}
                     >
-                      <img loading="lazy" alt="" src={x.thumbnail} />
+                      <img loading="lazy" alt="" src={card(x)} />
                       <span className="sr-choice-label">
                         {x.name}
                         <small>{x.country}</small>
@@ -412,6 +434,7 @@ export function RoleLibrary({
             <CastShelf
               {...{ favorites, toggleStar }}
               run={run}
+              look={d.look}
               items={installed}
               choose={choose}
               role={role}

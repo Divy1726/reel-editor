@@ -37,7 +37,7 @@ export async function backgroundHook(shots, cast, pcm, d, signal, stage) {
   const { quality, ratio, look, marks, wardrobe, brief, environments } = d;
   stage("Saving opening for background rendering");
   const packet = pack({
-    rendererVersion: 15,
+    rendererVersion: 16,
     shots,
     cast,
     pcm,
@@ -48,6 +48,7 @@ export async function backgroundHook(shots, cast, pcm, d, signal, stage) {
       cast: d.cast,
       ratio,
       look,
+      lipLeadMs: d.lipLeadMs,
       marks,
       wardrobe,
       script: d.script,
@@ -87,7 +88,7 @@ export async function backgroundHook(shots, cast, pcm, d, signal, stage) {
     if (j.state !== "complete") throw Error(j.note);
     const file = new File(
       [await jobRequest(path + "/output", null, signal)],
-      "Clay opening.mp4",
+      look === "Toon" ? "Cartoon opening.mp4" : "Clay opening.mp4",
       { type: "video/mp4" },
     );
     file.shotReports = await jobRequest(path + "/reports", null, signal);

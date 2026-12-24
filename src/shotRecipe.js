@@ -1,3 +1,4 @@
+import { flatCast } from "./characterLooks.js";
 import { speakerVoice } from "./speakers.js";
 import { lessonFor } from "./lesson.js";
 import { wardrobePlan, dressShot } from "./wardrobe.js";
@@ -109,6 +110,7 @@ export function combineReports(originals, cuts, reports) {
           ? { occluded: (a.occluded || 0) + (r.occluded || 0) }
           : {}),
         ...(a.voiced || r.voiced ? { voiced:(a.voiced||0)+(r.voiced||0), opened:(a.opened||0)+(r.opened||0) } : {}),
+        ...(a.drawingIssues || r.drawingIssues ? {drawingIssues:[...new Set([...(a.drawingIssues||[]),...(r.drawingIssues||[])])]} : {}),
         reframed: a.reframed + (r.reframed || 0),
         external: a.external + (r.external || 0),
         slip: Math.max(a.slip, r.slip || 0),
@@ -210,7 +212,7 @@ export function shotManifest(d, cast, shots) {
             ? []
             : [-1, 1].map(
                 (q) =>
-                  handPlan({ ...s, side: s.actor }, q, s.look === "Ink").name,
+                  handPlan({ ...s, side: s.actor }, q, flatCast(s.look, effective[s.actor])).name,
               ),
           expression: s.expression || s.mood,
           acting: s.actingCue,

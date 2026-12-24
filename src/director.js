@@ -88,6 +88,7 @@ export async function localRequest(stage, body, signal, settings = {}) {
     method: body ? "POST" : "GET",
     headers: {
       "X-ReelForge": "local",
+      ...(stage === "align" && settings.wordSync ? { "X-Forge-Align": "whisperx" } : {}),
       "X-Forge-Mode": performanceMode(),
       ...(settings?.preload ? { "X-Forge-Prepare": "director" } : {}),
       "X-Forge-Threads": String(settings.threads || 4),

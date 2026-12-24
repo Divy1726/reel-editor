@@ -5,6 +5,7 @@ import { store } from "./media.js";
 
 export function CastShelf({
   items,
+  look,
   current,
   choose,
   refresh,
@@ -159,7 +160,7 @@ export function CastShelf({
                 onClick={() => choose(x.id)}
               >
                 {data?.thumbnail ? (
-                  <img src={data.thumbnail} alt="" />
+                  <img src={data.previews?.[look === "Toon" ? "Ink" : look === "Facet" ? "Facet" : "Clay"] || data.thumbnail} alt="" />
                 ) : (
                   <span className="sr-custom-face">
                     {reason ? "Unavailable" : "Loading…"}

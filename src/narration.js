@@ -591,6 +591,7 @@ export async function storyboard(d, result, settings, signal, stage, onShots) {
     await timeStory(story, recording, settings, signal, stage);
   const duration = hookTime(d, story, recording);
   if (d.mode === "Upload") return { duration, shots: [] };
+  if (d.look === "Toon") await refineCartoonWords(story, recording, settings, signal, stage);
   const plan = analysis.plan;
   const shots = useReactionPause(
     planShots(shotsFor(story, recording, duration, plan), plan),
@@ -680,4 +681,57 @@ export async function storyboard(d, result, settings, signal, stage, onShots) {
     duration,
     shots: castDialogue(checkSequence(compile(shots)), story.lines, d),
   };
+}
+
+
+async function refineCartoonWords(story, recording, settings, signal, stage) {
+  if (!recording.wordTimes?.length || recording.wordSync === "WhisperX") return;
+  const lines = story.lines.map(({ text }, i) => ({
+    text,
+    start: recording.starts[i],
+    end: recording.ends[i],
+  }));
+  try {
+    stage("WhisperX - aligning cartoon dialogue");
+    const header = new TextEncoder().encode(JSON.stringify({ lines }));
+    const size = new DataView(new ArrayBuffer(4));
+    size.setUint32(0, header.length, true);
+    const buffer = new AudioBuffer({
+      numberOfChannels: 1,
+      sampleRate: rate,
+      length: recording.pcm.length,
+    });
+    buffer.copyToChannel(
+      Float32Array.from(recording.pcm, (x) => x / 32768),
+      0,
+    );
+    const packet = new Blob([size, header, await mono(buffer)]);
+    const result = await localRequest("align", packet, signal, {
+      ...settings,
+      wordSync: true,
+    });
+    if (result.aligner !== "WhisperX") return;
+    let count = 0;
+    for (const [i, row] of result.rows.entries()) {
+      const old = recording.wordTimes[i];
+      if (!row.length || row.length !== old?.length) continue;
+      const refined = row.map(([t, score], j) =>
+        Number.isFinite(t) &&
+        score >= 0.35 &&
+        t >= lines[i].start &&
+        t < lines[i].end
+          ? t
+          : old[j],
+      );
+      if (refined.every((t, j) => !j || t >= refined[j - 1])) {
+        recording.wordTimes[i] = refined;
+        count++;
+      }
+    }
+    if (count) recording.wordSync = "WhisperX";
+  } catch (error) {
+    signal.throwIfAborted();
+    stage("Using local Whisper word timings");
+    console.warn("WhisperX unavailable", error.message);
+  }
 }

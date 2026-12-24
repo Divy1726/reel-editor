@@ -424,6 +424,33 @@
   gap: 12px;
   justify-content: space-between;
 }
+.sr-library-title .sr-look-switch {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: #101013;
+  border: 1px solid #343439;
+  border-radius: 11px;
+}
+.sr-library-title .sr-look-switch button {
+  padding: 0 clamp(8px, 0.8vw, 16px);
+  height: 32px;
+  min-height: 0;
+  color: #bcbcc5;
+  font-size: 13px;
+  white-space: nowrap;
+  border-radius: 7px;
+  background: transparent;
+  border: 1px solid transparent;
+}
+.sr-library-title .sr-look-switch button:hover {
+  background: #25252a;
+}
+.sr-library-title .sr-look-switch button[aria-pressed="true"] {
+  color: #ff897d;
+  background: #392220;
+  border-color: #8c4039;
+}
 .sr-library-title .sr-new,
 .sr-import button {
   color: white;

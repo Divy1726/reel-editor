@@ -6,6 +6,7 @@ import { vision } from "./visual.mjs";
 // One short-lived process per task. Only Director can be started before its prompt arrives.
 export function worker(root, task, config, hw, body, beam = 4) {
   const { layers, threads } = config;
+  const wordSync = task === "align" && body?.headers?.["x-forge-align"] === "whisperx";
   const director = task === "director" || task === "benchmark";
   const opts =
     task === "mouth"
@@ -17,7 +18,7 @@ export function worker(root, task, config, hw, body, beam = 4) {
               ? process.execPath
               : join(
                   root,
-                  task === "speech"
+                  task === "speech" || wordSync
                     ? "../py/cpython-3.12-windows-x86_64-none/python.exe"
                     : "runtime/python.exe",
                 ),
@@ -26,6 +27,7 @@ export function worker(root, task, config, hw, body, beam = 4) {
                   "ai/director.mjs",
                   ...(task === "benchmark" ? ["--bench"] : []),
                 ]
+              : wordSync ? ["-I", "ai/word_sync.py"]
               : task === "speech"
                 ? ["-I", "ai/speech.py"]
                 : task === "align"

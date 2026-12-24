@@ -27,7 +27,7 @@ export const controls = {
   light: choices.light,
   crowd: crowdModes,
   weather: weatherModes,
-  look: ["Clay", "Ink", "Facet"],
+  look: ["Clay", "Ink", "Facet", "Toon"],
   marks: ["On", "Off"],
   drink: ["On", "Off"],
   outfit: outfits.map((o) => o.id),
@@ -186,8 +186,8 @@ export function parseFields(request, strict = false) {
     f.gesture = gesture;
   if (/comic (marks|reactions?)/.test(s))
     f.marks = /off|remove|no comic/.test(s) ? "Off" : "On";
-  if (/\b(ink|clay|low poly)\b/.test(s))
-    f.look = /ink/.test(s) ? "Ink" : /clay/.test(s) ? "Clay" : "Facet";
+  if (/\b(ink|clay|low poly|pure 2d|2d|toon)\b/.test(s))
+    f.look = /2d|toon/.test(s) ? "Toon" : /ink/.test(s) ? "Ink" : /clay/.test(s) ? "Clay" : "Facet";
   const acts = (
     f.prop && object ? s.replace(object.toLowerCase(), "") : s
   ).replace(

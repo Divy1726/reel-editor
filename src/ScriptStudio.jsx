@@ -1,3 +1,4 @@
+import { createLooks, flatCast } from "./characterLooks.js";
 import { BodyEditor } from "./BodyEditor.jsx";
 import { ShirtEditor } from "./ShirtEditor.jsx";
 import { Pencil } from "lucide-react";
@@ -174,6 +175,7 @@ function StageView({
   paused,
   seek,
 }) {
+  const rotate = inspect && !flatCast(shot.look, cast[shot.actor]);
   const el = useRef(),
     angle = useRef(0),
     drag = useRef(),
@@ -250,16 +252,16 @@ function StageView({
         ref={el}
         style={{
           aspectRatio: ratio.replace(":", "/"),
-          cursor: inspect ? "grab" : "default",
+          cursor: rotate ? "grab" : "default",
         }}
         onPointerDown={(e) => {
-          if (inspect) {
+          if (rotate) {
             drag.current = e.clientX;
             e.currentTarget.setPointerCapture(e.pointerId);
           }
         }}
         onPointerMove={(e) => {
-          if (drag.current != null) {
+          if (rotate && drag.current != null) {
             angle.current += (e.clientX - drag.current) * 0.016;
             drag.current = e.clientX;
           }
@@ -615,7 +617,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
         marks: false,
         ...(inspect
           ? {
-              look: d.look === "Facet" ? "Facet" : "Clay",
+              look: d.look,
               crowd: "Off",
               ...pose,
               inspectDetail: detail,
@@ -651,6 +653,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
     printing,
     d.mode,
     d.look,
+    d.lipLeadMs,
     d.marks,
     chosen,
     audition,
@@ -1396,14 +1399,10 @@ function ScriptEditor({ studio, ratio, close, build }) {
                     {menu(
                       "Visual style",
                       d.look,
-                      [
-                        { id: "Clay", name: "Clay 3D" },
-                        { id: "Ink", name: "Ink · 2D cast in 3D" },
-                        { id: "Facet", name: "Low poly 3D" },
-                      ],
+                      createLooks,
                       (look) => update({ look }),
                     )}
-                    {d.look === "Ink" && (
+                    {(d.look === "Toon" || d.look === "Ink") && (
                       <label className="sr-check">
                         <input
                           type="checkbox"
@@ -1412,6 +1411,14 @@ function ScriptEditor({ studio, ratio, close, build }) {
                           onChange={(e) => update({ marks: e.target.checked })}
                         />
                         Comic reactions · ! / ?
+                      </label>
+                    )}
+                    {d.look === "Toon" && (
+                      <label>
+                        Lip lead · {d.lipLeadMs ?? 45} ms
+                        <input type="range" aria-label="Lip lead" min="40" max="60" step="5"
+                          value={d.lipLeadMs ?? 45}
+                          onChange={(e) => update({ lipLeadMs: Number(e.target.value) })} />
                       </label>
                     )}
                   </div>
@@ -1484,14 +1491,6 @@ function ScriptEditor({ studio, ratio, close, build }) {
                     }}
                   />
                 )}
-                {!uploads &&
-                  d.look === "Ink" &&
-                  Object.values(cast).some((c) => c.model || c.portrait) && (
-                    <p>
-                      Portraits and imported models stay in 3D. Choose a Clay
-                      character for drawn animation.
-                    </p>
-                  )}
                 {voiceHint && (
                   <p>
                     Boy and Girl share one voice. Add recordings in Voices for
@@ -1566,7 +1565,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                 {d.maxThink && (
                   <p>
                     Second story pass, up to three retries for unclear generated
-                    lines and camera checks before a 1080p 3D render. Allows
+                    lines and camera checks before a 1080p render. Allows
                     longer processing. Locked shots stay protected.
                   </p>
                 )}
@@ -2373,12 +2372,12 @@ function ScriptEditor({ studio, ratio, close, build }) {
                 </p>
                 {d.maxThink ? (
                   <p>
-                    Max Think renders 3D hooks at 1080p. Turn it off in Create
+                    Max Think renders {d.look === "Toon" ? "2D" : "3D"} hooks at 1080p. Turn it off in Create
                     to use your usual resolution.
                   </p>
                 ) : (
                   menu(
-                    "3D hook resolution",
+                    d.look === "Toon" ? "2D hook resolution" : "3D hook resolution",
                     d.quality,
                     [
                       { id: 1080, name: "1080p · Full" },
@@ -2478,7 +2477,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                           : "Cast preview"}
               </strong>
               <b />
-              <span>{inspect ? "360°" : d.ratio}</span>
+              <span>{inspect ? (flatCast(d.look, person) ? "2D" : "360°") : d.ratio}</span>
             </div>
             <div className="sr-view">
               {!inspect && !browsing && !tryingCast && uploads ? (
@@ -2501,7 +2500,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                     inspect ||
                     (tryingCast &&
                       printing &&
-                      !(d.look === "Ink" && !person.model && !person.portrait))
+                      !flatCast(d.look, person))
                   }
                   ratio={inspect ? "9:16" : d.ratio}
                   pcm={
@@ -2519,7 +2518,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                 <button onClick={stop}>Stop playback</button>
               ) : inspect ? (
                 <>
-                  <span>Drag to rotate</span>
+                  {!flatCast(d.look, person) && <span>Drag to rotate</span>}
                   <b />
                   <button onClick={() => zoom(!detail)}>
                     {detail ? "Full body" : "Close-up"}

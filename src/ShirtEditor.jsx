@@ -1,3 +1,4 @@
+import { flatCast } from "./characterLooks.js";
 import { groupFor } from "./castChoices.js";
 import { eveningFor, supportsEvening } from "./eveningLooks.js";
 import { BodyEditor } from "./BodyEditor.jsx";
@@ -30,7 +31,7 @@ export function ShirtEditor({ person, role, d, update, close }) {
   const rgb = [1, 3, 5]
     .map((i) => parseInt(color.slice(i, i + 2), 16))
     .join(", ");
-  const flat = d.look === "Ink" && !person.model && !person.portrait;
+  const flat = flatCast(d.look, person);
   return (
     <div className="sr-print">
       <div className="sr-row">
@@ -94,7 +95,7 @@ export function ShirtEditor({ person, role, d, update, close }) {
         <div className="sr-row">
           <small>
             {flat
-              ? "Ink shows the front only."
+              ? "The drawn character shows the front only."
               : "Drag the preview to check both sides."}{" "}
             Saved for this character in this role.
           </small>

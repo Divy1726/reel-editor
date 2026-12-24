@@ -142,7 +142,7 @@ export async function renderHook(
           }
           if (i % 4 === 0) {
             progress(
-              "Rendering 3D hook · " + Math.round((100 * local) / frames) + "%",
+              "Rendering animated hook · " + Math.floor((100 * local) / frames) + "%",
             );
             await new Promise((r) => setTimeout(r, 0));
           }
@@ -169,7 +169,7 @@ export async function renderHook(
         next.set(key, entry);
       }
       progress(
-        "Rendering 3D hook · " +
+        "Rendering animated hook · " +
           Math.floor((100 * (last - origin)) / frames) +
           "%",
       );
@@ -179,7 +179,7 @@ export async function renderHook(
       for (const [key, value] of next) encoded.set(key, value);
     }
     await encoder.flush();
-    const movie = new File([finish()], "Clay opening.mp4", {
+    const movie = new File([finish()], d.look === "Toon" ? "Cartoon opening.mp4" : "Clay opening.mp4", {
       type: "video/mp4",
     });
     movie.shotReports = reports;

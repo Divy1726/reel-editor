@@ -1,3 +1,4 @@
+import { illustrateRig } from "./rig/illustration.js";
 import { transferDriver, motionFor } from "./rig/transfer.js";
 import { discoverRig } from "./rig/facial.js";
 import { tailorImported } from "./rig/tailorImported.js";
@@ -238,6 +239,11 @@ export function doorAngle(action, u) {
   return 1.25 * (action === "Close door" ? 1 - amt : amt);
 }
 export async function puppet(k, root, c, s) {
+  const pose = await buildPuppet(k, root, c, s);
+  if (s.look !== "Ink") illustrateRig(root, s.look === "Toon" ? "Ink" : s.look);
+  return pose;
+}
+async function buildPuppet(k, root, c, s) {
   if (c.model) return imported(k, root, c, s);
   const build = portraitDesign[c.portrait]?.body;
   if (c.portrait && !c.cut) c = suitFor(c);

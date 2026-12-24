@@ -1,9 +1,10 @@
+import { illustrateRig } from "./rig/illustration.js";
 import { readCharacter, modelData, dispose } from "./characters.js";
 import { localFile } from "./personal.js";
 import { store } from "./media.js";
 import * as T from "three";
 import { choices } from "./story.js";
-export const version = "wardrobe-5";
+export const version = "looks-6";
 const fileList = "character-imports-v1";
 const fingerprint = async (file) =>
   Array.from(
@@ -195,6 +196,16 @@ export async function indexCards(items, emit, cancelled, rebuild = false) {
         }
         renderer.render(stage, camera);
         const thumbnail = renderer.domElement.toDataURL("image/webp", 0.9);
+        const previews = {};
+        for (const look of ["Ink", "Facet"]) {
+          const restore = illustrateRig(model, look, h / 2.65);
+          try {
+            renderer.render(stage, camera);
+            previews[look] = renderer.domElement.toDataURL("image/webp", 0.9);
+          } finally {
+            restore();
+          }
+        }
         const full = ["left", "right"].every((side) =>
           [
             "UpperArm",
@@ -209,6 +220,7 @@ export async function indexCards(items, emit, cancelled, rebuild = false) {
         const card = {
           version,
           thumbnail,
+          previews,
           triangles,
           pixels,
           bones: bones.size,

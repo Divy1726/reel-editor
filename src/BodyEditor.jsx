@@ -1,3 +1,4 @@
+import { flatCast } from "./characterLooks.js";
 import React from "react";
 import { supportsEvening } from "./eveningLooks.js";
 import { presets, shapeFields, shapeFor, contours } from "./bodyShape.js";
@@ -8,8 +9,7 @@ export function BodyEditor({ person, d, update }) {
     <details className="sr-library-tools">
       <summary>Body shape · {person.name}</summary>
       <p>
-        Saved for this character across roles in this draft. Drag the preview to
-        inspect the fit. Use Original to reset.
+        Saved for this character across roles in this draft. Use Original to reset.
       </p>
       <div className="sr-row">
         {Object.entries(
@@ -46,8 +46,9 @@ export function BodyEditor({ person, d, update }) {
         ))}
       </div>
       <small>
-        Ink shows a front silhouette. Depth and rotation are visible on 3D
-        characters. Rigid armor may limit changes.
+        {flatCast(d.look, person)
+          ? "2D shows the front silhouette. Switch to 3D to inspect depth."
+          : "Drag the preview to inspect the fit. Rigid armor may limit changes."}
       </small>
     </details>
   );

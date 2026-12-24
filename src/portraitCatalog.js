@@ -68,6 +68,8 @@ export const designs = [
       "yogi-deep-saffron-robes",
       "yogi-apricot-robes",
       "yogi-saffron-drape",
+      "yogi-tailored-5",
+      "yogi-tailored-6",
     ],
     sculpt: {
       widths: [110, 211, 283, 331, 353, 354, 335, 281, 170],
@@ -147,6 +149,8 @@ export const designs = [
       "khamenei-brown-cloak",
       "khamenei-charcoal-cloak",
       "khamenei-dark-clerical-robe",
+      "khamenei-tailored-5",
+      "khamenei-tailored-6",
     ],
     sculpt: {
       widths: [105, 177, 252, 294, 326, 333, 331, 285, 183],
@@ -173,6 +177,7 @@ export const designs = [
       "pezeshkian-open-dark-jacket",
       "pezeshkian-charcoal-formal",
       "pezeshkian-black-overcoat",
+      "pezeshkian-tailored-6",
     ],
     sculpt: {
       widths: [99, 195, 268, 297, 329, 347, 332, 292, 180],
@@ -226,6 +231,7 @@ export const designs = [
       "kim-western-black",
       "kim-black-overcoat",
       "kim-charcoal-formal",
+      "kim-tailored-6",
     ],
     sculpt: {
       widths: [198, 297, 373, 416, 422, 405, 376, 322, 227],
@@ -279,6 +285,7 @@ export const designs = [
       "macron-navy-dark-tie",
       "macron-white-dress-shirt",
       "macron-black-overcoat",
+      "macron-tailored-6",
     ],
     sculpt: {
       widths: [98, 169, 233, 282, 338, 339, 320, 272, 176],
@@ -305,6 +312,7 @@ export const designs = [
       "starmer-charcoal-formal",
       "starmer-black-overcoat",
       "starmer-open-navy",
+      "starmer-tailored-6",
     ],
     sculpt: {
       widths: [130, 231, 305, 335, 359, 362, 359, 301, 196],
@@ -331,6 +339,7 @@ export const designs = [
       "erdogan-patterned-tie",
       "erdogan-dark-overcoat",
       "erdogan-open-navy",
+      "erdogan-tailored-6",
     ],
     sculpt: {
       widths: [112, 211, 265, 312, 342, 352, 341, 291, 186],
@@ -357,6 +366,7 @@ export const designs = [
       "mbs-white-ghutra",
       "mbs-brown-bisht",
       "mbs-white-thobe",
+      "mbs-tailored-6",
     ],
     sculpt: {
       widths: [145, 242, 322, 368, 394, 391, 360, 301, 197],
@@ -383,6 +393,7 @@ export const designs = [
       "sharif-dark-waistcoat",
       "sharif-navy-formal",
       "sharif-formal-jacket",
+      "sharif-tailored-6",
     ],
     sculpt: {
       widths: [119, 207, 265, 316, 356, 361, 356, 305, 203],
@@ -396,6 +407,17 @@ export const designs = [
   },
 ];
 export const costumes = {
+  "sharif-tailored-6": ["Olive waistcoat", "#4e5549", "#e4d0a2", "nehru"],
+  "mbs-tailored-6": ["Sand bisht", "#af8857", "#f5d68b", "bisht"],
+  "erdogan-tailored-6": ["Grey suit, teal tie", "#3f4958", "#1e636c", "suit"],
+  "starmer-tailored-6": ["Grey suit, cobalt tie", "#494859", "#285ea1", "suit"],
+  "macron-tailored-6": ["Midnight suit, wine tie", "#132039", "#972e4a", "suit"],
+  "kim-tailored-6": ["Olive standing collar", "#383c33", "#77765a", "mao"],
+  "pezeshkian-tailored-6": ["Slate jacket", "#43526a", "#efe7d9", "open"],
+  "khamenei-tailored-6": ["Sand robe", "#81624c", "#eee1c8", "robe"],
+  "khamenei-tailored-5": ["Slate mantle", "#373947", "#d9cbbb", "cloak"],
+  "yogi-tailored-6": ["Marigold robe", "#ee8727", "#bd4317", "robe"],
+  "yogi-tailored-5": ["Ochre wrap", "#c65421", "#ffb752", "shawl"],
   "modi-beige-nehru-jacket": [
     "Beige Nehru jacket",
     "#b29872",

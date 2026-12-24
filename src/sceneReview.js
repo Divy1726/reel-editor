@@ -19,6 +19,7 @@ export function sceneReview(shots, draft) {
       shot.metrics.opened < shot.metrics.voiced * 0.12
     )
       issues.add("Check closed mouth during speech");
+    for(const issue of shot.metrics?.drawingIssues || [])issues.add(issue);
     if (shot.metrics?.spike > 1) issues.add("Review camera speed");
     if (shot.metrics?.slip > 0.01) issues.add("Review foot contact");
     if (shot.metrics?.grip > 0.008) issues.add("Review hand contact");

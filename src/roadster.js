@@ -80,7 +80,7 @@ export function roadster(k, scene, s) {
   for (const angle of [0, Math.PI * 0.5])
     box(wheel, metal, 0, 0, 0, 0.523, 0.043, 0.055, 0.016).rotation.z = angle;
   ball(wheel, ink, 0, 0, -0.026, 0.094, 0.092, 0.055);
-  if (s.look === "Ink" && s.action !== "Passenger" && !hood)
+  if (s.drawnDriver && s.action !== "Passenger" && !hood)
     wheel.visible = false;
   const lane = group(scene),
     lights = group(scene);

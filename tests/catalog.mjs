@@ -35,7 +35,7 @@ try {
     }
     return {
       cards,
-      out: out.map(({ thumbnail, ...record }) => record),
+      out: out.map(({ thumbnail, previews, ...record }) => record),
       preview: canvas.toDataURL().split(",")[1],
     };
   });
