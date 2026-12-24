@@ -1,6 +1,6 @@
 import * as T from "three";
 import { refineTop, brunetteFit } from "./brunetteFit.js";
-import { shapeFor } from "../bodyShape.js";
+import { shapeFor, volumeFit } from "../bodyShape.js";
 import { fittedDepth, eveningTexture, eveningUV } from "./eveningTexture.js";
 
 // The two bundled human rigs are authored in metres, Y up, facing +Z.
@@ -370,7 +370,8 @@ export function tailorImported(model, c) {
     const g = o.geometry,
       p = g.attributes.position;
     const uv = new T.Float32BufferAttribute(new Float32Array(p.count * 2), 2);
-    const chest = shapeFor(c).chest;
+    const shape = shapeFor(c);
+    const chest = shape.chest;
     const top = onePiece ? 1.62 : 1.54;
     const bulk =
       {
@@ -391,13 +392,16 @@ export function tailorImported(model, c) {
       const u = arm ? (x > 0 ? 0.84 : 0.16) : 0.5 + a / (2 * Math.PI);
       if (brunette) {
         const [nx, ny, nz, u, v] = brunetteFit(x, y, z, chest, lower);
-        p.setXYZ(i, nx, ny, nz);
+        p.setXYZ(i, ...volumeFit(nx, ny, nz, shape, true));
         uv.setXY(i, u, v);
         continue;
       }
       if (c.bottom && onePiece) {
         uv.setXY(i, ...eveningUV(x, y, z));
-        p.setZ(i, fittedDepth(x, y, z, chest));
+        p.setXYZ(
+          i,
+          ...volumeFit(x, y, fittedDepth(x, y, z, chest), shape, false),
+        );
         continue;
       }
       uv.setXY(i, u, 1 - v);

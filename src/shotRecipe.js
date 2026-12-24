@@ -85,7 +85,7 @@ export function renderKey(first, last, levels, scene, cast, config) {
       : cast[scene.actor];
   return JSON.stringify(
     [
-      "stage-v15",
+      "stage-v16",
       first,
       last,
       config,

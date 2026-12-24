@@ -18,8 +18,9 @@ export function fittedDepth(x, y, z, chest) {
     0.019 * (a / 0.138) ** 2 +
     0.011 * bell((y - 1.368) / 0.09) -
     0.026 * smooth(y, 1.433, 1.51);
-  const lift = bell((y - 1.368) / 0.083);
-  const curve = bell((a - 0.068) / 0.063);
+  const high = Math.max(0, (scale - 0.56) / 0.44);
+  const lift = bell((y - 1.368) / (0.083 + 0.009 * high));
+  const curve = bell((a - 0.068) / (0.063 + 0.006 * high));
   const depth =
     lift *
     ((0.049 + 0.032 * scale) * curve - 0.017 * bell(a / 0.024) + 0.014 * scale);
@@ -76,7 +77,7 @@ export function eveningTexture(c) {
     [0.41, 0.86],
     [0.53, 0.62],
     [0.76, 1.32],
-    [1, 0.52],
+    [1, 0.49],
   ])
     satin.addColorStop(at, "#" + tint.clone().multiplyScalar(b).getHexString());
   // Build an occlusion pass in the same rest-space coordinates as the fabric.
@@ -142,6 +143,21 @@ export function eveningTexture(c) {
     glow(61, 155, 65, 52, "#fff7e337");
     glow(63, hem - 3, 92, 28, "#160310aa");
     glow(0, 188, 26, 43, "#11091483");
+    // A small rounded pressure point in the opaque fabric. Clip the relief and
+    // highlights to the pattern so they cannot extend above the neckline.
+    h.save();
+    h.clip(panel);
+    const px = brunette ? 60 : 64,
+      py = c.swim ? 168 : 175;
+    const bump = h.createRadialGradient(px, py, 0, px, py, 10);
+    bump.addColorStop(0, "#f2f2f2");
+    bump.addColorStop(0.42, "#b6b6b6");
+    bump.addColorStop(1, "#808080");
+    h.fillStyle = bump;
+    h.fillRect(px - 10, py - 10, 20, 20);
+    h.restore();
+    glow(px, py + 3, 11, 6, "#1c0a1244");
+    glow(px - 1, py - 2, 7, 5, "#fff7ea36");
     if (!c.swim) {
       for (let j = 0; j < 3; j++) {
         const y = 201 + 11 * j;

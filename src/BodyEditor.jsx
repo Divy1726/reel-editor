@@ -1,5 +1,6 @@
 import React from "react";
-import { presets, shapeFields, shapeFor } from "./bodyShape.js";
+import { supportsEvening } from "./eveningLooks.js";
+import { presets, shapeFields, shapeFor, contours } from "./bodyShape.js";
 export function BodyEditor({ person, d, update }) {
   const value = shapeFor(person, d.fits?.[person.id]);
   const set = (shape) => update({ fits: { ...d.fits, [person.id]: shape } });
@@ -11,7 +12,11 @@ export function BodyEditor({ person, d, update }) {
         inspect the fit. Use Original to reset.
       </p>
       <div className="sr-row">
-        {Object.entries(presets).map(([name, shape]) => (
+        {Object.entries(
+          supportsEvening(person, "Girl")
+            ? { ...presets, Curvy: contours }
+            : presets,
+        ).map(([name, shape]) => (
           <button
             type="button"
             key={name}

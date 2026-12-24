@@ -49,6 +49,57 @@ export function profile(y, shape, clay) {
     back: 1 + 0.08 * shoulder + 0.13 * waist + (0.4 * hips * shape.seat) / 100,
   };
 }
+// Additional volume at the high end of the adult rigs' sliders. Work in
+// authored metres, after the skeleton-relative fit, without moving joints.
+export function volumeFit(x, y, z, shape, brunette) {
+  const high = (amount, base) =>
+    Math.max(0, Math.min(1, (amount - base) / (100 - base)));
+  const chest = high(shape.chest, 56),
+    hips = high(shape.hips, 54),
+    seat = high(shape.seat, 55);
+  const a = Math.abs(x);
+  const bell = (t) => Math.exp(-t * t);
+  if (y > 1.185 && chest && a < 0.225 && z > 0) {
+    const center = brunette ? 1.335 : 1.367;
+    const support =
+      chest *
+      peak(Math.max(0, Math.abs(y - center) - 0.024), 0, 0.126) *
+      peak(Math.max(0, a - 0.137), 0, 0.088) *
+      peak(Math.max(0, 0.103 - z), 0, 0.103);
+    const cup = bell((a - (brunette ? 0.067 : 0.078)) / 0.069);
+    const width = 1 + 0.235 * support;
+    return [
+      x * width,
+      y + (y - center) * 0.36 * support,
+      z +
+        support *
+          (0.021 * cup +
+            0.006 -
+            0.007 * bell(a / 0.025) +
+            0.022 * cup * bell((y - center + 0.057) / 0.037)),
+    ];
+  }
+  if (y < 1.18 && (hips || seat)) {
+    const h = brunette ? 0.966 : 0.954;
+    const flank = peak(Math.max(0, Math.abs(y - h) - 0.044), 0, 0.165);
+    const rear = peak(Math.max(z + 0.075, 0), 0, 0.075);
+    const curve = bell((a - 0.094) / 0.089);
+    return [
+      x * (1 + flank * (0.076 * hips + 0.035 * seat * rear)),
+      y + 0.014 * seat * rear * flank,
+      z -
+        seat * rear * flank * (0.014 + 0.024 * curve - 0.01 * bell(a / 0.031)),
+    ];
+  }
+  return [x, y, z];
+}
+export const contours = {
+  shoulders: 0,
+  chest: 100,
+  waist: -46,
+  hips: 95,
+  seat: 100,
+};
 // Deform torso and garment together in rest space. Keep animation keys,
 // joints and the user's original mesh bytes unchanged.
 export function fitBody(root, model, c, clay = false) {
@@ -74,6 +125,13 @@ export function fitBody(root, model, c, clay = false) {
   function fit(mesh) {
     if (!mesh.isMesh || !mesh.visible) return;
     if (!clay && !mesh.isSkinnedMesh) return;
+    const enhanced =
+      !clay &&
+      !c.bottom &&
+      c.installed &&
+      /^(Avaturn|Brunette( T)?)$/.test(c.name) &&
+      (mesh.material?.userData?.cleanTop ||
+        mesh.material?.userData?.cleanPants);
     const src = mesh.geometry,
       attr = src.attributes.position;
     if (!attr || !attr.count) return;
@@ -145,6 +203,10 @@ export function fitBody(root, model, c, clay = false) {
           dst.setAttribute("position", floats);
         }
       }
+      if (enhanced)
+        pos.fromArray(
+          volumeFit(pos.x, pos.y, pos.z, shape, c.name !== "Avaturn"),
+        );
       dst.attributes.position.setXYZ(i, pos.x, pos.y, pos.z);
     }
     if (dst) {
