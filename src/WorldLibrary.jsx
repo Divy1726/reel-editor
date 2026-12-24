@@ -20,11 +20,15 @@ import { readWorld } from "./worldAssets.js";
 import { menu, UploadFile } from "./ScriptFields.jsx";
 import "./world-library.css";
 
+import { drawnSets } from "./pure2d/catalog.js";
+import { currentSet } from "./pure2d/selection.js";
 const groups = ["All", ...new Set(library.map((w) => w.group))];
 const imageUrl = (name) =>
   "/worlds/thumbs/" + name.toLowerCase().replaceAll(" ", "-") + ".webp";
 export const worldName = (d, id) =>
-  d.environments.find((w) => w.id === id)?.name || id;
+  (id === d.world && currentSet(d)?.[1]) ||
+  d.environments.find((w) => w.id === id)?.name ||
+  id;
 export function WorldLink({ d, open }) {
   return (
     <button className="wl-link" onClick={open}>
@@ -57,6 +61,7 @@ export function WorldLibrary({
     [
       scene.actor,
       worldInfo(d.world)?.name,
+      currentSet(d) && "Set: " + d.drawnSet,
       scene.action,
       scene.lens,
       d.worldTime === "Auto" ? null : d.worldTime,
@@ -94,7 +99,13 @@ export function WorldLibrary({
     (item) => (filter === "All" || filter === item.group) && match(item.terms),
   );
   const imported = d.environments.filter((w) => match([w.name]));
-  const choose = (world) => update({ world });
+  const choose = (world) => update({ world, drawnSet: null });
+  const illustrated = d.look === "M2D";
+  const sets =
+    illustrated && (filter === "M2D" || filter === "All")
+      ? drawnSets.filter((row) => match(row))
+      : [];
+  const drawn = currentSet(d);
   return (
     <>
       <div className="sr-row">
@@ -125,6 +136,7 @@ export function WorldLibrary({
               };
               update({
                 world: item.id,
+                drawnSet: null,
                 environments: [...d.environments, item],
               });
               setFilter("All");
@@ -286,6 +298,33 @@ export function WorldLibrary({
           </button>
         </div>
       </details>
+      {illustrated && (
+        <label>
+          Illustrated set
+          <select
+            aria-label="Illustrated set"
+            value={drawn?.[0] || ""}
+            onChange={(event) => {
+              const row = drawnSets.find((x) => x[0] === event.target.value);
+              if (row) update({ world: row[2], drawnSet: row[0] });
+              else choose("Auto");
+            }}
+          >
+            <option value="">Auto · Follow script</option>
+            {[...new Set(drawnSets.map((x) => x[3]))].map((group) => (
+              <optgroup label={group} key={group}>
+                {drawnSets
+                  .filter((row) => row[3] === group)
+                  .map(([id, name]) => (
+                    <option value={id} key={id}>
+                      {name}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="wl-search">
         <Search size={16} />
         <input
@@ -319,24 +358,41 @@ export function WorldLibrary({
         </div>
       )}
       <div className="wl-groups">
-        {groups.map((group) => (
-          <button
-            key={group}
-            aria-pressed={group === filter}
-            onClick={() => {
-              setFilter(group);
-              setQuery("");
-            }}
-          >
-            {group}
-          </button>
-        ))}
+        {(illustrated ? ["All", "M2D", ...groups.slice(1)] : groups).map(
+          (group) => (
+            <button
+              key={group}
+              aria-pressed={group === filter}
+              onClick={() => {
+                setFilter(group);
+                setQuery("");
+              }}
+            >
+              {group}
+            </button>
+          ),
+        )}
       </div>
+      {illustrated && (filter === "M2D" || query.trim()) && (
+        <div className="wl-grid">
+          {sets.map(([key, name, world]) => (
+            <button
+              key={key}
+              aria-pressed={drawn?.[0] === key}
+              onClick={() => update({ world, drawnSet: key })}
+            >
+              <img loading="lazy" alt="" src={"/worlds/m2d/" + key + ".webp"} />
+              <span>{name}</span>
+              {drawn?.[0] === key && <Check size={19} />}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="wl-grid">
         {results.map((w) => (
           <button
             key={w.name}
-            aria-pressed={id === w.name}
+            aria-pressed={!drawn && id === w.name}
             onClick={() => choose(w.name)}
             title={w.name + " · " + w.ambience}
           >
@@ -346,11 +402,13 @@ export function WorldLibrary({
           </button>
         ))}
       </div>
-      {!results.length && !imported.length && (
-        <p>
-          No matching locations. Try a different search or import a backdrop.
-        </p>
-      )}
+      {!results.length &&
+        !imported.length &&
+        (!sets.length || (!query.trim() && filter !== "M2D")) && (
+          <p>
+            No matching locations. Try a different search or import a backdrop.
+          </p>
+        )}
       <p>
         Custom backdrops stay on this PC. Use a self-contained GLB up to 32 MB.
         Faces, objects and moving parts inside the backdrop stay fixed.

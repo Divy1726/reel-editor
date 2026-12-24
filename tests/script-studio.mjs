@@ -33,7 +33,7 @@ let shotCount = 0,
   transcriptions = 0;
 const script = max
   ? "[hook]\n[boy: Max, nervous] I checked my phone.\n[girl: Maya, suspicious] Where are you?\n[/hook]\n[narrator] The map knows."
-  : "[hook]\n[scene: Boy | Reaction | Wide]\n[boy, nervous] I checked my phone.\n[/hook]\n[girl] Where are you?\n[narrator] The map knows.";
+  : "[hook]\n[scene: Boy | Reaction | Wide" + (process.env.M2D ? " | Set: tea-stall | Motion: doubleTake" : "") + "]\n[boy, nervous] I checked my phone.\n[/hook]\n[girl] Where are you?\n[narrator] The map knows.";
 try {
   if (!live)
     await p.route("**/__forge/**", async (route) => {
@@ -354,6 +354,25 @@ try {
     ];
   }, fs.readFileSync(file).toString("base64"));
   console.log("Export", media);
+  if (process.env.M2D && !max && !live) {
+    const image = await p.evaluate(async bytes => {
+      const video = document.createElement("video");
+      video.src = "data:video/mp4;base64," + bytes;
+      await new Promise((resolve,reject)=>{
+        video.onloadedmetadata = () => { video.currentTime = .41 };
+        video.onseeked = resolve;
+        video.onerror = reject;
+      });
+      const frame = document.createElement("canvas");
+      frame.width = 270;
+      frame.height = 480;
+      frame.getContext("2d").drawImage(video,0,0,270,480);
+      return frame.toDataURL().split(",")[1];
+    }, fs.readFileSync(file).toString("base64"));
+    fs.mkdirSync(".local", {recursive:true});
+    fs.writeFileSync(".local/m2d-export.png", Buffer.from(image,"base64"));
+    await dl.saveAs(".local/m2d-test-export.mp4");
+  }
   assert(media[4] && Math.abs(media[2] - media[3]) < 0.15);
   if (live)
     await dl.saveAs(

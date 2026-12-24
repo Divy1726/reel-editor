@@ -499,7 +499,7 @@ export function inkActor(k, root, c, s, chairPose) {
       root.userData.wobble.value = Math.floor(((s.start || 0) + t) * 8) * 2.1;
     const B = toon
       ? m2d
-        ? track.sample(t, cartoonBeat(s,t))
+        ? track.sample(t, cartoonBeat(s,t),volume)
         : cartoonBeat(s, t)
       : null;
     const seat = seated(s, u),
@@ -508,6 +508,14 @@ export function inkActor(k, root, c, s, chairPose) {
       run = g.run,
       walk = g.moving;
     legDepth(seat);
+    if (m2d) {
+      const v=B.m2d.motion;
+      plane.material.opacity=v?.opacity??1;
+      plane.rotation.z=-(v?.rot||0);
+      plane.scale.set(v?.scaleX??1,v?.scaleY??1,1);
+      plane.position.x=(v?.x||0)*2.2+(v?.shake||0)*Math.sin(t*87)*.044;
+      plane.position.y=1.56*plane.scale.y-(v?.y||0)*2+(v?.hop||0);
+    }
     const react = ease((u - 0.12) * 5) * (1 - ease((u - 0.81) * 6));
     const word = s.words?.findLast((w) => w.at <= t + s.start);
     const accent = toon
@@ -912,7 +920,9 @@ export function inkActor(k, root, c, s, chairPose) {
       ctx.rotate(acting.head * 0.26 + acting.tilt);
     }
     const rawSpeech=speechPose(s,t,volume);
-    const speech=track?track.speak(t,volume,rawSpeech):rawSpeech;
+    let speech=track?track.speak(t,volume,rawSpeech):rawSpeech;
+    const drop=B?.m2d?.motion?.jawDrop;
+    if(drop && !speech.volume && !speech.shape) speech={...speech,volume:drop*.55,round:.65};
     head(t, u, speech.volume, beat, accent, acting, speech.round, B, speech);
     ctx.restore();
     if (driving) {

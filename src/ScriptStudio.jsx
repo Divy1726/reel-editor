@@ -366,6 +366,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
       if (
         old?.script !== next.script ||
         old?.brief !== next.brief ||
+        old?.drawnSet !== next.drawnSet ||
         old?.world !== next.world ||
         old?.worldTime !== next.worldTime
       )
@@ -661,6 +662,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
     audition,
     browsing,
     trial,
+    d.drawnSet,
     d.worldTime,
     d.weather,
     d.crowd,

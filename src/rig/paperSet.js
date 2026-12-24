@@ -5,7 +5,7 @@ export function paperSet(s) {
   return (
     ((s.look === "Toon" && places.test(s.place)) ||
       (s.look === "M2D" &&
-        (places.test(s.place) || ["Street", "Bedroom"].includes(s.place)))) &&
+        (!!s.drawnSet || places.test(s.place) || ["Street", "Bedroom"].includes(s.place)))) &&
     !s.insert &&
     (!s.focus || s.focus === "Performance") &&
     !s.customWorld &&
@@ -18,6 +18,13 @@ export function paperSet(s) {
 // Draw at shot load, including the paper fibre. Camera moves never trigger
 // noise resampling. A small overscan allows counter-motion during pans.
 export async function drawSet(scene, s, w, h) {
+  if(s.look==="M2D" && s.drawnSet){
+    const {worldPlate}=await import("../pure2d/worldPlate.js");
+    const layer=worldPlate(s,w,h);
+    const texture=attach(scene,layer.canvas);
+    scene.userData.animatePlate=t=>{if(layer.draw(t))texture.needsUpdate=true;};
+    return texture;
+  }
   if (s.look === "M2D" && s.place !== "Beach Party") {
     const { loadPlate } = await import("./m2d/plates.js");
     const plate = await loadPlate(s, w, h);

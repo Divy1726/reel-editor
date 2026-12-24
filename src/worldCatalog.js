@@ -1,5 +1,6 @@
 // Shared by the browser, the offline planner and the local director grammar.
 // name, room/set family, hero prop, alternatives, ambience, background population.
+import {setFor} from "./pure2d/selection.js";
 const groups = {
   Coast: [
     [
@@ -494,5 +495,5 @@ export function ambienceFor(s) {
 }
 export function shotWorld(s, d) {
   const custom = d.environments?.find((item) => item.id === s.place);
-  return { ...s, customWorld: custom, look: d.look, marks: d.marks, performanceLayer: d.performanceLayer ?? (d.look === 'M2D'), ...((d.look === "Toon" || d.look === "M2D") && {lipLead:(d.lipLeadMs ?? 45)/1000}) };
+  return { ...s, customWorld: custom, drawnSet:custom?undefined:setFor(s,d), look: d.look, marks: d.marks, performanceLayer: d.performanceLayer ?? (d.look === 'M2D'), ...((d.look === "Toon" || d.look === "M2D") && {lipLead:(d.lipLeadMs ?? 45)/1000}) };
 }

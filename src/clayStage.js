@@ -1067,6 +1067,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
       const move = performance && cameraBeat(performance, u, t);
       if (rim) rim.intensity = performance.accent ? 2.9 : move.pulse * 1.35;
       life(t);
+      scene.userData.animatePlate?.(t);
       fox?.(t);
       for (const pose of family) pose(t + s.start, u, 0);
 

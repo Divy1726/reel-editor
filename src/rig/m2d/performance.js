@@ -1,3 +1,4 @@
+import { actingTrack } from "../../pure2d/actingTrack.js";
 import { CharacterEngine } from "./engine.js";
 import { MouthTimeline } from "./mouth.js";
 import { LagSpring } from "./secondary.js";
@@ -51,7 +52,8 @@ export function performanceTrack(c, s, adult) {
     : null;
   const samples = [];
   const amount = adult ? 0.32 : 1;
-  function sample(t, base) {
+  const layer = s.pure2d === false ? null : actingTrack(s, c, adult);
+  function sample(t, base, level) {
     const tick = Math.max(0, Math.round(t * 30));
     while (samples.length <= tick) {
       const state = actor.step(1 / 30);
@@ -97,6 +99,7 @@ export function performanceTrack(c, s, adult) {
         0.31 * amount,
       );
     p.gaze = bound(f.glance + p.gazeX * 0.035, 0.03);
+    layer?.(t, level, p, f);
     beat.smear = p.smear;
     return beat;
   }
