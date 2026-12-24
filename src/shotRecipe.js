@@ -149,10 +149,12 @@ export function shotManifest(d, cast, shots) {
                 offset: s.insertOffset || 0,
               }
             : { type: d.look },
+          ...(s.call && {call:s.call}),
           actors: s.insert
             ? []
             : s.discussion && s.actor==="Both" && s.focus==="Performance"
-            ? s.discussion.map(({role,person,name,speaking,outfit},index)=>({
+            ? s.discussion.map(({role,person,name,speaking,outfit,place,light},index)=>({
+                ...(s.call && {place:place||s.place,light:light||s.light}),
                 role,speakerName:name,speaking,actorInstanceId:"group-"+index+"-"+person.id,
                 definitionId:person.id,id:person.id,name:person.name,wardrobe:person.model?"Embedded":outfit
               }))

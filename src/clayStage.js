@@ -23,6 +23,7 @@ import {
   seatedReach,
   ease as smooth,
 } from "./gait.js";
+import { callView } from "./callView.js";
 import * as T from "three";
 import { workshop } from "./workshop.js";
 import { puppet, doorAngle } from "./puppet.js";
@@ -537,7 +538,10 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
     plate,
     focusPass,
     disposed = false;
+  let conference;
   function clear() {
+    conference?.close();
+    conference = undefined;
     plate?.dispose();
     focusPass?.dispose();
     focusPass = null;
@@ -585,6 +589,13 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
     props.forEach((o) => (o.visible = false));
   }
   async function load(s, cast, inspection = false) {
+    if (!inspection && s.call && s.discussion?.length && !s.insert) {
+      clear();
+      const next = await callView(stage,engine,camera,width,height,s,cast);
+      if (disposed) { next.close(); return () => {}; }
+      conference=next;
+      return next.draw;
+    }
     const group = !inspection && s.actor==="Both" && (!s.focus || s.focus==="Performance") ? s.discussion : null;
     if(!group && s.discussion)s={...s,discussion:undefined};
     if (!inspection && s.roleCast) cast = { ...cast, ...s.roleCast };

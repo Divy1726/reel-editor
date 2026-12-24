@@ -40,14 +40,33 @@ export function discussion(lines, d) {
   lines.forEach((l, i) => {
     if (!l.groupNames) return;
     const err = (message) => {
-      throw Error("Group on line " + (i + 1) + ". " + message);
+      throw Error(
+        (l.call ? "Call on line " : "Group on line ") +
+          (i + 1) +
+          ". " +
+          message,
+      );
     };
     if (!l.hook && lines.some((x) => x.hook))
       err("Keep group tags inside the animated hook.");
     if (l.groupNames.length < 2 || l.groupNames.length > 5)
       err("Use 2 to 5 names separated by |.");
+    if (l.call?.error) err(l.call.error);
     const group = l.groupNames.map((name) => {
-      const member = names.get(clean(name));
+      const where = l.call?.locations[clean(name)];
+      const room = instructions(where);
+      if (where && !room.place)
+        err("Choose a known location for " + name + ".");
+      let member = names.get(clean(name));
+      // Silent callers can be resolved by an unambiguous character name.
+      if (!member && l.call) {
+        const choices = ["Boy", "Girl"].map((who) => ({
+          who,
+          speakerName: name,
+        }));
+        const match = choices.find((candidate) => personFor(d, candidate));
+        if (match) member = match;
+      }
       if (!member)
         err(
           "Add a named speaker tag for " +
@@ -59,9 +78,13 @@ export function discussion(lines, d) {
         err("Choose a character for " + name + " under Named speakers.");
       return {
         name: member.speakerName,
+        ...(where && { place: room.place, light: room.light }),
         role: member.who,
         person,
-        speaking: l.who !== "Narrator" && speakerKey(member) === speakerKey(l),
+        speaking:
+          l.who !== "Narrator" &&
+          !!l.speakerName &&
+          speakerKey(member) === speakerKey(l),
       };
     });
     if (new Set(group.map((m) => m.person.id)).size !== group.length)
@@ -87,7 +110,7 @@ export function castDialogue(shots, lines, d) {
   const groups = discussion(lines, d);
   const roster = {};
   let lineIndex = -1;
-  for (const shot of shots) {
+  for (const [index, shot] of shots.entries()) {
     while (lineIndex < shot.line && lineIndex + 1 < lines.length) {
       const line = lines[++lineIndex];
       if (line.who === "Narrator") continue;
@@ -96,7 +119,14 @@ export function castDialogue(shots, lines, d) {
     const line = lines[shot.line];
     if (line?.speakerName) shot.speakerName = line.speakerName;
     if (shot.locked) continue;
-    if (groups.has(shot.line) && !shot.silentReveal) {
+    delete shot.call;
+    if (groups.has(shot.line) && (!shot.silentReveal || line.call)) {
+      if (line.call) {
+        // A single turn may have several camera cuts. Fire each event once.
+        shot.call = { ...line.call };
+        if (shots[index - 1]?.line === shot.line) delete shot.call.event;
+        if (shots[index + 1]?.line === shot.line) delete shot.call.ended;
+      }
       shot.discussion = groups.get(shot.line);
       if (!shot.edited) {
         const tags = instructions(line.direction);
@@ -127,6 +157,16 @@ export function castDialogue(shots, lines, d) {
           ? shot.action
           : "Talk",
       });
+      if (line.call) {
+        const lead =
+          shot.discussion.find((m) => m.speaking) || shot.discussion[0];
+        shot.place = lead.place || shot.place;
+        shot.light = lead.light || shot.light;
+        shot.crowd = "Off";
+        shot.silentReveal = false;
+        shot.lens = "Medium";
+        shot.action = "Talk";
+      }
     } else delete shot.discussion;
     const roles = { ...shot.roleCast };
     for (const role of ["Boy", "Girl"]) {

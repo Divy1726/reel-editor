@@ -5,6 +5,7 @@ export function speechGroups(lines) {
     const prev = groups.at(-1);
     const same =
       prev &&
+      !line.call && !prev.call &&
       !line.sceneStart &&
       !line.sceneReset &&
       !line.lead &&

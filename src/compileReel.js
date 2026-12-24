@@ -57,7 +57,7 @@ export async function compileReel({
       hook.directorKey = "director:" + hook.id;
       progress("Saving editable scene data");
       await store(hook.directorKey, captureSource(d, cast, shots, r.pcm));
-      reports = combineReports(d.shots, shots, movie.shotReports);
+      reports = combineReports(d.shots, shots, movie.shotReports || []);
     }
     signal.throwIfAborted();
     progress("Composing captions and sound");

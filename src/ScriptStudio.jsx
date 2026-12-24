@@ -1342,7 +1342,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                     Use [boy], [girl] and [narrator] to switch voices. Try
                     [girl, suspicious] for expressions. For additional speakers,
                     use [boy: Max, calm], [boy: Sam] or [girl: Maya]. Assign
-                    each below. For a shared wide shot, put <code>[group: Arlo | Nia | Kian]</code> before the speaker tag. Repeat on each shared line. Add [short pause], [long pause], [laugh] or
+                    each below. For a shared wide shot, put <code>[group: Arlo | Nia | Kian]</code> before the speaker tag. Repeat on each shared line. For remote scenes use <code>[call: Arlo | Nia]</code> once, then <code>[mode: Audio]</code>, Video or Conference. Add <code>[location: Nia | Cafe | Day]</code> per caller. Close with <code>[/call]</code>. Add [short pause], [long pause], [laugh] or
                     [chuckle]. Put [outro] before your ending.
                   </p>
                   <p>
@@ -1903,7 +1903,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                             )}
                           </React.Fragment>
                         ))}
-                        {shot.discussion ? <small>Wide group shot. Edit the group tag and Named speakers in Create, then regenerate.</small> : ["Boy", "Girl"]
+                        {shot.discussion ? <small>{shot.call ? "Remote call. Edit the call tags" : "Wide group shot. Edit the group tag"} and Named speakers in Create, then regenerate.</small> : ["Boy", "Girl"]
                           .filter(
                             (r) =>
                               shot.actor === r ||

@@ -1,0 +1,32 @@
+[hook]
+[call: Arlo | Nia]
+[mode: Audio]
+[location: Arlo | Home | Night]
+[location: Nia | Cafe | Warm]
+[incoming: Nia]
+[boy: Arlo, confused]
+Why are you calling me?
+[accept: Nia]
+[girl: Nia, calm]
+Because you said you were alone.
+[mode: Video]
+[girl: Nia, suspicious]
+Turn the camera around.
+[join: Kian]
+[location: Kian | Office | Day]
+[mode: Conference]
+[boy: Kian, happy]
+Is this a bad time?
+[focus: Arlo]
+[layout: Speaker]
+[girl: Nia, sarcastic]
+Perfect timing.
+[focus: Auto]
+[layout: Auto]
+[leave: Kian]
+[boy: Arlo, nervous]
+That was my lawyer.
+[hangup]
+[/hook]
+[narrator, deadpan]
+He should have called him first.

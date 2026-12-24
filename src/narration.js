@@ -1,3 +1,4 @@
+import { callAudio } from "./calls.js";
 import { speakerVoice, castDialogue, discussion } from "./speakers.js";
 import { takeMap } from "./reviewVoice.js";
 import { speechGroups, restoreCaptions } from "./speechGroups.js";
@@ -217,7 +218,17 @@ export async function understand(d, story, settings, signal, stage) {
     maxThink: !!d.maxThink,
   };
 }
+// Keep the dry takes for timing and retries. Review and export use the same processed track.
 export async function narration(d, settings, signal, stage, redo, onTakes) {
+  const result = await dryNarration(d, settings, signal, stage, redo, onTakes);
+  const {story, recording:r} = result;
+  if (d.mode !== "Upload" && !(d.track && d.mixed) && story.lines.some(l => l.call)) {
+    if (!r.transcript) await timeStory(story, r, settings, signal, stage);
+    r.pcm = callAudio(r.pcm, story.lines, r.starts, r.ends);
+  }
+  return result;
+}
+async function dryNarration(d, settings, signal, stage, redo, onTakes) {
   const story = parseStory(d.script),
     lines = speechGroups(story.lines);
   if(d.mode!=="Upload") discussion(story.lines,d);
@@ -356,7 +367,11 @@ export async function narration(d, settings, signal, stage, redo, onTakes) {
           );
           const ready = count < 0 ? lines : lines.slice(0, count);
           if (ready.length)
-            onTakes(assemble(ready, cache, d.gap), ready.length, lines.length);
+            {
+              const partial=assemble(ready,cache,d.gap);
+              if(d.mode!=="Upload") partial.pcm=callAudio(partial.pcm,ready,partial.starts,partial.ends);
+              onTakes(partial,ready.length,lines.length);
+            }
         }
       }
     }

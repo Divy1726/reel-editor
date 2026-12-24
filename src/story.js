@@ -1,3 +1,4 @@
+import { callParser } from "./calls.js";
 import { accents } from "./accents.js";
 import { carRules } from "./vehicle.js";
 import {
@@ -50,6 +51,7 @@ export function parseStory(script) {
       named[0],
       speaker[partner[1].toLowerCase()] === "Girl" ? "Boy" : "Girl",
     );
+  const calls = callParser();
   let groupNames,
     who = "Narrator",
     speakerName = "",
@@ -88,6 +90,7 @@ export function parseStory(script) {
       const tag = token.slice(1, -1).trim().toLowerCase(),
         [name, ...moods] = tag.split(/,\s*/);
       if (name === "hook" || name === "/hook" || name === "outro") {
+        calls.reset();
         groupNames = undefined;
         direction = "";
         scenePending = false;
@@ -96,6 +99,7 @@ export function parseStory(script) {
         outro = name === "outro";
         continue;
       }
+      if (calls.tag(token.slice(1,-1))) continue;
       if (/^group\s*:/i.test(tag)) {
         groupNames = token.slice(token.indexOf(":")+1,-1).split("|").map(n=>n.trim());
         continue;
@@ -147,6 +151,7 @@ export function parseStory(script) {
     if (text)
       (lines.push({
         ...(groupNames ? { groupNames } : {}),
+        ...calls.turn(),
         who,
         ...(speakerName && {speakerName}),
         text,

@@ -32,7 +32,7 @@ export function storyboard(clips, v, cues, decisions, context) {
     }
     const src = cues[c.scriptIndex] || {};
     const next = rows[i + 1];
-    const idea = decisions.cues[c.scriptIndex]?.scene;
+    const idea = decisions.cues?.[c.scriptIndex]?.scene;
     const strong = [
       "punch",
       "reaction",

@@ -595,6 +595,8 @@ function applyLook(c, context, style, variation) {
         ...new Set(red.map((v) => Math.round(v * (ws.length - 1)))),
       ];
     if (!c.underlineAll) {
+      // Plain captions (including custom outros) may have no accent selection.
+      if (!Array.isArray(c.redWords)) c.redWords = [];
       c.lineWords = c.redWords;
       if (!c.redWords.length || t.underline < 0.06) c.underline = false;
       else if (t.underline > 0.4 && priority) c.underline = true;

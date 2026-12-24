@@ -73,6 +73,16 @@ const reel = {
 };
 const editableStudio = () => ({ ...freshStudio(), active: "typ" });
 const build = (s) => drafts(reel, direction(s, reel), {});
+test("Maximum handles plain captions without accent metadata in every cut",()=>{
+  const s=editableStudio()
+  Object.assign(s.profiles[0],{maximum:true,freedom:100,mode:"Director’s Choice"})
+  const cut=structuredClone(reel)
+  delete cut.clips[0].redWords
+  cut.clips[0].role="setup"
+  const result=drafts(cut,direction(s,cut),{})
+  assert.equal(result.run.choices.length,5)
+  for(const choice of result.run.choices) assert.deepEqual(choice.clips[0].redWords,[])
+})
 test("seeds load once and per-reel overrides are trait specific", () => {
   const s = addSeeds(editableStudio(), [fixture("a")]);
   assert.equal(addSeeds(s, [fixture("b")]), s);

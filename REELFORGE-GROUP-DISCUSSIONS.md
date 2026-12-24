@@ -86,3 +86,55 @@ Use the role plus exact quoted dialogue for each timed anchor. Keep the name in 
 ## Prompt to reuse with a writing assistant
 
 > Use REELFORGE-MASTER-PROMPT.md and this group guide. Turn my concept into exactly two paste-ready blocks, Creative brief and Voiceover script. Define each named speaker, role, place, wardrobe, motive and emotional change. Choose 2–5 names for each shared shot. Keep their order consistent. Use a fresh [group: Name | Name | Name] line before each shared [scene: Both | location | Sit | Wide | light | No crowd | mood] shot. Use a named speaker tag for every on-camera line. Give each group member a speaking turn somewhere in the script. Alternate wide shots with solo close-ups. Remove the group tag on solo shots. Keep narrator off camera. Match every timed anchor to the spoken line exactly. End the hook before the kinetic text. Check roles, quotes, reveals and tag spelling before returning the two blocks.
+
+## Remote calls
+
+Use [the call brief](examples/Call-Brief.txt) and [the call script](examples/Call-Script.txt) together. Use Script to Reel with an animated opening. The tags stage a fictional conversation in a reel. They do not connect to a live calling service.
+
+1. Put the call inside `[hook]`. List two to five distinct people, in the order their tiles should appear.
+2. Use a named tag on each speaking turn, for example `[boy: Arlo, nervous]` or `[girl: Nia, calm]`. Multiple people can share the same role. Match names exactly and assign each person's character and voice in **Named speakers**. A silent listener can use a unique built-in or imported character name. A narrator stays off camera.
+3. Set a location and light per person to keep each feed consistent. Use a place from World Library. Without a location override the current shot supplies the room and lighting. Give a speaker an emotion in their tag. A scene tag can also set the mood. The call controls framing, phone pose and listener reaction.
+4. Review names, mode and layout in **Story review**. After approval, preview the finished voice track and check the panels in Animation. Edit the tags and regenerate if the roster changes. Unlock any shot that should follow the new script.
+5. End the call before a regular scene. Keep at least one spoken line after `[/hook]`. The call tags are directions and never become spoken lines or captions.
+
+| Tag | What it does |
+| --- | --- |
+| `[call: Arlo \| Nia]` | Starts a persistent roster. Use once per call. |
+| `[mode: Auto]` | Video with two people, conference with three to five. Default. |
+| `[mode: Audio]` | A handset shot of the speaking character with telephone sound. |
+| `[mode: Video]` or `[mode: Conference]` | Shows independent live character views, speaker highlight and silent listeners. |
+| `[layout: Auto]` | Speaker for audio, split for two video feeds, grid for three or more. |
+| `[layout: Speaker]` | Cut to whoever has the dialogue. Only one person is visible. |
+| `[layout: Split]` | Top/bottom in portrait or side by side in landscape for two. For larger casts the selected person goes first. |
+| `[layout: Grid]` | Keep roster order stable while the speaking highlight changes. |
+| `[location: Arlo \| Home \| Night]` | Set or update one feed. Lights include Day, Night, Dramatic and Warm. |
+| `[focus: Nia]` and `[focus: Auto]` | Pin the Speaker shot to a listener, then return to automatic cuts. The actual dialogue still belongs to its named speaker. |
+| `[incoming: Arlo]` | Show the incoming caller on the next line. The name must already be in the call. |
+| `[accept: Arlo]` or `[accept]` | Clear incoming status and show the answer on the next turn. |
+| `[reject: Arlo]` or `[reject]` | Show the decline on the next line and end the call after that line. |
+| `[join: Kian]` and `[leave: Kian]` | Update the roster before the next turn. Keep two to five participants. |
+| `[phone filter: On]` or `[phone filter: Off]` | Override the default telephone effect. Only the dialogue intervals are processed. Narration, mixed soundtrack imports and original voice samples stay untouched. |
+| `[hangup]` or `[/call]` | End on the preceding line, show a brief end status and clear the roster. |
+
+Events share the dialogue timeline. Place incoming and accept on separate turns. For a hidden caller use **Speaker** and **Focus** on the visible listener. Use a normal `[group: ...]` after the call for an in-person meeting. Each call feed uses its own renderer, so five feeds cost more than two. On a 1050 Ti, preview with two or three feeds before a five-person export.
+
+```text
+[hook]
+[call: Arlo | Nia]
+[mode: Audio]
+[location: Arlo | Home | Night]
+[location: Nia | Cafe | Warm]
+[layout: Speaker]
+[focus: Arlo]
+[girl: Nia, suspicious]
+Why is there a suitcase behind you?
+[focus: Auto]
+[mode: Video]
+[layout: Auto]
+[boy: Arlo, nervous]
+That's my laundry.
+[hangup]
+[/hook]
+[narrator, deadpan]
+With a boarding pass.
+```
