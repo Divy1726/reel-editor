@@ -355,12 +355,10 @@ export function ReviewStudio({
     if (!playing) {
       videoAt(preview, clock.current, false, true)
         .then(paint)
-        .catch((e) => tell(e.message));
-      paint();
+        .catch((e) => { if (!disposed) tell(e.message); });
     } else {
-      const start = clock.current,
-        origin = audio.currentTime;
-      if (!quiet) stop = schedule(preview, audio, start);
+      const start = clock.current;
+      let origin;
       const tick = () => {
         if (disposed) return;
         clock.current = Math.min(
@@ -377,7 +375,18 @@ export function ReviewStudio({
           play(false);
         else raf = requestAnimationFrame(tick);
       };
-      tick();
+      videoAt(preview, start, true, true)
+        .then(() => {
+          if (disposed) return;
+          origin = audio.currentTime;
+          if (!quiet) stop = schedule(preview, audio, start);
+          tick();
+        })
+        .catch((e) => {
+          if (disposed) return;
+          play(false);
+          tell(e.message);
+        });
     }
     return () => {
       disposed = true;

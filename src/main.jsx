@@ -325,6 +325,7 @@ function App({ initial, problem, memory }) {
   const [tab, setTab] = useState("Media"),
     [dialog, show] = useState(""),
     [playing, play] = useState(false),
+    [playRequest, restart] = useState(0),
     [loop, setLoop] = useState(false),
     [quiet, setQuiet] = useState(false),
     [locked, setLocked] = useState({}),
@@ -379,6 +380,7 @@ function App({ initial, problem, memory }) {
     if (t >= duration(current.current) - 0.001) t = 0;
     tick.current = t;
     setTime(t);
+    restart((n) => n + 1);
     play(true);
   }
   function edit(next, group = true) {
@@ -971,19 +973,33 @@ function App({ initial, problem, memory }) {
         if (!stale && canvas.current)
           draw(canvas.current, p, time, c?.id === moving ? moving : null);
       };
-      repaint();
       videoAt(p, Math.min(time, total - 0.0001), false, true)
-        .then(repaint)
-        .catch((e) => notify(e.message));
-      document.fonts.ready.then(repaint);
+        .then(() => {
+          repaint();
+          if (document.fonts.status === "loading") document.fonts.ready.then(repaint);
+        })
+        .catch((e) => { if (!stale) notify(e.message); });
       return () => {
         stale = true;
       };
     }
     let raf,
-      origin = audio.currentTime,
+      origin,
+      disposed = false,
       offset = tick.current;
-    player.current = quiet ? () => {} : schedule(p, audio, offset);
+    async function begin() {
+      try {
+        await videoAt(p, offset, true, true);
+        if (disposed) return;
+        origin = audio.currentTime;
+        player.current = quiet ? () => {} : schedule(p, audio, offset);
+        advance();
+      } catch (e) {
+        if (disposed) return;
+        stop();
+        notify(e.message);
+      }
+    }
     function advance() {
       let t = offset + audio.currentTime - origin;
       if (t >= total) {
@@ -993,18 +1009,19 @@ function App({ initial, problem, memory }) {
           return;
         }
         player.current?.();
-        origin = audio.currentTime;
+        player.current = null;
         offset = 0;
-        t = 0;
-        player.current = quiet ? () => {} : schedule(p, audio);
+        begin();
+        return;
       }
       videoAt(p, t, true);
       draw(canvas.current, p, t);
       setTime(t);
       raf = requestAnimationFrame(advance);
     }
-    advance();
+    begin();
     return () => {
+      disposed = true;
       cancelAnimationFrame(raf);
       player.current?.();
       player.current = null;
@@ -1013,6 +1030,7 @@ function App({ initial, problem, memory }) {
   }, [
     p,
     playing,
+    playRequest,
     quiet,
     loop,
     exporting,

@@ -68,6 +68,20 @@
   min-width: 0;
   flex: 1;
   font-weight: 400;
+  height: 40px;
+  color: #ececef;
+  font-size: 13px;
+}
+.sr-shell .wl-search button {
+  background: transparent;
+  border: 0;
+  padding: 5px;
+  min-height: 0;
+  color: inherit;
+}
+.sr-shell .wl-search button:hover {
+  background: #323238;
+  color: white;
 }
 .wl-search:focus-within {
   box-shadow: 0 0 0 1px #ff6454;

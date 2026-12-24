@@ -124,7 +124,7 @@
 .sr-shell label small {
   float: right;
 }
-.sr-shell input:not([type="checkbox"]):not([type="file"]),
+.sr-shell input:not([type="checkbox"]):not([type="file"]):not(:where(.wl-search input)),
 .sr-shell textarea,
 .sr-shell select {
   width: 100%;

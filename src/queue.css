@@ -1,14 +1,24 @@
-.job-shade {
+.job-shade[open] {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
   position: fixed;
   inset: 0;
   z-index: 2000;
   display: grid;
   place-items: center;
+  background: transparent;
+}
+.job-shade::backdrop {
   background: #050507b8;
-  white-space: normal;
 }
 .job-card {
-  width: min(94vw, 520px);
+  white-space: normal;
+  width: min(94vw, 560px);
   max-height: 84vh;
   overflow: auto;
   padding: 22px;
@@ -20,22 +30,51 @@
   line-height: 1.5;
   font-size: 14px;
 }
-.job-card header,
+.job-title,
+.job-meta,
 .job-card footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
-.job-card header strong {
+.job-title strong {
   font-size: 20px;
 }
-.job-card article,
+.job-card article {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #36363e;
+  background: #121215;
+}
+.job-meta {
+  align-items: baseline;
+  gap: 16px;
+}
+.job-meta small {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .job-card label {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 9px;
   border-top: 1px solid #38383d;
   margin-top: 16px;
   padding-top: 16px;
+}
+.job-card input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--red);
+}
+.job-card p {
+  margin: 8px 0 0;
+}
+.job-card p[role="alert"] {
+  color: #ff9488;
 }
 .job-card p,
 .job-card small {
@@ -58,11 +97,23 @@
   justify-content: flex-end;
   margin-top: 12px;
 }
-.job-card footer button:first-child {
-  color: #ff9488;
+.job-card button:hover {
+  background: #414149;
+}
+.job-card .job-download {
+  background: #ff584e;
+  color: #fff;
+}
+.job-card .job-download:hover {
+  background: #ed483e;
+}
+.job-card article[data-state="complete"] progress {
+  accent-color: #68cf9e;
 }
 .job-card progress {
   width: 100%;
   accent-color: #ff5c52;
   height: 7px;
+  display: block;
+  margin-top: 12px;
 }

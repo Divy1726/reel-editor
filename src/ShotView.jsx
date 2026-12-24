@@ -77,7 +77,8 @@ function ClipView({ shot, ratio, playback, seek, paused }) {
   useEffect(() => {
     const v = el.current,
       base = performance.now();
-    let raf;
+    let raf,
+      lastSeek = -Infinity;
     function frame(now) {
       const span = shot.end - shot.start;
       const at = playback
@@ -89,10 +90,16 @@ function ClipView({ shot, ratio, playback, seek, paused }) {
         !paused && !document.hidden && (playback || seek == null) && at < span;
       if (
         v.readyState >= 1 &&
+        !v.seeking &&
+        (!play || now - lastSeek > 180 || target < v.currentTime - 0.2) &&
         Math.abs(v.currentTime - target) > (play ? 0.055 : 0.001)
-      )
+      ) {
+        // Let slow decoders present a frame before correcting drift again.
+        lastSeek = now;
         v.currentTime = target;
-      if (play && v.paused && v.readyState >= 2) v.play().catch(() => {});
+      }
+      if (play && v.paused && !v.seeking && v.readyState >= 2)
+        v.play().catch(() => {});
       if (!play && !v.paused) v.pause();
       raf = requestAnimationFrame(frame);
     }

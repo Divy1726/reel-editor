@@ -383,6 +383,7 @@ export function schedule(p, context, t = 0) {
     });
 }
 let current = null;
+let videoRequest = 0;
 export function disposeRenders(items) {
   for (const item of items) {
     if (!item.render || item.kept) continue;
@@ -397,17 +398,23 @@ export function disposeRenders(items) {
 }
 
 export function pauseVideo() {
+  videoRequest++;
   current?.pause();
   current = null;
 }
 export async function videoAt(p, t, playing, exact = false) {
   const c = active(p, "visual", t);
   const source = c && videoSource(c, t);
-  if (source?.patch && !cache.has(source.id)) await prepare(source.patch);
+  if (source?.patch && !cache.has(source.id)) {
+    const request = ++videoRequest;
+    await prepare(source.patch);
+    if (request !== videoRequest) return;
+  }
   const v = cache.get(source?.id)?.el;
   const switching = v !== current;
   if (switching) pauseVideo();
   if (!(v instanceof HTMLVideoElement) || p.mute.visual) return;
+  const request = ++videoRequest;
   current = v;
   const time = source.time;
   // Generated hooks are CFR at 30 fps. At exact frame boundaries Chrome
@@ -422,10 +429,17 @@ export async function videoAt(p, t, playing, exact = false) {
     Math.max(0, v.duration - (generated ? 0.001 : 0.04)),
   );
   if (!playing || pos >= v.duration - 0.04) v.pause();
-  if (Math.abs(v.currentTime - pos) > (playing && !switching ? 0.075 : 0.0005))
+  if ((!playing || exact || switching || !v.seeking) &&
+      Math.abs(v.currentTime - pos) > (playing && !exact && !switching ? 0.075 : 0.0005))
     v.currentTime = pos;
-  if (playing && v.paused && pos < v.duration - 0.04) v.play().catch(() => {});
+  // Preview starts and loops share the export decoder. Let its seek settle
+  // before starting the audio clock, and discard superseded play requests.
   if (exact && v.seeking) await waitFor(v, "seeked");
+  if (request !== videoRequest) return;
+  if (playing && v.paused && pos < v.duration - 0.04) {
+    if (exact) await v.play();
+    else v.play().catch(() => {});
+  }
 }
 export function download(blob, name) {
   const link = document.createElement("a");
