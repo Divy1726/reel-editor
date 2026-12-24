@@ -4,6 +4,7 @@ import { nuance } from "./rig/nuance.js";
 import { beatPose } from "./shotPerformance.js";
 import { ease, strideTime, gait } from "./gait.js";
 import { universalPerformance } from "./performance/score.js";
+import { pure2dFrame } from "./pure2d/index.js";
 
 // Continuous poses at absolute voice time. A, X are closed. F, E are rounded.
 // The word-clock estimate remains available on systems without Rhubarb.
@@ -237,6 +238,9 @@ export function performancePose(s, t, u) {
       // Universal Performance Layer: same score for Toon/M2D/Clay/Facet/
       // Ink/imported; adapters translate per renderer. Additive delta.
       universal: universalPerformance(s, t),
+      // Pure-2D layer: locomotion/contact/face/cloth/voice/emotion/crowd/
+      // evidence deltas for Toon/M2D/Ink. Additive; shot.pure2d=false opts out.
+      pure2d: pure2dFrame(s, t),
       gesture:
         motion?.gesture ??
         0.5 - 0.5 * Math.cos(Math.PI * 2 * ease((u - 0.045) * 1.17)),
