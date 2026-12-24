@@ -41,7 +41,7 @@ try {
       ending: true,
       clips: [
         mediaClip(voice, 0, 6, "voice"),
-        textClip("Here we go.", 0, 2),
+        { ...textClip("Here we go.", 0, 2), scriptIndex: 0 },
         { ...textClip("NOW AVAILABLE ON\nIOS + ANDROID", 2, 7), slate: true },
       ],
     };
@@ -62,7 +62,11 @@ try {
       assert.equal(args.lines.length, 1);
       assert.equal(
         args.lines[0].text,
-        calls === 2 ? "Here we go." : "Available on I O S and Android.",
+        calls === 4
+          ? "tee why pee."
+          : calls === 2
+            ? "Here we go."
+            : "Available on I O S and Android.",
       );
       assert.equal(args.lines[0].voice, 0);
       const pcm = Int16Array.from(
@@ -87,6 +91,10 @@ try {
   await rv
     .getByText("Reading · Available on I O S and Android.", { exact: true })
     .waitFor();
+  assert.equal(await page.getByLabel("Review timeline").inputValue(), "6.5");
+  await button("Before");
+  await button("After");
+  assert.equal(await page.getByLabel("Review timeline").inputValue(), "6.5");
   await button("Hear original");
   await page.waitForTimeout(300);
   await button("Hear retake");
@@ -203,6 +211,58 @@ try {
     await page.keyboard.press("Control+z");
     await page.waitForTimeout(750);
     assert.equal((await saved()).voice, next.voice);
+
+    // Reproduce a TYP slate whose narration starts before its graphic.
+    await page.evaluate(async () => {
+      const { store, importFile } = await import("/src/media.js");
+      const { empty, textClip, mediaClip } = await import("/src/model.js");
+      const { wav } = await import("/src/narration.js");
+      const voice = await importFile(wav(new Int16Array(35 * 24000)));
+      const take = {
+        first: 1,
+        last: 1,
+        start: 28.08,
+        end: 30.25,
+        who: "Narrator",
+        text: "T. Y. P.",
+        parts: [{ text: "T Y P.", pause: 0 }],
+        voice: "default",
+      };
+      await store("project", {
+        ...empty(),
+        name: "TYP retake",
+        voice: voice.id,
+        assets: [{ ...voice, takes: [take] }],
+        clips: [
+          mediaClip(voice, 0, 35, "voice"),
+          { ...textClip("The pattern answered.", 0, 28.35), scriptIndex: 0 },
+          { ...textClip("TYP", 28.35, 35), synthetic: true },
+        ],
+      });
+    });
+    await page.reload();
+    await click("Ask AI");
+    const frame = page.getByLabel("Frame time");
+    await frame.fill("");
+    await frame.pressSequentially("28.68");
+    await page
+      .getByLabel("Edit request")
+      .fill("Retake this voice line and make proper T Y P");
+    await button("Add to chat");
+    await rv.locator(".rv-primary").click();
+    await rv.getByText("Reading · tee why pee.").waitFor();
+    const timeline = page.getByLabel("Review timeline");
+    assert.equal(await timeline.inputValue(), "28.68");
+    await button("Hear retake");
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[aria-label="Review timeline"]').value ===
+          "28.68" && document.querySelector('[aria-label="Play review"]'),
+    );
+    await rv.locator(".rv-primary").click();
+    await rv.waitFor({ state: "hidden" });
+    await page.waitForTimeout(750);
+    assert.ok((await saved()).assets.some((a) => a.takes?.[0]?.retaken));
   }
   assert.deepEqual(errors, []);
   console.log(

@@ -51,10 +51,11 @@ const tools = [
   ["Crop", Crop],
   ["Text", Type],
 ];
-const ts = (t) =>
-  String(Math.floor(t / 60)).padStart(2, "0") +
-  ":" +
-  (t % 60).toFixed(2).padStart(5, "0");
+const ts = (t) => {
+  const cs = Math.round(t * 100);
+  return String(Math.floor(cs / 6000)).padStart(2, "0") +
+    ":" + ((cs % 6000) / 100).toFixed(2).padStart(5, "0");
+};
 const mid = (c) => c.start + 0.78 * (c.end - c.start);
 function capture(canvas, box) {
   const b = box || { x: 0, y: 0, w: 1, h: 1 };
@@ -296,16 +297,19 @@ export function ReviewStudio({
   );
   const pendingVoice = hasVoice && !ready;
   const playUntil = useRef();
+  const returnFrame = useRef();
   const [auditionId, replay] = useState(0);
   function audition(take, useAfter) {
     audio.resume();
     mute(false);
-    seek(Math.max(0, take.at - 0.1));
+    if (playUntil.current == null) returnFrame.current = when;
+    seek(take.at);
     compare(useAfter);
-    playUntil.current = take.until + 0.08;
+    playUntil.current = take.until;
     replay((x) => x + 1);
     play(true);
   }
+  const [frameInput, editFrame] = useState(null);
   const current = Math.min(when, total - 0.0001);
   const clip =
     p.clips.find((c) => c.id === target) ||
@@ -365,14 +369,15 @@ export function ReviewStudio({
           total - 0.0001,
           start + audio.currentTime - origin,
         );
+        if (playUntil.current != null &&
+            clock.current >= Math.min(total - 0.001, playUntil.current)) {
+          seek(returnFrame.current);
+          return;
+        }
         time(clock.current);
         videoAt(preview, clock.current, true);
         paint();
-        if (
-          clock.current >= total - 0.001 ||
-          clock.current >= playUntil.current
-        )
-          play(false);
+        if (clock.current >= total - 0.001) play(false);
         else raf = requestAnimationFrame(tick);
       };
       videoAt(preview, start, true, true)
@@ -720,8 +725,7 @@ export function ReviewStudio({
                     aria-pressed={after === !!i}
                     disabled={pendingVoice}
                     onClick={() => {
-                      if (ready && !selected.some((n) => n.render))
-                        seek(selected.find((n) => n.patches)?.at || 0);
+                      if (ready && !selected.some((n) => n.render)) seek(when);
                       compare(!!i);
                     }}
                   >
@@ -1006,7 +1010,7 @@ export function ReviewStudio({
                     {n.patches?.map(({ take, name }) => (
                       <div key={take.index} className="rv-take">
                         <small>
-                          {ts(take.at)} · {take.who} · {name}
+                          Voice · {ts(take.at)}–{ts(take.until)} · {take.who} · {name}
                         </small>
                         <p>{take.text}</p>
                         <small>
@@ -1125,8 +1129,16 @@ export function ReviewStudio({
                         min={0}
                         max={total}
                         step={0.01}
-                        value={Number(when.toFixed(3))}
-                        onChange={(e) => seek(+e.target.value)}
+                        value={frameInput ?? Number(when.toFixed(3))}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          editFrame(value);
+                          if (value !== "") seek(Number(value));
+                        }}
+                        onBlur={() => editFrame(null)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") e.currentTarget.blur();
+                        }}
                       />
                     </label>
                     <label>

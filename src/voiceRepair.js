@@ -56,7 +56,8 @@ export async function recordChanges(p, notes, settings, signal, stage, retry) {
           "A custom reading replaces a single line. Choose This scene only.",
         );
       for (const [index, t] of targets.entries()) {
-        const proposal = { ...item, id: id(), at: t.at };
+        // The note points to the user's frame. The patch owns the audio bounds.
+        const proposal = { ...item, id: id(), at: targets.length === 1 ? n.at : t.at };
         proposals.push(proposal);
         try {
           if (claimed.has(t.index))
@@ -209,9 +210,9 @@ export async function voicePreview(p, edits) {
   let cursor = 0;
   const chunks = [],
     updated = [...takes];
-  for (const { take, samples } of edits
-    .flatMap((e) => e.patches || [])
-    .sort((a, b) => a.take.start - b.take.start)) {
+  const patches = edits.flatMap((e) => e.patches || [])
+    .sort((a, b) => a.take.start - b.take.start);
+  for (const { take, samples } of patches) {
     const { index, at, until, ...meta } = take;
     const start = 44 + 2 * Math.round(take.start * rate);
     const end = start + samples.byteLength;
@@ -229,7 +230,7 @@ export async function voicePreview(p, edits) {
   await prepare(next, file);
   return {
     next,
-    changes: edits.map(({take})=>take),
+    changes: patches.map(({ take }) => take),
     file,
     dispose() {
       cache.delete(next.id);

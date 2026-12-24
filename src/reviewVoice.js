@@ -210,6 +210,10 @@ export function readingFor(take, n, draft, retry = false) {
             (draft.dictionary || "") + "\n" + explicit[1] + " = " + explicit[2],
           );
         }
+        if (!explicit && /\bt[. -]*y[. -]*p\b/i.test(request)) {
+          text = text.replace(/\bt[. -]*y[. -]*p\b/gi,
+            retry ? "Tee, why, pee" : "tee why pee");
+        }
         if (!whole && !explicit && /\bi[. -]*o[. -]*s\b/i.test(take.text)) {
           text = text.replace(
             /\b(?:eye[ ,-]+oh[ ,-]+ess|i[. -]*o[. -]*s)\b/gi,
