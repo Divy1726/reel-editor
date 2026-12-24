@@ -8,6 +8,7 @@ import {
   chooseCharacter,
 } from "../src/castRoles.js";
 
+import {repairCast} from "../src/castChoices.js";
 import {politicalCast} from "../src/politicalCast.js";
 function legacy() {
   return {
@@ -18,6 +19,11 @@ function legacy() {
     linked: { nia: "C", custom: "A" },
   };
 }
+test("Repair only the stale portrait assignment in the Girl slot", () => {
+  const cast = { Boy: "avatarsdk", Girl: politicalCast[0].id };
+  const result = repairCast({ cast, people: [] }, []);
+  assert.deepEqual(result.cast, { Boy: "avatarsdk", Girl: "girl" });
+});
 const ids = (list) => list.map((item) => item.id);
 test("legacy library preserves saved roles and leaves unlabelled samples unassigned", () => {
   const old = legacy();
@@ -28,7 +34,7 @@ test("legacy library preserves saved roles and leaves unlabelled samples unassig
   assert.deepEqual(ids(voicesFor(d, "Boy")), ["default", "A"]);
   assert.deepEqual(ids(voicesFor(d, "Girl")), ["default", "B", "C"]);
   assert.deepEqual(ids(voicesFor(d, "Narrator")), ["default", "A"]);
-  assert.deepEqual(ids(charactersFor(d, "Girl")), ["girl", "nia", "mira",...ids(politicalCast)]);
+  assert.deepEqual(ids(charactersFor(d, "Girl")), ["girl", "nia", "mira"]);
   assert.deepEqual(ids(charactersFor(d, "Boy")), [
     "boy",
     "arlo",

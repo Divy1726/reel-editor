@@ -1,5 +1,6 @@
 import { transferDriver, motionFor } from "./rig/transfer.js";
 import { discoverRig } from "./rig/facial.js";
+import { tailorImported } from "./rig/tailorImported.js";
 import { bindBody } from "./rig/bindBody.js";
 import { importedFingers } from "./rig/fingers.js";
 import { faceDriver } from "./rig/facial.js";
@@ -81,6 +82,7 @@ async function imported(k, root, c, s) {
         } else if (m.userData.cleanPants && c.pantsTint)
           m.color.set(c.pantsTint);
     });
+  tailorImported(model, c);
   if (c.print) printOutfit(model, root, c);
   if (asset.userData.vrmCore) {
     const { vrmActor } = await import("./rig/vrmActor.js");
@@ -137,9 +139,6 @@ async function imported(k, root, c, s) {
   const shapes = [];
   model.traverse((o) => {
     o.castShadow = true;
-    if (o.isMesh && c.shirtTint)
-      for (const material of [].concat(o.material))
-        if (material.userData.cleanTop) material.color.set(c.shirtTint);
     if (o.morphTargetDictionary) shapes.push(o);
   });
   const drive = faceDriver(shapes, c, s);
@@ -219,6 +218,7 @@ async function imported(k, root, c, s) {
     body(t, u, !clip || clip.name !== (c.animations[s.action] || s.action));
     transfer?.(t, u);
     fingers(t, u);
+    body.grip?.(t);
     drive(
       t,
       u,

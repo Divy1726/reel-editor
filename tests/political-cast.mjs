@@ -45,9 +45,11 @@ try {
   const original = ["rf-putin", "rf-trump"];
   for (const id of original)
     assert.ok(roster.find((c) => c.id === id)?.looks.length >= 6);
-  for (const [index, role] of ["Boy", "Girl"].entries()) {
+  await click("Girl");
+  assert.equal(await group.count(), 0);
+  for (const role of ["Boy"]) {
     await click(role);
-    const last = original[1 - index];
+    const last = original[1];
     for (const c of [...roster].sort(
       (a, b) => Number(a.id === last) - Number(b.id === last),
     )) {
@@ -56,16 +58,17 @@ try {
       assert.equal(await outfit.locator("option").count(), c.looks.length);
       for (const key of c.looks) await outfit.selectOption(key);
       if (c.id === last)
-        await outfit.selectOption(index ? "zip-jacket" : "red-cap");
+        await outfit.selectOption("red-cap");
       await page.waitForTimeout(500);
     }
   }
+  await group.getByRole("button", {name:"Vladimir Putin",exact:true}).click();
   await page.locator(".sr-bench summary").click();
   await click("Customize a copy");
   await click("Create");
-  assert.equal(await field("Boy character").inputValue(), "rf-trump");
+  assert.equal(await field("Girl character").locator('option[value="rf-trump"]').count(),0);
   assert.match(
-    await field("Girl character").locator("option:checked").textContent(),
+    await field("Boy character").locator("option:checked").textContent(),
     /Vladimir Putin copy/,
   );
   const result = await page.evaluate(async () => {

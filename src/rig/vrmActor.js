@@ -7,6 +7,7 @@ import { handFrame, handPlan } from "./hands.js";
 // VRM 1.0 normalized bones use a +Z forward T-pose, independent of author bone names.
 const p = (n) => n.getWorldPosition(new Vector3());
 import { transferDriver } from "./transfer.js";
+import { phoneGrip } from "./phoneGrip.js";
 import { reach } from "./reach.js";
 const feelings = {
   Happy: "happy",
@@ -46,6 +47,13 @@ export function vrmActor(k, root, core, s) {
       ["Turn", "Freeze"].includes(s.action));
   const phone = call || phonePose(s.action) ? k.phone(root) : null;
   if (phone) phone.scale.setScalar(0.49);
+  const grip = phoneGrip(
+    root,
+    phone,
+    ["rightUpperArm", "rightLowerArm", "rightHand"].map(node),
+    sides[0].digits.flat(),
+    call,
+  );
   const base = core.scene.position.clone();
   root.userData.feet = sides
     .map(({ side }) => humanoid.getRawBoneNode(side + "Foot"))
@@ -158,6 +166,7 @@ export function vrmActor(k, root, core, s) {
       }
     }
     transfer?.(t, u);
+    grip?.(t);
     if (face) {
       face.resetValues();
       const set = (key, v) => {

@@ -76,12 +76,15 @@ try {
     await shell.locator(".sr-outfit small").first().innerText(),
     /Tropical shirt/,
   );
+  await label("Girl wardrobe").click();
   assert.match(
     await shell.locator(".sr-outfit small").last().innerText(),
     /Evening dress/,
   );
+  await label("Boy wardrobe").click();
   await label("Boy outfit").selectOption("formal");
   await label("Boy trim color").fill("#8815e0");
+  await label("Girl wardrobe").click();
   await label("Girl outfit").selectOption("varsity");
   await label("Girl sunglasses").selectOption("On");
   await click("Scenes");

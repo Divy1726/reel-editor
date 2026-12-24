@@ -173,7 +173,7 @@ try {
   ).filter(x=>x.file!=="brunette-t.glb").map((x) => x.name);
   assert.deepEqual(await choices(), ["Clay Boy", "Arlo", "Kian",...portraits, ...installed]);
   await click("Girl");
-  assert.deepEqual(await choices(), ["Clay Girl", "Nia", "Mira",...portraits, ...installed]);
+  assert.deepEqual(await choices(), ["Clay Girl", "Nia", "Mira", ...installed]);
   await click("Mira");
   assert.deepEqual(await options("Default voice"), [
     "Use Girl voice",
@@ -216,7 +216,7 @@ try {
   assert.deepEqual(await options("Girl character"), [
     "Clay Girl",
     "Nia",
-    "Mira",...portraits,
+    "Mira",
     ...installed.filter(name=>["Brunette","Avaturn","VRoid","Princess · Blocky"].includes(name)),
   ]);
   assert.equal(await label("Girl character").inputValue(), "mira");

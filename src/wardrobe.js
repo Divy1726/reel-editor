@@ -687,7 +687,7 @@ export function wear(c, look, role) {
   if (look?.print)
     c = { ...c, print: look.print };
   if(c.portrait)return suitFor(c,look);
-  if (c.model && (c.plainShirt || (c.plainShirt == null && validColor(look?.color)))) {
+  if (c.model && (c.plainShirt || /^(AvatarSDK|Avaturn)$/i.test(c.name) || (c.plainShirt == null && validColor(look?.color)))) {
     const palette = byId[look?.style]?.[role];
     const tint = validColor(look?.color)
       ? look.color
@@ -698,6 +698,10 @@ export function wear(c, look, role) {
       return {
         ...c,
         shirtTint: tint,
+        cut: byId[look?.style]?.cut,
+        pattern: byId[look?.style]?.pattern,
+        inner: palette?.[1] ? "#" + palette[1] : tint,
+        trim: look?.accent || (palette?.[2] ? "#" + palette[2] : tint),
         pantsTint: palette?.[3] ? "#" + palette[3] : undefined,
       };
   }

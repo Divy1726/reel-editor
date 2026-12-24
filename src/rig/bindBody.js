@@ -2,6 +2,8 @@ import { Vector3, Quaternion } from "three";
 import { handPlan, handFrame } from "./hands.js";
 import { seated, gait, strideTime } from "../gait.js";
 import { phonePose } from "../worldActions.js";
+import { fingerBindings } from "./fingers.js";
+import { phoneGrip } from "./phoneGrip.js";
 import { reach } from "./reach.js";
 import { discoverRig } from "./facial.js";
 
@@ -57,7 +59,20 @@ export function bindBody(k, model, root, c, s) {
   root.userData.feet = sides.flatMap((r) => (r.leg ? [r.leg.nodes[2]] : []));
   const base = model.position.clone();
   const head = bone("head");
-  return (t, u, procedural) => {
+  const digits = [];
+  if (phone)
+    for (const { q, index, bone } of fingerBindings(model))
+      if (q < 0) digits[index] = bone;
+  const grip = phoneGrip(root, phone, sides[0].arm?.nodes, digits, call);
+  const headRest =
+    phone && head
+      ? root
+          .getWorldQuaternion(new Quaternion())
+          .invert()
+          .multiply(head.getWorldQuaternion(new Quaternion()))
+          .invert()
+      : null;
+  function body(t, u, procedural) {
     const seat = seated(s, u),
       walk = gait(s.action, strideTime(s, t), seat, u);
     if (procedural) {
@@ -101,6 +116,19 @@ export function bindBody(k, model, root, c, s) {
           call ? -1.52 : -0.28,
           call ? 0.12 : -0.08,
         );
+        if (call && headRest) {
+          const turn = root
+            .getWorldQuaternion(new Quaternion())
+            .invert()
+            .multiply(head.getWorldQuaternion(new Quaternion()))
+            .multiply(headRest);
+          phone.position
+            .set(/^avaturn$/i.test(c.name) ? -0.186 : -0.153, 0.042, 0.015)
+            .applyQuaternion(turn)
+            .add(anchor);
+          phone.quaternion.premultiply(turn);
+        }
+        if (grip) continue;
         solve(
           arm,
           root.worldToLocal(
@@ -160,5 +188,7 @@ export function bindBody(k, model, root, c, s) {
         new Vector3(q * 0.45, -1, -0.61),
       );
     }
-  };
+  }
+  body.grip = grip;
+  return body;
 }

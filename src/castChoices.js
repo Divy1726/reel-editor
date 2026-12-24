@@ -1,3 +1,4 @@
+import { politicalCast } from "./politicalCast.js";
 import { charactersFor } from "./castRoles.js";
 export const alternateRig = (x) =>
   /^brunette-t\.glb$/i.test(x.file || "") && x.pack !== "Imported";
@@ -37,6 +38,7 @@ export function repairCast(d, installed) {
     speakers = { ...d.speakers };
   const mismatched = (role, person) => {
     if (!person) return false;
+    if (politicalCast.some((x) => x.id === person.id)) return role !== "Boy";
     const item = installed.find((x) => x.id === person.id);
     if (!item && !person.installed && !person.model) return false;
     const group = groupFor(d, item || person);
@@ -47,7 +49,7 @@ export function repairCast(d, installed) {
     if (
       mismatched(
         role,
-        d.people.find((x) => x.id === cast[role]),
+        d.people.find((x) => x.id === cast[role]) || politicalCast.find((x) => x.id === cast[role]),
       )
     ) {
       cast[role] = role.toLowerCase();

@@ -1,4 +1,5 @@
 import { instructions } from "./story.js";
+import { politicalCast } from "./politicalCast.js";
 import { charactersFor } from "./castRoles.js";
 
 const clean = (name) => name.trim().toLowerCase();
@@ -9,6 +10,9 @@ export function matchingPerson(d, line) {
     { ...d, people: (d.people || []).filter((p) => p.roles) },
     line.who,
   );
+  // Older group scripts use the second voice slot for a named portrait.
+  // Keep explicit name resolution independent of the Create dropdown.
+  if (line.who === "Girl") pool.push(...politicalCast);
   const name = clean(line.speakerName);
   const exact = pool.filter((p) => clean(p.name) === name);
   const matches = exact.length

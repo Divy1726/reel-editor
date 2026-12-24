@@ -21,7 +21,7 @@ export const voicesFor = (d, role) => [
 export const charactersFor = (d, role) => [
   ...builtIns.filter((c) => actorRole[c.id] === role),
   ...d.people.filter((c) => c.roles.includes(role)),
-  ...(castRoles.includes(role) ? politicalCast : []),
+  ...(role === "Boy" ? politicalCast : []),
 ];
 
 // Old drafts did not label imports. Keep deliberate assignments (including

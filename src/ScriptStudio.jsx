@@ -69,7 +69,6 @@ import Production from "./Production.jsx";
 import { RoleLibrary, VoicePreview } from "./RoleLibrary.jsx";
 import {
   voicesFor,
-  charactersFor,
   chooseCharacter,
   withLibraryRoles,
 } from "./castRoles.js";
@@ -1453,6 +1452,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                   <Wardrobe
                     {...wardrobeFields}
                     roles={["Boy", "Girl"]}
+                    activeRole={role === "Girl" ? "Girl" : "Boy"}
                     update={update}
                     preview={(r) => {
                       setRole(r);
@@ -1913,8 +1913,8 @@ function ScriptEditor({ studio, ratio, close, build }) {
                           .map((r) => {
                             const actors = new Map(
                               [
-                                ...charactersFor(d, r),
-                                ...installed.filter((x) => !x.error),
+                                ...castOptions(d, installed, r),
+                                ...installed.filter((x) => !x.error && groupFor(d, x) === "Undefined"),
                               ].map((a) => [a.id, a]),
                             );
                             if (shot.roleCast?.[r])

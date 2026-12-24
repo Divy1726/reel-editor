@@ -347,7 +347,7 @@ export function RoleLibrary({
                 );
               })}
           </div>
-          {!voice && (
+          {!voice && role === "Boy" && (
             <section>
               <h3>{collection}</h3>
               <div

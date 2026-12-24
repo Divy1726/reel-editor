@@ -10,6 +10,7 @@ export function Wardrobe({
   d,
   cast,
   roles,
+  activeRole,
   update,
   preview,
   rules,
@@ -34,8 +35,24 @@ export function Wardrobe({
           ? "Only this shot changes. Choose Reel setting to follow the rest of the reel."
           : "Auto follows the brief, scene tags and location. Choose an outfit to keep it across the reel."}
       </p>
+      {activeRole && (
+        <div className="sr-roles" role="group" aria-label="Wardrobe role">
+          {roles.map((r) => (
+            <button
+              type="button"
+              key={r}
+              aria-label={r + " wardrobe"}
+              aria-pressed={activeRole === r}
+              onClick={() => preview(r)}
+            >
+              {r}
+              <small>{cast[r].name}</small>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="sr-wardrobe-list">
-        {roles.map((role) => {
+        {(activeRole ? [activeRole] : roles).map((role) => {
           const selected = values[role] || {};
           const current = selected.style || base;
           const label = role + (local ? " shot" : "");
@@ -45,12 +62,17 @@ export function Wardrobe({
             update({ wardrobe: { ...values, [role]: fields } });
           };
           const set = (fields) => change({ ...selected, ...fields });
-          if (cast[role].plainShirt)
+          if (
+            cast[role].plainShirt ||
+            (cast[role].model && /^(AvatarSDK|Avaturn)$/i.test(cast[role].name))
+          )
             return (
               <div className="sr-outfit" key={role}>
                 <label>
-                  {label} clothing palette
+                  {label} outfit <small>{cast[role].name}</small>
                   <select
+                    aria-label={label + " outfit"}
+                    onFocus={focus}
                     value={current}
                     onChange={(e) =>
                       set({ style: e.target.value, color: undefined })
@@ -68,6 +90,7 @@ export function Wardrobe({
                 <label>
                   {label} clothing color
                   <input
+                    onFocus={focus}
                     type="color"
                     value={
                       selected.color ||
