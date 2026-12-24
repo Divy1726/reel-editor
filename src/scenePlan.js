@@ -58,7 +58,7 @@ const phone =
 const concealed =
   /\b(?:hid(?:e|ing|den)|unseen|out of (?:sight|frame)|off.screen|off camera|(?:he|she|boy|girl) (?:is |stands? |waits? )?(?:right )?behind (?:him|her|them|the)|keep .{0,16}hidden|surprise entrance)\b/;
 const together =
-  /\b(?:face.to.face|sat together|sitting together|in person|across (?:a |the )?table|side by side|beside each other)\b/;
+  /\b(?:face.to.face|(?:both|they) (?:are |stay |remain |sit |stand )?together (?:at|in|on|inside|outside|beside|by)|sat together|sitting together|in person|across (?:a |the )?table|side by side|beside each other)\b/;
 export function makePlan(story, brief = "", prediction = {}, options = {}) {
   const lines = story.lines;
   const active = lines.filter((l) => !l.outro && (!story.marked || l.hook));
@@ -79,11 +79,17 @@ export function makePlan(story, brief = "", prediction = {}, options = {}) {
   const multiple =
     new Set(dialogue.map((l) => l.who)).size > 1 ||
     (/\b(?:boy|he|him)\b/.test(text) && /\b(?:girl|she|her)\b/.test(text));
+  // Off-camera narration says nothing about where the visible cast is.
+  const stagingText = text.replace(
+    /\bnarrator\s*(?::\s*)?(?:(?:is|stays|remains)\s+)?(?:voice.only[ ,]*(?:and )?(?:stays? )?)?(?:off[ -]?camera|off[ -]?screen|hidden|unseen)\b/g,
+    "",
+  );
+  const inPerson = together.test(stagingText);
   const hidden =
-    concealed.test(text) ||
+    concealed.test(stagingText) ||
     /\breveal (?:on )?(?:line |#)\d+/.test(text) ||
     (multiple &&
-      (pivot >= 0 || entrance >= 0 || chosen("contact") === "Hidden"));
+      (pivot >= 0 || entrance >= 0 || (!inPerson && chosen("contact") === "Hidden")));
   const places = locationsIn(text).map((name) => [name]);
   const forced =
     options.world && options.world !== "Auto" ? options.world : null;
@@ -139,7 +145,7 @@ export function makePlan(story, brief = "", prediction = {}, options = {}) {
           : chosen("lead") || setup.lead;
   const contact = hidden
     ? "Hidden"
-    : together.test(text)
+    : inPerson
       ? "Together"
       : phone.test(text)
         ? "Phone"

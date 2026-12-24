@@ -57,7 +57,8 @@ export function speechPose(s, t, level = 0) {
   return {
     shape,
     accent,
-    volume: open * (0.78 + level * 0.22) * ease(level / 0.12),
+    volume:
+      open * (0.48 + Math.sqrt(Math.min(1, level)) * 0.52) * ease(level / 0.09),
     round: round * ease(level / 0.12),
   };
 }

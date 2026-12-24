@@ -6,7 +6,7 @@ import { handFrame, handPlan } from "./hands.js";
 
 // VRM 1.0 normalized bones use a +Z forward T-pose, independent of author bone names.
 const p = (n) => n.getWorldPosition(new Vector3());
-import {transferDriver} from "./transfer.js";
+import { transferDriver } from "./transfer.js";
 import { reach } from "./reach.js";
 const feelings = {
   Happy: "happy",
@@ -38,13 +38,14 @@ export function vrmActor(k, root, core, s) {
       ),
     };
   });
-  const transfer=transferDriver(s,node,root);
+  const transfer = transferDriver(s, node, root);
   const call =
     s.action === "Call" ||
     (s.hidden &&
       !s.context?.callEnded &&
       ["Turn", "Freeze"].includes(s.action));
   const phone = call || phonePose(s.action) ? k.phone(root) : null;
+  if (phone) phone.scale.setScalar(0.49);
   const base = core.scene.position.clone();
   root.userData.feet = sides
     .map(({ side }) => humanoid.getRawBoneNode(side + "Foot"))
@@ -136,19 +137,27 @@ export function vrmActor(k, root, core, s) {
       if (q < 0 && phone) {
         const head = root.worldToLocal(p(node("head")));
         phone.position
-          .set(call ? -0.21 : -0.22, call ? -0.035 : -0.43, call ? 0.055 : 0.56)
+          .set(
+            call ? -0.157 : -0.168,
+            call ? 0.012 : -0.285,
+            call ? 0.012 : 0.462,
+          )
           .applyQuaternion(node("head").quaternion)
           .add(head);
-        phone.rotation.set(0.06, call ? -1.53 : -0.13, 0);
+        phone.rotation.set(
+          call ? 0.04 : -0.28,
+          call ? -1.53 : -0.28,
+          call ? 0.12 : -0.08,
+        );
         phone.quaternion.premultiply(node("head").quaternion);
-        const target = phone.localToWorld(new Vector3(-0.04, -0.15, 0.07));
+        const target = phone.localToWorld(new Vector3(-0.132, -0.23, 0.056));
         const pole = new Vector3(-0.55, -1, -0.25).applyQuaternion(
           root.getWorldQuaternion(new Quaternion()),
         );
         reach(arm, fore, wrist, target, pole);
       }
     }
-    transfer?.(t,u);
+    transfer?.(t, u);
     if (face) {
       face.resetValues();
       const set = (key, v) => {

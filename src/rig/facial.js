@@ -126,7 +126,16 @@ export function faceWeights(s, speech, pose, blink, gain) {
     gain *
       (["Deadpan", "Nervous", "Sad", "Confused"].includes(s.mood) ? 0.56 : 1),
   );
-  if (s.mood === "Sad") merge({ browInnerUp: 0.86 }, gain);
+  if (s.mood === "Sad")
+    merge(
+      { browInnerUp: 0.86, mouthFrownLeft: 0.68, mouthFrownRight: 0.63 },
+      gain,
+    );
+  if (s.mood === "Nervous")
+    merge(
+      { browInnerUp: 0.61, mouthFrownLeft: 0.32, mouthFrownRight: 0.21 },
+      gain,
+    );
   if (s.mood === "Confused")
     merge({ browInnerUp: 0.5, browOuterUpLeft: 0.9 }, gain);
   merge(presets.blink, blink);
@@ -215,16 +224,71 @@ export function faceDriver(meshes, c, s) {
       expressionAt(s, t, u, acting, design).gain,
     );
     for (const { mesh, dictionary, driven } of targets) {
+      const native = dictionary.has("visemeaa") && dictionary.has("visemepp");
       const values = mesh.morphTargetInfluences;
       for (const i of driven) values[i] = 0;
       for (const [name, value] of Object.entries(weights)) {
+        // Dedicated visemes already move the jaw, teeth and lips.
+        if (
+          native &&
+          /^(viseme_|jawOpen|mouth$|mouthLowerDown|mouthRoll|mouthFunnel|mouthPucker|mouthStretch|aa$|ee$|ou$|oh$)/.test(
+            name,
+          )
+        )
+          continue;
         const i = dictionary.get(keyOf(c.expressions?.[name] || name));
         if (i == null) continue;
         if (!driven.has(i)) {
           driven.add(i);
           values[i] = 0;
         }
-        values[i] = Math.max(values[i], value);
+        if (
+          /^mouthSmile/.test(name) &&
+          ["Sad", "Nervous", "Shocked"].includes(s.mood)
+        )
+          continue;
+        const expression =
+          native && /^mouth(Smile|Stretch|Press|Frown)/.test(name)
+            ? value * (1 - Math.min(0.78, speech.volume * 1.6))
+            : value;
+        values[i] = Math.max(values[i], expression);
+      }
+      if (native) {
+        const shape = speech.shape;
+        const channel =
+          {
+            A: "pp",
+            B: "i",
+            C: "e",
+            D: "aa",
+            E: "o",
+            F: "u",
+            G: "ff",
+            H: "nn",
+          }[shape] || (speech.round > 0.4 ? "o" : "aa");
+        const index =
+          dictionary.get("viseme" + channel) ?? dictionary.get("visemeaa");
+        const strength =
+          shape === "A"
+            ? 0.84
+            : shape === "X"
+              ? 0
+              : Math.min(0.9, Math.sqrt(speech.volume) * 0.94);
+        driven.add(index);
+        // Blend vowel and hinge rather than summing full-strength shapes.
+        const jaw = dictionary.get("jawopen");
+        const blend =
+          jaw == null || shape === "A"
+            ? 0
+            : shape === "B" || shape === "C"
+              ? 0.65
+              : 0.32;
+        values[index] = strength * (1 - blend);
+        if (jaw != null) {
+          driven.add(jaw);
+          values[jaw] =
+            shape === "X" ? 0 : Math.min(0.49, speech.volume * blend * 0.91);
+        }
       }
     }
   };

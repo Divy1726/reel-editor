@@ -55,6 +55,16 @@ function make(lines, brief, prediction = {}, settings = {}) {
   );
   return { plan, shots: result };
 }
+test("An off-camera narrator and a text prop do not hide either person in the room", () => {
+  const { plan } = make(
+    "[boy] She texted me.\n[girl] Who is that?",
+    "Both are together at Home at night. One phone is the key prop. The narrator stays off camera.",
+    { contact: "Hidden" },
+  );
+  assert.equal(plan.contact, "Together");
+  assert.equal(plan.remote, false);
+  assert.equal(plan.call, false);
+});
 test("phone, hidden caller, truthful locations, family and a quoted reveal survive conflicting model picks", () => {
   const { plan, shots } = make(
     "[boy, happy] Staying in bed.\n[girl, soft, sarcastic] What a peaceful evening.\n[boy, nervous] Just the neighbours.\n[girl] Dad saved you dessert!\n[long pause]\n[narrator] She was there.\nWith the family.",

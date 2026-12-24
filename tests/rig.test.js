@@ -20,6 +20,31 @@ const shot = {
   action: "Talk",
   mood: "Calm",
 };
+test("Native visemes isolate vowels, seal consonants and reset on silence or seek", () => {
+  const mesh = {
+    morphTargetDictionary: {
+      viseme_aa: 0, viseme_PP: 1, viseme_U: 2, jawOpen: 3, mouthPucker: 4,
+    },
+    morphTargetInfluences: [0, 0, 0, 0, 0],
+  };
+  const s = { ...shot, mouthCues: [
+    [3, 3.5, "D"], [3.5, 4, "F"], [4, 4.5, "A"], [4.5, 5, "X"],
+  ] };
+  const drive = faceDriver([mesh], {}, s);
+  function show(t, side = "Girl") {
+    drive(t, t / 2, speechPose({ ...s, side }, t, 1), performancePose(s, t, t / 2), 0);
+    return [...mesh.morphTargetInfluences];
+  }
+  const first = show(0.2);
+  assert.ok(first[0] > 0 && first[3] > 0 && first[0] + first[3] <= 1);
+  const rounded = show(0.7);
+  assert.ok(rounded[2] > 0 && rounded[0] === 0 && rounded[4] === 0);
+  const closed = show(1.2);
+  assert.ok(closed[1] > 0 && closed[3] === 0 && closed[2] === 0);
+  assert.deepEqual(show(1.7), [0, 0, 0, 0, 0]);
+  assert.deepEqual(show(0.2), first);
+  assert.deepEqual(show(0.2, "Boy"), [0, 0, 0, 0, 0]);
+});
 test("Handcraft retains both hands, each phalanx and wrist across 64 seekable takes", () => {
   assert.equal(gestures.length, 64);
   for (const name of gestures)

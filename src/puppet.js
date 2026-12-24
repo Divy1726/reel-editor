@@ -186,6 +186,36 @@ async function imported(k, root, c, s) {
       head.rotation.y += acting.head;
     head.rotation.x += acting.nod;
     head.rotation.z += acting.tilt;
+    if (
+      !clip &&
+      [
+        "Talk",
+        "React",
+        "Listen",
+        "Check phone",
+        "Freeze",
+        "Hold hands",
+      ].includes(s.action)
+    ) {
+      const direction = s.side === "Girl" ? -1 : 1;
+      const reading = s.action === "Check phone" || s.gazeTarget === "Phone";
+      const focus = reading
+        ? -0.2
+        : s.gazeTarget === "Away"
+          ? -0.23 * direction
+          : s.gazeTarget === "Partner" || s.action === "Hold hands"
+            ? direction * (s.action === "Hold hands" ? 0.58 : 0.21)
+            : 0;
+      head.rotation.y += focus;
+      head.rotation.x += reading
+        ? 0.21
+        : s.gazeTarget === "Down"
+          ? 0.115
+          : 0.045 * speech.accent;
+      // Keep a sliver of eye white on a reverse shot, avoiding a hard side stare.
+      acting.gaze = Math.min(0.29, Math.max(-0.29, acting.gaze));
+      acting.lower = Math.min(0.21, acting.lower);
+    }
     body(t, u, !clip || clip.name !== (c.animations[s.action] || s.action));
     transfer?.(t, u);
     fingers(t, u);

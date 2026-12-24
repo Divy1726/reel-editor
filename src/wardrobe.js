@@ -687,7 +687,7 @@ export function wear(c, look, role) {
   if (look?.print)
     c = { ...c, print: look.print };
   if(c.portrait)return suitFor(c,look);
-  if (c.model && c.plainShirt) {
+  if (c.model && (c.plainShirt || (c.plainShirt == null && validColor(look?.color)))) {
     const palette = byId[look?.style]?.[role];
     const tint = validColor(look?.color)
       ? look.color

@@ -523,7 +523,7 @@ export function bindBrief(plan, raw, lines) {
   if (!plan.remote && sameRoom && plan.contact === "Hidden")
     plan.other = plan.location;
   if (separate && plan.contact !== "Hidden") plan.contact = "Phone";
-  plan.call ||= phone;
+  plan.call ||= phone && plan.contact !== "Together";
   for (const [, role, desc] of raw.matchAll(
     /\b(boy|girl|he|she|man|woman) starts? (?:out |off )?([^.!?;\n]+)/gi,
   )) {

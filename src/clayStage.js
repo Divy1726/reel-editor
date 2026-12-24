@@ -1007,6 +1007,24 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         ? terrain?.route ||
           lane([...items, ...(terrain?.blocks || [])], forward, pair)
         : null;
+    const naturalCast =
+      actors.length > 0 &&
+      actors.every(
+        ({ role, root }) => cast[role]?.model && root.userData.faceAnchor,
+      );
+    const intimate =
+      naturalCast &&
+      !inspection &&
+      !cut &&
+      !auto &&
+      !group &&
+      !reveal &&
+      !moving &&
+      !s.family &&
+      !s.sofa &&
+      !s.labBeat &&
+      !s.cameraPath &&
+      (close || (pair && s.action === "Hold hands" && lens === "Medium"));
     const draw = (sec, level = 0, orbit = 0) => {
       if (disposed) return;
       const t = Math.min(span, Math.max(0, sec + offset)),
@@ -1049,7 +1067,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         const gap = hug
           ? 0.731 - 0.304 * embrace
           : s.action === "Hold hands"
-            ? 0.61
+            ? (naturalCast ? 0.45 : 0.61)
             : s.action === "Couple dance"
               ? 0.716 + 0.042 * Math.sin((t + s.start) * 6.283)
               : 0.656;
@@ -1405,6 +1423,56 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         camera.lookAt(0,1.23,0);
         camera.zoom=z*Math.tan(camera.fov*Math.PI/360)/half;
         camera.updateProjectionMatrix();
+      }
+      // Human rigs have much smaller heads than the clay cast. Compose from
+      // their actual head joints, reserving the lower third for hands and captions.
+      if (intimate && !lab) {
+        const center = new T.Vector3();
+        for (const { root } of actors)
+          center.add(
+            root.userData.faceAnchor.getWorldPosition(new T.Vector3()),
+          );
+        center.divideScalar(actors.length);
+        const handset = ["Phone", "Check phone", "Call", "Selfie"].includes(
+          s.action,
+        );
+        const size = pair
+          ? 1.48
+          : handset
+            ? 0.82
+            : lens === "Extreme"
+              ? 0.56
+              : lens === "Reaction" || s.action === "Freeze"
+                ? 0.59
+                : 0.65;
+        const pushIn =
+          s.cameraMove === "Push in"
+            ? 0.115
+            : s.cameraMove === "Pull out"
+              ? -0.075
+              : s.cameraMove === "Steady"
+                ? 0
+                : 0.045;
+        const height =
+          Math.max(size / camera.aspect, pair ? 1.73 : handset ? 1.26 : 1.05) *
+          (1 - pushIn * ease);
+        const dist =
+          height / (2 * Math.tan((camera.fov * Math.PI) / 360)) + 0.09;
+        center.y -= pair ? 0.61 : height * 0.112;
+        if (!pair) center.x += handset ? -0.07 : side * 0.046;
+        const angle = pair
+          ? 0
+          : Math.max(-0.24, Math.min(0.24, yaw)) * 0.46 - side * 0.045;
+        camera.position
+          .copy(center)
+          .add(
+            new T.Vector3(
+              Math.sin(angle) * dist,
+              0.085,
+              Math.cos(angle) * dist,
+            ),
+          );
+        camera.lookAt(center);
       }
       if (inspection && s.inspectDetail && actors.length === 1 && !auto) {
         const { root } = actors[0];

@@ -52,6 +52,7 @@ export function bindBody(k, model, root, c, s) {
       !s.context?.callEnded &&
       ["Freeze", "Turn"].includes(s.action));
   const phone = hand && (call || phonePose(s.action)) ? k.phone(root) : null;
+  if (phone) phone.scale.setScalar(0.49);
   if (phone) root.userData.grips = [{ object: phone, hand, maxDistance: 0.24 }];
   root.userData.feet = sides.flatMap((r) => (r.leg ? [r.leg.nodes[2]] : []));
   const base = model.position.clone();
@@ -88,15 +89,40 @@ export function bindBody(k, model, root, c, s) {
         const anchor = point(head);
         phone.position
           .copy(anchor)
-          .add(new Vector3(-0.205, call ? -0.04 : -0.39, call ? 0.052 : 0.51));
-        phone.rotation.set(0.06, call ? -1.52 : -0.12, 0);
+          .add(
+            new Vector3(
+              call ? -0.157 : -0.168,
+              call ? 0.012 : -0.285 + 0.025 * Math.sin(t * 3),
+              call ? 0.012 : 0.462,
+            ),
+          );
+        phone.rotation.set(
+          call ? 0.04 : -0.28,
+          call ? -1.52 : -0.28,
+          call ? 0.12 : -0.08,
+        );
         solve(
           arm,
           root.worldToLocal(
-            phone.localToWorld(new Vector3(-0.04, -0.15, 0.07)),
+            phone.localToWorld(new Vector3(-0.132, -0.23, 0.056)),
           ),
           new Vector3(-0.55, -1, -0.25),
         );
+        continue;
+      }
+      if (
+        s.action === "Hold hands" &&
+        s.actor === "Both" &&
+        q === (s.side === "Boy" ? 1 : -1)
+      ) {
+        const f = Math.min(1, u * 3.2);
+        const meet = f * f * (3 - 2 * f);
+        const target = new Vector3(
+          q * (0.405 - 0.16 * (1 - meet)),
+          1.49 + 0.21 * meet,
+          0.27,
+        ).applyAxisAngle(new Vector3(0, 1, 0), -root.rotation.y);
+        solve(arm, target, new Vector3(q * 0.46, -1, -0.4));
         continue;
       }
       if (!procedural) continue;
@@ -117,6 +143,16 @@ export function bindBody(k, model, root, c, s) {
       else if (s.action === "Dance" || s.action === "Cheer")
         local.set(q * 0.53, 0.51 + 0.29 * Math.sin(6 * t + q), 0.27);
       else if (seat) local.set(-q * 0.12, -0.59, 0.52);
+      else if (
+        s.subtle &&
+        (!s.gesture || s.gesture === "Auto") &&
+        ["React", "Listen", "Talk"].includes(s.action)
+      )
+        local.set(
+          q * 0.1,
+          -0.82 + Math.min(0.16, lift * 0.25),
+          0.31 + 0.07 * Math.sin(u * Math.PI),
+        );
       else if (lift) local.set(q * 0.24, -0.78 + lift, 0.26 + 0.28 * lift);
       solve(
         arm,
