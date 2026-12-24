@@ -1,0 +1,420 @@
+{
+  "schema_version": "1.0",
+  "slug": "yogi-adityanath",
+  "name": "Yogi Adityanath",
+  "family": "political",
+  "identity_lock": false,
+  "identity_reference": null,
+  "canvas": {
+    "width": 600,
+    "height": 900
+  },
+  "proportions": {
+    "style": "adult_caricature",
+    "head_body_ratio": "1:5.4",
+    "head": {
+      "cx": 300,
+      "cy": 212,
+      "rx": 72,
+      "ry": 97
+    },
+    "jaw_factor": 0.66,
+    "squash_stretch": {
+      "squash": [
+        1.04,
+        0.96
+      ],
+      "stretch": [
+        0.97,
+        1.05
+      ]
+    }
+  },
+  "palette": {
+    "skin": "#d99a72",
+    "skin_shadow": "#be8764",
+    "hair": "#4a3423",
+    "outline": "#241611",
+    "top": "#e07b2e",
+    "bottoms": "#d96c1e",
+    "accent": "#b3541e"
+  },
+  "hair": {
+    "style": "shaved",
+    "color": "#4a3423",
+    "highlight": "#8b7d72",
+    "shadow": "#352519",
+    "strand_layers": true,
+    "highlight_shape": true,
+    "beard_texture_strokes": false
+  },
+  "face": {
+    "eye_style": "adult_almond",
+    "eye_scale": 0.42,
+    "pupil_radius": 3,
+    "lashes": false,
+    "brow_style": "thick_straight",
+    "nose_style": "defined_bridge",
+    "mouth_default": "neutral",
+    "beard": null,
+    "glasses": null,
+    "tilak": true,
+    "nose_variant": "straight",
+    "ear_inner_detail": true,
+    "wrinkle_lines": 1,
+    "nasolabial_folds": true,
+    "crows_feet": true,
+    "glasses_detail": null
+  },
+  "build": {
+    "shoulder_half_width": 110,
+    "belly": 0.1,
+    "arm_style": "sleeved"
+  },
+  "costume": "saffron_robe",
+  "wardrobe": {
+    "default_look": "look-1",
+    "looks": [
+      {
+        "id": "look-1",
+        "name": "Saffron robe, draped sash",
+        "top": "#e07b2e",
+        "bottoms": "#d96c1e",
+        "accent": "#b3541e"
+      },
+      {
+        "id": "look-2",
+        "name": "Deep saffron kurta",
+        "top": "#d96c1e",
+        "bottoms": "#c75e18",
+        "accent": "#8a3d12"
+      },
+      {
+        "id": "look-3",
+        "name": "Saffron kurta, cream shawl",
+        "top": "#e07b2e",
+        "bottoms": "#d96c1e",
+        "accent": "#f0e2c4"
+      },
+      {
+        "id": "look-4",
+        "name": "Maroon-accent saffron robe",
+        "top": "#c75e18",
+        "bottoms": "#b3541e",
+        "accent": "#5e2430"
+      },
+      {
+        "id": "look-5",
+        "name": "Light saffron kurta",
+        "top": "#eda04e",
+        "bottoms": "#e07b2e",
+        "accent": "#b3541e"
+      },
+      {
+        "id": "look-6",
+        "name": "Ceremonial saffron with garland",
+        "top": "#e07b2e",
+        "bottoms": "#d96c1e",
+        "accent": "#f2c14e"
+      }
+    ]
+  },
+  "expressions": [
+    "neutral",
+    "speaking",
+    "serious",
+    "smile",
+    "concerned",
+    "determined",
+    "surprised",
+    "displeased",
+    "blush",
+    "sweat_drop",
+    "anger_vein",
+    "tears",
+    "shock",
+    "love_hearts",
+    "sparkle",
+    "dizzy",
+    "steam_angry",
+    "exclaim"
+  ],
+  "mouth_variants": {
+    "A_closed": "lips closed (M/B/P)",
+    "B_teeth": "teeth slightly apart (S/T/K)",
+    "C_open_small": "small open (EH)",
+    "D_open_wide": "wide open (AA)",
+    "E_rounded": "rounded (OH)",
+    "F_teeth_lip": "upper teeth on lower lip (F/V)",
+    "G_pucker": "puckered (OO/W)",
+    "H_tongue": "tongue visible (L)",
+    "X_rest": "rest / pause shape",
+    "grin": "held grin",
+    "smirk": "asymmetric smirk",
+    "shout": "shout / laugh open",
+    "pout": "pushed-out pout",
+    "grimace_teeth": "clenched teeth grimace",
+    "tongue_out": "tongue sticking out",
+    "cat_mouth": "small w cat mouth",
+    "wail": "open wail with tongue",
+    "lip_bite": "lower lip bite",
+    "flat_line": "deadpan flat line",
+    "open_smile_teeth": "open smile, upper teeth row",
+    "o_small": "small o surprise",
+    "scream": "tall scream oval"
+  },
+  "hand_variants": [
+    "open",
+    "point",
+    "fist",
+    "thumbs_up",
+    "phone_grip",
+    "cup_grip",
+    "wave",
+    "crossed_arms",
+    "hands_on_hips",
+    "palm_up",
+    "index_raised",
+    "counting"
+  ],
+  "default_pose": "standing_address",
+  "pivots": {
+    "head_center": [
+      300,
+      212
+    ],
+    "neck": [
+      300,
+      332
+    ],
+    "shoulder_l": [
+      198,
+      388
+    ],
+    "shoulder_r": [
+      402,
+      388
+    ],
+    "elbow_l": [
+      168,
+      500
+    ],
+    "elbow_r": [
+      432,
+      500
+    ],
+    "wrist_l": [
+      164,
+      606
+    ],
+    "wrist_r": [
+      436,
+      606
+    ],
+    "hip_l": [
+      262,
+      606
+    ],
+    "hip_r": [
+      338,
+      606
+    ],
+    "knee_l": [
+      260,
+      712
+    ],
+    "knee_r": [
+      340,
+      712
+    ]
+  },
+  "layers": [
+    "background",
+    "legs",
+    "shoes",
+    "neck",
+    "torso-wardrobe",
+    "arms",
+    "head",
+    "beard",
+    "face",
+    "hair",
+    "glasses",
+    "detail-shading",
+    "detail-clothing",
+    "detail-shoes",
+    "detail-face",
+    "detail-hair",
+    "rim-light",
+    "expression-overlays",
+    "paper-grain",
+    "paper-grain-v2"
+  ],
+  "svg_file": "yogi-adityanath.svg",
+  "preview_png": "previews/yogi-adityanath.png",
+  "detail_version": "2.0",
+  "generated_by": "generate_characters_v2.py",
+  "brow_variants": [
+    "neutral_arc",
+    "raised",
+    "furrowed_angry",
+    "worried_inner_up",
+    "one_raised_skeptic",
+    "flat_deadpan",
+    "soft_sad",
+    "determined_low",
+    "surprised_high",
+    "asymmetric_smirk"
+  ],
+  "eye_variants": [
+    "open_round",
+    "half_lidded",
+    "side_eye_l",
+    "side_eye_r",
+    "wide_shock",
+    "happy_closed_arc",
+    "squint",
+    "wink_l",
+    "wink_r",
+    "dizzy_spiral",
+    "heart_eyes",
+    "sleepy_heavy_lid",
+    "angry_triangle",
+    "teary_gloss"
+  ],
+  "expression_overlays": [
+    {
+      "id": "fx-blush",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-blush"
+    },
+    {
+      "id": "fx-sweat",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-sweat"
+    },
+    {
+      "id": "fx-vein",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-vein"
+    },
+    {
+      "id": "fx-tears",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-tears"
+    },
+    {
+      "id": "fx-shock",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-shock"
+    },
+    {
+      "id": "fx-hearts",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-hearts"
+    },
+    {
+      "id": "fx-sparkle",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-sparkle"
+    },
+    {
+      "id": "fx-dizzy",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-dizzy"
+    },
+    {
+      "id": "fx-steam",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-steam"
+    },
+    {
+      "id": "fx-exclaim",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-exclaim"
+    }
+  ],
+  "art_detail": {
+    "style_reference": "2d-reference/CLAY-PAIR-SOURCE-OF-TRUTH.webp",
+    "outline": "#241611",
+    "line_wobble": {
+      "filter": "line-wobble",
+      "type": "feTurbulence+feDisplacementMap",
+      "amplitude_px": 2.6,
+      "base_frequency": 0.013
+    },
+    "paper_grain": {
+      "layers": [
+        "paper-grain",
+        "paper-grain-v2"
+      ],
+      "speckles": 230,
+      "fibres": 46,
+      "fine_filter": "paper-fine"
+    },
+    "cel_shadow_parts": [
+      "head",
+      "torso",
+      "legs",
+      "shoes",
+      "hair",
+      "under_chin_ao"
+    ],
+    "rim_light": {
+      "layer": "rim-light",
+      "color": "#ffe9b8",
+      "side": "left"
+    },
+    "hatching": "diagonal hatch marks on shadow sides (reference style)",
+    "detail_element_counts": {
+      "detail-shading": 13,
+      "detail-clothing": 23,
+      "detail-shoes": 18,
+      "detail-face": 38,
+      "detail-hair": 80,
+      "rim-light": 2,
+      "expression-overlays": 50
+    },
+    "detail_elements_total": 224
+  },
+  "likeness": {
+    "age_lines_level": 1,
+    "brow": "dark_thick",
+    "nose_variant": "straight",
+    "chin": "pointed",
+    "cheek": "hollow",
+    "mouth_width_factor": 0.86,
+    "hairline": "shaved",
+    "distinguishing_features": [
+      "shaved head",
+      "forehead tilak",
+      "saffron robe",
+      "stern brow"
+    ],
+    "proportions": "adult, never childish"
+  },
+  "wardrobe_detail": {
+    "costume": "saffron_robe",
+    "folds": true,
+    "stitching": true,
+    "buttons": true,
+    "pockets": true,
+    "collar_detail": true,
+    "cuff_buttons": 3,
+    "trouser_crease_cuff": true
+  },
+  "footwear": {
+    "type": "embroidered_jutti",
+    "sole_stitch": true
+  }
+}

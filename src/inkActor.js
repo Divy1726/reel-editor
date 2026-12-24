@@ -1,4 +1,5 @@
 import { cartoonBeat, toonMouth, toonParts } from "./rig/cartoon.js";
+import { m2dBeat, drawM2DOverlays } from "./rig/m2d/style.js";
 import { drawToonFace } from "./rig/toonFace.js";
 import { suitFor } from "./politicalCast.js";
 import { profile, shapeFor } from "./bodyShape.js";
@@ -27,7 +28,8 @@ const { PI, sin, cos } = Math;
 import { designFor, hairMotion, expressionAt } from "./rig/design.js";
 import { inkHand, handPlan, handFrame } from "./rig/hands.js";
 export function inkActor(k, root, c, s, chairPose) {
-  const toon = s.look === "Toon";
+  const m2d = s.look === "M2D";
+  const toon = s.look === "Toon" || m2d;
   const adult = toon && !!c.portrait;
   if (adult && !c.cut) c = suitFor(c);
   const instruction = [s.gesture, s.direction, s.note, s.timing?.notes]
@@ -257,6 +259,7 @@ export function inkActor(k, root, c, s, chairPose) {
       }
       toonMouth(ctx, s, speech, smile, B, oval, line);
       ctx.restore();
+      if (m2d) drawM2DOverlays(ctx, s, B.build, adult);
       return;
     }
     if (longHair) oval(-0.026, 0.055, 0.532, bob ? 0.64 : 0.532, hair);
@@ -482,7 +485,11 @@ export function inkActor(k, root, c, s, chairPose) {
   return (t, u, volume) => {
     if (toon)
       root.userData.wobble.value = Math.floor(((s.start || 0) + t) * 8) * 2.1;
-    const B = toon ? cartoonBeat(s, t) : null;
+    const B = toon
+      ? m2d
+        ? m2dBeat(s, t, cartoonBeat(s, t), adult)
+        : cartoonBeat(s, t)
+      : null;
     const seat = seated(s, u),
       g = gait(a, strideTime(s, t), seat, u),
       beat = t + (s.start || 0) + 0.32,
@@ -545,6 +552,11 @@ export function inkActor(k, root, c, s, chairPose) {
     if (toon) rig.body(ctx, B, beat, m);
     if (adult) ctx.scale(1, rig.family.torso);
     ctx.rotate(0.5 * leanFor(a, t, u));
+    if (m2d && B?.m2d) {
+      ctx.rotate(B.m2d.lean * 0.6 + B.m2d.headTilt * 0.25);
+      const squash = Math.max(-0.18, Math.min(0.18, B.m2d.squash));
+      ctx.scale(1 - squash * 0.5, 1 + squash * 0.5);
+    }
     ctx.rotate(
       (walk ? (run ? 0.196 : 0.077) : 0.013 * sin(beat * 3)) +
         0.21 * seat * (1 - seat) * 4,

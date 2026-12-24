@@ -675,7 +675,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
     clear();
     scene = new T.Scene();
     const k = workshop(s.look);
-    if (s.look === "Toon") k.makeCutout = (await import("./rig/cutout.js")).makeCutout;
+    if (s.look === "Toon" || s.look === "M2D") k.makeCutout = (await import("./rig/cutout.js")).makeCutout;
     const room = await setDress(
         k,
         scene,
@@ -797,7 +797,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
             ? chair(k, scene)
             : null;
         const ink = flatCast(s.look, person);
-        if (ink && s.look==="Toon") {
+        if (ink && (s.look==="Toon" || s.look==="M2D")) {
           if(seat) seat.visible=false;
           shot.observeInk=trackDrawing(coverage,shot);
         }

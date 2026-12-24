@@ -1,0 +1,527 @@
+{
+  "canvas": {
+    "width": 1080,
+    "height": 1920
+  },
+  "generator": "generate_backgrounds.py",
+  "version": 2,
+  "default_variant": "day",
+  "variants": [
+    "day",
+    "evening",
+    "night"
+  ],
+  "sets": [
+    {
+      "name": "cafe",
+      "svg": "cafe.svg",
+      "metadata": "cafe.json",
+      "preview": "previews/cafe.png",
+      "description": "Hero-plate cafe: warm plaster, checker counter, pastry case, trailing pothos",
+      "character_floor_line_y": 1560,
+      "safe_acting_area": {
+        "x": 150,
+        "y": 760,
+        "width": 780,
+        "height": 820
+      },
+      "palette": {
+        "wall": "#f0c297",
+        "brick": "#e0a06e",
+        "counter": "#7a4a26",
+        "accent": "#c94f42",
+        "teal": "#2f6f6a",
+        "cream": "#fff7e8"
+      },
+      "extended_palette": {
+        "plaster": "#f4c95d",
+        "checker_teal": "#3f8f8a",
+        "checker_cream": "#f3e2c7",
+        "floor_wood": "#b57a4a",
+        "rug_worn": "#d96c5a",
+        "pothos": "#4da35a"
+      },
+      "prop_anchors": [
+        "counter",
+        "menu_board",
+        "pastry_case",
+        "pendant_lamp",
+        "window",
+        "table_left",
+        "table_right",
+        "plant_right",
+        "framed_art"
+      ],
+      "variants": {
+        "day": {
+          "svg": "variants/cafe-day.svg",
+          "preview": "previews/cafe-day.png"
+        },
+        "evening": {
+          "svg": "variants/cafe-evening.svg",
+          "preview": "previews/cafe-evening.png"
+        },
+        "night": {
+          "svg": "variants/cafe-night.svg",
+          "preview": "previews/cafe-night.png"
+        }
+      },
+      "textures": [
+        "textured plaster + hatch fans",
+        "perspective plank floor + grain/knots",
+        "checker tile counter",
+        "worn perspective rug",
+        "paper grain"
+      ],
+      "foreground_occlusion": [
+        "cropped pendant top-left",
+        "foreground table corner bottom-left",
+        "oversized leaves bottom-left",
+        "cropped chair back bottom-right"
+      ]
+    },
+    {
+      "name": "home",
+      "svg": "home.svg",
+      "metadata": "home.json",
+      "preview": "previews/home.png",
+      "description": "Cosy living room: diamond wallpaper, wainscot, sofa, TV, shelves, sleeping cat",
+      "character_floor_line_y": 1580,
+      "safe_acting_area": {
+        "x": 170,
+        "y": 720,
+        "width": 740,
+        "height": 840
+      },
+      "palette": {
+        "wall": "#f3d9ae",
+        "sofa": "#3f7f7a",
+        "rug": "#c94f42",
+        "wood": "#8a5a34",
+        "accent": "#e9b44c",
+        "cream": "#fff7e8"
+      },
+      "extended_palette": {
+        "wallpaper": "#f3d9ae",
+        "wainscot": "#c98a52",
+        "throw": "#e4572e",
+        "cat": "#e8a87c"
+      },
+      "prop_anchors": [
+        "sofa",
+        "tv",
+        "window",
+        "bookshelf",
+        "floor_lamp",
+        "rug",
+        "coffee_table",
+        "framed_art"
+      ],
+      "variants": {
+        "day": {
+          "svg": "variants/home-day.svg",
+          "preview": "previews/home-day.png"
+        },
+        "evening": {
+          "svg": "variants/home-evening.svg",
+          "preview": "previews/home-evening.png"
+        },
+        "night": {
+          "svg": "variants/home-night.svg",
+          "preview": "previews/home-night.png"
+        }
+      },
+      "textures": [
+        "diamond wallpaper",
+        "panelled wainscot",
+        "perspective planks",
+        "worn rug",
+        "paper grain"
+      ],
+      "foreground_occlusion": [
+        "door frame left edge",
+        "oversized leaves bottom-right",
+        "cropped pendant top-right"
+      ]
+    },
+    {
+      "name": "beach",
+      "svg": "beach.svg",
+      "metadata": "beach.json",
+      "preview": "previews/beach.png",
+      "description": "Beach: gradient sky, glitter sea, detailed palms, umbrella, shells, surfboard",
+      "character_floor_line_y": 1580,
+      "safe_acting_area": {
+        "x": 190,
+        "y": 760,
+        "width": 700,
+        "height": 820
+      },
+      "palette": {
+        "sky": "#8fd8f2",
+        "sea": "#2eaac4",
+        "sand": "#f6d894",
+        "palm": "#3f8f4f",
+        "accent": "#e4572e",
+        "sun": "#ffd95e"
+      },
+      "extended_palette": {
+        "sea_evening": "#2e7aa8",
+        "sea_night": "#1d4a6e",
+        "foam": "#e8fbff",
+        "surfboard": "#37b8a8"
+      },
+      "prop_anchors": [
+        "sea",
+        "sun",
+        "umbrella",
+        "palm_left",
+        "palm_right",
+        "towel",
+        "beach_ball",
+        "lighthouse"
+      ],
+      "variants": {
+        "day": {
+          "svg": "variants/beach-day.svg",
+          "preview": "previews/beach-day.png"
+        },
+        "evening": {
+          "svg": "variants/beach-evening.svg",
+          "preview": "previews/beach-evening.png"
+        },
+        "night": {
+          "svg": "variants/beach-night.svg",
+          "preview": "previews/beach-night.png"
+        }
+      },
+      "textures": [
+        "sky/sea gradients + glitter path",
+        "speckled sand + footprints",
+        "foam scallops",
+        "paper grain"
+      ],
+      "foreground_occlusion": [
+        "palm trunks + fronds both edges",
+        "surfboard right edge",
+        "oversized leaves bottom-left"
+      ]
+    },
+    {
+      "name": "club",
+      "svg": "club.svg",
+      "metadata": "club.json",
+      "preview": "previews/club.png",
+      "description": "Neon club: faceted disco ball, bottle shelves, mixer, confetti, crowd",
+      "character_floor_line_y": 1400,
+      "safe_acting_area": {
+        "x": 200,
+        "y": 640,
+        "width": 680,
+        "height": 760
+      },
+      "palette": {
+        "wall": "#2d1a42",
+        "neon_pink": "#ff5ca8",
+        "neon_teal": "#37e0d8",
+        "gold": "#ffd95e",
+        "stage": "#3a2354",
+        "ink": "#12081f"
+      },
+      "extended_palette": {
+        "brick_dark": "#3a2354",
+        "confetti": "#ffffff",
+        "bottle_green": "#3f7f5a"
+      },
+      "prop_anchors": [
+        "disco_ball",
+        "neon_sign",
+        "dj_booth",
+        "speaker_left",
+        "speaker_right",
+        "stage",
+        "crowd",
+        "dance_floor"
+      ],
+      "variants": {
+        "day": {
+          "svg": "variants/club-day.svg",
+          "preview": "previews/club-day.png"
+        },
+        "evening": {
+          "svg": "variants/club-evening.svg",
+          "preview": "previews/club-evening.png"
+        },
+        "night": {
+          "svg": "variants/club-night.svg",
+          "preview": "previews/club-night.png"
+        }
+      },
+      "textures": [
+        "dark brick + speckle",
+        "reflective dance tiles",
+        "neon tube glow",
+        "paper grain"
+      ],
+      "foreground_occlusion": [
+        "crowd heads + raised arms bottom",
+        "dark leaves mid-left/right edges"
+      ]
+    },
+    {
+      "name": "library",
+      "svg": "library.svg",
+      "metadata": "library.json",
+      "preview": "previews/library.png",
+      "description": "Warm library: detailed shelves, rolling ladder, globe, reading lamps, cat",
+      "character_floor_line_y": 1560,
+      "safe_acting_area": {
+        "x": 330,
+        "y": 760,
+        "width": 420,
+        "height": 800
+      },
+      "palette": {
+        "wall": "#e6c79a",
+        "shelf": "#6d4525",
+        "book_red": "#c94f42",
+        "book_teal": "#2e86ab",
+        "gold": "#e9b44c",
+        "rug": "#5a7a4f"
+      },
+      "extended_palette": {
+        "plaster": "#e6c79a",
+        "wainscot": "#8a5a34",
+        "lamp_green": "#3f8f4f",
+        "globe_sea": "#7fd1e8"
+      },
+      "prop_anchors": [
+        "bookshelf_left",
+        "bookshelf_right",
+        "ladder",
+        "reading_table",
+        "reading_lamp",
+        "window",
+        "globe",
+        "pendant_lamp"
+      ],
+      "variants": {
+        "day": {
+          "svg": "variants/library-day.svg",
+          "preview": "previews/library-day.png"
+        },
+        "evening": {
+          "svg": "variants/library-evening.svg",
+          "preview": "previews/library-evening.png"
+        },
+        "night": {
+          "svg": "variants/library-night.svg",
+          "preview": "previews/library-night.png"
+        }
+      },
+      "textures": [
+        "plaster + hatch fans",
+        "panelled wainscot",
+        "perspective planks",
+        "worn rug",
+        "paper grain"
+      ],
+      "foreground_occlusion": [
+        "close-up bookshelf left edge",
+        "cropped pendant top-right",
+        "oversized leaves bottom-right"
+      ]
+    },
+    {
+      "name": "office",
+      "svg": "office.svg",
+      "metadata": "office.json",
+      "preview": "previews/office.png",
+      "description": "Bright office: city windows, whiteboard, dual desks, office chairs, water cooler",
+      "character_floor_line_y": 1560,
+      "safe_acting_area": {
+        "x": 200,
+        "y": 760,
+        "width": 680,
+        "height": 800
+      },
+      "palette": {
+        "wall": "#d9e6e2",
+        "desk": "#c98a52",
+        "monitor": "#263238",
+        "accent": "#2e86ab",
+        "orange": "#e4572e",
+        "plant": "#3f8f4f"
+      },
+      "extended_palette": {
+        "brick_pale": "#c4d8d2",
+        "tile": "#a9c2b8",
+        "sticky": "#ffd95e",
+        "screen": "#dff4fa"
+      },
+      "prop_anchors": [
+        "desk_left",
+        "desk_right",
+        "monitor_left",
+        "whiteboard",
+        "window_left",
+        "window_right",
+        "chair_left",
+        "plant_right"
+      ],
+      "variants": {
+        "day": {
+          "svg": "variants/office-day.svg",
+          "preview": "previews/office-day.png"
+        },
+        "evening": {
+          "svg": "variants/office-evening.svg",
+          "preview": "previews/office-evening.png"
+        },
+        "night": {
+          "svg": "variants/office-night.svg",
+          "preview": "previews/office-night.png"
+        }
+      },
+      "textures": [
+        "pale brick",
+        "perspective checker tile",
+        "worn rug",
+        "paper grain"
+      ],
+      "foreground_occlusion": [
+        "glass door frame right edge",
+        "oversized leaves bottom-left",
+        "cropped pendant top-left"
+      ]
+    },
+    {
+      "name": "street",
+      "svg": "street.svg",
+      "metadata": "street.json",
+      "preview": "previews/street.png",
+      "description": "Street: detailed facades, shop displays, trees, lamps, scooter, pigeons",
+      "character_floor_line_y": 1480,
+      "safe_acting_area": {
+        "x": 180,
+        "y": 700,
+        "width": 720,
+        "height": 780
+      },
+      "palette": {
+        "sky": "#a8dcf0",
+        "building": "#e8a87c",
+        "shop_red": "#c94f42",
+        "road": "#4a4a52",
+        "tree": "#3f8f4f",
+        "cream": "#f7ead2"
+      },
+      "extended_palette": {
+        "pavement": "#c9b8a3",
+        "asphalt": "#4a4a52",
+        "awning_cream": "#fff7e8",
+        "scooter": "#e4572e"
+      },
+      "prop_anchors": [
+        "shop_cafe",
+        "shop_books",
+        "shop_bakery",
+        "streetlamp_left",
+        "streetlamp_right",
+        "tree_left",
+        "road",
+        "scooter",
+        "buildings"
+      ],
+      "variants": {
+        "day": {
+          "svg": "variants/street-day.svg",
+          "preview": "previews/street-day.png"
+        },
+        "evening": {
+          "svg": "variants/street-evening.svg",
+          "preview": "previews/street-evening.png"
+        },
+        "night": {
+          "svg": "variants/street-night.svg",
+          "preview": "previews/street-night.png"
+        }
+      },
+      "textures": [
+        "facade speckle + hatch",
+        "pavement slabs",
+        "asphalt speckle",
+        "paper grain"
+      ],
+      "foreground_occlusion": [
+        "cropped shop awning top-left",
+        "tree canopy top-right",
+        "streetlamps both edges"
+      ]
+    },
+    {
+      "name": "bedroom",
+      "svg": "bedroom.svg",
+      "metadata": "bedroom.json",
+      "preview": "previews/bedroom.png",
+      "description": "Dreamy bedroom: star wallpaper, quilted bed, vanity, wardrobe mirror, string lights",
+      "character_floor_line_y": 1580,
+      "safe_acting_area": {
+        "x": 240,
+        "y": 700,
+        "width": 600,
+        "height": 820
+      },
+      "palette": {
+        "wall": "#c9b8e0",
+        "blanket": "#ff8ab0",
+        "wardrobe": "#7a5a8a",
+        "night_sky": "#2b3a67",
+        "moon": "#f7e8a0",
+        "cream": "#f7ead2"
+      },
+      "extended_palette": {
+        "wallpaper": "#c9b8e0",
+        "quilt_stitch": "#c94f7e",
+        "throw": "#8a5aa8",
+        "poster": "#ff8a5c"
+      },
+      "prop_anchors": [
+        "bed",
+        "pillow_left",
+        "window",
+        "wardrobe",
+        "poster_dream",
+        "bedside_lamp",
+        "rug",
+        "string_lights"
+      ],
+      "variants": {
+        "day": {
+          "svg": "variants/bedroom-day.svg",
+          "preview": "previews/bedroom-day.png"
+        },
+        "evening": {
+          "svg": "variants/bedroom-evening.svg",
+          "preview": "previews/bedroom-evening.png"
+        },
+        "night": {
+          "svg": "variants/bedroom-night.svg",
+          "preview": "previews/bedroom-night.png"
+        }
+      },
+      "textures": [
+        "star wallpaper",
+        "panelled wainscot",
+        "perspective planks",
+        "quilt stitching",
+        "paper grain"
+      ],
+      "foreground_occlusion": [
+        "door frame left edge",
+        "oversized leaves bottom-right",
+        "cropped pendant top-left"
+      ]
+    }
+  ]
+}

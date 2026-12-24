@@ -179,7 +179,7 @@ export async function renderHook(
       for (const [key, value] of next) encoded.set(key, value);
     }
     await encoder.flush();
-    const movie = new File([finish()], d.look === "Toon" ? "Cartoon opening.mp4" : "Clay opening.mp4", {
+    const movie = new File([finish()], d.look === "Toon" || d.look === "M2D" ? "Cartoon opening.mp4" : "Clay opening.mp4", {
       type: "video/mp4",
     });
     movie.shotReports = reports;

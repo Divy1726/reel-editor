@@ -47,7 +47,7 @@ function articulate(s, t, level) {
     ? Math.exp(-(((at - word.at - 0.096) / 0.115) ** 2)) *
       ((word.word || "").length > 4 ? 1 : 0.46)
     : level * 0.42;
-  const cartoon = s.look === "Toon";
+  const cartoon = s.look === "Toon" || s.look === "M2D";
   const look = at + (cartoon ? Math.min(.06,Math.max(.03,s.lipLead ?? .045)) : s.score ? .026 : 0);
   const cues = s.mouthCues || [],
     j = cues.findIndex(([a, b]) => look >= a && look < b);

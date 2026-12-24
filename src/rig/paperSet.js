@@ -1,10 +1,10 @@
 import * as T from "three";
 const places =
-  /^(Cafe|Home|Beach|Sunset Beach|Beach Party|Nightclub|Club|Library|Office|Meeting Room)$/;
+  /^(Cafe|Home|Beach|Sunset Beach|Beach Party|Nightclub|Club|Library|Office|Meeting Room|Street|Bedroom)$/;
 export function paperSet(s) {
   return (
     places.test(s.place) &&
-    s.look === "Toon" &&
+    (s.look === "Toon" || s.look === "M2D") &&
     !s.insert &&
     (!s.focus || s.focus === "Performance") &&
     !s.customWorld &&
@@ -253,6 +253,8 @@ export function drawSet(scene, s, w, h) {
     }
   }
   if (night) rect(-2, -2, W + 4, 910, club ? "#2b123433" : "#26153570", 0, 0);
+  if (s.look === "M2D" && s.light === "Evening")
+    rect(-2, -2, W + 4, 910, "#7c2d1240", 0, 0);
   for (let j = 0; j < 70; j++) {
     let x = rnd() * W,
       y = rnd() * 900;

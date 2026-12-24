@@ -1,0 +1,409 @@
+{
+  "schema_version": "1.0",
+  "slug": "clay-girl",
+  "name": "Clay Girl",
+  "family": "core",
+  "identity_lock": true,
+  "identity_reference": "2d-reference/CLAY-PAIR-SOURCE-OF-TRUTH.webp",
+  "canvas": {
+    "width": 600,
+    "height": 900
+  },
+  "proportions": {
+    "style": "absurd_cartoon",
+    "head_body_ratio": "1:2.6",
+    "head": {
+      "cx": 300,
+      "cy": 302,
+      "rx": 152,
+      "ry": 142
+    },
+    "squash_stretch": {
+      "squash": [
+        1.12,
+        0.88
+      ],
+      "stretch": [
+        0.9,
+        1.14
+      ]
+    }
+  },
+  "palette": {
+    "skin": "#efb995",
+    "skin_shadow": "#cd9f80",
+    "hair": "#3a2113",
+    "outline": "#241611",
+    "top": "#159a8c",
+    "bottoms": "#7a2d5e",
+    "shoes": "#f3e3bb"
+  },
+  "hair": {
+    "style": "bob",
+    "color": "#3a2113",
+    "highlight": "#7c6c63",
+    "shadow": "#29170d",
+    "strand_layers": true,
+    "highlight_shape": true,
+    "shadow_band": true
+  },
+  "face": {
+    "eye_style": "half_lidded_side_eye",
+    "eye_scale": 1.0,
+    "pupil_radius": 8,
+    "lashes": true,
+    "brow_style": "thick_arc",
+    "nose_style": "small_bump",
+    "mouth_default": "smirk",
+    "beard": null,
+    "glasses": null,
+    "nose_variant": "small_upturn",
+    "ear_inner_detail": true,
+    "lash_fan": true,
+    "teeth_tongue_detail": false,
+    "freckles": false
+  },
+  "build": {
+    "shoulder_half_width": 104,
+    "belly": 0.2,
+    "arm_style": "noodle"
+  },
+  "wardrobe": {
+    "default_look": "look-1",
+    "looks": [
+      {
+        "id": "look-1",
+        "name": "Signature teal tee + plum pants",
+        "top": "#159a8c",
+        "bottoms": "#7a2d5e",
+        "accent": "#f3e3bb"
+      },
+      {
+        "id": "look-2",
+        "name": "Cafe date dress",
+        "top": "#d96c57",
+        "bottoms": "#a63d40",
+        "accent": "#f3e3bb"
+      },
+      {
+        "id": "look-3",
+        "name": "Rainy-day hoodie",
+        "top": "#e0a458",
+        "bottoms": "#3c4a5a",
+        "accent": "#e8e3d5"
+      },
+      {
+        "id": "look-4",
+        "name": "Festive kurti",
+        "top": "#8e2f6e",
+        "bottoms": "#e8b64c",
+        "accent": "#8a5a33"
+      },
+      {
+        "id": "look-5",
+        "name": "Sport kit",
+        "top": "#e4572e",
+        "bottoms": "#22303c",
+        "accent": "#ffffff"
+      },
+      {
+        "id": "look-6",
+        "name": "Sleepy pyjamas",
+        "top": "#c4a7d8",
+        "bottoms": "#9a7fc0",
+        "accent": "#f3e3bb"
+      }
+    ]
+  },
+  "expressions": [
+    "neutral",
+    "happy",
+    "laugh",
+    "smirk",
+    "side_eye",
+    "angry",
+    "sad",
+    "surprised",
+    "worried",
+    "determined",
+    "love",
+    "dizzy",
+    "blush",
+    "sweat_drop",
+    "anger_vein",
+    "tears",
+    "shock",
+    "love_hearts",
+    "sparkle",
+    "steam_angry",
+    "exclaim"
+  ],
+  "mouth_variants": {
+    "A_closed": "lips closed (M/B/P)",
+    "B_teeth": "teeth slightly apart (S/T/K)",
+    "C_open_small": "small open (EH)",
+    "D_open_wide": "wide open (AA)",
+    "E_rounded": "rounded (OH)",
+    "F_teeth_lip": "upper teeth on lower lip (F/V)",
+    "G_pucker": "puckered (OO/W)",
+    "H_tongue": "tongue visible (L)",
+    "X_rest": "rest / pause shape",
+    "grin": "held grin",
+    "smirk": "asymmetric smirk",
+    "shout": "shout / laugh open",
+    "pout": "pushed-out pout",
+    "grimace_teeth": "clenched teeth grimace",
+    "tongue_out": "tongue sticking out",
+    "cat_mouth": "small w cat mouth",
+    "wail": "open wail with tongue",
+    "lip_bite": "lower lip bite",
+    "flat_line": "deadpan flat line",
+    "open_smile_teeth": "open smile, upper teeth row",
+    "o_small": "small o surprise",
+    "scream": "tall scream oval"
+  },
+  "hand_variants": [
+    "open",
+    "point",
+    "fist",
+    "thumbs_up",
+    "phone_grip",
+    "cup_grip",
+    "wave",
+    "crossed_arms",
+    "hands_on_hips",
+    "palm_up",
+    "index_raised",
+    "counting"
+  ],
+  "default_pose": "crossed",
+  "pivots": {
+    "head_center": [
+      300,
+      302
+    ],
+    "neck": [
+      300,
+      442
+    ],
+    "shoulder_l": [
+      196,
+      478
+    ],
+    "shoulder_r": [
+      404,
+      478
+    ],
+    "elbow_l": [
+      168,
+      566
+    ],
+    "elbow_r": [
+      432,
+      566
+    ],
+    "wrist_l": [
+      166,
+      662
+    ],
+    "wrist_r": [
+      434,
+      662
+    ],
+    "hip_l": [
+      240,
+      606
+    ],
+    "hip_r": [
+      360,
+      606
+    ],
+    "knee_l": [
+      238,
+      706
+    ],
+    "knee_r": [
+      362,
+      706
+    ]
+  },
+  "layers": [
+    "background",
+    "legs",
+    "shoes",
+    "arm-back",
+    "torso-wardrobe",
+    "hair-back",
+    "head",
+    "face",
+    "hair-front",
+    "arm-front",
+    "detail-shading",
+    "detail-clothing",
+    "detail-shoes",
+    "detail-face",
+    "detail-hair",
+    "rim-light",
+    "expression-overlays",
+    "paper-grain",
+    "paper-grain-v2"
+  ],
+  "svg_file": "clay-girl.svg",
+  "preview_png": "previews/clay-girl.png",
+  "detail_version": "2.0",
+  "generated_by": "generate_characters_v2.py",
+  "brow_variants": [
+    "neutral_arc",
+    "raised",
+    "furrowed_angry",
+    "worried_inner_up",
+    "one_raised_skeptic",
+    "flat_deadpan",
+    "soft_sad",
+    "determined_low",
+    "surprised_high",
+    "asymmetric_smirk"
+  ],
+  "eye_variants": [
+    "open_round",
+    "half_lidded",
+    "side_eye_l",
+    "side_eye_r",
+    "wide_shock",
+    "happy_closed_arc",
+    "squint",
+    "wink_l",
+    "wink_r",
+    "dizzy_spiral",
+    "heart_eyes",
+    "sleepy_heavy_lid",
+    "angry_triangle",
+    "teary_gloss"
+  ],
+  "expression_overlays": [
+    {
+      "id": "fx-blush",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-blush"
+    },
+    {
+      "id": "fx-sweat",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-sweat"
+    },
+    {
+      "id": "fx-vein",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-vein"
+    },
+    {
+      "id": "fx-tears",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-tears"
+    },
+    {
+      "id": "fx-shock",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-shock"
+    },
+    {
+      "id": "fx-hearts",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-hearts"
+    },
+    {
+      "id": "fx-sparkle",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-sparkle"
+    },
+    {
+      "id": "fx-dizzy",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-dizzy"
+    },
+    {
+      "id": "fx-steam",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-steam"
+    },
+    {
+      "id": "fx-exclaim",
+      "layer": "expression-overlays",
+      "default_visible": false,
+      "toggle": "display none<->inline on #fx-exclaim"
+    }
+  ],
+  "art_detail": {
+    "style_reference": "2d-reference/CLAY-PAIR-SOURCE-OF-TRUTH.webp",
+    "outline": "#241611",
+    "line_wobble": {
+      "filter": "line-wobble",
+      "type": "feTurbulence+feDisplacementMap",
+      "amplitude_px": 2.6,
+      "base_frequency": 0.013
+    },
+    "paper_grain": {
+      "layers": [
+        "paper-grain",
+        "paper-grain-v2"
+      ],
+      "speckles": 230,
+      "fibres": 46,
+      "fine_filter": "paper-fine"
+    },
+    "cel_shadow_parts": [
+      "head",
+      "torso",
+      "legs",
+      "shoes",
+      "hair",
+      "under_chin_ao"
+    ],
+    "rim_light": {
+      "layer": "rim-light",
+      "color": "#ffe9b8",
+      "side": "left"
+    },
+    "hatching": "diagonal hatch marks on shadow sides (reference style)",
+    "detail_element_counts": {
+      "detail-shading": 18,
+      "detail-clothing": 20,
+      "detail-shoes": 42,
+      "detail-face": 18,
+      "detail-hair": 12,
+      "rim-light": 3,
+      "expression-overlays": 50
+    },
+    "detail_elements_total": 163
+  },
+  "wardrobe_detail": {
+    "collar_rib": true,
+    "folds": true,
+    "hem_stitch_dashed": true,
+    "pocket_with_button": true,
+    "woven_label": true,
+    "belt_loops": 4,
+    "front_pockets": true,
+    "fly_stitch": true,
+    "knee_creases": true,
+    "cuff_stitch": true
+  },
+  "footwear": {
+    "type": "chunky_sneaker",
+    "laces": "3 crosses + eyelets",
+    "toe_cap_stitch": true,
+    "sole": "thick, tread notches",
+    "heel_tab": true,
+    "cel_shadow": true
+  },
+  "identity_notes": "Identity-locked to CLAY-PAIR-SOURCE-OF-TRUTH.webp: huge round eyes/tiny pupils, enormous toothy grin (boy) / half-lidded side-eye + lashes + smirk + crossed arms (girl), cream chunky sneakers, signature palette."
+}

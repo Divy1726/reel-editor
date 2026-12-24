@@ -1402,7 +1402,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                       createLooks,
                       (look) => update({ look }),
                     )}
-                    {(d.look === "Toon" || d.look === "Ink") && (
+                    {(d.look === "Toon" || d.look === "M2D" || d.look === "Ink") && (
                       <label className="sr-check">
                         <input
                           type="checkbox"
@@ -1413,7 +1413,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                         Comic reactions · ! / ?
                       </label>
                     )}
-                    {d.look === "Toon" && (
+                    {(d.look === "Toon" || d.look === "M2D") && (
                       <label>
                         Lip lead · {d.lipLeadMs ?? 45} ms
                         <input type="range" aria-label="Lip lead" min="40" max="60" step="5"
@@ -2372,12 +2372,12 @@ function ScriptEditor({ studio, ratio, close, build }) {
                 </p>
                 {d.maxThink ? (
                   <p>
-                    Max Think renders {d.look === "Toon" ? "2D" : "3D"} hooks at 1080p. Turn it off in Create
+                    Max Think renders {d.look === "Toon" || d.look === "M2D" ? "2D" : "3D"} hooks at 1080p. Turn it off in Create
                     to use your usual resolution.
                   </p>
                 ) : (
                   menu(
-                    d.look === "Toon" ? "2D hook resolution" : "3D hook resolution",
+                    d.look === "Toon" || d.look === "M2D" ? "2D hook resolution" : "3D hook resolution",
                     d.quality,
                     [
                       { id: 1080, name: "1080p · Full" },

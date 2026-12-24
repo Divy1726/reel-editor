@@ -1,0 +1,228 @@
+{
+  "name": "beach",
+  "description": "Beach: gradient sky, glitter sea, detailed palms, umbrella, shells, surfboard",
+  "version": 2,
+  "detail_level": "hero-plate v2: textured walls/floors, detailed props, foreground occlusion, contact shadows, day/evening/night variants",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "viewBox": "0 0 1080 1920"
+  },
+  "default_variant": "day",
+  "variants": {
+    "day": {
+      "svg": "variants/beach-day.svg",
+      "preview": "previews/beach-day.png",
+      "palette_shift": "bright warm-neutral; full saturation",
+      "lighting": {
+        "tint": "#fff3d6",
+        "overlay_opacity": 0.05,
+        "glow_opacity": 0.16,
+        "vignette": 0.2,
+        "note": "bright daylight, practicals faint, crisp contact shadows"
+      }
+    },
+    "evening": {
+      "svg": "variants/beach-evening.svg",
+      "preview": "previews/beach-evening.png",
+      "palette_shift": "golden-hour amber wash, long warm shafts, windows lit",
+      "lighting": {
+        "tint": "#ff9a4d",
+        "overlay_opacity": 0.16,
+        "glow_opacity": 0.48,
+        "vignette": 0.3,
+        "note": "golden hour; lamps on, sky orange-violet, deeper shadows"
+      }
+    },
+    "night": {
+      "svg": "variants/beach-night.svg",
+      "preview": "previews/beach-night.png",
+      "palette_shift": "cool blue multiply, practicals/neon carry the scene",
+      "lighting": {
+        "tint": "#2b3a67",
+        "overlay_opacity": 0.3,
+        "glow_opacity": 0.72,
+        "vignette": 0.42,
+        "note": "moon/neon night; stars, lit windows, lamp glow pools"
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "z": 0,
+      "parallax": 0.35,
+      "role": "walls/sky, windows with outside view, wall decor, hanging lights"
+    },
+    {
+      "id": "midground",
+      "z": 1,
+      "parallax": 0.65,
+      "role": "textured floor, counters/desks/shelves, large furniture, contact shadows"
+    },
+    {
+      "id": "foreground",
+      "z": 2,
+      "parallax": 1.0,
+      "role": "near tables/chairs/plants/crowd + occlusion (cropped lamp/leaves/door frame); draw characters between midground and foreground"
+    },
+    {
+      "id": "lighting",
+      "z": 3,
+      "parallax": 0,
+      "role": "day/evening/night gradient wash + light shafts; apply same tint to character layer"
+    },
+    {
+      "id": "glow",
+      "z": 4,
+      "parallax": 0,
+      "role": "practical-light radial glows (lamps/neon/windows), intensity per variant"
+    },
+    {
+      "id": "grain",
+      "z": 5,
+      "parallax": 0,
+      "role": "paper-grain + vignette overlay (non-interactive)"
+    }
+  ],
+  "character_layer_hint": "insert character group between #midground and #foreground; then apply #lighting tint + #grain over the composite",
+  "prop_anchors": [
+    {
+      "name": "sea",
+      "x": 540,
+      "y": 1080,
+      "scale": 1,
+      "layer": "background"
+    },
+    {
+      "name": "sun",
+      "x": 855,
+      "y": 240,
+      "scale": 1,
+      "layer": "background"
+    },
+    {
+      "name": "umbrella",
+      "x": 760,
+      "y": 1420,
+      "scale": 1,
+      "layer": "foreground"
+    },
+    {
+      "name": "palm_left",
+      "x": 180,
+      "y": 1200,
+      "scale": 1,
+      "layer": "foreground"
+    },
+    {
+      "name": "palm_right",
+      "x": 900,
+      "y": 1200,
+      "scale": 1,
+      "layer": "foreground"
+    },
+    {
+      "name": "towel",
+      "x": 360,
+      "y": 1680,
+      "scale": 1,
+      "layer": "midground"
+    },
+    {
+      "name": "beach_ball",
+      "x": 800,
+      "y": 1700,
+      "scale": 1,
+      "layer": "midground"
+    },
+    {
+      "name": "lighthouse",
+      "x": 980,
+      "y": 1150,
+      "scale": 1,
+      "layer": "background"
+    }
+  ],
+  "character_floor_line": {
+    "y": 1580,
+    "x1": 60,
+    "x2": 1020
+  },
+  "safe_acting_area": {
+    "x": 190,
+    "y": 760,
+    "width": 700,
+    "height": 820
+  },
+  "palette": {
+    "sky": "#8fd8f2",
+    "sea": "#2eaac4",
+    "sand": "#f6d894",
+    "palm": "#3f8f4f",
+    "accent": "#e4572e",
+    "sun": "#ffd95e"
+  },
+  "extended_palette": {
+    "sea_evening": "#2e7aa8",
+    "sea_night": "#1d4a6e",
+    "foam": "#e8fbff",
+    "surfboard": "#37b8a8"
+  },
+  "textures": [
+    "sky/sea gradients + glitter path",
+    "speckled sand + footprints",
+    "foam scallops",
+    "paper grain"
+  ],
+  "foreground_occlusion": [
+    "palm trunks + fronds both edges",
+    "surfboard right edge",
+    "oversized leaves bottom-left"
+  ],
+  "contact_shadows": "soft radial-gradient ellipse + core under every grounded prop",
+  "lighting_moods": {
+    "day": {
+      "tint": "#fff3d6",
+      "overlay_opacity": 0.06,
+      "blend": "overlay",
+      "note": "bright, warm-neutral"
+    },
+    "evening": {
+      "tint": "#ff9a4d",
+      "overlay_opacity": 0.22,
+      "blend": "overlay",
+      "note": "golden-hour warmth, deepen shadows"
+    },
+    "night": {
+      "tint": "#2b3a67",
+      "overlay_opacity": 0.34,
+      "blend": "multiply",
+      "note": "cool moon/neon night; keep practical lights glowing"
+    }
+  },
+  "style": {
+    "outline": "#211512",
+    "outline_width": "5-8",
+    "fill": "flat colour + cel shadow",
+    "shading": "cel shadow + hatch-mark clusters + soft contact shadows",
+    "texture": "paper-grain pattern, plaster/brick/wallpaper, plank/checker floors",
+    "depth": "background/midground/foreground occlusion, parallax-ready"
+  },
+  "practical_lights": [],
+  "files": {
+    "svg": "beach.svg",
+    "metadata": "beach.json",
+    "preview": "previews/beach.png",
+    "variant_svgs": {
+      "day": "variants/beach-day.svg",
+      "evening": "variants/beach-evening.svg",
+      "night": "variants/beach-night.svg"
+    },
+    "variant_previews": {
+      "day": "previews/beach-day.png",
+      "evening": "previews/beach-evening.png",
+      "night": "previews/beach-night.png"
+    }
+  }
+}

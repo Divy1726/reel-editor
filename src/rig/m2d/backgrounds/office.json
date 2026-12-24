@@ -1,0 +1,253 @@
+{
+  "name": "office",
+  "description": "Bright office: city windows, whiteboard, dual desks, office chairs, water cooler",
+  "version": 2,
+  "detail_level": "hero-plate v2: textured walls/floors, detailed props, foreground occlusion, contact shadows, day/evening/night variants",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "viewBox": "0 0 1080 1920"
+  },
+  "default_variant": "day",
+  "variants": {
+    "day": {
+      "svg": "variants/office-day.svg",
+      "preview": "previews/office-day.png",
+      "palette_shift": "bright warm-neutral; full saturation",
+      "lighting": {
+        "tint": "#fff3d6",
+        "overlay_opacity": 0.05,
+        "glow_opacity": 0.16,
+        "vignette": 0.2,
+        "note": "bright daylight, practicals faint, crisp contact shadows"
+      }
+    },
+    "evening": {
+      "svg": "variants/office-evening.svg",
+      "preview": "previews/office-evening.png",
+      "palette_shift": "golden-hour amber wash, long warm shafts, windows lit",
+      "lighting": {
+        "tint": "#ff9a4d",
+        "overlay_opacity": 0.16,
+        "glow_opacity": 0.48,
+        "vignette": 0.3,
+        "note": "golden hour; lamps on, sky orange-violet, deeper shadows"
+      }
+    },
+    "night": {
+      "svg": "variants/office-night.svg",
+      "preview": "previews/office-night.png",
+      "palette_shift": "cool blue multiply, practicals/neon carry the scene",
+      "lighting": {
+        "tint": "#2b3a67",
+        "overlay_opacity": 0.3,
+        "glow_opacity": 0.72,
+        "vignette": 0.42,
+        "note": "moon/neon night; stars, lit windows, lamp glow pools"
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "z": 0,
+      "parallax": 0.35,
+      "role": "walls/sky, windows with outside view, wall decor, hanging lights"
+    },
+    {
+      "id": "midground",
+      "z": 1,
+      "parallax": 0.65,
+      "role": "textured floor, counters/desks/shelves, large furniture, contact shadows"
+    },
+    {
+      "id": "foreground",
+      "z": 2,
+      "parallax": 1.0,
+      "role": "near tables/chairs/plants/crowd + occlusion (cropped lamp/leaves/door frame); draw characters between midground and foreground"
+    },
+    {
+      "id": "lighting",
+      "z": 3,
+      "parallax": 0,
+      "role": "day/evening/night gradient wash + light shafts; apply same tint to character layer"
+    },
+    {
+      "id": "glow",
+      "z": 4,
+      "parallax": 0,
+      "role": "practical-light radial glows (lamps/neon/windows), intensity per variant"
+    },
+    {
+      "id": "grain",
+      "z": 5,
+      "parallax": 0,
+      "role": "paper-grain + vignette overlay (non-interactive)"
+    }
+  ],
+  "character_layer_hint": "insert character group between #midground and #foreground; then apply #lighting tint + #grain over the composite",
+  "prop_anchors": [
+    {
+      "name": "desk_left",
+      "x": 285,
+      "y": 1240,
+      "scale": 1,
+      "layer": "midground"
+    },
+    {
+      "name": "desk_right",
+      "x": 795,
+      "y": 1240,
+      "scale": 1,
+      "layer": "midground"
+    },
+    {
+      "name": "monitor_left",
+      "x": 285,
+      "y": 1085,
+      "scale": 1,
+      "layer": "midground"
+    },
+    {
+      "name": "whiteboard",
+      "x": 540,
+      "y": 410,
+      "scale": 1,
+      "layer": "background"
+    },
+    {
+      "name": "window_left",
+      "x": 200,
+      "y": 430,
+      "scale": 1,
+      "layer": "background"
+    },
+    {
+      "name": "window_right",
+      "x": 880,
+      "y": 430,
+      "scale": 1,
+      "layer": "background"
+    },
+    {
+      "name": "chair_left",
+      "x": 285,
+      "y": 1650,
+      "scale": 1,
+      "layer": "foreground"
+    },
+    {
+      "name": "plant_right",
+      "x": 1010,
+      "y": 1330,
+      "scale": 1,
+      "layer": "midground"
+    }
+  ],
+  "character_floor_line": {
+    "y": 1560,
+    "x1": 60,
+    "x2": 1020
+  },
+  "safe_acting_area": {
+    "x": 200,
+    "y": 760,
+    "width": 680,
+    "height": 800
+  },
+  "palette": {
+    "wall": "#d9e6e2",
+    "desk": "#c98a52",
+    "monitor": "#263238",
+    "accent": "#2e86ab",
+    "orange": "#e4572e",
+    "plant": "#3f8f4f"
+  },
+  "extended_palette": {
+    "brick_pale": "#c4d8d2",
+    "tile": "#a9c2b8",
+    "sticky": "#ffd95e",
+    "screen": "#dff4fa"
+  },
+  "textures": [
+    "pale brick",
+    "perspective checker tile",
+    "worn rug",
+    "paper grain"
+  ],
+  "foreground_occlusion": [
+    "glass door frame right edge",
+    "oversized leaves bottom-left",
+    "cropped pendant top-left"
+  ],
+  "contact_shadows": "soft radial-gradient ellipse + core under every grounded prop",
+  "lighting_moods": {
+    "day": {
+      "tint": "#fff3d6",
+      "overlay_opacity": 0.06,
+      "blend": "overlay",
+      "note": "bright, warm-neutral"
+    },
+    "evening": {
+      "tint": "#ff9a4d",
+      "overlay_opacity": 0.22,
+      "blend": "overlay",
+      "note": "golden-hour warmth, deepen shadows"
+    },
+    "night": {
+      "tint": "#2b3a67",
+      "overlay_opacity": 0.34,
+      "blend": "multiply",
+      "note": "cool moon/neon night; keep practical lights glowing"
+    }
+  },
+  "style": {
+    "outline": "#211512",
+    "outline_width": "5-8",
+    "fill": "flat colour + cel shadow",
+    "shading": "cel shadow + hatch-mark clusters + soft contact shadows",
+    "texture": "paper-grain pattern, plaster/brick/wallpaper, plank/checker floors",
+    "depth": "background/midground/foreground occlusion, parallax-ready"
+  },
+  "practical_lights": [
+    {
+      "x": 196,
+      "y": 182,
+      "radius": 182,
+      "colour": "warm"
+    },
+    {
+      "x": 540,
+      "y": 180,
+      "radius": 201,
+      "colour": "warm"
+    },
+    {
+      "x": 884,
+      "y": 182,
+      "radius": 182,
+      "colour": "warm"
+    },
+    {
+      "x": 120,
+      "y": 125,
+      "radius": 266,
+      "colour": "warm"
+    }
+  ],
+  "files": {
+    "svg": "office.svg",
+    "metadata": "office.json",
+    "preview": "previews/office.png",
+    "variant_svgs": {
+      "day": "variants/office-day.svg",
+      "evening": "variants/office-evening.svg",
+      "night": "variants/office-night.svg"
+    },
+    "variant_previews": {
+      "day": "previews/office-day.png",
+      "evening": "previews/office-evening.png",
+      "night": "previews/office-night.png"
+    }
+  }
+}

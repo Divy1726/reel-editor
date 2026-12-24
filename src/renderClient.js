@@ -88,7 +88,7 @@ export async function backgroundHook(shots, cast, pcm, d, signal, stage) {
     if (j.state !== "complete") throw Error(j.note);
     const file = new File(
       [await jobRequest(path + "/output", null, signal)],
-      look === "Toon" ? "Cartoon opening.mp4" : "Clay opening.mp4",
+      look === "Toon" || look === "M2D" ? "Cartoon opening.mp4" : "Clay opening.mp4",
       { type: "video/mp4" },
     );
     file.shotReports = await jobRequest(path + "/reports", null, signal);

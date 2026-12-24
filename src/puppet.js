@@ -240,7 +240,7 @@ export function doorAngle(action, u) {
 }
 export async function puppet(k, root, c, s) {
   const pose = await buildPuppet(k, root, c, s);
-  if (s.look !== "Ink") illustrateRig(root, s.look === "Toon" ? "Ink" : s.look);
+  if (s.look !== "Ink") illustrateRig(root, s.look === "Toon" || s.look === "M2D" ? "Ink" : s.look);
   return pose;
 }
 async function buildPuppet(k, root, c, s) {
