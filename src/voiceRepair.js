@@ -3,6 +3,7 @@ import { id } from "./model.js";
 import { alignRetake, retimeCaption } from "./retakeCues.js";
 import { localRequest } from "./director.js";
 import { speak, timeStory } from "./narration.js";
+import { hasTYP } from "./typSpeech.js";
 import { typReference, matchSpelling } from "./typReference.js";
 import { shapeSpeech } from "./delivery.js";
 import {
@@ -21,6 +22,7 @@ export async function recordChanges(p, notes, settings, signal, stage, retry) {
   const draft = (await store("script-draft-v1")) || {};
   const voices = draft.voices || [];
   const matchingDraft = draft.script?.trim() === p.script?.trim();
+  const brandTakes = new Map();
   const claimed = new Set(),
     changes = [];
   for (const n of notes) {
@@ -86,7 +88,7 @@ export async function recordChanges(p, notes, settings, signal, stage, retry) {
             (current &&
               (draft.readings?.[t.first]?.voice || draft.map?.[t.who]));
           const reference = voices.find((v) => v.id === profile);
-          const source = typReference(takes, t, n, retry);
+          const source = targets.length === 1 && typReference(takes, t, n, retry);
           let matched;
           if (source && !asset.mixed) {
             stage("Matching T Y P to the earlier narration");
@@ -150,7 +152,7 @@ export async function recordChanges(p, notes, settings, signal, stage, retry) {
           }));
           const pcm = matched
             ? [matched]
-            : await speak(request, voices, signal, settings);
+            : await speak(request, voices, signal, settings, brandTakes);
           signal.throwIfAborted();
           const next = {
             ...t,
@@ -159,6 +161,7 @@ export async function recordChanges(p, notes, settings, signal, stage, retry) {
             voice: profile,
             version: matched ? t.version : reference?.version,
             legacy: false,
+            typTempo: parts.some(part => hasTYP(part.text)) ? 0.82 : undefined,
             speed,
           };
           const samples = slotPCM(

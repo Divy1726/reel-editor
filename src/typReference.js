@@ -1,6 +1,7 @@
 // Reuse a line-opening spelling from the same isolated narrator track.
 // Whisper's next-word timestamp can be inside the final vowel. Require a
 // quiet seam after the P and before the following word instead of slicing there.
+import { slowTYP } from "./typSpeech.js";
 import { mono } from "./director.js";
 import { rate } from "./reviewVoice.js";
 const label = /^t[. -]*y[. -]*p\b[.,!?…:;\s-]*/i;
@@ -108,6 +109,7 @@ export async function matchSpelling(
   ]);
   const rows = await request("align", packet, signal, settings);
   const sample = extractSpelling(pcm, rows[0]?.points);
-  if (sample && sample.length <= (target.end - target.start) * rate * 1.15)
-    return sample;
+  const limit = Math.round(target.end * rate) - Math.round(target.start * rate);
+  if (sample && sample.length <= limit * 1.15)
+    return source.typTempo === 0.82 ? sample : slowTYP(sample, limit);
 }

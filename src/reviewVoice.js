@@ -241,8 +241,12 @@ export function readingFor(take, n, draft, retry = false) {
 // changing pitch. Do not truncate speech or consume the next actor's line.
 export function fitTake(samples, size) {
   if (samples.length <= size) return samples;
+  return tempoPCM(samples, size);
+}
+
+export function tempoPCM(samples, size) {
   const speed = samples.length / size;
-  if (speed > 1.3 || size < 2400)
+  if (speed > 1.3 || speed < 0.75 || size < 2400)
     throw Error(
       "This reading is too long. Shorten the spoken text or try another take.",
     );

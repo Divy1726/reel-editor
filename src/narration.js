@@ -1,5 +1,6 @@
 import { callAudio } from "./calls.js";
 import { speakerVoice, castDialogue, discussion } from "./speakers.js";
+import { hasTYP, speakWithTYP } from "./typSpeech.js";
 import { takeMap } from "./reviewVoice.js";
 import { speechGroups, restoreCaptions } from "./speechGroups.js";
 import { pronounce, verifySpeech, carefulReading } from "./speechQuality.js";
@@ -76,7 +77,10 @@ export async function readVoiceSample(file) {
   src.start();
   return (await ctx.startRendering()).getChannelData(0);
 }
-export async function speak(lines, voices, signal, settings) {
+export async function speak(lines, voices, signal, settings, bank) {
+  return speakWithTYP(lines, (batch) => renderSpeech(batch, voices, signal, settings), bank);
+}
+async function renderSpeech(lines, voices, signal, settings) {
   const refs = [...new Set(lines.map((l) => l.voice))]
     .map((k) => voices.find((v) => v.id === k))
     .filter(Boolean);
@@ -270,7 +274,8 @@ async function dryNarration(d, settings, signal, stage, redo, onTakes) {
       ).trim());
       if (spoken.length > 10000)
         throw Error("Check pronunciation on line " + (line.first + 1));
-      const words = spoken.split(/\s+/);
+      // Keep the three initials together across long-phrase chunk boundaries.
+      const words = spoken.match(/\bT Y P\b\S*|\S+/g) || [];
       const chunks = [];
       for (const word of words) {
         if (word.length > 180)
@@ -289,6 +294,7 @@ async function dryNarration(d, settings, signal, stage, redo, onTakes) {
           i,
           delivery,
           ...(d.speed !== 1 || delivery ? ["natural-v2"] : []),
+          ...(hasTYP(text) ? ["typ-082-v1"] : []),
         ]);
         if (!used.has(key)) {
           const request = {
@@ -323,6 +329,7 @@ async function dryNarration(d, settings, signal, stage, redo, onTakes) {
       ["checked", [...checked].filter((k) => used.has(k))],
       ["verified-max-v1", [...deepChecked].filter((k) => used.has(k))],
     ]);
+  const brandTakes = new Map();
   async function synthesize(requests, output, retry = false) {
     const size = onTakes && !retry ? 6 : 60;
     for (let j = 0; j < requests.length; j += size) {
@@ -344,6 +351,7 @@ async function dryNarration(d, settings, signal, stage, redo, onTakes) {
         d.voices,
         signal,
         settings,
+        brandTakes,
       );
       group.forEach((l, i) =>
         output.set(l.key, shapeSpeech(results[i], l.delivery)),
@@ -410,7 +418,8 @@ async function dryNarration(d, settings, signal, stage, redo, onTakes) {
     story,
     recording: {
       ...restoreCaptions(story.lines, lines, recording),
-      takes: takeMap(lines, recording, d.speed),
+      takes: takeMap(lines, recording, d.speed).map(t =>
+        t.parts.some(part => hasTYP(part.text)) ? {...t, typTempo:0.82} : t),
     },
     analysis,
   };
