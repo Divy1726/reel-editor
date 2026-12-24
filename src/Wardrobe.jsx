@@ -149,8 +149,7 @@ export function Wardrobe({
                 )}
                 {special && (
                   <small>
-                    Fitted to {actorHere.name} · Clothing prints are hidden for
-                    this look.
+                    Fitted to {actorHere.name} · Clothing prints appear on the bottom. Use the character pencil to edit them.
                   </small>
                 )}
                 <button onClick={() => set({ color: undefined })}>

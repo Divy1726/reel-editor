@@ -45,7 +45,9 @@ try {
     let frame = 0;
     for (const [action, id, bottom, title] of [
       ["Walk", "emerald", "Short skirt", "Emerald sweetheart"],
+      ["Run", "coral", "¾ leggings", "Coral"],
       ["Sit", "scarlet", "¾ skirt", "Scarlet satin wrap"],
+      ["Dance", "orchid", "Short skirt", "Orchid velvet"],
       ["Dance", "onyx", "Shorts", "Onyx bikini"],
     ]) {
       console.log("Shot " + action);
@@ -65,7 +67,12 @@ try {
         crowd: "Off",
         gazeTarget: "Camera",
         costumes: {
-          Girl: { style: "coast-" + id, bottom, bodyShape: contours },
+          Girl: {
+            style: "coast-" + id,
+            bottom,
+            print: { text: "NOVA", side: "Both", size: 120 },
+            bodyShape: contours,
+          },
         },
       };
       for (const a of views) a.paint = await a.v.load(s, a.cast);
@@ -85,7 +92,7 @@ try {
         g.fillStyle = "#dadbe3";
         g.font = "16px Arial";
         g.fillText(title + "   /   " + bottom, 20, 790);
-        g.fillRect(0, 798, (810 * (frame + 1)) / 216, 2);
+        g.fillRect(0, 798, (810 * (frame + 1)) / 360, 2);
         if (failure) throw failure;
         const vf = new VideoFrame(grid, {
           timestamp: Math.round((frame * 1e6) / framerate),
@@ -108,7 +115,7 @@ try {
   assert.deepEqual(errors, []);
   fs.mkdirSync(".local", { recursive: true });
   fs.writeFileSync(
-    ".local/Curvy-motion.mp4",
+    ".local/Curvy-physics.mp4",
     Buffer.from(data.split(",")[1], "base64"),
   );
 } finally {

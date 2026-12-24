@@ -83,7 +83,7 @@ async function imported(k, root, c, s) {
           m.color.set(c.pantsTint);
     });
   const drape = tailorImported(model, c);
-  if (c.print) printOutfit(model, root, c);
+  if (c.print && !c.bottom) printOutfit(model, root, c);
   if (asset.userData.vrmCore) {
     const { vrmActor } = await import("./rig/vrmActor.js");
     return vrmActor(k, root, asset.userData.vrmCore, s);
@@ -215,13 +215,13 @@ async function imported(k, root, c, s) {
       acting.gaze = Math.min(0.29, Math.max(-0.29, acting.gaze));
       acting.lower = Math.min(0.21, acting.lower);
     }
-    body(t, u, !clip || clip.name !== (c.animations[s.action] || s.action));
+    body(t, u, !clip || clip.name !== (c.animations[s.action] || s.action), !!transfer);
     transfer?.(t, u);
     fingers(t, u);
     body.grip?.(t);
     if (drape) {
       model.updateMatrixWorld(true);
-      drape();
+      drape(t,s);
     }
     drive(
       t,

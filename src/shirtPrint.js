@@ -31,6 +31,53 @@ export function printText(g, p, x, y, width, texture = false) {
   g.restore();
 }
 
+// Store coordinates on the garment before skinning. Moving folds carry their
+// ink with them, independent of the camera and of playback order.
+export function bottomPrint(mesh, c, depth = 0) {
+  const p = c.print;
+  if (!p?.text?.trim()) return;
+  const { position, uv } = mesh.geometry.attributes;
+  const anchors = new Float32BufferAttribute(
+    new Float32Array(position.count * 3),
+    3,
+  );
+  const brief = c.bottom === "Swim briefs";
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i),
+      z = position.getZ(i);
+    if (depth) {
+      const angle = uv.getX(i) * 2 * Math.PI;
+      anchors.setXYZ(
+        i,
+        0.238 * Math.sign(Math.sin(angle)) * Math.abs(Math.sin(angle)) ** 0.68,
+        depth * (uv.getY(i) - 1),
+        Math.cos(angle),
+      );
+    } else {
+      anchors.setXYZ(i, x, 1.62 - (1 - uv.getY(i)) * 1.6, z);
+    }
+  }
+  mesh.geometry.setAttribute("rfSurface", anchors);
+  const center = depth ? -Math.min(0.16, depth * 0.4) : brief ? 1.023 : 0.99;
+  const width = brief ? 0.139 : depth ? 0.249 : 0.223;
+  const max = brief ? 0.158 : depth ? 0.367 : 0.307;
+  const shift = depth ? 0.062 : brief ? 0.007 : 0.035;
+  const adjusted = {
+    ...p,
+    size: Math.min(p.size ?? 100, (100 * max) / width),
+    height: 0,
+  };
+  shade(
+    mesh.material,
+    adjusted,
+    lettering(adjusted),
+    "skin",
+    new Matrix4(),
+    center + (shift * (p.height ?? 0)) / 100,
+    width,
+  );
+}
+
 function lettering(p) {
   const cv = document.createElement("canvas");
   cv.width = 1024;

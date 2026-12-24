@@ -1,4 +1,5 @@
 import { groupFor } from "./castChoices.js";
+import { eveningFor, supportsEvening } from "./eveningLooks.js";
 import { BodyEditor } from "./BodyEditor.jsx";
 import React from "react";
 import { menu } from "./ScriptFields.jsx";
@@ -17,6 +18,8 @@ const colors = [
 ].map(([name, id]) => ({ name, id }));
 
 export function ShirtEditor({ person, role, d, update, close }) {
+  const bottomOnly =
+    supportsEvening(person, role) && eveningFor(d.wardrobe?.[role]?.style);
   const key = role + ":" + person.id;
   const p = d.prints?.[key] || { text: "", side: "Front", color: "#ffffff" };
   const change = (fields) =>
@@ -39,7 +42,7 @@ export function ShirtEditor({ person, role, d, update, close }) {
       </div>
       <>
         <label>
-          {p.area === "Lower" ? "Lower text" : "Shirt text"}
+          {bottomOnly || p.area === "Lower" ? "Lower text" : "Shirt text"}
           <input
             maxLength={24}
             value={p.text}
@@ -47,8 +50,15 @@ export function ShirtEditor({ person, role, d, update, close }) {
             onChange={(e) => change({ text: e.target.value })}
           />
         </label>
-        {menu("Print area", p.area || "Shirt", ["Shirt", "Lower"], (area) =>
-          change({ area }),
+        {bottomOnly ? (
+          <small>
+            This outfit prints on the bottom. Size and height adjust to fit the
+            available fabric.
+          </small>
+        ) : (
+          menu("Print area", p.area || "Shirt", ["Shirt", "Lower"], (area) =>
+            change({ area }),
+          )
         )}
         <div className="sr-fields">
           {menu(

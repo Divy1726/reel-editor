@@ -33,7 +33,7 @@ export function fittedLook(c, look, role) {
   const bottom = options.includes(look.bottom) ? look.bottom : options[0];
   return {
     ...c,
-    print: undefined,
+    ...(c.print && { print: { ...c.print, area: "Lower" } }),
     shirtTint: look.color || item.color,
     trim: look.accent || item.trim,
     inner: item.color,

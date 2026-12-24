@@ -1,3 +1,4 @@
+import { bottomPrint } from "../shirtPrint.js";
 import { fitSkirt } from "./fitSkirt.js";
 import * as T from "three";
 import { refineTop, brunetteFit } from "./brunetteFit.js";
@@ -417,6 +418,7 @@ export function tailorImported(model, c) {
       if (surface !== g) g.dispose();
     }
     if (c.bottom && (onePiece || brunette)) {
+      if ((onePiece || lower) && !c.bottom.endsWith("skirt")) bottomPrint(o, c);
       clothMaps ??= eveningTexture(c);
       Object.assign(o.material, clothMaps, {
         bumpScale: brunette ? 0.0022 : 0.0028,
