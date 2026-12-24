@@ -6,6 +6,7 @@ import {
   torsoStations,
   postureFor,
   applyPosture,
+  projectedArm,
   solveArm,
   turnaroundAnchors,
   qaBody,
@@ -147,4 +148,35 @@ for (const slug of Object.keys(BUILDS)) {
     }
   }
 }
+// Pass through both bend directions and the socket. The projected elbow
+// must remain continuous and repeat exactly when previewing out of order.
+for (const adult of [false, true])
+  for (const side of [-1, 1]) {
+    const body = bodyFor({}, { adult });
+    const socket = [side * 0.27, -0.6];
+    let last;
+    for (let i = -120; i <= 120; i++) {
+      const target = [
+        socket[0] + side * i * 0.008,
+        socket[1] + 0.14 * Math.sin(i * 0.02),
+      ];
+      const solve = () =>
+        projectedArm(body, socket, target, [side * 0.45, -0.26]);
+      const frame = solve();
+      assert.deepEqual(frame, solve());
+      assert.ok(
+        frame.elbow.concat(frame.hand, frame.depth).every(Number.isFinite),
+      );
+      assert.ok(
+        Math.hypot(frame.hand[0] - socket[0], frame.hand[1] - socket[1]) <=
+          body.reach * 1.28 + 1e-8,
+      );
+      if (last)
+        assert.ok(
+          Math.hypot(last[0] - frame.elbow[0], last[1] - frame.elbow[1]) < 0.04,
+          "elbow flipped",
+        );
+      last = frame.elbow;
+    }
+  }
 console.log("body.test.mjs: all pass");

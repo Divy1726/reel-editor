@@ -288,3 +288,30 @@ export function traceTorso(ctx, body, long = false) {
     ctx.quadraticCurveTo(st[i+1][1] + 0.01, (st[i+1][0] + st[i][0])/2, st[i][1], st[i][0]);
   ctx.closePath();
 }
+
+// Solve in 3D, then project once. The wrist and elbow pole stay in front
+// of the torso, including when the hand crosses the shoulder in screen space.
+// This avoids switching between mirror solutions at a zero 2D cross product.
+export function projectedArm(body, [sx,sy], [tx,ty], [hx,hy]) {
+  const dx=tx-sx,dy=ty-sy;
+  const distance=Math.hypot(dx,dy);
+  const reach=body.reach;
+  const dz=.22/(1+(distance/reach)**4);
+  const d=Math.hypot(distance,dz);
+  const capped=Math.min(d,reach*1.28);
+  const ux=dx/d,uy=dy/d,uz=dz/d;
+  // Smoothly engage extension before the arm locks straight.
+  const extra=capped-reach;
+  const stretch=1+(extra+Math.hypot(extra,.055))/(2*reach);
+  const upper=body.upperArm*stretch,fore=body.forearm*stretch;
+  const along=(capped*capped+upper*upper-fore*fore)/(2*capped);
+  const radius=Math.sqrt(Math.max(0,upper*upper-along*along));
+  // Pole behind the wrist plane keeps the elbow below a raised palm.
+  const px=hx-sx,py=hy-sy,pz=-.15;
+  const dot=px*ux+py*uy+pz*uz;
+  const ax=px-dot*ux,ay=py-dot*uy,az=pz-dot*uz;
+  const gain=radius/Math.hypot(ax,ay,az,.074);
+  const elbow=[sx+along*ux+ax*gain,sy+along*uy+ay*gain];
+  const hand=[sx+capped*ux,sy+capped*uy];
+  return {elbow,hand,depth:along*uz+az*gain};
+}

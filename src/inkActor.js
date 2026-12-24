@@ -28,7 +28,8 @@ const dark = "#221b2d",
 const { PI, sin, cos } = Math;
 import { designFor, hairMotion, expressionAt } from "./rig/design.js";
 import { inkHand, handPlan, handFrame } from "./rig/hands.js";
-import { bodyFor, postureFor, applyPosture, solveArm, traceTorso } from "./pure2d/body.js";
+import { paintArm } from "./rig/inkArm.js";
+import { bodyFor, postureFor, applyPosture, projectedArm, traceTorso } from "./pure2d/body.js";
 export function inkActor(k, root, c, s, chairPose) {
   const m2d = s.look === "M2D";
   const toon = s.look === "Toon" || m2d;
@@ -758,6 +759,17 @@ export function inkActor(k, root, c, s, chairPose) {
         x+=uni.handMicro.x;
         y+=uni.handMicro.y;
       }
+      // Point in an arc from a bent elbow. Arm leads and wrist settles
+      // one beat later. Sample by shot time, independent of playback order.
+      if (q > 0 && a === "Point" && !call && !s.drink && !crossed && !handsUp) {
+        const phase = t / Math.max(.16,Math.min(.52,(s.end-s.start)*.42 || .52));
+        const extend = ease(phase) + .095*Math.sin(Math.PI*ease((phase-.76)*1.9));
+        const lift = Math.sin(Math.PI*ease(phase*.9));
+        x = .39 + (.36 + .04*sin(PI*u))*extend + .024*accent;
+        y = -.49 - .165*extend - .085*lift - .03*accent;
+        ex = .36 + .12*ease(phase*1.35);
+        ey = -.18 - .12*ease(phase*1.12);
+      }
       // The drawn adult head is narrower than the core head. Keep the receiver
       // at the ear, and keep a hands-on-head pose near the temples.
       if (adult && q < 0 && call) {
@@ -770,50 +782,17 @@ export function inkActor(k, root, c, s, chairPose) {
       // Single body table: socket inside shoulder cap at torso edge,
       // cap+seam+clavicle drawn over the joint (reference construction).
       const [sx, sy] = (q < 0 ? posture.left : posture.right).socket;
-      let wrist;
+      let depth = 0;
       if (!driving) {
-        const solved = solveArm(body, [sx, sy], [x, y], [ex, ey]);
+        const solved = projectedArm(body,[sx,sy],[x,y],[ex,ey]);
         [ex, ey] = solved.elbow;
         [x, y] = solved.hand;
-        wrist = solved.wrist;
+        depth = solved.depth;
       }
-      const wx = wrist?.[0] ?? x, wy = wrist?.[1] ?? y;
-      const elbowAngle = Math.atan2(ey - sy, ex - sx);
-      const length = Math.hypot(ex - sx, ey - sy);
-      const radius = body.armWidth * 0.5;
       const tank = c.cut === "tank";
-      const cloth = tank ? skin : sleeve;
-      const cuff = length * (c.cut === "dress" ? 0.38 : 0.64);
-      // Continuous silhouette from the shoulder through the elbow. Draw
-      // fabric in upper-arm coordinates so its hem stays across the arm.
-      limb(short ? skin : sleeve, body.armWidth, sx, sy, ex, ey, wx, wy);
-      ctx.save();
-      ctx.translate(sx, sy);
-      ctx.rotate(elbowAngle);
-      const cap = radius * (tank ? 1 : 1.16);
-      const end = short && !tank ? cuff : length * 0.84;
-      const width = radius * (short && !tank ? 1.12 : 1);
-      ctx.beginPath();
-      ctx.moveTo(end, -width);
-      ctx.quadraticCurveTo(end * .45, -cap, 0, -cap);
-      ctx.bezierCurveTo(-cap * 1.29, -cap, -cap * 1.29, cap, 0, cap);
-      ctx.quadraticCurveTo(end * .45, cap, end, width);
-      if (short && !tank) ctx.quadraticCurveTo(end + .026, 0, end, -width);
-      ctx.fillStyle = cloth;
-      ctx.fill();
-      ctx.lineWidth = .022;
-      ctx.strokeStyle = dark;
-      ctx.stroke();
-      if (!tank) {
-        const edge = short ? end - .034 : .045;
-        ctx.beginPath();
-        ctx.moveTo(edge, -width * .83);
-        ctx.quadraticCurveTo(edge + .025, 0, edge, width * .83);
-        ctx.strokeStyle = "#24162e52";
-        ctx.lineWidth = .011;
-        ctx.stroke();
-      }
-      ctx.restore();
+      const armPaint = {sx,sy,ex,ey,x,y,depth,width:body.armWidth,
+        skin,sleeve,dark,short,tank,dress:c.cut==="dress",adult};
+      paintArm(ctx,armPaint);
       // Bridge the upper seam to the chest, leaving the underarm contour
       // visible. A raised sleeve should not look like a separate disk.
       if (!tank && !walk && !top && !adult) {
@@ -823,26 +802,26 @@ export function inkActor(k, root, c, s, chairPose) {
         ctx.lineTo(sx + q * .022, sy + .041);
         ctx.lineTo(sx - q * .077, sy + .064);
         ctx.closePath();
-        ctx.fillStyle = cloth;
+        ctx.fillStyle = sleeve;
         ctx.fill();
       }
       // The face occludes the upper arm. Return a foreground pass for grips,
       // raised forearms and props that must overlap the cheek or steering wheel.
       return () => {
-        if (driving || y < -.69 || (q < 0 && (call || phonePose(a)))) {
-          limb(short ? skin : sleeve,body.armWidth,ex,ey,wx,wy);
-          line(short ? skin : sleeve,body.armWidth,ex+(sx-ex)*.17,ey+(sy-ey)*.17,ex,ey,wx,wy);
+        if (driving || y < -.57 || (q < 0 && (call || phonePose(a)))) {
+          paintArm(ctx,armPaint,true);
         }
-        if (wrist) limb(skin, body.wristWidth, wx, wy, x, y);
-        if (top && !short) {
-          line(
-            c.trim,
-            0.165,
-            x + (ex - x) * 0.27,
-            y + (ey - y) * 0.27,
-            x + (ex - x) * 0.35,
-            y + (ey - y) * 0.35,
-          );
+        if (top && !short && c.trim) {
+          // Cuff follows the forearm tangent, including foreshortened poses.
+          const len = Math.hypot(ex-x, ey-y);
+          if (len > .12) {
+            ctx.save();
+            ctx.translate(x,y);
+            ctx.rotate(Math.atan2(ey-y, ex-x));
+            const r = body.armWidth * .41;
+            rect(.068,-r,Math.min(.065,len*.22),r*2,.012,c.trim,.012);
+            ctx.restore();
+          }
         }
         if (toon && a === "Read" && q < 0) {
           ctx.save();
@@ -905,6 +884,12 @@ export function inkActor(k, root, c, s, chairPose) {
           q>0 && !s.drink && !driving ? acting.universal?.hands : null,
         );
         if (adult) ctx.restore();
+        if (short && !hands[q < 0 ? 0 : 1].grip) {
+          // Carry skin into the base of the palm without a black wrist ring.
+          const dx=ex-x,dy=ey-y;
+          const f=Math.min(.62,.14/(Math.hypot(dx,dy)||1));
+          line(skin,.085,x,y,x+dx*f,y+dy*f);
+        }
       };
     };
     if (walk) arm(-1)();
