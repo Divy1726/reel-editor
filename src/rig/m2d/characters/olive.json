@@ -1,0 +1,98 @@
+{
+ "schema_version": "1.0",
+ "slug": "olive",
+ "name": "Olive",
+ "family": "Popeye",
+ "kind": "adult",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "adult_cartoon",
+  "head_body_ratio": "1:3.4"
+ },
+ "palette": {
+  "skin": "#f3c6a5",
+  "hair": "#1d1714",
+  "outline": "#241611",
+  "top": "#c1272d",
+  "bottoms": "#1c1c22",
+  "shoes": "#14100c"
+ },
+ "hair": {
+  "style": "olive-bun",
+  "color": "#1d1714"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 86,
+  "belly": 0.02,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#c1272d",
+    "bottoms": "#1c1c22",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#c1272d",
+    "bottoms": "#1c1c22",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#c1272d",
+    "bottoms": "#1c1c22",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#c1272d",
+    "bottoms": "#1c1c22",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#c1272d",
+    "bottoms": "#1c1c22",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#c1272d",
+    "bottoms": "#1c1c22",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "none",
+ "signature_animation": "noodle arms wave",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Tall thin, red top"
+}

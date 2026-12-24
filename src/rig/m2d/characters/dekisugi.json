@@ -1,0 +1,98 @@
+{
+ "schema_version": "1.0",
+ "slug": "dekisugi",
+ "name": "Dekisugi",
+ "family": "Doraemon",
+ "kind": "kid",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "absurd_cartoon",
+  "head_body_ratio": "1:2.6"
+ },
+ "palette": {
+  "skin": "#f0c39a",
+  "hair": "#1d1714",
+  "outline": "#241611",
+  "top": "#7db8d9",
+  "bottoms": "#315b7d",
+  "shoes": "#3a7bd5"
+ },
+ "hair": {
+  "style": "swept-kid",
+  "color": "#1d1714"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 96,
+  "belly": 0.08,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#7db8d9",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#7db8d9",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#7db8d9",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#7db8d9",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#7db8d9",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#7db8d9",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "book",
+ "signature_animation": "book open + smart nod",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Smart, calm"
+}

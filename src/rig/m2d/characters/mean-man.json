@@ -1,0 +1,98 @@
+{
+ "schema_version": "1.0",
+ "slug": "mean-man",
+ "name": "Mean man",
+ "family": "Popeye",
+ "kind": "adult",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "adult_cartoon",
+  "head_body_ratio": "1:3.4"
+ },
+ "palette": {
+  "skin": "#d99a72",
+  "hair": "#14100c",
+  "outline": "#241611",
+  "top": "#232323",
+  "bottoms": "#315b7d",
+  "shoes": "#3a2a1c"
+ },
+ "hair": {
+  "style": "beard",
+  "color": "#14100c"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": "full"
+ },
+ "build": {
+  "shoulder_half_width": 140,
+  "belly": 0.45,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#232323",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#232323",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#232323",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#232323",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#232323",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#232323",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "none",
+ "signature_animation": "angry stomp + beard shake",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Bluto, big beard, mean"
+}

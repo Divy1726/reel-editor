@@ -1,0 +1,98 @@
+{
+ "schema_version": "1.0",
+ "slug": "mitzi",
+ "name": "Mitzi",
+ "family": "Johnny Bravo",
+ "kind": "adult",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "adult_cartoon",
+  "head_body_ratio": "1:3.4"
+ },
+ "palette": {
+  "skin": "#e8b08a",
+  "hair": "#3a241c",
+  "outline": "#241611",
+  "top": "#e4657a",
+  "bottoms": "#315b7d",
+  "shoes": "#f3ead9"
+ },
+ "hair": {
+  "style": "mitzi",
+  "color": "#3a241c"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 100,
+  "belly": 0.1,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#e4657a",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#e4657a",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#e4657a",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#e4657a",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#e4657a",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#e4657a",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "none",
+ "signature_animation": "eye-roll + hair toss",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Sassy"
+}

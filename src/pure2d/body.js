@@ -12,7 +12,7 @@
 // proportions, damped rubber — never childish.
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const lerp = (a, b, f) => a + (b - a) * f;
+
 
 // Per-character build from M2D character JSON (shoulder_half_width px on a
 // 600 canvas, belly 0..1) — now actually consumed. Core differentiated by
@@ -34,10 +34,26 @@ export const BUILDS = Object.freeze({
   "shehbaz-sharif": { px: 114, belly: 0.3 }, starmer: { px: 112, belly: 0.15 },
   trump: { px: 132, belly: 0.55 }, "xi-jinping": { px: 126, belly: 0.45 },
   "yogi-adityanath": { px: 110, belly: 0.1 }, zelenskyy: { px: 114, belly: 0.1 },
+  joey: { px: 112, belly: 0.25 }, rachel: { px: 100, belly: 0.1, waist: 0.8, hip: 1.02 },
+  monica: { px: 102, belly: 0.12, waist: 0.82, hip: 1.0 }, dekisugi: { px: 96, belly: 0.08 },
+  shizuka: { px: 92, belly: 0.06 }, nobita: { px: 94, belly: 0.12 },
+  shinchan: { px: 98, belly: 0.18 }, nene: { px: 92, belly: 0.1 }, "ai-chan": { px: 94, belly: 0.06 },
+  peter: { px: 138, belly: 0.8 }, lois: { px: 100, belly: 0.15, waist: 0.82, hip: 1.02 },
+  brian: { px: 90, belly: 0.2 }, "johnny-bravo": { px: 128, belly: 0.1 },
+  mitzi: { px: 100, belly: 0.1 }, popeye: { px: 118, belly: 0.2 },
+  olive: { px: 86, belly: 0.02, waist: 0.72, hip: 0.86 }, "mean-man": { px: 140, belly: 0.45 },
 });
-const slugOf = (c = {}) =>
-  String(c.portrait || c.id || c.slug || c.name || "")
-    .toLowerCase().replace(/^(clay[ -])/, "").replace(/[\s_]+/g, "-");
+// The renderer stores portrait keys, while the design library uses full slugs.
+const portraitBuild = new Map(Object.entries({
+  receding: "putin", sweep: "trump", shah: "amit-shah", yogi: "yogi-adityanath",
+  rahul: "rahul-gandhi", xi: "xi-jinping", kim: "kim-jong-un",
+  mbs: "mohammed-bin-salman", sharif: "shehbaz-sharif",
+}));
+function slugOf(c) {
+  const key = String((typeof c.portrait === "string" && c.portrait) || c.id || c.slug || c.name || "")
+    .toLowerCase().replace(/^(clay[ -]|rf-)/, "").replace(/[\s_]+/g, "-");
+  return portraitBuild.get(key) || key;
+}
 
 /**
  * Derive the full body table for any character params.
@@ -75,7 +91,7 @@ export function bodyFor(c = {}, opts = {}) {
     // Proportions (hip-origin units)
     torsoTop, torsoBottom: adult ? 0.07 : 0.027,
     neckY: torsoTop + 0.01, neckHalf,
-    shoulderY: torsoTop + capR * 0.62, // cap centre just below chin line
+    shoulderY: torsoTop + capR * 1.14, // cap centre just below chin line
     shoulderHalf, capR,
     chestY: torsoTop + 0.24, chestHalf,
     waistY: -0.3, waistHalf,
@@ -97,7 +113,7 @@ export function bodyFor(c = {}, opts = {}) {
 }
 
 /** Torso silhouette stations [y, halfWidth] top→bottom, curved not rect. */
-export function torsoStations(body, view = "front") {
+export function torsoStations(body, view = "front", long = false) {
   const w = { front: 1, threeQuarter: 0.84, side: 0.5, back: 0.97 }[view] ?? 1;
   return [
     [body.torsoTop, body.shoulderHalf * 0.72 * w], // neck slope into cap
@@ -106,7 +122,7 @@ export function torsoStations(body, view = "front") {
     [body.waistY, body.waistHalf * w],
     [body.bellyY, body.bellyHalf * w],
     [body.hipY, body.hipHalf * w],
-    [body.torsoBottom, body.hipHalf * 0.94 * w],
+    [long ? 0.367 : body.torsoBottom, body.hipHalf * (long ? 1.04 : 0.94) * w],
   ];
 }
 
@@ -151,13 +167,11 @@ export function applyPosture(body, posture = {}, beat = {}) {
   const anchor = (q) => ({
     // Socket: inside the cap, at torso edge — arm exits under cap.
     socket: [
-      q * (body.shoulderHalf - body.capR * 0.42) + hipShift * 0.4 +
-        torsoLean * 0.5,
+      q * (body.shoulderHalf - body.capR * 0.08) + hipShift * 0.4,
       body.shoulderY + shoulderLift + breathe + q * shoulderTilt,
     ],
     cap: [
-      q * (body.shoulderHalf - body.capR * 0.55) + hipShift * 0.4 +
-        torsoLean * 0.5,
+      q * (body.shoulderHalf - body.capR * 0.08) + hipShift * 0.4,
       body.shoulderY - body.capR * 0.18 + shoulderLift + breathe +
         q * shoulderTilt,
     ],
@@ -165,7 +179,7 @@ export function applyPosture(body, posture = {}, beat = {}) {
   });
   return {
     left: anchor(-1), right: anchor(1),
-    neck: [torsoLean * 0.7, body.neckY + shoulderLift * 0.6 + breathe],
+    neck: [hipShift * 0.4, body.neckY + shoulderLift * 0.6 + breathe],
     hipShift, shoulderTilt, torsoLean, squashY, chestOut,
     shoulderLift, breathe,
   };
@@ -181,7 +195,14 @@ export function solveArm(body, socket, target, hint = null) {
   const [sx, sy] = socket;
   let [tx, ty] = target;
   let dx = tx - sx, dy = ty - sy;
-  let dist = Math.hypot(dx, dy) || 0.001;
+  let dist = Math.hypot(dx, dy);
+  // Project targets inside the elbow's minimum reach onto the inner circle.
+  const minReach = Math.abs(body.upperArm - body.forearm);
+  if (dist < minReach) {
+    dx = dist ? dx * minReach / dist : (Math.sign(sx) || 1) * minReach;
+    dy = dist ? dy * minReach / dist : 0;
+    tx = sx + dx; ty = sy + dy; dist = minReach;
+  }
   const maxReach = body.reach * 1.28; // noodle stretch cap
   const stretch = clamp(dist / body.reach, 1, 1.28);
   if (dist > maxReach) {
@@ -263,3 +284,42 @@ export const BODY_CONTACT_SHEET = Object.freeze({
   checks: Object.freeze(["socket-gap-0", "cap-follows-pose",
     "limb-length-fixed", "adult-never-childish", "feet-planted"]),
 });
+
+export function traceTorso(ctx, body, long = false) {
+  const st = torsoStations(body, "front", long);
+  ctx.beginPath();
+  ctx.moveTo(-st[0][1], st[0][0]);
+  for (let i = 1; i < st.length; i++)
+    ctx.quadraticCurveTo(-st[i-1][1] - 0.01, (st[i-1][0] + st[i][0])/2, -st[i][1], st[i][0]);
+  ctx.lineTo(st.at(-1)[1], st.at(-1)[0]);
+  for (let i = st.length - 2; i >= 0; i--)
+    ctx.quadraticCurveTo(st[i+1][1] + 0.01, (st[i+1][0] + st[i][0])/2, st[i][1], st[i][0]);
+  ctx.closePath();
+}
+
+// Solve in 3D, then project once. The wrist and elbow pole stay in front
+// of the torso, including when the hand crosses the shoulder in screen space.
+// This avoids switching between mirror solutions at a zero 2D cross product.
+export function projectedArm(body, [sx,sy], [tx,ty], [hx,hy]) {
+  const dx=tx-sx,dy=ty-sy;
+  const distance=Math.hypot(dx,dy);
+  const reach=body.reach;
+  const dz=.22/(1+(distance/reach)**4);
+  const d=Math.hypot(distance,dz);
+  const capped=Math.min(d,reach*1.28);
+  const ux=dx/d,uy=dy/d,uz=dz/d;
+  // Smoothly engage extension before the arm locks straight.
+  const extra=capped-reach;
+  const stretch=1+(extra+Math.hypot(extra,.055))/(2*reach);
+  const upper=body.upperArm*stretch,fore=body.forearm*stretch;
+  const along=(capped*capped+upper*upper-fore*fore)/(2*capped);
+  const radius=Math.sqrt(Math.max(0,upper*upper-along*along));
+  // Pole behind the wrist plane keeps the elbow below a raised palm.
+  const px=hx-sx,py=hy-sy,pz=-.15;
+  const dot=px*ux+py*uy+pz*uz;
+  const ax=px-dot*ux,ay=py-dot*uy,az=pz-dot*uz;
+  const gain=radius/Math.hypot(ax,ay,az,.074);
+  const elbow=[sx+along*ux+ax*gain,sy+along*uy+ay*gain];
+  const hand=[sx+capped*ux,sy+capped*uy];
+  return {elbow,hand,depth:along*uz+az*gain};
+}

@@ -1,0 +1,98 @@
+{
+ "schema_version": "1.0",
+ "slug": "shizuka",
+ "name": "Shizuka",
+ "family": "Doraemon",
+ "kind": "kid",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "absurd_cartoon",
+  "head_body_ratio": "1:2.6"
+ },
+ "palette": {
+  "skin": "#f3c6a5",
+  "hair": "#4a2a1a",
+  "outline": "#241611",
+  "top": "#f2a7bb",
+  "bottoms": "#e4657a",
+  "shoes": "#d94f6a"
+ },
+ "hair": {
+  "style": "bob-bow",
+  "color": "#4a2a1a"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 92,
+  "belly": 0.06,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#f2a7bb",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#f2a7bb",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#f2a7bb",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#f2a7bb",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#f2a7bb",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#f2a7bb",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "violin",
+ "signature_animation": "violin bow sway",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Sweet, pink dress"
+}

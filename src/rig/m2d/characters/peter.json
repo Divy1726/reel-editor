@@ -1,0 +1,98 @@
+{
+ "schema_version": "1.0",
+ "slug": "peter",
+ "name": "Peter",
+ "family": "Family Guy",
+ "kind": "adult",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "adult_cartoon",
+  "head_body_ratio": "1:3.4"
+ },
+ "palette": {
+  "skin": "#f0c39a",
+  "hair": "#5a3a22",
+  "outline": "#241611",
+  "top": "#f4f1ea",
+  "bottoms": "#3f6b4f",
+  "shoes": "#5a4232"
+ },
+ "hair": {
+  "style": "peter",
+  "color": "#5a3a22"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": "round",
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 138,
+  "belly": 0.8,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#f4f1ea",
+    "bottoms": "#3f6b4f",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#f4f1ea",
+    "bottoms": "#3f6b4f",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#f4f1ea",
+    "bottoms": "#3f6b4f",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#f4f1ea",
+    "bottoms": "#3f6b4f",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#f4f1ea",
+    "bottoms": "#3f6b4f",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#f4f1ea",
+    "bottoms": "#3f6b4f",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "none",
+ "signature_animation": "belly laugh shake",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Glasses, big belly, white shirt"
+}

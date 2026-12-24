@@ -1,0 +1,98 @@
+{
+ "schema_version": "1.0",
+ "slug": "brian",
+ "name": "Brian",
+ "family": "Family Guy",
+ "kind": "dog",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "absurd_cartoon",
+  "head_body_ratio": "1:3.4"
+ },
+ "palette": {
+  "skin": "#f4f1ea",
+  "hair": "#f4f1ea",
+  "outline": "#241611",
+  "top": "#f4f1ea",
+  "bottoms": "#f4f1ea",
+  "shoes": "#f4f1ea"
+ },
+ "hair": {
+  "style": "dog-ears",
+  "color": "#f4f1ea"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 90,
+  "belly": 0.2,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#f4f1ea",
+    "bottoms": "#f4f1ea",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#f4f1ea",
+    "bottoms": "#f4f1ea",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#f4f1ea",
+    "bottoms": "#f4f1ea",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#f4f1ea",
+    "bottoms": "#f4f1ea",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#f4f1ea",
+    "bottoms": "#f4f1ea",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#f4f1ea",
+    "bottoms": "#f4f1ea",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "martini glass",
+ "signature_animation": "martini sip + deadpan blink",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "White dog, red collar"
+}

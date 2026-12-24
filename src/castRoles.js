@@ -1,6 +1,7 @@
 import { originals, guestCast } from "./characters.js";
 
 import { politicalCast } from "./politicalCast.js";
+import { stageTwoForRole } from "./stageTwoCast.js";
 export const castRoles = ["Boy", "Girl"];
 export const speakerRoles = [...castRoles, "Narrator"];
 export const turbo = { id: "default", name: "Turbo original" };
@@ -21,6 +22,7 @@ export const voicesFor = (d, role) => [
 export const charactersFor = (d, role) => [
   ...builtIns.filter((c) => actorRole[c.id] === role),
   ...d.people.filter((c) => c.roles.includes(role)),
+  ...stageTwoForRole(role),
   ...(role === "Boy" ? politicalCast : []),
 ];
 

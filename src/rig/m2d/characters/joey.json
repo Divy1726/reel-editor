@@ -1,0 +1,98 @@
+{
+ "schema_version": "1.0",
+ "slug": "joey",
+ "name": "Joey",
+ "family": "Friends",
+ "kind": "adult",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "adult_cartoon",
+  "head_body_ratio": "1:3.4"
+ },
+ "palette": {
+  "skin": "#e8b08a",
+  "hair": "#2b1a12",
+  "outline": "#241611",
+  "top": "#31556e",
+  "bottoms": "#3a4a63",
+  "shoes": "#f3ead9"
+ },
+ "hair": {
+  "style": "spiky",
+  "color": "#2b1a12"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 112,
+  "belly": 0.25,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#31556e",
+    "bottoms": "#3a4a63",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#31556e",
+    "bottoms": "#3a4a63",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#31556e",
+    "bottoms": "#3a4a63",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#31556e",
+    "bottoms": "#3a4a63",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#31556e",
+    "bottoms": "#3a4a63",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#31556e",
+    "bottoms": "#3a4a63",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "normal sandwich",
+ "signature_animation": "sandwich-protect + how-you-doin head tilt",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Cheerful food lover, big grin"
+}

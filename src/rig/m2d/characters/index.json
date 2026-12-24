@@ -1,290 +1,219 @@
-{
-  "schema_version": "1.0",
-  "detail_version": "2.0",
-  "canvas": {
-    "width": 600,
-    "height": 900
-  },
-  "generated_by": "generate_characters_v2.py",
-  "characters": [
-    {
-      "slug": "clay-boy",
-      "name": "Clay Boy",
-      "family": "core",
-      "params": "clay-boy.json",
-      "svg": "clay-boy.svg",
-      "preview_png": "previews/clay-boy.png",
-      "looks": 6,
-      "identity_lock": true,
-      "detail_version": "2.0",
-      "detail_elements": 156
-    },
-    {
-      "slug": "clay-girl",
-      "name": "Clay Girl",
-      "family": "core",
-      "params": "clay-girl.json",
-      "svg": "clay-girl.svg",
-      "preview_png": "previews/clay-girl.png",
-      "looks": 6,
-      "identity_lock": true,
-      "detail_version": "2.0",
-      "detail_elements": 163
-    },
-    {
-      "slug": "arlo",
-      "name": "Arlo",
-      "family": "core",
-      "params": "arlo.json",
-      "svg": "arlo.svg",
-      "preview_png": "previews/arlo.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 178
-    },
-    {
-      "slug": "nia",
-      "name": "Nia",
-      "family": "core",
-      "params": "nia.json",
-      "svg": "nia.svg",
-      "preview_png": "previews/nia.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 186
-    },
-    {
-      "slug": "kian",
-      "name": "Kian",
-      "family": "core",
-      "params": "kian.json",
-      "svg": "kian.svg",
-      "preview_png": "previews/kian.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 167
-    },
-    {
-      "slug": "mira",
-      "name": "Mira",
-      "family": "core",
-      "params": "mira.json",
-      "svg": "mira.svg",
-      "preview_png": "previews/mira.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 160
-    },
-    {
-      "slug": "putin",
-      "name": "Vladimir Putin",
-      "family": "political",
-      "params": "putin.json",
-      "svg": "putin.svg",
-      "preview_png": "previews/putin.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 164
-    },
-    {
-      "slug": "trump",
-      "name": "Donald Trump",
-      "family": "political",
-      "params": "trump.json",
-      "svg": "trump.svg",
-      "preview_png": "previews/trump.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 164
-    },
-    {
-      "slug": "modi",
-      "name": "Narendra Modi",
-      "family": "political",
-      "params": "modi.json",
-      "svg": "modi.svg",
-      "preview_png": "previews/modi.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 178
-    },
-    {
-      "slug": "amit-shah",
-      "name": "Amit Shah",
-      "family": "political",
-      "params": "amit-shah.json",
-      "svg": "amit-shah.svg",
-      "preview_png": "previews/amit-shah.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 167
-    },
-    {
-      "slug": "yogi-adityanath",
-      "name": "Yogi Adityanath",
-      "family": "political",
-      "params": "yogi-adityanath.json",
-      "svg": "yogi-adityanath.svg",
-      "preview_png": "previews/yogi-adityanath.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 224
-    },
-    {
-      "slug": "rahul-gandhi",
-      "name": "Rahul Gandhi",
-      "family": "political",
-      "params": "rahul-gandhi.json",
-      "svg": "rahul-gandhi.svg",
-      "preview_png": "previews/rahul-gandhi.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 157
-    },
-    {
-      "slug": "netanyahu",
-      "name": "Benjamin Netanyahu",
-      "family": "political",
-      "params": "netanyahu.json",
-      "svg": "netanyahu.svg",
-      "preview_png": "previews/netanyahu.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 166
-    },
-    {
-      "slug": "khamenei",
-      "name": "Ali Khamenei",
-      "family": "political",
-      "params": "khamenei.json",
-      "svg": "khamenei.svg",
-      "preview_png": "previews/khamenei.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 178
-    },
-    {
-      "slug": "pezeshkian",
-      "name": "Masoud Pezeshkian",
-      "family": "political",
-      "params": "pezeshkian.json",
-      "svg": "pezeshkian.svg",
-      "preview_png": "previews/pezeshkian.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 176
-    },
-    {
-      "slug": "xi-jinping",
-      "name": "Xi Jinping",
-      "family": "political",
-      "params": "xi-jinping.json",
-      "svg": "xi-jinping.svg",
-      "preview_png": "previews/xi-jinping.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 174
-    },
-    {
-      "slug": "kim-jong-un",
-      "name": "Kim Jong Un",
-      "family": "political",
-      "params": "kim-jong-un.json",
-      "svg": "kim-jong-un.svg",
-      "preview_png": "previews/kim-jong-un.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 204
-    },
-    {
-      "slug": "zelenskyy",
-      "name": "Volodymyr Zelenskyy",
-      "family": "political",
-      "params": "zelenskyy.json",
-      "svg": "zelenskyy.svg",
-      "preview_png": "previews/zelenskyy.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 229
-    },
-    {
-      "slug": "macron",
-      "name": "Emmanuel Macron",
-      "family": "political",
-      "params": "macron.json",
-      "svg": "macron.svg",
-      "preview_png": "previews/macron.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 247
-    },
-    {
-      "slug": "starmer",
-      "name": "Keir Starmer",
-      "family": "political",
-      "params": "starmer.json",
-      "svg": "starmer.svg",
-      "preview_png": "previews/starmer.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 175
-    },
-    {
-      "slug": "erdogan",
-      "name": "Recep Tayyip Erdogan",
-      "family": "political",
-      "params": "erdogan.json",
-      "svg": "erdogan.svg",
-      "preview_png": "previews/erdogan.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 175
-    },
-    {
-      "slug": "mohammed-bin-salman",
-      "name": "Mohammed bin Salman",
-      "family": "political",
-      "params": "mohammed-bin-salman.json",
-      "svg": "mohammed-bin-salman.svg",
-      "preview_png": "previews/mohammed-bin-salman.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 151
-    },
-    {
-      "slug": "shehbaz-sharif",
-      "name": "Shehbaz Sharif",
-      "family": "political",
-      "params": "shehbaz-sharif.json",
-      "svg": "shehbaz-sharif.svg",
-      "preview_png": "previews/shehbaz-sharif.png",
-      "looks": 6,
-      "identity_lock": false,
-      "detail_version": "2.0",
-      "detail_elements": 168
-    }
-  ],
-  "count": 23,
-  "core_count": 6,
-  "political_count": 17
-}
+[
+ {
+  "id": "rf-shah",
+  "slug": "amit-shah",
+  "name": "Amit Shah"
+ },
+ {
+  "id": "arlo",
+  "slug": "arlo",
+  "name": "Arlo"
+ },
+ {
+  "id": "boy",
+  "slug": "clay-boy",
+  "name": "Clay Boy"
+ },
+ {
+  "id": "girl",
+  "slug": "clay-girl",
+  "name": "Clay Girl"
+ },
+ {
+  "id": "rf-erdogan",
+  "slug": "erdogan",
+  "name": "Recep Tayyip Erdogan"
+ },
+ {
+  "id": "rf-khamenei",
+  "slug": "khamenei",
+  "name": "Ali Khamenei"
+ },
+ {
+  "id": "kian",
+  "slug": "kian",
+  "name": "Kian"
+ },
+ {
+  "id": "rf-kim",
+  "slug": "kim-jong-un",
+  "name": "Kim Jong Un"
+ },
+ {
+  "id": "rf-macron",
+  "slug": "macron",
+  "name": "Emmanuel Macron"
+ },
+ {
+  "id": "mira",
+  "slug": "mira",
+  "name": "Mira"
+ },
+ {
+  "id": "rf-modi",
+  "slug": "modi",
+  "name": "Narendra Modi"
+ },
+ {
+  "id": "rf-mbs",
+  "slug": "mohammed-bin-salman",
+  "name": "Mohammed bin Salman"
+ },
+ {
+  "id": "rf-netanyahu",
+  "slug": "netanyahu",
+  "name": "Benjamin Netanyahu"
+ },
+ {
+  "id": "nia",
+  "slug": "nia",
+  "name": "Nia"
+ },
+ {
+  "id": "rf-pezeshkian",
+  "slug": "pezeshkian",
+  "name": "Masoud Pezeshkian"
+ },
+ {
+  "id": "rf-putin",
+  "slug": "putin",
+  "name": "Vladimir Putin"
+ },
+ {
+  "id": "rf-rahul",
+  "slug": "rahul-gandhi",
+  "name": "Rahul Gandhi"
+ },
+ {
+  "id": "rf-sharif",
+  "slug": "shehbaz-sharif",
+  "name": "Shehbaz Sharif"
+ },
+ {
+  "id": "rf-starmer",
+  "slug": "starmer",
+  "name": "Keir Starmer"
+ },
+ {
+  "id": "rf-trump",
+  "slug": "trump",
+  "name": "Donald Trump"
+ },
+ {
+  "id": "rf-xi",
+  "slug": "xi-jinping",
+  "name": "Xi Jinping"
+ },
+ {
+  "id": "rf-yogi",
+  "slug": "yogi-adityanath",
+  "name": "Yogi Adityanath"
+ },
+ {
+  "id": "rf-zelenskyy",
+  "slug": "zelenskyy",
+  "name": "Volodymyr Zelenskyy"
+ },
+ {
+  "id": "joey",
+  "slug": "joey",
+  "name": "Joey",
+  "show": "Friends"
+ },
+ {
+  "id": "rachel",
+  "slug": "rachel",
+  "name": "Rachel",
+  "show": "Friends"
+ },
+ {
+  "id": "monica",
+  "slug": "monica",
+  "name": "Monica",
+  "show": "Friends"
+ },
+ {
+  "id": "dekisugi",
+  "slug": "dekisugi",
+  "name": "Dekisugi",
+  "show": "Doraemon"
+ },
+ {
+  "id": "shizuka",
+  "slug": "shizuka",
+  "name": "Shizuka",
+  "show": "Doraemon"
+ },
+ {
+  "id": "nobita",
+  "slug": "nobita",
+  "name": "Nobita",
+  "show": "Doraemon"
+ },
+ {
+  "id": "shinchan",
+  "slug": "shinchan",
+  "name": "Shinchan",
+  "show": "Shinchan"
+ },
+ {
+  "id": "nene",
+  "slug": "nene",
+  "name": "Nene",
+  "show": "Shinchan"
+ },
+ {
+  "id": "ai-chan",
+  "slug": "ai-chan",
+  "name": "Ai-chan",
+  "show": "Shinchan"
+ },
+ {
+  "id": "peter",
+  "slug": "peter",
+  "name": "Peter",
+  "show": "Family Guy"
+ },
+ {
+  "id": "lois",
+  "slug": "lois",
+  "name": "Lois",
+  "show": "Family Guy"
+ },
+ {
+  "id": "brian",
+  "slug": "brian",
+  "name": "Brian",
+  "show": "Family Guy"
+ },
+ {
+  "id": "johnny-bravo",
+  "slug": "johnny-bravo",
+  "name": "Johnny Bravo",
+  "show": "Johnny Bravo"
+ },
+ {
+  "id": "mitzi",
+  "slug": "mitzi",
+  "name": "Mitzi",
+  "show": "Johnny Bravo"
+ },
+ {
+  "id": "popeye",
+  "slug": "popeye",
+  "name": "Popeye",
+  "show": "Popeye"
+ },
+ {
+  "id": "olive",
+  "slug": "olive",
+  "name": "Olive",
+  "show": "Popeye"
+ },
+ {
+  "id": "mean-man",
+  "slug": "mean-man",
+  "name": "Mean man",
+  "show": "Popeye"
+ }
+]

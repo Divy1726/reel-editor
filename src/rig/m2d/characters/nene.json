@@ -1,0 +1,98 @@
+{
+ "schema_version": "1.0",
+ "slug": "nene",
+ "name": "Nene",
+ "family": "Shinchan",
+ "kind": "kid",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "absurd_cartoon",
+  "head_body_ratio": "1:2.6"
+ },
+ "palette": {
+  "skin": "#f3c6a5",
+  "hair": "#8a4a2a",
+  "outline": "#241611",
+  "top": "#f2c531",
+  "bottoms": "#e4657a",
+  "shoes": "#d94f6a"
+ },
+ "hair": {
+  "style": "twin-puffs",
+  "color": "#8a4a2a"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 92,
+  "belly": 0.1,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#f2c531",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#f2c531",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#f2c531",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#f2c531",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#f2c531",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#f2c531",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "rabbit plush",
+ "signature_animation": "rabbit punch",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Rabbit plush"
+}

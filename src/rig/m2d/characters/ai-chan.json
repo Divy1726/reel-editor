@@ -1,0 +1,98 @@
+{
+ "schema_version": "1.0",
+ "slug": "ai-chan",
+ "name": "Ai-chan",
+ "family": "Shinchan",
+ "kind": "kid",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "absurd_cartoon",
+  "head_body_ratio": "1:2.6"
+ },
+ "palette": {
+  "skin": "#f6cfae",
+  "hair": "#e8c85a",
+  "outline": "#241611",
+  "top": "#f6b8cc",
+  "bottoms": "#e4657a",
+  "shoes": "#d94f6a"
+ },
+ "hair": {
+  "style": "long-blonde",
+  "color": "#e8c85a"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 94,
+  "belly": 0.06,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#f6b8cc",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#f6b8cc",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#f6b8cc",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#f6b8cc",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#f6b8cc",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#f6b8cc",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "none",
+ "signature_animation": "hair flip + rich laugh sparkle",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Rich girl, pink frill"
+}

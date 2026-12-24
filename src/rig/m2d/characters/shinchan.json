@@ -1,0 +1,98 @@
+{
+ "schema_version": "1.0",
+ "slug": "shinchan",
+ "name": "Shinchan",
+ "family": "Shinchan",
+ "kind": "kid",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "absurd_cartoon",
+  "head_body_ratio": "1:2.6"
+ },
+ "palette": {
+  "skin": "#f0bd93",
+  "hair": "#14100c",
+  "outline": "#241611",
+  "top": "#d9382e",
+  "bottoms": "#f2d13c",
+  "shoes": "#e8e2d4"
+ },
+ "hair": {
+  "style": "shinchan",
+  "color": "#14100c"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 98,
+  "belly": 0.18,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#d9382e",
+    "bottoms": "#f2d13c",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#d9382e",
+    "bottoms": "#f2d13c",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#d9382e",
+    "bottoms": "#f2d13c",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#d9382e",
+    "bottoms": "#f2d13c",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#d9382e",
+    "bottoms": "#f2d13c",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#d9382e",
+    "bottoms": "#f2d13c",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "none",
+ "signature_animation": "butt dance + cheeky grin",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Red shirt yellow shorts"
+}
