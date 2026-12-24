@@ -4,6 +4,7 @@
 // module is a pure deterministic function of (shot, t, ctx); core cast
 // full absurd, adult/political rubber damped by ADULT_DAMP (0.28), new
 // characters auto-wired from params with no registration.
+export * from "./body.js";
 export * from "./locomotion.js";
 export * from "./contact.js";
 export * from "./turnaround.js";

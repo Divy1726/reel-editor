@@ -207,7 +207,7 @@ export function toonParts(c, ctx, oval, rect, line, stroke) {
         0.129,
       );
   }
-  function coat() {
+  function coat(body) {
     const kind = c.cut;
     const long = [
       "robe",
@@ -219,7 +219,29 @@ export function toonParts(c, ctx, oval, rect, line, stroke) {
       "cloak",
     ].includes(kind);
     const w = p.body.width * 0.996;
-    rect(-w, -0.743, 2 * w, long ? 1.11 : 0.813, 0.112, c.jacket, 0.028);
+    if (body) {
+      // Shaped adult silhouette from the single body table: shoulder cap,
+      // chest, waist (belly-aware), hip — clothing follows the person.
+      const st = [
+        [-0.743, body.shoulderHalf * 0.72],
+        [body.shoulderY, body.shoulderHalf],
+        [body.chestY, body.chestHalf],
+        [body.waistY, body.waistHalf],
+        [body.bellyY, body.bellyHalf],
+        [body.hipY, body.hipHalf],
+        [long ? 0.367 : 0.07, body.hipHalf * (long ? 1.04 : 0.94)],
+      ];
+      ctx.beginPath();
+      ctx.moveTo(-st[0][1], st[0][0]);
+      for (let i = 1; i < st.length; i++)
+        ctx.quadraticCurveTo(-st[i - 1][1] - 0.01,
+          (st[i - 1][0] + st[i][0]) / 2, -st[i][1], st[i][0]);
+      ctx.lineTo(st.at(-1)[1], st.at(-1)[0]);
+      for (let i = st.length - 2; i >= 0; i--)
+        ctx.quadraticCurveTo(st[i + 1][1] + 0.01,
+          (st[i + 1][0] + st[i][0]) / 2, st[i][1], st[i][0]);
+      ctx.closePath(); stroke(c.jacket, 0.028);
+    } else rect(-w, -0.743, 2 * w, long ? 1.11 : 0.813, 0.112, c.jacket, 0.028);
     if (["suit", "open", "coat", "cap"].includes(kind)) {
       path([-0.176, -0.693, 0.16, -0.693, 0, -0.143], c.shirt || light);
 
