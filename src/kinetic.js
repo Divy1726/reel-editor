@@ -226,18 +226,6 @@ export function kinetic(
     ctx.scale(z, z);
     ctx.translate(-w / 2, -h / 2);
   }
-  if (["file", "translate", "glitch", "scan", "type"].includes(mode)) {
-    const n = String((c.scriptIndex ?? 0) + 1).padStart(2, "0");
-    rect(0.065, 0.092, 0.87, 0.001, "#ffffff32");
-    rect(0.065, 0.092, 0.87 * f, 0.0016, red);
-    block("•   " + n, 0.07, 0.03, 0.026, red, {
-      left: true,
-      kind: "mono",
-      decor: true,
-    });
-    if (mode !== "scan")
-      block(n, 0.49, 0.62, 0.78, "#ffffff0b", { decor: true });
-  }
   switch (mode) {
     case "location": {
       if (!measure) {
