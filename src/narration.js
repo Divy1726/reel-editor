@@ -294,7 +294,7 @@ async function dryNarration(d, settings, signal, stage, redo, onTakes) {
           i,
           delivery,
           ...(d.speed !== 1 || delivery ? ["natural-v2"] : []),
-          ...(hasTYP(text) ? ["typ-082-v1"] : []),
+          ...(hasTYP(text) ? ["typ-flow-v1"] : []),
         ]);
         if (!used.has(key)) {
           const request = {
@@ -354,7 +354,7 @@ async function dryNarration(d, settings, signal, stage, redo, onTakes) {
         brandTakes,
       );
       group.forEach((l, i) =>
-        output.set(l.key, shapeSpeech(results[i], l.delivery)),
+        output.set(l.key, hasTYP(l.text) ? results[i] : shapeSpeech(results[i], l.delivery)),
       );
       // Save progress on long reels. Candidate audio is only saved after it
       // beats the previous take on the actual words heard.
@@ -419,7 +419,7 @@ async function dryNarration(d, settings, signal, stage, redo, onTakes) {
     recording: {
       ...restoreCaptions(story.lines, lines, recording),
       takes: takeMap(lines, recording, d.speed).map(t =>
-        t.parts.some(part => hasTYP(part.text)) ? {...t, typTempo:0.82} : t),
+        t.parts.some(part => hasTYP(part.text)) ? {...t, typFlow:1} : t),
     },
     analysis,
   };

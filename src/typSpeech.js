@@ -1,13 +1,8 @@
-import { tempoPCM, rate } from "./reviewVoice.js";
+import { rate } from "./reviewVoice.js";
+import { shapeSpeech } from "./delivery.js";
 
-const spelling = /\b(?:t[. -]*y[. -]*p|tee[ ,\-]+why[ ,\-]+pee)\b/i;
+const spelling = /\b(?:t[.\s‐‑–—-]*y[.\s‐‑–—-]*p|tee[ ,\-]+why[ ,\-]+pee)\b/i;
 export const hasTYP = (text) => spelling.test(text);
-
-// Preserve pitch and stop at the slot boundary on an existing timeline.
-export function slowTYP(pcm, limit = Infinity) {
-  const size = Math.min(limit, Math.round(pcm.length / 0.82));
-  return pcm.length >= 2400 && size > pcm.length ? tempoPCM(pcm, size) : pcm;
-}
 
 function join(parts) {
   if (parts.length === 1) return parts[0];
@@ -40,13 +35,14 @@ export async function speakWithTYP(lines, render, bank = new Map()) {
         if (/[\p{L}\p{N}]/u.test(text))
           parts.push(jobs.push({ ...line, text }) - 1);
       } else {
-        const key = JSON.stringify([line.voice, !!line.retry]);
+        const key = JSON.stringify(["typ-flow-v1", line.voice, line.version]);
         if (!bank.has(key) && !pending.has(key)) {
           pending.set(key, jobs.length);
           jobs.push({
             ...line,
             speed: 1,
-            text: line.retry ? "Tee, why, pee." : "tee why pee.",
+            typFlow: 1,
+            text: "tee why pee.",
           });
         }
         parts.push(key);
@@ -57,10 +53,16 @@ export async function speakWithTYP(lines, render, bank = new Map()) {
   const results = [];
   for (let i = 0; i < jobs.length; i += 240)
     results.push(...(await render(jobs.slice(i, i + 240))));
-  for (const [key, index] of pending) bank.set(key, slowTYP(results[index]));
-  return plan.map((parts) =>
+  for (const [key, index] of pending) bank.set(key, results[index]);
+  return plan.map((parts, i) =>
     join(
-      parts.map((id) => (typeof id === "string" ? bank.get(id) : results[id])),
+      parts.map((id) =>
+        typeof id === "string"
+          ? bank.get(id)
+          : hasTYP(lines[i].text)
+            ? shapeSpeech(results[id], lines[i].delivery)
+            : results[id],
+      ),
     ),
   );
 }

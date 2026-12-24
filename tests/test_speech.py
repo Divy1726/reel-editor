@@ -19,6 +19,31 @@ def result(samples):
 
 
 class SpeechTest(unittest.TestCase):
+    def test_flow_bound_to_reference_and_reused_without_tempo_changes(self):
+        import tempfile
+        from unittest.mock import patch
+        model = Mock()
+        ref = np.full(speech.RATE * 6, 1700, dtype="<i2")
+        with tempfile.TemporaryDirectory() as folder, patch.object(speech, "FLOW", Path(folder)):
+            clip = np.full(20160, 900, dtype="<i2").tobytes()
+            speech.flow_file(ref.tobytes()).write_bytes(clip)
+            args = dict(voices=[base64.b64encode(ref).decode()],
+                        lines=[dict(voice=1, text="T Y P", speed=s, typFlow=1)
+                               for s in (1, .8, 1.2)])
+            self.assertEqual([base64.b64decode(x) for x in speech.synthesize(model,args)["lines"]], [clip]*3)
+            self.assertEqual(speech.cached_flow_request(args), speech.synthesize(model,args))
+            self.assertIsNone(speech.cached_flow_request(dict(voices=[],lines=[dict(text="hello")])))
+            model.generate.assert_not_called()
+            ref[0]+=1
+            args["voices"]=[base64.b64encode(ref).decode()]
+            self.assertIsNone(speech.cached_flow_request(args))
+            model.generate.return_value=result(np.full(20160, .14))
+            other=speech.synthesize(model,args)["lines"]
+            self.assertEqual(len(set(other)),1)
+            self.assertNotEqual(base64.b64decode(other[0]),clip)
+            self.assertEqual(speech.synthesize(model,args)["lines"],other)
+            self.assertEqual(model.generate.call_count,1)
+
     def test_tighten_only_internal_synthesized_silence(self):
         tone = np.ones(speech.RATE // 2, dtype=np.float32) * .21
         rest = tone * 0

@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { speakWithTYP, slowTYP } from "../src/typSpeech.js";
+import { speakWithTYP, hasTYP } from "../src/typSpeech.js";
 import { pronounce } from "../src/speechQuality.js";
 
-test("TYP uses one slower take per voice across chunks, including sentence and outro", async () => {
+test("TYP uses one locked take per voice across chunks, including sentence and outro", async () => {
   const bank = new Map(),
     calls = [];
   const word = new Int16Array(19200).fill(3000);
@@ -31,7 +31,8 @@ test("TYP uses one slower take per voice across chunks, including sentence and o
     render,
     bank,
   );
-  assert.equal(d.length, Math.round(word.length / 0.82));
+  assert.deepEqual(d, word);
+  assert.ok(calls.filter((l) => l.typFlow === 1).length === 2);
   assert.deepEqual(a.slice(0, d.length), d);
   assert.deepEqual(
     b.slice(speech.length + 600, speech.length + 600 + d.length),
@@ -39,7 +40,7 @@ test("TYP uses one slower take per voice across chunks, including sentence and o
   );
   assert.deepEqual(a.slice(-speech.length), speech);
   assert.equal(c, speech);
-  assert.notEqual(d, e);
+  assert.deepEqual(d, e);
   assert.deepEqual(
     calls.filter((l) => l.text === "tee why pee.").map((l) => l.voice),
     ["one", "two"],
@@ -49,11 +50,13 @@ test("TYP uses one slower take per voice across chunks, including sentence and o
       .filter((l) => l.text !== "tee why pee.")
       .every((l) => l.speed === 1.07),
   );
-  assert.equal(slowTYP(word, 21000).length, 21000);
-  assert.equal(slowTYP(word, 15000), word);
+  for (const text of ["T.y.p.", "typ", "T ‑ Y ‑ P", "T.Y.P", "T y p"])
+    assert.ok(hasTYP(text));
+  for (const text of ["typical", "tip", "type", "styp"])
+    assert.ok(!hasTYP(text));
 });
 
-test("plain speech is sent untouched and retry can make a new TYP take", async () => {
+test("plain speech is sent untouched and retry keeps the locked TYP take", async () => {
   const bank = new Map(),
     sent = [];
   const render = async (lines) => {
@@ -71,6 +74,6 @@ test("plain speech is sent untouched and retry can make a new TYP take", async (
   );
   assert.deepEqual(
     sent.slice(1).map((l) => l.text),
-    ["tee why pee.", "and", "Tee, why, pee."],
+    ["tee why pee.", "and"],
   );
 });

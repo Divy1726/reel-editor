@@ -88,7 +88,12 @@ export async function recordChanges(p, notes, settings, signal, stage, retry) {
             (current &&
               (draft.readings?.[t.first]?.voice || draft.map?.[t.who]));
           const reference = voices.find((v) => v.id === profile);
-          const source = targets.length === 1 && typReference(takes, t, n, retry);
+          const source =
+            targets.length === 1 &&
+            /\b(?:reuse|copy|match) (?:the )?(?:previous|earlier|first)\b/i.test(
+              n.request,
+            ) &&
+            typReference(takes, t, n, retry);
           let matched;
           if (source && !asset.mixed) {
             stage("Matching T Y P to the earlier narration");
@@ -161,12 +166,20 @@ export async function recordChanges(p, notes, settings, signal, stage, retry) {
             voice: profile,
             version: matched ? t.version : reference?.version,
             legacy: false,
-            typTempo: parts.some(part => hasTYP(part.text)) ? 0.82 : undefined,
+            typTempo: undefined,
+            typFlow:
+              !matched && parts.some((part) => hasTYP(part.text))
+                ? 1
+                : undefined,
             speed,
           };
           const samples = slotPCM(
             next,
-            matched ? pcm : pcm.map((data) => shapeSpeech(data, delivery)),
+            matched
+              ? pcm
+              : pcm.map((data, i) =>
+                  hasTYP(parts[i].text) ? data : shapeSpeech(data, delivery),
+                ),
           );
           const linked = p.clips.filter(
             (c) => c.start < next.until && c.end > next.at,

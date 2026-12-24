@@ -1,5 +1,7 @@
 """Offline English synthesis. Audio in/out is base64 mono little-endian PCM16 at 24 kHz."""
 import base64
+import hashlib
+import tempfile
 import json
 import os
 from pathlib import Path
@@ -129,8 +131,68 @@ def clean_take(wave):
     return audio
 
 
+FLOW = ROOT / "typ-flow-v1"
+
+
+def flow_file(reference):
+    # Voice identity follows the sample, even if a role or display name changes.
+    return FLOW / (hashlib.sha256(reference).hexdigest() + ".pcm")
+
+
+def read_flow(path):
+    if path.is_file():
+        raw = path.read_bytes()
+        if len(raw) % 2 == 0 and RATE <= len(raw) <= 3 * RATE:
+            return raw
+
+def flow_clip(path, model):
+    cached = read_flow(path)
+    if cached:
+        return cached
+    # New voices keep their own timbre. Pick a connected take close to the
+    # approved recordings (815–875 ms), then gently match cadence, not pitch.
+    choices = []
+    for text in ("T.Y.P.", "T Y P.", "Tee-why-pee."):
+        try:
+            wave = take(model, text, .68, False)
+        except ValueError:
+            continue
+        if not .57 * RATE <= len(wave) <= 1.36 * RATE:
+            continue
+        frames = wave[:len(wave)//240*240].reshape(-1, 240)
+        energy = np.sqrt(np.mean(frames**2, axis=1))
+        active = np.flatnonzero(energy > .08 * energy.max())
+        if len(active) < 16:
+            continue
+        pause = np.diff(active).max() / 100
+        score = abs(len(wave) / RATE - .84) + 3 * max(0, pause - .1)
+        choices.append((score, wave))
+        if score < .12:
+            break
+    if not choices:
+        raise ValueError("No clear T Y P take. Try the voice again.")
+    wave = clean_take(min(choices, key=lambda choice: choice[0])[1])
+    speed = np.clip(len(wave) / (.84 * RATE), .8, 1.23)
+    wave = speech_tempo(wave, speed)
+    wave *= min(.94 / max(.001, np.max(np.abs(wave))),
+                .107 / max(.001, np.sqrt(np.mean(wave**2))))
+    fade = np.linspace(0, 1, 100)
+    wave[:100] *= fade
+    wave[-100:] *= fade[::-1]
+    raw = np.rint(wave * 32767).astype("<i2").tobytes()
+    FLOW.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=FLOW, delete=False) as tmp:
+        tmp.write(raw)
+    try:
+        os.replace(tmp.name, path)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+    return raw
+
+
 def synthesize(model, payload):
     speaker = [model.conds]
+    flow_paths = [flow_file(b"turbo-original")]
     lines = payload["lines"]
     if not 1 <= len(lines) <= 240 or len(payload["voices"]) > 3:
         raise ValueError("Invalid speech request")
@@ -138,6 +200,7 @@ def synthesize(model, payload):
         audio = np.frombuffer(base64.b64decode(raw, validate=True), dtype="<i2")
         if not 6 * RATE <= audio.size <= 60 * RATE:
             raise ValueError("Use 6–60 seconds of clean speech")
+        flow_paths.append(flow_file(audio.tobytes()))
         with BytesIO() as sample:
             sf.write(sample, audio, RATE, format="WAV")
             sample.seek(0)
@@ -150,6 +213,13 @@ def synthesize(model, payload):
         if not text or len(text) > 300:
             raise ValueError("Invalid phrase")
         model.conds = speaker[line["voice"]]
+        if line.get("typFlow") == 1:
+            raw = flow_clip(flow_paths[line["voice"]], model)
+            total += len(raw) // 2
+            if total > RATE * 600:
+                raise ValueError("Reel exceeds ten minutes")
+            output.append(base64.b64encode(raw).decode())
+            continue
         # Sampling controls take variation. Timing and inflection are shaped
         # on the returned PCM, never by reading stage directions aloud.
         note = line.get("delivery") or {}
@@ -173,7 +243,30 @@ def synthesize(model, payload):
     return {"lines": output}
 
 
+def cached_flow_request(payload):
+    lines = payload["lines"]
+    if not 1 <= len(lines) <= 240 or len(payload["voices"]) > 3:
+        return None
+    if not all(line.get("typFlow") == 1 for line in lines):
+        return None
+    paths = [flow_file(b"turbo-original")]
+    for raw in payload["voices"]:
+        reference = base64.b64decode(raw, validate=True)
+        if len(reference) % 2 or not 12 * RATE <= len(reference) <= 120 * RATE:
+            raise ValueError("Use 6–60 seconds of clean speech")
+        paths.append(flow_file(reference))
+    clips = [read_flow(paths[line["voice"]]) for line in lines]
+    if all(clips):
+        return {"lines": [base64.b64encode(x).decode() for x in clips]}
+
+
 if __name__ == "__main__":
+    if "--check" not in sys.argv:
+        payload = json.loads(sys.stdin.buffer.read())
+        cached = cached_flow_request(payload)
+        if cached:
+            print(json.dumps(cached))
+            sys.exit(0)
     import torch
     torch.set_num_threads(min(8, max(1, int(os.getenv("FORGE_THREADS", "4")))))
     from chatterbox.tts_turbo import ChatterboxTurboTTS
@@ -183,4 +276,4 @@ if __name__ == "__main__":
         (ROOT/"ready").write_text("0.1.7")
         print("Chatterbox Turbo loaded on CPU")
     else:
-        print(json.dumps(synthesize(model, json.loads(sys.stdin.buffer.read()))))
+        print(json.dumps(synthesize(model, payload)))
