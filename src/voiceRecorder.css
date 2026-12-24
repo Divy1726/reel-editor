@@ -1,0 +1,88 @@
+.sr-shell .vr {
+  width: 100%;
+  min-width: 0;
+  grid-column: 1/-1;
+  margin-top: 12px;
+}
+.vr-actions,
+.vr-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.vr-header {
+  justify-content: space-between;
+  margin: 14px 0 8px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.vr-header strong {
+  overflow-wrap: anywhere;
+}
+.sr-shell .vr-actions button {
+  background: #26262d;
+  border: 1px solid #393943;
+  color: #f3f3f4;
+  font-size: 12px;
+  padding: 9px 12px;
+  min-height: 38px;
+}
+.sr-shell .vr-actions button:not(:disabled):hover {
+  background: #34343e;
+}
+.sr-shell .vr-actions button.vr-save {
+  background: var(--red);
+  color: white;
+  border-color: transparent;
+}
+.sr-shell .vr-actions button.vr-save:not(:disabled):hover {
+  background: #ff7062;
+}
+.sr-shell .vr-actions .sr-check {
+  margin: 0;
+}
+.sr-shell .vr p,
+.vr-info,
+.vr-bad {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #a9a9b4;
+  margin: 10px 0;
+}
+.vr-bad {
+  color: #ff998c;
+}
+.vr-wave {
+  display: block;
+  background: #121216;
+  border-radius: 9px;
+  width: 100%;
+  height: 72px;
+  padding: 8px;
+  margin-bottom: 12px;
+}
+.vr-trim {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.sr-shell
+  .vr-trim
+  input[type="range"]:not([type="checkbox"]):not([type="file"]) {
+  padding: 0;
+  height: 18px;
+  margin: 6px 0;
+  background: transparent;
+  cursor: pointer;
+}
+.sr-shell .vr-trim label {
+  margin-top: 0;
+}
+.vr audio {
+  width: 100%;
+  height: 39px;
+  display: block;
+  margin-top: 14px;
+  color-scheme: dark;
+}

@@ -16,7 +16,8 @@ import { collection, politicalCast } from "./politicalCast.js";
 import { id } from "./model.js";
 import { CastShelf } from "./CastShelf.jsx";
 import { characterFile, readCharacter } from "./characters.js";
-import { voiceSample, speak, pronounce } from "./narration.js";
+import { RecordingInput } from "./VoiceRecorder.jsx";
+import { speak, pronounce } from "./narration.js";
 import {
   castRoles,
   speakerRoles,
@@ -69,30 +70,6 @@ function RoleEditor({ item, roles, onSave }) {
   );
 }
 
-function RecordingInput({ replace = false, onFile }) {
-  const [consent, set] = useState(false);
-  return (
-    <>
-      <label className="sr-check">
-        <input
-          type="checkbox"
-          checked={consent}
-          onChange={(e) => set(e.target.checked)}
-        />
-        I have permission to use this voice.
-      </label>
-      <UploadFile
-        title={replace ? "Replace sample" : "Upload recording"}
-        accept="audio/*,video/mp4"
-        busy={!consent}
-        onFile={(file) => {
-          set(false);
-          onFile(file);
-        }}
-      />
-    </>
-  );
-}
 
 export function RoleLibrary({
   favorites,
@@ -142,7 +119,9 @@ export function RoleLibrary({
   }
   function upload(file, replace = false) {
     run(voice ? "Checking audio" : "Checking character rig", async (signal) => {
-      const data = voice ? await voiceSample(file) : await readCharacter(file);
+      const data = voice
+        ? { pcm: file.pcm, duration: file.duration, version: id() }
+        : await readCharacter(file);
       signal.throwIfAborted();
       if (replace) {
         if (voice) update(updatedItem(data));
@@ -243,7 +222,7 @@ export function RoleLibrary({
                   onChange={(e) => setName(e.target.value)}
                 />
               </label>
-              <RecordingInput onFile={upload} />
+              <RecordingInput stop={stop} onFile={upload} />
             </>
           ) : (
             <>
@@ -481,6 +460,7 @@ export function RoleLibrary({
                   />
                   {voice && (
                     <RecordingInput
+                      stop={stop}
                       replace
                       onFile={(file) => upload(file, true)}
                     />

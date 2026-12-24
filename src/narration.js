@@ -20,7 +20,7 @@ import {
 } from "./scenePlan.js";
 import { shotsFor, hookTime, parseStory } from "./story.js";
 
-const rate = 24000;
+import { rate, durationError } from "./voiceSample.js";
 function encode(samples) {
   const bytes = new Uint8Array(
     samples.buffer,
@@ -59,34 +59,16 @@ export function wav(pcm) {
   str(36, "data");
   return new File([raw, pcm], "Turbo narration.wav", { type: "audio/wav" });
 }
-export async function voiceSample(file) {
+export async function readVoiceSample(file) {
   const buf = await audio.decodeAudioData(await file.arrayBuffer());
   if (buf.duration < 6 || buf.duration > 60)
-    throw Error("Choose a recording between 6 seconds and 1 minute.");
+    throw Error(durationError);
   const ctx = new OfflineAudioContext(1, Math.round(buf.duration * rate), rate),
     src = ctx.createBufferSource();
   src.buffer = buf;
   src.connect(ctx.destination);
   src.start();
-  const data = (await ctx.startRendering()).getChannelData(0);
-  let peak = 0,
-    clip = 0,
-    speech = 0;
-  for (const x of data) {
-    const a = Math.abs(x);
-    peak = Math.max(peak, a);
-    if (a > 0.997) clip++;
-    if (a > 0.02 * peak && a > 0.002) speech++;
-  }
-  if (peak < 0.02 || speech < data.length * 0.035)
-    throw Error("Too quiet. Record one speaker close to the microphone.");
-  if (clip > data.length * 0.01)
-    throw Error("The sample is clipped. Try a lower recording level.");
-  return {
-    pcm: Int16Array.from(data, (x) => (x * 28500) / peak),
-    version: id(),
-    duration: buf.duration,
-  };
+  return (await ctx.startRendering()).getChannelData(0);
 }
 export async function speak(lines, voices, signal, settings) {
   const refs = [...new Set(lines.map((l) => l.voice))]

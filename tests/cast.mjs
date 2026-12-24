@@ -25,6 +25,8 @@ const sample = async (name, seconds) => {
     mimeType: "audio/wav",
     buffer: Buffer.from(wav, "base64"),
   });
+  if(seconds>=6 && seconds<=60) await click("Save voice");
+  else await panel.getByRole("alert").waitFor();
   await settle();
 };
 const options = async (name) => label(name).locator("option").allTextContents();
