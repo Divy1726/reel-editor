@@ -187,12 +187,15 @@ export function addRange(shot, from, to, fields) {
   };
 }
 
+import {cutBeat} from "./hookScore.js";
 export function expandShots(shots) {
   return shots.flatMap((shot) => {
-    if (!shot.regions?.length) return [shot];
+    if (!shot.regions?.length) return cutBeat(shot);
     const { regions, ...base } = shot;
+    const planned = cutBeat(base);
+    const span = shot.end-shot.start;
     const points = [
-      ...new Set([0, 1, ...regions.flatMap((r) => [r.from, r.to])]),
+      ...new Set([0, 1, ...planned.slice(1).map(c=>(c.start-shot.start)/span), ...regions.flatMap((r) => [r.from, r.to])]),
     ].sort((a, b) => a - b);
     const at = (x) =>
       x === 0
@@ -203,7 +206,8 @@ export function expandShots(shots) {
     return points.slice(1).map((b, index) => {
       const a = points[index];
       const edits = regions.filter((r) => r.from <= a && r.to >= b);
-      const s = Object.assign({}, base, ...edits.map((r) => r.fields), {
+      const view = planned.find(c=>c.end>at((a+b)/2)) || base;
+      const s = Object.assign({}, view, ...edits.map((r) => r.fields), {
         start: at(a),
         end: at(b),
       });
@@ -228,7 +232,11 @@ export function expandShots(shots) {
         s.strideOffset = 0;
         delete s.travelCenter;
       }
-      if (index && s.sound === shot.sound) s.sound = "None";
+      if (planned.length>1 && !edits.some(r=>Object.hasOwn(r.fields,"sound"))) {
+        const cue=view.start+(view.soundAt??.24)*(view.end-view.start);
+        if(cue<s.start || cue>=s.end) s.sound="None";
+        else s.soundAt=(cue-s.start)/(s.end-s.start);
+      } else if (index && s.sound === shot.sound) s.sound = "None";
       return s;
     });
   });

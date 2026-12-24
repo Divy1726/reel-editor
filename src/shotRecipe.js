@@ -85,7 +85,7 @@ export function renderKey(first, last, levels, scene, cast, config) {
       : cast[scene.actor];
   return JSON.stringify(
     [
-      "stage-v11",
+      "stage-v12",
       first,
       last,
       config,
@@ -108,6 +108,7 @@ export function combineReports(originals, cuts, reports) {
         ...(a.occluded || r.occluded
           ? { occluded: (a.occluded || 0) + (r.occluded || 0) }
           : {}),
+        ...(a.voiced || r.voiced ? { voiced:(a.voiced||0)+(r.voiced||0), opened:(a.opened||0)+(r.opened||0) } : {}),
         reframed: a.reframed + (r.reframed || 0),
         external: a.external + (r.external || 0),
         slip: Math.max(a.slip, r.slip || 0),
@@ -119,7 +120,7 @@ export function combineReports(originals, cuts, reports) {
   });
 }
 export function shotManifest(d, cast, shots) {
-  const checks = sceneReview(shots);
+  const checks = sceneReview(shots,d);
   const rules = wardrobePlan({ ...d, shots });
   return {
     schema: "ReelForge/shots/1",
@@ -215,6 +216,7 @@ export function shotManifest(d, cast, shots) {
           acting: s.actingCue,
           gaze: s.gazeTarget,
           energy: s.energy,
+          cut: s.scoreCut,
           camera: { lens: s.lens, move: s.cameraMove, focus: s.focus },
           environment: {
             place: s.place,
@@ -231,8 +233,9 @@ export function shotManifest(d, cast, shots) {
             offscreen:
               !!s.insert ||
               (s.focus && s.focus !== "Performance") ||
-              s.who === "Narrator" ||
-              (s.actor !== "Both" && s.actor !== s.who),
+              s.scoreCut === "simulation" ||
+              (!s.score?.presenter && (s.who === "Narrator" ||
+              (s.actor !== "Both" && s.actor !== s.who))),
             words: (s.words || []).filter(
               (w) => w.at >= s.start && w.at < s.end,
             ),

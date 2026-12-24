@@ -34,7 +34,7 @@ export const planFields = {
 export const beats = ["Perform", "Reaction", "Detail", "Hold", "Reveal"];
 export const planKey = (d) =>
   JSON.stringify([
-    11,
+    12, !!d.onCameraNarrator, d.mode,
     d.vibe || "Auto", d.visualGuide || null, d.profile, d.taste, d.classicDirection,
     d.script,
     d.brief || "",

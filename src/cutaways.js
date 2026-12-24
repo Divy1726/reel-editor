@@ -259,6 +259,26 @@ export function insert(k, scene, s, photo) {
     ctx.fill();
     print(ctx, "•••••", 64, 43, 22, "white");
     print(ctx, "91%", 447, 43, 21, "white");
+    if(focus==="Message"){
+      print(ctx,"Messages",256,150,38,"#ffe5eb");
+      let rows, size=62;
+      do {
+        ctx.font="bold "+size+"px Arial";
+        rows=[""];
+        for(const token of (s.score.message||"").split(/\s+/)){
+          const current=rows.at(-1), next=current?current+" "+token:token;
+          if(current && ctx.measureText(next).width>370) rows.push(token);
+          else rows[rows.length-1]=next;
+        }
+        if(rows.length*size*1.22<=550 || size<=16) break;
+        size-=2;
+      }while(true);
+      const step=Math.min(size*1.22,550/rows.length),height=step*rows.length;
+      ctx.fillStyle="#fff"; ctx.beginPath();ctx.roundRect(36,470-height/2,440,height+66,40);ctx.fill();
+      ctx.fillStyle="#201726";
+      rows.forEach((line,i)=>ctx.fillText(line,256,503-height/2+(i+.78)*step,384));
+      return;
+    }
     if (focus === "Story") {
       ctx.fillStyle = "#ff4557";
       ctx.beginPath();
@@ -267,7 +287,7 @@ export function insert(k, scene, s, photo) {
       print(ctx, "Tagged you", 246, 133, 41, "white");
       if (photo) ctx.drawImage(photo, 0, 186, 512, 522);
       print(ctx, s.context?.base || s.place, 256, 781, 59, "white", "Georgia");
-      print(ctx, "RIGHT NOW", 256, 862, 42, "#ffcfae");
+      if(/right now/i.test(s.text)) print(ctx, "RIGHT NOW", 256, 862, 42, "#ffcfae");
     } else if (focus === "Map") {
       ctx.fillStyle = "#e2d4b4";
       ctx.fillRect(0, 120, 512, 637);
@@ -318,7 +338,7 @@ export function insert(k, scene, s, photo) {
   const cue =
     (s.words?.find((w) => reveal.test(w.word))?.at ?? s.start) - s.start;
   const curtain =
-    focus === "Map"
+    focus === "Map" || focus === "Message"
       ? null
       : surface(k, screen, 0.697, 1.16, 0, -0.049, 0.051, (ctx) => {
           ctx.fillStyle = "#291623";

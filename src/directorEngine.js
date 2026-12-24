@@ -174,6 +174,7 @@ function factsOf(raw, lines) {
   }
   return { notes, warnings };
 }
+import {planBeats} from "./hookScore.js";
 export function compileStory(d, story, plan) {
   const raw = d.brief || "",
     lines = story.lines;
@@ -302,7 +303,8 @@ export function compileStory(d, story, plan) {
       "Conflicting permanent locations. Specify when the move happens.",
     );
   return {
-    version: 2,
+    version: 3,
+    beats: planBeats(story,plan,d),
     vibe,
     taste:
       d.profile && d.profile !== "default" && d.taste?.profile === d.profile

@@ -52,7 +52,7 @@ export function parseStory(script) {
       speaker[partner[1].toLowerCase()] === "Girl" ? "Boy" : "Girl",
     );
   const calls = callParser();
-  let groupNames,
+  let message, groupNames,
     who = "Narrator",
     speakerName = "",
     marked = false,
@@ -105,7 +105,8 @@ export function parseStory(script) {
         continue;
       }
       if (/^scene\s*:/i.test(tag)) {
-        direction = tag.slice(tag.indexOf(":") + 1).trim();
+        message = token.match(/\bmessage:\s*["“]?([^|"”\]]+)/i)?.[1]?.trim();
+        direction = tag.slice(tag.indexOf(":") + 1).split("|").filter(x=>!/^\s*message\s*:/i.test(x)).join("|").trim();
         if (direction === "auto") direction = "";
         scenePending = true;
         continue;
@@ -158,6 +159,7 @@ export function parseStory(script) {
         emotion,
         pieces,
         direction,
+        ...(scenePending && message && { message }),
         sceneStart: scenePending && !!direction,
         ...(scenePending && !direction && { sceneReset: true }),
         hook,

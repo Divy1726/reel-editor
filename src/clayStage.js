@@ -599,6 +599,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
     const group = !inspection && s.actor==="Both" && (!s.focus || s.focus==="Performance") ? s.discussion : null;
     if(!group && s.discussion)s={...s,discussion:undefined};
     if (!inspection && s.roleCast) cast = { ...cast, ...s.roleCast };
+    const coverage={voiced:0,opened:0};
     const offset = s.motionWindow ? s.start - s.motionWindow.start : 0;
     if (s.motionWindow) s = { ...s, ...s.motionWindow };
     s = recoverShotAction(s);
@@ -733,10 +734,17 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           (s.who === "Narrator" && role === (s.context?.lead || "Boy"));
         const shot = {
           ...s,
+          ...(s.score?.presenter && !pair && !group && {who:role,offscreen:false}),
           passive: !active,
           actingCue: active ? s.actingCue : "Off",
           gesture: active ? s.gesture : "Auto",
           side: role,
+          observeSpeech: (p,v,at)=>{
+            if(s.scoreCut!=="simulation" && !s.passive && v>.075 && at<(s.speechEnd??s.end) && !s.offscreen && (s.who===role||s.score?.presenter)){
+              coverage.voiced++;
+              if(p.volume>.045)coverage.opened++;
+            }
+          },
           action: s.action === "Couple dance" ? "Dance" : s.action,
         };
         if (
@@ -1129,7 +1137,15 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           root.position.z=-Math.abs(lane)*.09;
           root.rotation.y=ink?0:active||speaker<0?-lane*.12:Math.sign(speaker-index)*.36;
         }
-        pose(t, u, (group ? active : s.who === role) ? level : 0);
+        if(s.score && !inspection && !pair && !group && !ink && !s.sofa && !s.edited && !s.locked && ["Talk","React","Stand","Listen","Check phone","Call"].includes(s.action)){
+          const time=s.start+t, dt=time-s.score.stress;
+          const lift=Math.exp(-(((dt-.16)/.28)**2)), side=role==="Boy"?1:-1;
+          root.rotation.z+=side*(.014*Math.sin(time*1.93)+.011*Math.sin(time*3.26)+.021*lift);
+          root.rotation.x+=.009*Math.sin(time*2.73)+(s.score.twist?-.049:.022)*lift;
+          root.rotation.y+=side*(.038*Math.sin(time*1.38)+.048*lift);
+        }
+        pose(t, u, (group ? active : s.who === role || s.score?.presenter) ? level : 0);
+        if(coverage.voiced) Object.assign(guard.measurements,coverage);
         if (carMove) {
           root.position.x += 0.514 - 1.324 * car;
           root.position.z += 0.222 - 1.153 * car;
@@ -1315,7 +1331,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
       }
       if (detail) {
         detail(t, ease);
-        const phone = ["Clock", "Story", "Silent", "Map"].includes(s.focus);
+        const phone = ["Clock", "Story", "Silent", "Map", "Message"].includes(s.focus);
         const dist =
           Math.max(
             phone ? 1.123 : 1.636,
@@ -1356,7 +1372,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         !s.family &&
         !s.sofa;
       const insert =
-        lab &&
+        lab && (s.scoreCut==="simulation" || (!s.score &&
         s.cameraMove !== "Steady" &&
         u >
           ({ scan: 0.2, model: 0.56, world: 0.5, sensor: 0.27 }[s.labBeat] ??
@@ -1369,7 +1385,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           "model",
           "world",
           "sensor",
-        ].includes(s.labBeat);
+        ].includes(s.labBeat)));
       if (lab) {
         const close = s.lens === "Close" || s.lens === "Reaction";
         const distance = close

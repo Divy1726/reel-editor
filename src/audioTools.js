@@ -244,15 +244,15 @@ export function automateMusic(ctx, gain, c, b, project, voice, t) {
       ? (project.sceneSounds || [])
           .filter(
             (s) =>
-              s.musicCut ||
+              s.quietFrom != null || s.musicCut ||
               s.holdReaction ||
               ["Turn", "Freeze"].includes(s.action),
           )
           .map((s) => {
-            if (s.musicCut) {
+            if (s.musicCut || s.quietFrom != null) {
               const origin = opening.start - (opening.offset || 0);
               return [
-                Math.max(opening.start, origin + s.start),
+                Math.max(opening.start, origin + (s.musicCut ? s.start : s.quietFrom)),
                 Math.min(opening.end, origin + s.end),
                 true,
               ];

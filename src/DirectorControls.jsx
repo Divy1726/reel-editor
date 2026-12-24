@@ -98,6 +98,9 @@ export function DirectorControls({ d, update }) {
       ) : (
         <>
           <label>
+            <input type="checkbox" checked={!!d.onCameraNarrator} onChange={e=>update({onCameraNarrator:e.target.checked})}/> On-camera narrator
+          </label>
+          <label>
             Performance vibe
             <select
               aria-label="Performance vibe"
@@ -282,6 +285,7 @@ export function DirectionReport({ ir, locate }) {
   if (!ir) return null;
   return (
     <div className="rf-report">
+      {ir.beats?.[0]?.calendar && <p>Calendar opening. Start with the conflict for a stronger hook. The spoken script stays unchanged.</p>}
       <Blocking turns={ir.turns} />
       {ir.warnings.map((w) => (
         <p className="sr-warning" key={w}>

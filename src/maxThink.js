@@ -157,7 +157,7 @@ export async function cameraReview(d, cast, signal, progress, make = stage) {
           signal.throwIfAborted();
           draw(
             frame / 30,
-            s.offscreen || s.who === "Narrator"
+            s.offscreen || (s.who === "Narrator" && !s.score?.presenter)
               ? 0
               : mouth(d.reviewPCM, s.start + frame / 30),
           );

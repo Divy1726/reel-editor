@@ -464,7 +464,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
   const changed = !!d.shots.length && d.analysis?.key !== planKey(d);
   const conflict = React.useMemo(() => timingWarning(d.brief), [d.brief]);
   const shot = d.shots[index];
-  const shotIssues = React.useMemo(() => sceneReview(d.shots), [d.shots]);
+  const shotIssues = React.useMemo(() => sceneReview(d.shots,d), [d.shots,d.wardrobe,d.brief,d.script,d.analysis]);
   const reviewIndices = React.useMemo(
     () => shotIssues.flatMap((issues, i) => (issues.length ? [i] : [])),
     [shotIssues],

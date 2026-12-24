@@ -1,4 +1,5 @@
 import { learnShot } from "./visualGuide.js";
+import { conflictStart } from "./hookScore.js";
 import { DirectionReport } from "./DirectorControls.jsx";
 import { callTitle } from "./calls.js";
 import React, { useEffect, useRef, useState } from "react";
@@ -87,6 +88,7 @@ function StoryCheck({
   const [editing, setEditing] = useState(!analysis && !reading);
   const briefInput = useRef(null);
   const current = analysis?.key === planKey(draft);
+  const opening = current && !reading && !draft.track && !draft.shots.some(s=>s.locked) && !draft.brief?.match(/@\d+:/) && analysis.ir?.beats?.[0]?.calendar && conflictStart(draft.script);
   const story = analysis?.story;
   const plan = analysis?.plan;
   const summary = plan && describePlan(draft, story, plan);
@@ -263,6 +265,10 @@ function StoryCheck({
                       : null
                   }
                 />
+                {opening && <button type="button" onClick={()=>{
+                  change({script:opening.script});
+                  setEditing(true);
+                }}>Skip date and time · Start with “{opening.line}”</button>}
                 {conflict && (
                   <p className="sr-warning">
                     Resolve conflicting rules in Fine-tune the plan or edit the

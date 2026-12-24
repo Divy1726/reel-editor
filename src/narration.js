@@ -213,6 +213,10 @@ export async function understand(d, story, settings, signal, stage) {
 export async function narration(d, settings, signal, stage, redo, onTakes) {
   const result = await dryNarration(d, settings, signal, stage, redo, onTakes);
   const {story, recording:r} = result;
+  if (!d.track && result.analysis?.ir?.beats?.length) {
+    const cutoff = hookTime(d,story,r);
+    shapeDynamics(r,result.analysis.ir.beats.map((b,i)=>r.ends[i]<=cutoff ? b : null));
+  }
   if (d.mode !== "Upload" && !(d.track && d.mixed) && story.lines.some(l => l.call)) {
     if (!r.transcript) await timeStory(story, r, settings, signal, stage);
     r.pcm = callAudio(r.pcm, story.lines, r.starts, r.ends);
@@ -220,12 +224,12 @@ export async function narration(d, settings, signal, stage, redo, onTakes) {
   return result;
 }
 async function dryNarration(d, settings, signal, stage, redo, onTakes) {
-  const story = parseStory(d.script),
-    lines = speechGroups(story.lines);
+  const story = parseStory(d.script);
   if(d.mode!=="Upload") discussion(story.lines,d);
-  if (!lines.length || story.lines.length > 80 || d.script.length > 10000)
+  if (!story.lines.length || story.lines.length > 80 || d.script.length > 10000)
     throw Error("Use 1–80 spoken lines and up to 10,000 characters.");
   const analysis = await understand(d, story, settings, signal, stage);
+  const lines = timedLines(speechGroups(story.lines), d.track || !story.marked || d.mode==="Seconds" ? null : analysis.ir?.beats, d.gap);
   if (d.track) {
     stage("Reading the uploaded soundtrack");
     if (!d.track.pcm) throw Error("Choose the narration again.");
@@ -482,7 +486,7 @@ async function lipTrack(
   if (
     !d.mouthReady ||
     !shots.some(
-      (s) => s.who !== "Narrator" && (!s.focus || s.focus === "Performance"),
+      (s) => (s.who !== "Narrator" || s.score?.presenter) && (!s.focus || s.focus === "Performance"),
     )
   )
     return [];
@@ -571,6 +575,7 @@ export async function direct(
   );
 }
 
+import {timedLines,scoreShots,shapeDynamics} from "./hookScore.js";
 export async function storyboard(d, result, settings, signal, stage, onShots) {
   const { story, recording, analysis } = result;
   if (!recording.transcript)
@@ -583,7 +588,7 @@ export async function storyboard(d, result, settings, signal, stage, onShots) {
     recording,
     plan,
   );
-  const compile = (list) => directSequence(list, analysis.ir, plan);
+  const compile = (list) => scoreShots(directSequence(list, analysis.ir, plan), analysis.ir, recording);
   const publish = (i) =>
     onShots?.(
       castDialogue(
@@ -644,14 +649,14 @@ export async function storyboard(d, result, settings, signal, stage, onShots) {
   }
   // Lip timing needs the final recording but does not depend on camera choices.
   const [cues] = await Promise.all([
-    lipTrack(d, recording, story, shots, duration, settings, signal, stage),
+    lipTrack(d, recording, story, compile(shots), duration, settings, signal, stage),
     direction(),
   ]);
   signal.throwIfAborted();
   for (const [i, s] of shots.entries()) {
     if (!s.locked) s.deepDirected = !!d.maxThink;
     s.mouthCues =
-      s.who === "Narrator"
+      s.who === "Narrator" && !analysis.ir?.beats?.[s.line]?.presenter
         ? []
         : cues.filter(([a, b]) => a < s.end && b > s.start);
     s.offscreen =

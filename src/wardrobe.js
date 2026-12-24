@@ -617,7 +617,7 @@ export function resolveOutfit(s, role, d = {}, rules = wardrobePlan(d)) {
       if (s.line < rule.lines[0] || s.line > rule.lines[1]) continue;
     } else if (
       rule.range &&
-      ((s.start || 0) < rule.range[0] || (s.start || 0) >= rule.range[1])
+      ((s.motionWindow?.start ?? s.start ?? 0) < rule.range[0] || (s.motionWindow?.start ?? s.start ?? 0) >= rule.range[1])
     )
       continue;
     Object.assign(hints, rule.cues);

@@ -185,6 +185,7 @@ export function soundRegions(p, opening, t) {
     const from = Math.max(t, opening.start, origin + ev.start);
     const to = Math.min(
       opening.end,
+      origin + (ev.quietFrom ?? ev.end),
       origin + (ev.holdReaction ? (ev.speechEnd ?? ev.end) : ev.end),
     );
     if (!(to > from)) continue;

@@ -17,7 +17,12 @@ const shapes = {
   H: [0.42, 0.09],
   X: [0, 0],
 };
-export function speechPose(s, t, level = 0) {
+export function speechPose(s,t,level=0){
+  const result=articulate(s,t,level);
+  s.observeSpeech?.(result,level,(s.start||0)+t);
+  return result;
+}
+function articulate(s, t, level) {
   const at = (s.start || 0) + t;
   const retake = s.retakeWindows?.some(([a, b]) => at >= a && at < b);
   if (
@@ -42,8 +47,15 @@ export function speechPose(s, t, level = 0) {
     ? Math.exp(-(((at - word.at - 0.096) / 0.115) ** 2)) *
       ((word.word || "").length > 4 ? 1 : 0.46)
     : level * 0.42;
+  const look = at + (s.score ? .026 : 0);
   const cues = s.mouthCues || [],
-    j = cues.findIndex(([a, b]) => at >= a && at < b);
+    j = cues.findIndex(([a, b]) => look >= a && look < b);
+  if (s.score && word && (j<0 || !shapes[cues[j][2]] || (cues[j][2]==="X" && level>.14))) {
+    const token=word.word||"", vowels=token.match(/ee|oo|ou|ai|[aeiouy]/gi)||["a"];
+    const vowel=vowels[Math.min(vowels.length-1, Math.floor(phase*vowels.length))];
+    const shape=phase<.13&&/^[pbm]/i.test(token)?"A":/oo|u/i.test(vowel)?"F":/o/i.test(vowel)?"E":/a/i.test(vowel)?"D":"C";
+    return {accent,shape,round:shapes[shape][1]*ease(level/.14),volume:shapes[shape][0]*Math.sqrt(level)*(.8+.2*Math.sin(phase*Math.PI*vowels.length))};
+  }
   if (j < 0 || !shapes[cues[j][2]])
     return {
       accent,
@@ -53,7 +65,7 @@ export function speechPose(s, t, level = 0) {
   const [start, , shape] = cues[j],
     target = shapes[shape],
     from = shapes[cues[j - 1]?.[2]] || target;
-  const f = ease((at - start + 0.009) / 0.036);
+  const f = ease((look - start + 0.009) / 0.036);
   const [open, round] = target.map((v, i) => from[i] + (v - from[i]) * f);
   return {
     shape,
@@ -163,6 +175,8 @@ export function performancePose(s, t, u) {
   const motion = performance && beatPose(performance, u);
   const held = performance?.held;
   const cue = nuance(s, t, listen, trigger);
+  const delta=(s.start||0)+t-(s.score?.stress??Infinity);
+  const twistFace=s.score?.twist&&!s.edited&&!s.locked ? ease((delta+.12)/.27)*(1-ease((delta-.46)/.64)) : 0;
   return express(s, performanceDirection(
     s,
     {
@@ -171,10 +185,10 @@ export function performancePose(s, t, u) {
       oneBrow: oneBrow + (cue?.single || 0),
       brow: cue?.brow || 0,
       wink: cue?.wink || 0,
-      wide: cue?.wide || 0,
+      wide: (cue?.wide || 0)+.22*twistFace,
       smileShift:
         smileShift +
-        (cue?.smile || 0) +
+        (cue?.smile || 0) - .062*twistFace +
         (motion?.drop || 0) -
         (held && !s.holdReaction && style === "Shocked" ? 0.036 : 0),
       tilt: tilt + (cue?.roll || 0) + (motion?.tilt || 0),
@@ -186,7 +200,7 @@ export function performancePose(s, t, u) {
         glanceBack * 0.47 +
         (ironic ? 0.147 * lift : anxious ? 0.053 * Math.sin(9 * time) : 0),
       gaze:
-        (cue?.gaze || 0) +
+        (cue?.gaze || 0) + (s.gazeTarget && s.gazeTarget!=="Auto"?0:side*.18*twistFace) +
         (motion?.eye || 0) * 0.57 +
         side * (glance * 0.46 - (held ? 0 : dart) + drift) +
         glanceBack * 0.53 +
