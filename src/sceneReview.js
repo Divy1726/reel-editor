@@ -6,7 +6,10 @@ export function sceneReview(shots) {
   let previous,
     run = 0;
   for (const shot of shots) {
-    const issues = new Set(shot.checks || []);
+    const issues = new Set([
+      ...(shot.checks || []),
+      ...(shot.directorBeat?.warnings || []),
+    ]);
     if (shot.metrics?.occluded) issues.add("Check face hidden behind a prop");
     if (shot.metrics?.spike > 1) issues.add("Review camera speed");
     if (shot.metrics?.slip > 0.01) issues.add("Review foot contact");
@@ -32,6 +35,27 @@ export function sceneReview(shots) {
             )
           )
             issues.add("Check spoken word timing");
+        }
+        if (
+          s.directorBeat &&
+          !shot.edited &&
+          !shot.regions?.length &&
+          !s.discussion &&
+          !s.call
+        ) {
+          if (
+            s.directorBeat.phone === "ear" &&
+            s.action !== "Call" &&
+            !s.context?.callEnded
+          )
+            issues.add("Check phone continuity");
+          if (s.directorBeat.listener && !s.offscreen && s.actor !== "Both")
+            issues.add("Check listener lip sync");
+          if (
+            s.directorBeat.stress < s.start - 0.001 ||
+            s.directorBeat.stress > s.end + 0.001
+          )
+            issues.add("Check reaction timing");
         }
         const repeated =
           previous &&

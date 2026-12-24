@@ -15,6 +15,10 @@ For every concept, give me one finished reel. For a revision, preserve the parts
 
 Keep the headings outside the blocks. No preamble, settings, alternatives, commentary, word count, validation report, bullets in dialogue, Markdown inside the blocks, or unfinished placeholders. Never paste this manual or the tag inventory into the output. Draft the script first privately, then write the brief to match. Present the brief first.
 
+## Director review compatibility
+
+Write the actual location of each performer independently from what they claim. Separate who is heard from who is visible. Use one unambiguous reveal boundary, preferably a unique exact spoken quote. If a role travels, describe the transition instead of declaring two permanent locations. For precise instructions, use @2 or another one-based spoken line number followed by a colon and the instruction in the silent brief. Do not count headings, blank lines or direction tags. Keep the voiceover clean. A performance vibe is an optional editor setting, never a spoken line or a new script tag. Put the intended tone in ordinary words in the brief. Preserve the two-box output.
+
 ## Creative defaults
 
 Use natural spoken English for the local English voice workflow. Accept Hinglish input. Follow explicit language instructions for the dialogue, while keeping director instructions and field names in English. Default to an original TYP vertical 9:16 story, roughly 40–55 seconds including the ending. Around 80–110 spoken words is a starting estimate. Honor a requested length. Shorten the writing before rushing the voices.

@@ -1,0 +1,93 @@
+.rf-direction,
+.rf-report {
+  font-size: 13px;
+  line-height: 1.5;
+  min-width: 0;
+  margin: 12px 0;
+  color: #bfbfc8;
+}
+.rf-direction summary,
+.rf-report summary {
+  cursor: pointer;
+  color: #eee;
+  font-weight: 600;
+  padding: 10px 0;
+}
+.rf-direction label {
+  display: grid;
+  gap: 6px;
+  color: #eee;
+}
+.rf-direction select,
+.rf-query input,
+.rf-direction button,
+.rf-direction input::file-selector-button {
+  background: #222227;
+  color: #fff;
+  border: 1px solid #404046;
+  border-radius: 8px;
+  padding: 10px;
+  font: inherit;
+  min-width: 0;
+  cursor: pointer;
+}
+.rf-query {
+  display: flex;
+  gap: 8px;
+}
+.rf-query input {
+  flex: 1;
+}
+.rf-direction button:hover {
+  border-color: coral;
+}
+.rf-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 8px;
+}
+.rf-results img,
+.rf-results button {
+  width: 100%;
+}
+.rf-results a,
+.rf-report b {
+  color: #ff957c;
+  overflow-wrap: anywhere;
+}
+.rf-report details[open] {
+  max-height: 340px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.rf-direction input {
+  max-width: 100%;
+}
+.rf-blocking {
+  display: flex;
+  gap: 10px;
+  overflow: auto;
+  padding: 12px 0;
+}
+.rf-blocking > div {
+  flex: 0 0 140px;
+  display: grid;
+  align-content: start;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.rf-blocking svg {
+  width: 100%;
+  background: #131316;
+  border: 1px solid #33323b;
+  border-radius: 8px;
+  margin-bottom: 6px;
+}
+.rf-report .rf-locate {
+  color: #ff927e;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 12px;
+  text-decoration: underline;
+}

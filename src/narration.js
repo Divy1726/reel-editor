@@ -9,6 +9,12 @@ import { briefContext, briefPages } from "./briefReader.js";
 import { checkSequence } from "./acting.js";
 import { audio, store } from "./media.js";
 import { syncWords } from "./alignVoice.js";
+import {
+  directionBrief,
+  compileStory,
+  directSequence,
+  notesFor,
+} from "./directorEngine.js";
 import { localRequest, mono } from "./director.js";
 import { id } from "./model.js";
 import {
@@ -144,7 +150,7 @@ export async function understand(d, story, settings, signal, stage) {
   const key = planKey(d);
   if (d.analysis?.key === key && !!d.analysis.maxThink === !!d.maxThink)
     return d.analysis;
-  const brief = (d.brief || "").trim();
+  const brief = d.classicDirection ? d.brief || "" : directionBrief(d);
   const pages = briefPages(brief);
   const lines = story.lines.map((l, i) => [
     i + 1,
@@ -191,9 +197,12 @@ export async function understand(d, story, settings, signal, stage) {
         briefContext(choices.join("\n"), "", 1400),
       )) || plan;
   }
+  const finalPlan = makePlan(story, d.brief || "", plan, d);
+  finalPlan.vibe = d.classicDirection ? "Auto" : d.vibe || "Auto";
   return {
     key,
-    plan: makePlan(story, brief, plan, d),
+    ir: d.classicDirection ? undefined : compileStory(d, story, finalPlan),
+    plan: finalPlan,
     synopsis: plan?.synopsis || "",
     model: !!plan,
     sections: pages.length,
@@ -509,6 +518,7 @@ export async function direct(
   outline,
   brief = "",
   plan,
+  ir,
 ) {
   const lines = shots.map((s) => ({
     line: s.line + 1,
@@ -517,9 +527,11 @@ export async function direct(
     emotion: s.moodHint,
     direction:
       briefContext(
-        s.note || s.direction || s.cue || s.timing?.notes || "",
+        [s.note, s.direction, s.cue, s.timing?.notes, notesFor(ir, s)]
+          .filter(Boolean)
+          .join(" "),
         s.text,
-        340,
+        680,
       ) || undefined,
     staging: s.context && [s.context.actor, s.context.place, s.context.act],
     hideOther: s.hidden || undefined,
@@ -571,7 +583,16 @@ export async function storyboard(d, result, settings, signal, stage, onShots) {
     recording,
     plan,
   );
-  const publish = i => onShots?.(castDialogue(shots.slice(0,i).map(s=>({...s})),story.lines,d),shots.length);
+  const compile = (list) => directSequence(list, analysis.ir, plan);
+  const publish = (i) =>
+    onShots?.(
+      castDialogue(
+        compile(shots.slice(0, i).map((s) => ({ ...s }))),
+        story.lines,
+        d,
+      ),
+      shots.length,
+    );
   const available = new Set(d.shots);
   const matches = shots.map((s, i) => {
     const same = (x) =>
@@ -612,8 +633,9 @@ export async function storyboard(d, result, settings, signal, stage, onShots) {
         signal,
         settings,
         outlineFor(story),
-        d.brief,
+        d.classicDirection ? d.brief : directionBrief(d),
         plan,
+        analysis.ir,
       );
       shots.splice(i, j - i, ...group);
       i = j;
@@ -642,6 +664,6 @@ export async function storyboard(d, result, settings, signal, stage, onShots) {
   }
   return {
     duration,
-    shots: castDialogue(checkSequence(shots), story.lines, d),
+    shots: castDialogue(checkSequence(compile(shots)), story.lines, d),
   };
 }

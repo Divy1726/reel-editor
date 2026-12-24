@@ -75,7 +75,7 @@ function identify(key, value) {
   return value;
 }
 export function renderKey(first, last, levels, scene, cast, config) {
-  const { metrics, checks, ...shot } = scene;
+  const { metrics, checks, cameraTrials, ...shot } = scene;
   const visible =
     scene.actor === "Both" ||
     scene.lens === "Reveal" ||
@@ -85,7 +85,7 @@ export function renderKey(first, last, levels, scene, cast, config) {
       : cast[scene.actor];
   return JSON.stringify(
     [
-      "stage-v10",
+      "stage-v11",
       first,
       last,
       config,
@@ -123,6 +123,23 @@ export function shotManifest(d, cast, shots) {
   const rules = wardrobePlan({ ...d, shots });
   return {
     schema: "ReelForge/shots/1",
+    director: d.analysis?.ir && {
+      version: d.analysis.ir.version,
+      vibe: d.analysis.ir.vibe,
+      visualGuide: d.analysis.ir.guide,
+      notes: d.analysis.ir.notes.map(
+        ({ id, from, to, line, hard, range, status }) => ({
+          id,
+          from,
+          to,
+          line,
+          hard,
+          range,
+          status,
+        }),
+      ),
+      warnings: d.analysis.ir.warnings,
+    },
     fps: 30,
     ratio: d.ratio,
     quality: d.quality,
@@ -132,6 +149,9 @@ export function shotManifest(d, cast, shots) {
       end: shot.end,
       checks: checks[index],
       measurements: shot.metrics,
+      scriptLine: Number.isInteger(shot.line) ? shot.line + 1 : undefined,
+      trials: shot.cameraTrials,
+      performance: shot.directorBeat,
       cuts: expandShots([shot]).map((cut) => {
         const s = resolveShot(cut, d, rules);
         const effective = { ...cast, ...s.roleCast };

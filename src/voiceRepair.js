@@ -1,6 +1,8 @@
 import { store, cache, prepare } from "./media.js";
 import { id } from "./model.js";
-import { speak } from "./narration.js";
+import {alignRetake, retimeCaption} from "./retakeCues.js";
+import { localRequest } from "./director.js";
+import { speak, timeStory } from "./narration.js";
 import { shapeSpeech } from "./delivery.js";
 import {
   rate,
@@ -131,6 +133,32 @@ export async function recordChanges(p, notes, settings, signal, stage, retry) {
             next,
             pcm.map((data) => shapeSpeech(data, delivery)),
           );
+          const linked = p.clips.filter(
+            (c) => c.start < next.until && c.end > next.at,
+          );
+          const lips =
+            next.who !== "Narrator" && linked.some((c) => c.track === "visual");
+          const caption = linked.some(
+            (c) =>
+              c.track === "text" &&
+              !c.synthetic &&
+              !c.locked &&
+              c.scriptIndex === next.first &&
+              next.first === next.last,
+          );
+          // Plain audio edits have no mouth or word-clock consumers.
+          next.alignment =
+            lips || caption
+              ? await alignRetake(
+                  next,
+                  samples,
+                  signal,
+                  settings,
+                  stage,
+                  timeStory,
+                  lips ? localRequest : null,
+                )
+              : null;
           claimed.add(t.index);
           Object.assign(proposal, {
             ops: ["retake"],
@@ -201,6 +229,7 @@ export async function voicePreview(p, edits) {
   await prepare(next, file);
   return {
     next,
+    changes: edits.map(({take})=>take),
     file,
     dispose() {
       cache.delete(next.id);
@@ -212,7 +241,9 @@ export function adoptVoice(p, prepared) {
   if (!prepared) return p;
   const { next } = prepared;
   const clips = p.clips.map((c) =>
-    c.track === "voice" && c.asset === p.voice ? { ...c, asset: next.id } : c,
+    c.track === "voice" && c.asset === p.voice
+      ? { ...c, asset: next.id }
+      : retimeCaption(c, prepared.changes),
   );
   const assets = p.assets.filter(
     (a) => a.id !== p.voice || clips.some((c) => c.asset === a.id),

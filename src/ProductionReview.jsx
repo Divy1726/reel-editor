@@ -575,6 +575,42 @@ function ShotDetail({
       <div className="pr-inspector">
         <div className="pr-eyebrow">EDIT THIS SHOT</div>
         <h3>{shot.text}</h3>
+        {shot.directorBeat && (
+          <details className="rf-report">
+            <summary>
+              {shot.directorBeat.intent} · {shot.directorBeat.purpose} ·{" "}
+              {shot.actor}
+            </summary>
+            <p>
+              {shot.who} speaking · {shot.place} · {shot.action} · {shot.lens}
+            </p>
+            {shot.directorBeat.word && (
+              <p>
+                Accent on “{shot.directorBeat.word}” at{" "}
+                {shot.directorBeat.stress.toFixed(2)}s
+              </p>
+            )}
+            {shot.directorBeat.fixes.map((f) => (
+              <p key={f.key}>
+                {f.why} · {f.before} → {f.after}
+              </p>
+            ))}
+            {shot.directorBeat.warnings.map((w) => (
+              <p key={w}>{w}</p>
+            ))}
+            {shot.cameraTrials?.length > 0 && (
+              <>
+                <b>Framing checks · lower penalty is better</b>
+                {shot.cameraTrials.map((trial, i) => (
+                  <p key={i}>
+                    {trial.lens} · {trial.move} · {trial.frames} frames ·{" "}
+                    {trial.cost}
+                  </p>
+                ))}
+              </>
+            )}
+          </details>
+        )}
         {shot.metrics && (
           <small>
             {shot.metrics.frames} frames checked

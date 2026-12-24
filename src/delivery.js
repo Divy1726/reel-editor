@@ -57,10 +57,19 @@ export function castingNotes(brief) {
 export function deliveryFor(line, plan) {
   const role = plan?.voices?.[line.who];
   const hint = line.emotion || "";
-  const style = styleOf(hint) || plan?.delivery?.[line.first] || role?.style;
+  const preference = {
+    "Dry sarcasm": "Sarcastic",
+    "Playful romance": "Smirk",
+    "Quiet confession": "Calm",
+    Suspense: "Deadpan",
+    "Punchy comedy": "Happy",
+    "Confident explainer": "Calm",
+  }[plan?.vibe];
+  const style =
+    styleOf(hint) || plan?.delivery?.[line.first] || role?.style || preference;
   const soft =
     /\b(soft|softly|gentle|quietly|hushed|whisper\w*)\b/i.test(hint) ||
-    !!role?.soft;
+    !!role?.soft || (!hint && !role?.style && plan?.vibe==="Quiet confession");
   return style || soft ? { style: style || "Calm", soft } : undefined;
 }
 // Start, stressed vowel and release offsets in percent, level, extra air

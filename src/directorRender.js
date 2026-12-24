@@ -1,5 +1,6 @@
 import { store, disposeRenders, prepare } from "./media.js";
 import { id, active } from "./model.js";
+import {rebaseRetakes} from "./retakeCues.js";
 import { refreshPerformance } from "./acting.js";
 import { renderHook, mouth } from "./hookMovie.js";
 import { captureSource } from "./directorSource.js";
@@ -337,6 +338,7 @@ export async function directRanges(
           const windows = patches.map((x) => [
             x.take.at - origin,
             x.take.until - origin,
+            x.take.alignment,
           ]);
           if (asset?.retaken) {
             for (const v of p.clips.filter(
@@ -344,11 +346,21 @@ export async function directRanges(
             )) {
               const shift = v.start - (v.offset || 0) - origin;
               for (const take of asset.takes || [])
-                if (take.retaken)
-                  windows.push([shift + take.start, shift + take.end]);
+                if (
+                  take.retaken &&
+                  !windows.some(
+                    ([a, b]) => a < shift + take.end && b > shift + take.start,
+                  )
+                )
+                  windows.push([
+                    shift + take.start,
+                    shift + take.end,
+                    take.alignment,
+                  ]);
             }
           }
-          for (const cut of cuts) refreshPerformance(cut, windows);
+          for (const cut of cuts)
+            refreshPerformance(cut, rebaseRetakes(cut, windows));
           const report = (msg) =>
             stage(
               "Director · range " +

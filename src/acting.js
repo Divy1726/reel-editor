@@ -1,3 +1,4 @@
+import { express } from "./performanceCurves.js";
 import { performanceDirection } from "./direction.js";
 import { nuance } from "./rig/nuance.js";
 import { beatPose } from "./shotPerformance.js";
@@ -162,7 +163,7 @@ export function performancePose(s, t, u) {
   const motion = performance && beatPose(performance, u);
   const held = performance?.held;
   const cue = nuance(s, t, listen, trigger);
-  return performanceDirection(
+  return express(s, performanceDirection(
     s,
     {
       gestureCue: motion,
@@ -221,7 +222,7 @@ export function performancePose(s, t, u) {
         0.5 - 0.5 * Math.cos(Math.PI * 2 * ease((u - 0.045) * 1.17)),
     },
     side,
-  );
+  ), t);
 }
 
 // Small production checks, in shot time. A single manual lock wins over edits.

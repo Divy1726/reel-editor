@@ -1,3 +1,5 @@
+import { learnShot } from "./visualGuide.js";
+import { DirectionReport } from "./DirectorControls.jsx";
 import { callTitle } from "./calls.js";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -83,6 +85,7 @@ function StoryCheck({
 }) {
   const [correct, setCorrect] = useState("");
   const [editing, setEditing] = useState(!analysis && !reading);
+  const briefInput = useRef(null);
   const current = analysis?.key === planKey(draft);
   const story = analysis?.story;
   const plan = analysis?.plan;
@@ -92,6 +95,10 @@ function StoryCheck({
     .filter(Boolean)
     .join(" ");
   const dirty = !current || !!correct.trim();
+  const conflict =
+    current &&
+    draft.mode !== "Upload" &&
+    analysis?.ir?.warnings?.some((w) => w.startsWith("Conflicting "));
   const facts = summary && [
     ["Tone", plan.tone],
     ["Pace", plan.pace],
@@ -136,6 +143,13 @@ function StoryCheck({
       direction,
       ...facts.map(([name, value]) => name + " · " + value),
       plan.route?.join(" → "),
+      ...(analysis.ir
+        ? [
+            analysis.ir.vibe,
+            ...analysis.ir.warnings,
+            ...analysis.ir.notes.map((n) => n.status + " · " + n.text),
+          ]
+        : []),
       summary.ending && "Closing line · “" + summary.ending + "”",
       warning,
       draft.shots.some((s) => s.locked) &&
@@ -148,8 +162,21 @@ function StoryCheck({
         [
           String(i + 1).padStart(2, "0"),
           l.speakerName || l.who,
-          l.call ? callTitle(l.call) : l.groupNames?.length ? "Group · "+l.groupNames.join(" / ") : "",
+          l.call
+            ? callTitle(l.call)
+            : l.groupNames?.length
+              ? "Group · " + l.groupNames.join(" / ")
+              : "",
           lineInfo(l),
+          l.hook &&
+            analysis.ir?.turns[i] &&
+            [
+              analysis.ir.turns[i].visible,
+              analysis.ir.turns[i].place,
+              analysis.ir.turns[i].intent,
+            ]
+              .filter(Boolean)
+              .join(" · "),
           l.text,
           l.sceneStart ? l.direction : review.cues?.get(i),
         ]
@@ -219,6 +246,29 @@ function StoryCheck({
                     </div>
                   ))}
                 </div>
+                <DirectionReport
+                  ir={analysis.ir}
+                  locate={
+                    current && !reading
+                      ? (n) => {
+                          setEditing(true);
+                          requestAnimationFrame(() => {
+                            const input = briefInput.current;
+                            if (!input) return;
+                            input.focus();
+                            input.setSelectionRange(n.from, n.to);
+                            input.scrollIntoView({ block: "center" });
+                          });
+                        }
+                      : null
+                  }
+                />
+                {conflict && (
+                  <p className="sr-warning">
+                    Resolve conflicting rules in Fine-tune the plan or edit the
+                    brief, then update the summary.
+                  </p>
+                )}
                 {plan.route?.length > 0 && <p>{plan.route.join(" → ")}</p>}
                 {summary.ending && (
                   <p className="pr-punch">
@@ -325,6 +375,7 @@ function StoryCheck({
           <label>
             Creative brief
             <textarea
+              ref={briefInput}
               rows={6}
               disabled={reading}
               value={draft.brief}
@@ -354,7 +405,7 @@ function StoryCheck({
           </button>
           <button
             className="sr-primary"
-            disabled={reading || dirty || !!error}
+            disabled={reading || dirty || !!error || conflict}
             onClick={approve}
           >
             Approve & generate <ArrowRight size={16} />
@@ -382,8 +433,30 @@ function StoryCheck({
             <div>
               <strong>{l.speakerName || l.who}</strong>{" "}
               <small>{lineInfo(l)}</small>
-              {l.groupNames?.length > 0 && <div>{l.call ? callTitle(l.call) : "Group · "+l.groupNames.join(" / ")}</div>}
+              {l.groupNames?.length > 0 && (
+                <div>
+                  {l.call
+                    ? callTitle(l.call)
+                    : "Group · " + l.groupNames.join(" / ")}
+                </div>
+              )}
               <p>{l.text}</p>
+              {analysis?.ir?.turns[i] && l.hook && !l.groupNames?.length && (
+                <small>
+                  Proposed · {analysis.ir.turns[i].visible} ·{" "}
+                  {analysis.ir.turns[i].place} ·{" "}
+                  {analysis.ir.turns[i].listener
+                    ? "Listen"
+                    : analysis.ir.turns[i].intent}
+                </small>
+              )}
+              {!!analysis?.ir?.turns[i]?.claimed?.length && l.hook && (
+                <small>
+                  {" "}
+                  Dialogue mentions {analysis.ir.turns[i].claimed.join(", ")}.
+                  This alone does not move the camera.
+                </small>
+              )}
               {l.sceneStart ? (
                 <small>{l.direction}</small>
               ) : (
@@ -636,7 +709,12 @@ export default function Production({
       if (d.maxThink && redo == null) {
         const { cameraReview, maxSummary } = await import("./maxThink.js");
         const review = shots.length
-          ? await cameraReview({ ...project, shots }, cast, signal, stage)
+          ? await cameraReview(
+              { ...project, shots, reviewPCM: r.pcm },
+              cast,
+              signal,
+              stage,
+            )
           : null;
         signal.throwIfAborted();
         if (review)
@@ -680,6 +758,7 @@ export default function Production({
           metrics: undefined,
           regions: shots[index].regions.slice(0, -1),
         };
+    if (fields && !draft.classicDirection) learnShot(draft.profile, fields);
     const changed = shots.map((shot, i) => (index === i ? s : shot));
     setShots(changed);
     mark((m) => ({ ...m, Animation: false }));

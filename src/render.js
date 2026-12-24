@@ -197,6 +197,7 @@ export function draw(canvas, p, seconds, editing) {
   }
 }
 import { performanceMode } from "./performance.js";
+import { peaks, verifyMovie, expectedSpeech } from "./verifyMovie.js";
 export async function renderMP4(p, short, fps, progress, signal, checkpoints) {
   const preference =
     performanceMode() === "cpu" ? "prefer-software" : "prefer-hardware";
@@ -286,6 +287,7 @@ async function encodeMP4(
     ae,
     ve,
     audioPackets = 0;
+  let expected;
   const check = () => {
     if (error) throw error;
     signal.throwIfAborted();
@@ -309,6 +311,13 @@ async function encodeMP4(
       ae.configure(audioConfig);
       const channels = [0, 1].map((i) => track.getChannelData(i));
       if (p.master) masterMix(channels);
+      expected = peaks(track);
+      if (
+        voiceClips.length &&
+        !expected.some((v) => v > 0.0001) &&
+        expectedSpeech(voiceClips, cache)
+      )
+        throw Error("Narration was lost during mixing. Check the voice track.");
       for (let i = 0; i < track.length; i += 4800) {
         check();
         const n = Math.min(track.length - i, 4800),
@@ -400,7 +409,15 @@ async function encodeMP4(
       throw videoError(e);
     }
     check();
-    return finish();
+    return await verifyMovie(
+      finish(),
+      width,
+      height,
+      seconds,
+      fps,
+      expected,
+      signal,
+    );
   } finally {
     for (let encoder of [ae, ve])
       if (encoder && encoder.state !== "closed") encoder.close();

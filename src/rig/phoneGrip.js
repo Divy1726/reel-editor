@@ -34,6 +34,12 @@ export function phoneGrip(root, phone, arm, bones, call) {
     along.clone().cross(across).length() < 0.0001
   )
     return;
+  root.userData.phoneContact = {
+    phone,
+    call,
+    thumb: bones[14],
+    pads: [bones[2], bones[5], bones[8], bones[11]],
+  };
   const bind = basis(along, across)
     .invert()
     .multiply(wrist.getWorldQuaternion(new Quaternion()));

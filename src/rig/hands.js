@@ -140,14 +140,19 @@ export function handFrame(plan, s, q, t, u) {
       (elapsed - s.gestureWindow.start) /
         Math.max(0.001, s.gestureWindow.end - s.gestureWindow.start),
     );
+  const accent =
+    plan.at ??
+    (!s.gestureWindow && !s.gesture && !s.locked && !s.edited
+      ? s.directorBeat?.stress
+      : undefined);
   let phase = clamp(u);
   if (plan.grip) phase = 0.48 + 0.07 * Math.sin(elapsed * 2.8);
   else if (plan.pick) phase = clamp(u * 1.12, 0, 0.62);
   else if (plan.tap || (take.loop && !plan.signal))
     phase = (elapsed / take.seconds + (q > 0 ? 0.39 : 0)) % 1;
-  else if (plan.signal && Number.isFinite(plan.at)) {
+  else if (plan.signal && Number.isFinite(accent)) {
     const at = clamp(
-      (plan.at - s.start + 0.13) / Math.max(0.1, s.end - s.start),
+      (accent - s.start + (plan.at == null ? 0 : 0.13)) / Math.max(0.1, s.end - s.start),
       0.16,
       0.72,
     );

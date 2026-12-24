@@ -1,3 +1,4 @@
+import { mouth } from "./hookMovie.js";
 import { direction } from "./direction.js";
 import { dimensions } from "./model.js";
 import { resolveShot } from "./shotRecipe.js";
@@ -87,6 +88,10 @@ export function penalty(m, s, prev) {
   )
     cost += 1;
   if ((s.offscreen || s.action === "React") && s.lens === "Wide") cost += 0.75;
+  const beat = s.directorBeat;
+  if (beat?.purpose === "Establish" && s.lens !== "Wide") cost += 1.25;
+  if (beat?.quiet && direction(s).cameraMove === "Steady") cost -= 1;
+  if (beat?.listener && ["Close", "Reaction"].includes(s.lens)) cost -= 0.55;
   return cost;
 }
 export async function cameraReview(d, cast, signal, progress, make = stage) {
@@ -101,17 +106,16 @@ export async function cameraReview(d, cast, signal, progress, make = stage) {
       if (
         s.insert ||
         s.regions?.length ||
-        s.locked ||
-        s.edited ||
         (s.focus && s.focus !== "Performance")
       ) {
         shots.push(s);
         continue;
       }
       const prev = shots.at(-1);
-      const choices = alternatives(s, prev);
+      const choices = alternatives(s, prev).slice(0, 3);
       let best = s,
         score = Infinity;
+      const trials = [];
       view ??= make(
         document.createElement("canvas"),
         width,
@@ -143,13 +147,30 @@ export async function cameraReview(d, cast, signal, progress, make = stage) {
                 Math.floor((Math.max(0, count - 6) * a) / 4) + b,
               ),
             );
-        for (const frame of frames) {
+        if (s.directorBeat) {
+          const center = Math.round((s.directorBeat.stress - s.start) * 30);
+          for (let offset = -2; offset <= 2; offset++)
+            if (center + offset >= 0 && center + offset < count)
+              frames.add(center + offset);
+        }
+        for (const frame of [...frames].sort((a, b) => a - b)) {
           signal.throwIfAborted();
-          draw(frame / 30, 0.45);
+          draw(
+            frame / 30,
+            s.offscreen || s.who === "Narrator"
+              ? 0
+              : mouth(d.reviewPCM, s.start + frame / 30),
+          );
           stats.frames++;
         }
         stats.angles++;
         const cost = penalty(draw.metrics || {}, c, prev);
+        trials.push({
+          lens: c.lens,
+          move: direction(c).cameraMove,
+          cost: Math.round(cost * 100) / 100,
+          frames: frames.size,
+        });
         if (cost < score) {
           score = cost;
           best = c;
@@ -157,7 +178,9 @@ export async function cameraReview(d, cast, signal, progress, make = stage) {
         await new Promise((r) => setTimeout(r, 0));
       }
       if (best !== s) stats.changed++;
-      shots.push(best);
+      shots.push(
+        !s.locked && !s.edited ? { ...best, cameraTrials: trials } : best,
+      );
     }
     return { shots, stats };
   } finally {

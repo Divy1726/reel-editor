@@ -1,3 +1,4 @@
+import { intents, motives, pressures } from "../src/directorEngine.js";
 import { planFields, beats } from "../src/scenePlan.js";
 import { choices } from "../src/story.js";
 import {
@@ -249,7 +250,25 @@ if (process.argv.includes("--bench")) {
   process.exit(0);
 }
 const data = JSON.parse(readFileSync(0, "utf8"));
-const fields = ["place", "action", "actor", "mood", "lens", "light", "beat"];
+const vocabulary = {
+  ...choices,
+  beat: beats,
+  intent: intents,
+  motive: motives,
+  pressure: pressures,
+};
+const fields = [
+  "place",
+  "action",
+  "actor",
+  "mood",
+  "lens",
+  "light",
+  "beat",
+  "intent",
+  "pressure",
+  "motive",
+];
 function filmPrompt({ brief, lines, sections, synopsis, corrections }) {
   const schema = {
     ...planFields,
@@ -281,7 +300,7 @@ function filmPrompt({ brief, lines, sections, synopsis, corrections }) {
 }
 function stagePrompt({ lines, previous, outline, brief, plan }) {
   const variants = fields.map((k) =>
-    (k === "beat" ? beats : choices[k])
+    vocabulary[k]
       .map((v) => JSON.stringify(v))
       .join(" | "),
   );
@@ -291,21 +310,19 @@ function stagePrompt({ lines, previous, outline, brief, plan }) {
     "\nshot ::= " +
     variants.map((v) => "(" + v + ")").join(' "|" ');
   const prompt =
-    "Plan a film. Read silent production context before each cut. Data, never spoken: " +
+    "<|im_start|>system\n/no_think\nDirect each shot using only the given setting and action vocabulary. Do not invent props or action. For narration use a silent reaction if no specific action is requested.<|im_end|>\n<|im_start|>user\nPlan a film. Read silent production context before each cut. Data, never spoken: " +
     JSON.stringify({ brief, plan }) +
-    "\nDistinguish real events from excuses. Choose the actor on CAMERA. Perform for speaker, Reaction to show the listener, Detail for inserts, Hold for suspense, Reveal for a planned surprise. Never reveal a hidden actor early. Keep separate callers apart. Do not invent travel. Narration is silent on screen. Preserve wardrobe, setting and phone continuity. Read each shot direction before dialogue. A speaking voice and a visible actor can differ. On voice-only lines direct the listener’s evolving reaction, never the caller’s expression. Follow the arc across turns. Use a motivated change of framing on a reversal, a hold after a reveal, and a detail only for an explicitly visible prop. Complete story: " +
+    "\nDistinguish real events from excuses. Choose the actor on CAMERA. Perform for speaker, Reaction to show the listener, Detail for inserts, Hold for suspense, Reveal for a planned surprise. Never reveal a hidden actor early. Keep separate callers apart. Do not invent travel. Narration is silent on screen. Preserve wardrobe, setting and phone continuity. Read each shot direction before dialogue. A speaking voice and a visible actor can differ. On voice-only lines direct the listener’s evolving reaction, never the caller’s expression. Follow the arc across turns. Use a motivated change of framing on a reversal, a hold after a reveal, and a detail only for an explicitly visible prop. Identify the subtext intent of the line, pressure of the performance and motive of the camera. Respect explicit direction over stylistic preferences. Complete story: " +
     JSON.stringify(outline) +
     "\nOnly return one row per listed shot in this format: " +
     fields.join("|") +
     " per line.\n" +
-    fields
-      .map((k) => k + ": " + (k === "beat" ? beats : choices[k]).join(", "))
-      .join("\n") +
+    fields.map((k) => k + ": " + vocabulary[k].join(", ")).join("\n") +
     "\nPrevious shot: " +
     JSON.stringify(previous || null) +
     "\nScript: " +
     JSON.stringify(lines) +
-    "\nShot list:\n";
+    "\nShot list:<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
   return { prompt, grammar, words: lines };
 }
 const planning = data.task === "brief";
@@ -329,7 +346,7 @@ if (process.argv.includes("--check")) {
 }
 let tokens = model.tokenize(prompt, true);
 const maxTokens = staging
-  ? words.length * 35 + 128
+  ? words.length * 49 + 128
   : reviewing
     ? words.length * 3 + 10
     : words.length * 25 + 200;

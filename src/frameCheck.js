@@ -70,6 +70,43 @@ export function frameGuard({ blockers = [], wide = false } = {}) {
           }
         }
       }
+      const contact = root.userData.phoneContact;
+      if (contact?.phone.visible && contact.phone.parent) {
+        const { phone, pads, thumb, call } = contact;
+        // Both supported imported rig adapters use the same normalized ear offset.
+        if (call && root.userData.faceAnchor) {
+          const ear = root.worldToLocal(
+            root.userData.faceAnchor.getWorldPosition(new Vector3()),
+          );
+          const center = root.worldToLocal(
+            phone.getWorldPosition(new Vector3()),
+          );
+          const distance = ear.distanceTo(center);
+          measurements.grip = Math.max(
+            measurements.grip,
+            distance - 0.215,
+            0.1 - distance,
+          );
+        }
+        const gaps = pads
+          .map((pad) => {
+            const p = phone.worldToLocal(pad.getWorldPosition(new Vector3()));
+            return Math.hypot(
+              Math.max(0, Math.abs(p.x) - 0.123),
+              Math.max(0, Math.abs(p.y) - 0.225),
+              Math.max(0, Math.abs(p.z) - 0.026),
+            );
+          })
+          .sort((a, b) => a - b);
+        // At least two fingers should stay near the housing. Allow fingertip length.
+        measurements.grip = Math.max(measurements.grip, gaps[1] - 0.075);
+        if (thumb) {
+          const tip = phone.worldToLocal(thumb.getWorldPosition(new Vector3()));
+          // The screen faces -Z. Avoid treating a thumb on the outer edge as a failed grip.
+          if (Math.abs(tip.x) < 0.095 && Math.abs(tip.y) < 0.21)
+            measurements.grip = Math.max(measurements.grip, tip.z - 0.06);
+        }
+      }
       for (const { object, hand, maxDistance } of root.userData.grips || []) {
         const gap =
           hand

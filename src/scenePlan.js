@@ -34,9 +34,10 @@ export const planFields = {
 export const beats = ["Perform", "Reaction", "Detail", "Hold", "Reveal"];
 export const planKey = (d) =>
   JSON.stringify([
-    9,
+    11,
+    d.vibe || "Auto", d.visualGuide || null, d.profile, d.taste, d.classicDirection,
     d.script,
-    d.brief?.trim() || "",
+    d.brief || "",
     d.world || "Auto",
     d.crowd || "Auto",
     d.weather || "Auto",
@@ -695,6 +696,9 @@ export function directBeat(shot, model, previous, plan) {
       s.crowd = s.context.set.crowd;
     if (!directed.light && s.context.set.light) s.light = s.context.set.light;
   }
+  s.lineIntent = model?.intent;
+  s.motive = model?.motive;
+  s.pressure = model?.pressure;
   s.directed = Object.keys(manual).length > 0;
   s.offscreen = dialogue && s.actor !== shot.who && s.actor !== "Both";
   s.note = shot.note;

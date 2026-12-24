@@ -61,6 +61,8 @@ import {
   outlineFor,
   direct,
 } from "./narration.js";
+import { DirectorControls, profileDirection } from "./DirectorControls.jsx";
+import { learnShot, tasteFor } from "./visualGuide.js";
 import { planKey } from "./scenePlan.js";
 import { timingWarning } from "./shotSchedule.js";
 import { stage } from "./clayStage.js";
@@ -132,6 +134,7 @@ const voiceKey = (d) =>
   JSON.stringify([
     d.script,
     d.track ? null : d.brief,
+    d.track ? null : planKey(d),
     d.track?.id,
     d.map,
     d.voices.map((v) => v.version),
@@ -831,11 +834,10 @@ function ScriptEditor({ studio, ratio, close, build }) {
             ratio,
             ...old,
             shots: (old?.shots ?? []).map(recoverShotAction),
-            profile:
-              old?.sourceProfile === active.id &&
-              [original, ...studio.profiles].some((p) => p.id === old.profile)
-                ? old.profile
-                : active.id,
+            ...(old?.sourceProfile === active.id &&
+            [original, ...studio.profiles].some((p) => p.id === old.profile)
+              ? { profile: old.profile, taste: tasteFor(old.profile) }
+              : profileDirection(active.id)),
             sourceProfile: active.id,
           }),
         ),
@@ -995,6 +997,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
     });
   }
   function changeShot(fields) {
+    if (!d.classicDirection) learnShot(d.profile, fields);
     update({
       shots: d.shots.map((s, i) =>
         i === index
@@ -1037,7 +1040,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
         const { cameraReview, maxSummary } = await import("./maxThink.js");
         const review = shots.length
           ? await cameraReview(
-              { ...d, analysis, shots },
+              { ...d, analysis, shots, reviewPCM: r.pcm },
               cast,
               signal,
               stageText,
@@ -1107,7 +1110,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
         "AI Studio profile",
         d.profile,
         [original, ...studio.profiles],
-        (profile) => update({ profile }),
+        (profile) => update(profileDirection(profile)),
       )}
       {!d.track && voiceMenu("Boy")}
       {casting("Boy")}
@@ -1250,6 +1253,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                   location. For a timed reveal, write{" "}
                   <b>Reveal after “exact dialogue”.</b>
                 </div>
+                <DirectorControls d={d} update={update} key={d.profile} />
                 {conflict && (
                   <p role="note" className="sr-warning">
                     {conflict}
