@@ -1,8 +1,9 @@
 import { store, cache, prepare } from "./media.js";
 import { id } from "./model.js";
-import {alignRetake, retimeCaption} from "./retakeCues.js";
+import { alignRetake, retimeCaption } from "./retakeCues.js";
 import { localRequest } from "./director.js";
 import { speak, timeStory } from "./narration.js";
+import { typReference, matchSpelling } from "./typReference.js";
 import { shapeSpeech } from "./delivery.js";
 import {
   rate,
@@ -57,7 +58,11 @@ export async function recordChanges(p, notes, settings, signal, stage, retry) {
         );
       for (const [index, t] of targets.entries()) {
         // The note points to the user's frame. The patch owns the audio bounds.
-        const proposal = { ...item, id: id(), at: targets.length === 1 ? n.at : t.at };
+        const proposal = {
+          ...item,
+          id: id(),
+          at: targets.length === 1 ? n.at : t.at,
+        };
         proposals.push(proposal);
         try {
           if (claimed.has(t.index))
@@ -81,18 +86,42 @@ export async function recordChanges(p, notes, settings, signal, stage, retry) {
             (current &&
               (draft.readings?.[t.first]?.voice || draft.map?.[t.who]));
           const reference = voices.find((v) => v.id === profile);
+          const source = typReference(takes, t, n, retry);
+          let matched;
+          if (source && !asset.mixed) {
+            stage("Matching T Y P to the earlier narration");
+            try {
+              matched = await matchSpelling(
+                await store(asset.id),
+                source,
+                t,
+                signal,
+                settings,
+                localRequest,
+              );
+            } catch (e) {
+              signal.throwIfAborted();
+              console.warn(
+                "Could not isolate the previous spelling",
+                e.message,
+              );
+            }
+          }
           if (
-            !profile ||
-            (profile !== "default" &&
-              (!reference?.pcm?.length ||
-                (!n.voiceChoice &&
-                  t.version != null &&
-                  reference.version !== t.version)))
+            !matched &&
+            (!profile ||
+              (profile !== "default" &&
+                (!reference?.pcm?.length ||
+                  (!n.voiceChoice &&
+                    t.version != null &&
+                    reference.version !== t.version))))
           )
             throw Error(
               "The original voice profile cannot be confirmed. Edit this note and choose a retake voice.",
             );
-          const parts = readingFor(t, n, matchingDraft ? draft : {}, retry);
+          const parts = matched
+            ? [{ text: "T Y P", original: t.text, pause: 0 }]
+            : readingFor(t, n, matchingDraft ? draft : {}, retry);
           if (parts.some((x) => !x.text.trim() || x.text.length > 300))
             throw Error("Use a spoken reading of 1–300 characters per phrase.");
           signal.throwIfAborted();
@@ -119,20 +148,22 @@ export async function recordChanges(p, notes, settings, signal, stage, retry) {
             speed,
             retry,
           }));
-          const pcm = await speak(request, voices, signal, settings);
+          const pcm = matched
+            ? [matched]
+            : await speak(request, voices, signal, settings);
           signal.throwIfAborted();
           const next = {
             ...t,
             delivery,
             parts,
             voice: profile,
-            version: reference?.version,
+            version: matched ? t.version : reference?.version,
             legacy: false,
             speed,
           };
           const samples = slotPCM(
             next,
-            pcm.map((data) => shapeSpeech(data, delivery)),
+            matched ? pcm : pcm.map((data) => shapeSpeech(data, delivery)),
           );
           const linked = p.clips.filter(
             (c) => c.start < next.until && c.end > next.at,
@@ -168,7 +199,10 @@ export async function recordChanges(p, notes, settings, signal, stage, retry) {
               {
                 take: next,
                 samples,
-                name: reference?.name || "Turbo original",
+                name:
+                  reference?.name ||
+                  (matched ? "Original narrator" : "Turbo original"),
+                matchedAt: matched ? source.start + t.at - t.start : undefined,
               },
             ],
           });
@@ -210,7 +244,8 @@ export async function voicePreview(p, edits) {
   let cursor = 0;
   const chunks = [],
     updated = [...takes];
-  const patches = edits.flatMap((e) => e.patches || [])
+  const patches = edits
+    .flatMap((e) => e.patches || [])
     .sort((a, b) => a.take.start - b.take.start);
   for (const { take, samples } of patches) {
     const { index, at, until, ...meta } = take;

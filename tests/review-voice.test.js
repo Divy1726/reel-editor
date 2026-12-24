@@ -17,6 +17,51 @@ import {
 } from "../src/reviewVoice.js";
 import { pronounce, carefulReading, assessLine } from "../src/speechQuality.js";
 
+import { typReference, extractSpelling } from "../src/typReference.js";
+
+test("TYP outro can reuse the same narrator without replacing the earlier sentence", () => {
+  const source = {
+    start: 22.66,
+    end: 24.92,
+    voice: "warm",
+    version: 2,
+    who: "Narrator",
+    text: "TYP doesn't create problems.",
+  };
+  const target = { ...source, start: 28.08, end: 29.1, text: "T. Y. P." };
+  const note = {
+    request: 'Retake this voice line. Pronounce TYP as "tee why pee".',
+  };
+  assert.equal(typReference([source, target], target, note), source);
+  for (const diff of [
+    { voice: "other" },
+    { version: 1 },
+    { who: "Boy" },
+    { text: "Use TYP." },
+  ])
+    assert.equal(
+      typReference([{ ...source, ...diff }], target, note),
+      undefined,
+    );
+  assert.equal(typReference([source], target, note, true), undefined);
+  assert.equal(
+    typReference([source], target, { ...note, reading: "custom" }),
+    undefined,
+  );
+  assert.equal(typReference([source], source, note), undefined);
+});
+
+test("TYP cut follows the final vowel and requires a quiet boundary", () => {
+  const levels = new Int16Array(48000).fill(5000);
+  const points = [[0], [0.14], [0.3], [0.58]];
+  assert.equal(extractSpelling(levels, points), undefined);
+  levels.fill(0, 18000, 21120);
+  const cut = extractSpelling(levels, points);
+  assert.ok(cut.length > 18000 && cut.length < 21120);
+  assert.equal(cut.at(-1), 0);
+  assert.equal(extractSpelling(levels, []), undefined);
+});
+
 const request = "ios pronunciation not perfect speak all word together";
 const p = {
   script:

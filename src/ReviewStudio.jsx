@@ -1007,12 +1007,15 @@ export function ReviewStudio({
                           ? "· Check manually"
                           : ""}
                     </small>
-                    {n.patches?.map(({ take, name }) => (
+                    {n.patches?.map(({ take, name, matchedAt }) => (
                       <div key={take.index} className="rv-take">
                         <small>
                           Voice · {ts(take.at)}–{ts(take.until)} · {take.who} · {name}
                         </small>
                         <p>{take.text}</p>
+                        {matchedAt != null && (
+                          <small>Matched from {ts(matchedAt)} · Try again for a new recording</small>
+                        )}
                         <small>
                           Reading · {take.parts.map((x) => x.text).join(" ")}
                         </small>
