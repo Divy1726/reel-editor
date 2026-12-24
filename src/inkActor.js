@@ -737,7 +737,7 @@ export function inkActor(k, root, c, s, chairPose) {
             line(dark, 0.012, x - 0.081, y + 0.184, x + 0.015, y + 0.074);
           }
         }
-        if (!call && !phonePose(a) && (crossed || a === "Arms crossed" || (B.m2d?.preset === "unimpressed-hold" && !s.drink && ["Talk","Stand","Listen","React"].includes(a)))) {
+        if (!call && !phonePose(a) && (crossed || ["Arms crossed","Fold arms"].includes(a) || (B.m2d?.preset === "unimpressed-hold" && !s.drink && ["Talk","Stand","Listen","React"].includes(a)))) {
           x = -q * 0.25;
           y = -0.401 + q * 0.069;
           ex = q * 0.375;
@@ -769,9 +769,7 @@ export function inkActor(k, root, c, s, chairPose) {
       }
       // Single body table: socket inside shoulder cap at torso edge,
       // cap+seam+clavicle drawn over the joint (reference construction).
-      const anch = q < 0 ? posture.left : posture.right;
-      const sx = walk ? anch.socket[0] * 0.62 : anch.socket[0],
-        sy = anch.socket[1];
+      const [sx, sy] = (q < 0 ? posture.left : posture.right).socket;
       let wrist;
       if (!driving) {
         const solved = solveArm(body, [sx, sy], [x, y], [ex, ey]);
@@ -779,105 +777,137 @@ export function inkActor(k, root, c, s, chairPose) {
         [x, y] = solved.hand;
         wrist = solved.wrist;
       }
-      limb(short ? skin : sleeve, body.armWidth, sx, sy, ex, ey,
-        wrist ? wrist[0] : x, wrist ? wrist[1] : y);
-      if (wrist) // wrist narrowing + cuff before the hand
-        limb(skin, body.wristWidth, wrist[0], wrist[1], x, y);
-      {
-        const [cx, cy] = walk ? [sx, sy - body.capR * 0.18] : anch.cap;
-        oval(cx, cy, body.capR, body.capR * 0.92,
-          c.cut === "tank" ? skin : sleeve, 0);
-        // Sleeve seam arc + clavicle line, moving with the cap.
+      const wx = wrist?.[0] ?? x, wy = wrist?.[1] ?? y;
+      const elbowAngle = Math.atan2(ey - sy, ex - sx);
+      const length = Math.hypot(ex - sx, ey - sy);
+      const radius = body.armWidth * 0.5;
+      const tank = c.cut === "tank";
+      const cloth = tank ? skin : sleeve;
+      const cuff = length * (c.cut === "dress" ? 0.38 : 0.64);
+      // Continuous silhouette from the shoulder through the elbow. Draw
+      // fabric in upper-arm coordinates so its hem stays across the arm.
+      limb(short ? skin : sleeve, body.armWidth, sx, sy, ex, ey, wx, wy);
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(elbowAngle);
+      const cap = radius * (tank ? 1 : 1.16);
+      const end = short && !tank ? cuff : length * 0.84;
+      const width = radius * (short && !tank ? 1.12 : 1);
+      ctx.beginPath();
+      ctx.moveTo(end, -width);
+      ctx.quadraticCurveTo(end * .45, -cap, 0, -cap);
+      ctx.bezierCurveTo(-cap * 1.29, -cap, -cap * 1.29, cap, 0, cap);
+      ctx.quadraticCurveTo(end * .45, cap, end, width);
+      if (short && !tank) ctx.quadraticCurveTo(end + .026, 0, end, -width);
+      ctx.fillStyle = cloth;
+      ctx.fill();
+      ctx.lineWidth = .022;
+      ctx.strokeStyle = dark;
+      ctx.stroke();
+      if (!tank) {
+        const edge = short ? end - .034 : .045;
         ctx.beginPath();
-        ctx.ellipse(cx, cy, body.capR * 0.78, body.capR * 0.72,
-          q * 0.5, q > 0 ? -0.4 : PI - 1.2, q > 0 ? 1.5 : PI + 0.7);
-        ctx.strokeStyle = "#25162080"; ctx.lineWidth = 0.011; ctx.stroke();
-        line("#00000033", 0.016, posture.neck[0] + q * body.neckHalf * 0.7,
-          posture.neck[1] + 0.045, cx - q * body.capR * 0.45, cy + 0.01);
+        ctx.moveTo(edge, -width * .83);
+        ctx.quadraticCurveTo(edge + .025, 0, edge, width * .83);
+        ctx.strokeStyle = "#24162e52";
+        ctx.lineWidth = .011;
+        ctx.stroke();
       }
-      if (short && c.cut !== "tank") {
-        const amount = c.cut === "dress" ? 0.23 : 0.63;
-        line(
-          sleeve,
-          0.17,
-          sx,
-          sy,
-          sx + (ex - sx) * amount,
-          sy + (ey - sy) * amount,
-        );
-      } else if (top && !short) {
-        line(
-          c.trim,
-          0.165,
-          x + (ex - x) * 0.27,
-          y + (ey - y) * 0.27,
-          x + (ex - x) * 0.35,
-          y + (ey - y) * 0.35,
-        );
+      ctx.restore();
+      // Bridge the upper seam to the chest, leaving the underarm contour
+      // visible. A raised sleeve should not look like a separate disk.
+      if (!tank && !walk && !top && !adult) {
+        ctx.beginPath();
+        ctx.moveTo(sx - q * .098, sy - .035);
+        ctx.quadraticCurveTo(sx, sy - .081, sx + q * .038, sy - .036);
+        ctx.lineTo(sx + q * .022, sy + .041);
+        ctx.lineTo(sx - q * .077, sy + .064);
+        ctx.closePath();
+        ctx.fillStyle = cloth;
+        ctx.fill();
       }
-      if (toon && a === "Read" && q < 0) {
-        ctx.save();
-        ctx.translate(0, y);
-        for (const sign of [-1, 1]) {
-          ctx.save();
-          ctx.scale(sign, 1);
-          ctx.rotate(-0.116);
-          rect(-0.003, -0.221, 0.344, 0.393, 0.02, "#97502c", 0.021);
-          rect(0.013, -0.242, 0.313, 0.372, 0.012, paper, 0.009);
-          rect(0, -0.207, 0.341, 0.383, 0.019, "#185755", 0.016);
-          line(gold, 0.011, 0.05, -0.13, 0.301, -0.13);
-          line(gold, 0.011, 0.05, 0.094, 0.301, 0.094);
-          ctx.restore();
+      // The face occludes the upper arm. Return a foreground pass for grips,
+      // raised forearms and props that must overlap the cheek or steering wheel.
+      return () => {
+        if (driving || y < -.69 || (q < 0 && (call || phonePose(a)))) {
+          limb(short ? skin : sleeve,body.armWidth,ex,ey,wx,wy);
+          line(short ? skin : sleeve,body.armWidth,ex+(sx-ex)*.17,ey+(sy-ey)*.17,ex,ey,wx,wy);
         }
-        ctx.restore();
-      }
-      if (q < 0 && (call || phonePose(a)))
-        phone(x, y - 0.126, call ? 0.18 : -0.12);
-      if (q < 0 && !call && ["Drink", "Toast", "Freeze"].includes(a)) {
-        if (toon) oval(x - 0.021, y - 0.069, 0.07, 0.075, null, 0.031);
-        rect(x - 0.012, y - 0.17, 0.193, 0.203, 0.041, gold);
-        if (toon) {
-          oval(x + 0.084, y - 0.163, 0.091, 0.022, "#61392d", 0.011);
+        if (wrist) limb(skin, body.wristWidth, wx, wy, x, y);
+        if (top && !short) {
           line(
-            "#fff7d595",
-            0.012,
-            x + 0.066,
-            y - 0.208,
-            x + 0.052 + 0.021 * sin(beat * 6),
-            y - 0.265,
-            x + 0.074,
-            y - 0.309,
+            c.trim,
+            0.165,
+            x + (ex - x) * 0.27,
+            y + (ey - y) * 0.27,
+            x + (ex - x) * 0.35,
+            y + (ey - y) * 0.35,
           );
         }
-      }
-      if (q < 0 && a === "Pick up" && u >= 0.51) {
-        oval(x, y + 0.109, 0.062, 0.062, gold);
-        rect(x - 0.018, y + 0.141, 0.036, 0.119, 0.01, gold);
-      }
-      if (adult) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(body.handScale, 0.66);
-        ctx.translate(-x, -y);
-      }
-      inkHand(
-        ctx,
-        oval,
-        line,
-        skin,
-        dark,
-        hands[q < 0 ? 0 : 1],
-        s,
-        q,
-        t,
-        u,
-        x,
-        y,
-        q>0 && !s.drink && !driving ? acting.universal?.hands : null,
-      );
-      if (adult) ctx.restore();
+        if (toon && a === "Read" && q < 0) {
+          ctx.save();
+          ctx.translate(0, y);
+          for (const sign of [-1, 1]) {
+            ctx.save();
+            ctx.scale(sign, 1);
+            ctx.rotate(-0.116);
+            rect(-0.003, -0.221, 0.344, 0.393, 0.02, "#97502c", 0.021);
+            rect(0.013, -0.242, 0.313, 0.372, 0.012, paper, 0.009);
+            rect(0, -0.207, 0.341, 0.383, 0.019, "#185755", 0.016);
+            line(gold, 0.011, 0.05, -0.13, 0.301, -0.13);
+            line(gold, 0.011, 0.05, 0.094, 0.301, 0.094);
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+        if (q < 0 && (call || phonePose(a)))
+          phone(x, y - 0.126, call ? 0.18 : -0.12);
+        if (q < 0 && !call && ["Drink", "Toast", "Freeze"].includes(a)) {
+          if (toon) oval(x - 0.021, y - 0.069, 0.07, 0.075, null, 0.031);
+          rect(x - 0.012, y - 0.17, 0.193, 0.203, 0.041, gold);
+          if (toon) {
+            oval(x + 0.084, y - 0.163, 0.091, 0.022, "#61392d", 0.011);
+            line(
+              "#fff7d595",
+              0.012,
+              x + 0.066,
+              y - 0.208,
+              x + 0.052 + 0.021 * sin(beat * 6),
+              y - 0.265,
+              x + 0.074,
+              y - 0.309,
+            );
+          }
+        }
+        if (q < 0 && a === "Pick up" && u >= 0.51) {
+          oval(x, y + 0.109, 0.062, 0.062, gold);
+          rect(x - 0.018, y + 0.141, 0.036, 0.119, 0.01, gold);
+        }
+        if (adult) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(body.handScale, 0.66);
+          ctx.translate(-x, -y);
+        }
+        inkHand(
+          ctx,
+          oval,
+          line,
+          skin,
+          dark,
+          hands[q < 0 ? 0 : 1],
+          s,
+          q,
+          t,
+          u,
+          x,
+          y,
+          q>0 && !s.drink && !driving ? acting.universal?.hands : null,
+        );
+        if (adult) ctx.restore();
+      };
     };
-    if (walk) arm(-1);
+    if (walk) arm(-1)();
     ctx.save();
     const outlinePath = new Path2D();
     if (outline) {
@@ -957,6 +987,10 @@ export function inkActor(k, root, c, s, chairPose) {
       printText(ctx, c.print, 0, 0.058, 0.27);
       ctx.restore();
     } else if (!top) printText(ctx, c.print, 0.01, -0.36, 0.46);
+    const leftGrip = walk ? null : arm(-1);
+    const folded = !call && !phonePose(a) && (crossed || ["Arms crossed","Fold arms"].includes(a));
+    if (folded) leftGrip?.();
+    const rightGrip = arm(1);
     if (toon)
       rig.head(ctx, B, beat, acting.head * 0.26 + acting.tilt + (B.m2d?.headTilt||0)+(B.m2d?.frame.boil||0), acting.nod);
     else {
@@ -990,8 +1024,8 @@ export function inkActor(k, root, c, s, chairPose) {
       oval(0, 0, 0.084, 0.087, "#535369", 0.021);
       ctx.restore();
     }
-    if (!walk) arm(-1);
-    arm(1);
+    if (!folded) leftGrip?.();
+    rightGrip();
     if (toon && a === "Type") {
       rect(-0.419, -0.46, 0.838, 0.425, 0.035, "#5f717e", 0.023);
       oval(0, -0.25, 0.051, 0.051, paper, 0.009);

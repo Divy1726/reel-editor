@@ -100,7 +100,6 @@ for (const view of BODY_CONTACT_SHEET.views) {
   if (view === "side") assert.ok(a.stations[1][1] < torsoStations(core)[1][1]);
 }
 assert.equal(BODY_CONTACT_SHEET.characters.length, 23);
-console.log("body.test.mjs: all pass");
 
 // Exercise actual catalog IDs instead of assuming they match the design slugs.
 import { politicalCast } from "../../src/politicalCast.js";
@@ -116,3 +115,36 @@ for (const slug of Object.keys(BUILDS)) {
       Math.abs(r.foreLen - b.forearm) < 1e-6,
   );
 }
+
+// The near arm must stay on the shoulder even while leaning or walking.
+for (const slug of Object.keys(BUILDS)) {
+  for (const shoulders of [-100, 0, 100]) {
+    const b = bodyFor(
+      { id: slug },
+      { adult: mapped.includes(slug), shape: { shoulders } },
+    );
+    for (const action of [
+      "Walk",
+      "Run",
+      "Shrug",
+      "Lean in",
+      "Slump",
+      "Recoil",
+      "Boast",
+    ]) {
+      const pose = applyPosture(
+        b,
+        postureFor({ action }, { walk: action === "Walk" }),
+      );
+      for (const joint of [pose.left, pose.right]) {
+        const [x, y] = joint.socket;
+        assert.ok(
+          Math.abs(Math.abs(x) - b.shoulderHalf) < b.armWidth * 0.15,
+          slug,
+        );
+        assert.ok(y < b.chestY && y > b.torsoTop, slug);
+      }
+    }
+  }
+}
+console.log("body.test.mjs: all pass");

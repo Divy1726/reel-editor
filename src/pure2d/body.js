@@ -83,7 +83,7 @@ export function bodyFor(c = {}, opts = {}) {
     // Proportions (hip-origin units)
     torsoTop, torsoBottom: adult ? 0.07 : 0.027,
     neckY: torsoTop + 0.01, neckHalf,
-    shoulderY: torsoTop + capR * 0.62, // cap centre just below chin line
+    shoulderY: torsoTop + capR * 1.14, // cap centre just below chin line
     shoulderHalf, capR,
     chestY: torsoTop + 0.24, chestHalf,
     waistY: -0.3, waistHalf,
@@ -159,13 +159,11 @@ export function applyPosture(body, posture = {}, beat = {}) {
   const anchor = (q) => ({
     // Socket: inside the cap, at torso edge — arm exits under cap.
     socket: [
-      q * (body.shoulderHalf - body.capR * 0.42) + hipShift * 0.4 +
-        torsoLean * 0.5,
+      q * (body.shoulderHalf - body.capR * 0.08) + hipShift * 0.4,
       body.shoulderY + shoulderLift + breathe + q * shoulderTilt,
     ],
     cap: [
-      q * (body.shoulderHalf - body.capR * 0.55) + hipShift * 0.4 +
-        torsoLean * 0.5,
+      q * (body.shoulderHalf - body.capR * 0.08) + hipShift * 0.4,
       body.shoulderY - body.capR * 0.18 + shoulderLift + breathe +
         q * shoulderTilt,
     ],
@@ -173,7 +171,7 @@ export function applyPosture(body, posture = {}, beat = {}) {
   });
   return {
     left: anchor(-1), right: anchor(1),
-    neck: [torsoLean * 0.7, body.neckY + shoulderLift * 0.6 + breathe],
+    neck: [hipShift * 0.4, body.neckY + shoulderLift * 0.6 + breathe],
     hipShift, shoulderTilt, torsoLean, squashY, chestOut,
     shoulderLift, breathe,
   };

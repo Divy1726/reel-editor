@@ -8,7 +8,7 @@ The renderer derives the neck, shoulder socket, sleeve cap, torso and hip anchor
 
 Two-bone arm IK solves from the shoulder to the wrist with an elbow hint, a minimum reach and a maximum stretch of 1.28. Driving keeps the steering pose. Phone calls and hands on the head have separate adult targets. The cutout JSON contains reference joints. Dynamic anchors come from bodyFor and applyPosture. Turnaround coordinates remain design helpers.
 
-Regenerate the opening to use the new rig. Render caches use version 19 for M2D, Toon and Ink.
+Regenerate the opening to use the new rig. Render caches use version 20 for M2D, Toon and Ink.
 
 ## Checks
 
