@@ -4,6 +4,7 @@ import { sections } from "./shotSchedule.js";
 // Each outfit shares a cut across both procedural rigs. Palettes are jacket,
 // inner layer, trim, trousers. The source character always stays untouched.
 import {suitFor} from "./politicalCast.js";
+import {eveningFor, fittedLook} from "./eveningLooks.js";
 const styles = [
   // id, label, cut, pattern, boy palette, girl palette, explicit direction.
   [
@@ -631,12 +632,13 @@ export function resolveOutfit(s, role, d = {}, rules = wardrobePlan(d)) {
     directed(s.direction, role),
     directed(s.note, role),
   );
-  const manual = Object.hasOwn(byId, local?.style);
+  const manual = Object.hasOwn(byId, local?.style) || (role==="Girl" && !!eveningFor(local?.style));
   const style = manual ? local.style : hints.style || automatic(s, role);
   const glasses =
     local?.glasses && local.glasses !== "Auto" ? local.glasses : hints.glasses;
   return {
     style,
+    ...(eveningFor(style) && {bottom:local?.bottom || (base?.style===style ? base.bottom : undefined)}),
     ...(local?.signature ? { signature: local.signature } : {}),
     color: validColor(local?.color)
       ? local.color
@@ -687,6 +689,9 @@ export function wear(c, look, role) {
   if (look?.print)
     c = { ...c, print: look.print };
   if(c.portrait)return suitFor(c,look);
+  const fitted=fittedLook(c,look,role);
+  if(fitted)return fitted;
+  if(eveningFor(look?.style))return c;
   if (c.model && (c.plainShirt || /^(AvatarSDK|Avaturn)$/i.test(c.name) || (c.plainShirt == null && validColor(look?.color)))) {
     const palette = byId[look?.style]?.[role];
     const tint = validColor(look?.color)

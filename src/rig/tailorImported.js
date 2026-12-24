@@ -1,4 +1,5 @@
 import * as T from "three";
+import { eveningTexture, eveningUV } from "./eveningTexture.js";
 
 // The two bundled human rigs are authored in metres, Y up, facing +Z.
 // Project once in their rest pose so seams follow skinning and body edits.
@@ -223,7 +224,16 @@ function addHem(o, c, top) {
   );
   if (joints.includes(-1)) return;
   const waist = top - 0.51;
-  const depth = dress ? 0.49 : c.cut === "long" ? 0.39 : 0.31;
+  const depth =
+    c.bottom === "Short skirt"
+      ? 0.35
+      : c.bottom === "¾ skirt"
+        ? 0.72
+        : dress
+          ? 0.49
+          : c.cut === "long"
+            ? 0.39
+            : 0.31;
   const attr = o.geometry.attributes.position;
   let width = 0.165,
     radius = 0.127;
@@ -234,7 +244,7 @@ function addHem(o, c, top) {
     width = Math.max(width, x + 0.012);
     radius = Math.max(radius, Math.abs(attr.getZ(i) + 0.01) + 0.017);
   }
-  const geo = new T.CylinderGeometry(1, 1, 1, 64, 12, true);
+  const geo = new T.CylinderGeometry(1, 1, 1, 64, c.bottom ? 36 : 12, true);
   const pos = geo.attributes.position,
     indices = [],
     weights = [],
@@ -316,6 +326,17 @@ export function tailorImported(model, c) {
       const arm = Math.abs(x) > 0.205;
       const a = Math.atan2(x, z + 0.018);
       const u = arm ? (x > 0 ? 0.84 : 0.16) : 0.5 + a / (2 * Math.PI);
+      if (c.bottom && onePiece) {
+        uv.setXY(i, ...eveningUV(x, y, z));
+        if (y > 1.25 && y < 1.49 && z > 0.06 && Math.abs(x) < 0.15) {
+          const taper = Math.exp(-(((y - 1.374) / 0.061) ** 2));
+          const curve =
+            0.011 * Math.exp(-(((Math.abs(x) - 0.069) / 0.044) ** 2)) -
+            0.013 * Math.exp(-((x / 0.028) ** 2));
+          p.setZ(i, z + curve * taper);
+        }
+        continue;
+      }
       uv.setXY(i, u, 1 - v);
       const weight = Math.min(
         1,
@@ -338,9 +359,25 @@ export function tailorImported(model, c) {
     g.computeVertexNormals();
     g.computeBoundingSphere();
     g.computeBoundingBox();
-    o.material.map = fabric(c, onePiece);
+    // Triangles across the spine need a shared rear UV, otherwise the front panel
+    // appears as a stripe on the back. Preserve the skin weights on each corner.
+    if (c.bottom && onePiece) {
+      const surface = g.index ? g.toNonIndexed() : g;
+      const panel = surface.attributes.uv;
+      for (let j = 0; j < panel.count; j += 3) {
+        const a = panel.getX(j),
+          b = panel.getX(j + 1),
+          d = panel.getX(j + 2);
+        if (Math.max(a, b, d) - Math.min(a, b, d) > 0.56)
+          for (let n = j; n < j + 3; n++) panel.setX(n, 0.93);
+      }
+      o.geometry = surface;
+      if (surface !== g) g.dispose();
+    }
+    o.material.map =
+      c.bottom && onePiece ? eveningTexture(c) : fabric(c, onePiece);
     o.material.color.set(0xffffff);
-    o.material.roughness = c.pattern === "zip" ? 0.45 : 0.84;
+    o.material.roughness = c.bottom ? 0.57 : c.pattern === "zip" ? 0.45 : 0.84;
     o.material.needsUpdate = true;
     if (["dress", "long", "coat"].includes(c.cut)) addHem(o, c, top);
     if (["hood", "coat", "crew"].includes(c.cut)) {

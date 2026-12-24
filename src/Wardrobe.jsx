@@ -1,5 +1,11 @@
 import React from "react";
 import { tailoring } from "./politicalCast.js";
+import {
+  eveningLooks,
+  eveningFor,
+  supportsEvening,
+  lengths,
+} from "./eveningLooks.js";
 import { Shirt } from "lucide-react";
 import { outfits, resolveOutfit, wear } from "./wardrobe.js";
 
@@ -54,7 +60,13 @@ export function Wardrobe({
       <div className="sr-wardrobe-list">
         {(activeRole ? [activeRole] : roles).map((role) => {
           const selected = values[role] || {};
-          const current = selected.style || base;
+          const actorHere = shot?.roleCast?.[role] || cast[role];
+          const available = supportsEvening(actorHere, role);
+          const current =
+            !available && eveningFor(selected.style)
+              ? base
+              : selected.style || base;
+          const special = available && eveningFor(current);
           const label = role + (local ? " shot" : "");
           const focus = () => preview?.(role);
           const change = (fields) => {
@@ -63,23 +75,36 @@ export function Wardrobe({
           };
           const set = (fields) => change({ ...selected, ...fields });
           if (
-            cast[role].plainShirt ||
-            (cast[role].model && /^(AvatarSDK|Avaturn)$/i.test(cast[role].name))
+            actorHere.plainShirt ||
+            (actorHere.model && /^(AvatarSDK|Avaturn)$/i.test(actorHere.name))
           )
             return (
               <div className="sr-outfit" key={role}>
                 <label>
-                  {label} outfit <small>{cast[role].name}</small>
+                  {label} outfit <small>{actorHere.name}</small>
                   <select
                     aria-label={label + " outfit"}
                     onFocus={focus}
                     value={current}
                     onChange={(e) =>
-                      set({ style: e.target.value, color: undefined })
+                      set({
+                        style: e.target.value,
+                        color: undefined,
+                        bottom: undefined,
+                      })
                     }
                   >
                     {local && <option value="Inherit">Reel setting</option>}
                     <option value="Auto">Auto</option>
+                    {available && (
+                      <optgroup label="Evening & beach">
+                        {eveningLooks.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
                     {choices.map((item) => (
                       <option key={item.id} value={item.id}>
                         {item.name}
@@ -94,6 +119,7 @@ export function Wardrobe({
                     type="color"
                     value={
                       selected.color ||
+                      special?.color ||
                       resolveOutfit(local ? shot : scene(role), role, d, rules)
                         .color ||
                       "#20716b"
@@ -101,14 +127,39 @@ export function Wardrobe({
                     onChange={(e) => set({ color: e.target.value })}
                   />
                 </label>
+                {special && (
+                  <label>
+                    {label} bottom
+                    <select
+                      aria-label={label + " bottom"}
+                      value={
+                        lengths(special).includes(selected.bottom)
+                          ? selected.bottom
+                          : lengths(special)[0]
+                      }
+                      onFocus={focus}
+                      onChange={(e) => set({ bottom: e.target.value })}
+                    >
+                      {lengths(special).map((x) => (
+                        <option key={x}>{x}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {special && (
+                  <small>
+                    Fitted to Avaturn · Clothing prints are hidden for this
+                    look.
+                  </small>
+                )}
                 <button onClick={() => set({ color: undefined })}>
                   Reset color
                 </button>
               </div>
             );
-          if (cast[role].model)
+          if (actorHere.model)
             return (
-              <p key={role}>{cast[role].name} uses its imported 3D clothing.</p>
+              <p key={role}>{actorHere.name} uses its imported 3D clothing.</p>
             );
           const look = resolveOutfit(
             local ? shot : scene(role),
@@ -284,7 +335,14 @@ export function Wardrobe({
       <Shirt size={16} /> Wardrobe{" "}
       <span>
         {custom ? "Custom" : local ? "Reel setting" : "Auto"}
-        {!local && " · " + (outfits.length - 1) + " outfits"}
+        {!local &&
+          " · " +
+            (outfits.length -
+              1 +
+              (roles.some((r) => supportsEvening(cast[r], r))
+                ? eveningLooks.length
+                : 0)) +
+            " outfits"}
       </span>
     </>
   );

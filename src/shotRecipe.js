@@ -85,7 +85,7 @@ export function renderKey(first, last, levels, scene, cast, config) {
       : cast[scene.actor];
   return JSON.stringify(
     [
-      "stage-v12",
+      "stage-v13",
       first,
       last,
       config,
@@ -187,7 +187,7 @@ export function shotManifest(d, cast, shots) {
                 definitionId: effective[role]?.id,
                 id: effective[role]?.id,
                 name: effective[role]?.name,
-                wardrobe: effective[role]?.model
+                wardrobe: effective[role]?.model && !s.costumes[role]?.bottom
                   ? "Embedded"
                   : s.costumes[role],
               })),
