@@ -171,7 +171,8 @@ try {
       await page.request.get("http://127.0.0.1:5173/personal-library/@cast")
     ).json()
   ).filter(x=>x.file!=="brunette-t.glb").map((x) => x.name);
-  assert.deepEqual(await choices(), ["Clay Boy", "Arlo", "Kian",...portraits, ...installed]);
+  await details("Global Political Characters");
+  assert.deepEqual(await choices(), ["Clay Boy", "Arlo", "Kian", ...installed, ...portraits]);
   await click("Girl");
   assert.deepEqual(await choices(), ["Clay Girl", "Nia", "Mira", ...installed]);
   await click("Mira");

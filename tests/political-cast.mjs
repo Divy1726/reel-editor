@@ -49,6 +49,17 @@ try {
   assert.equal(await group.count(), 0);
   for (const role of ["Boy"]) {
     await click(role);
+    const toggle = page.locator("summary").filter({ hasText: "Global Political Characters" });
+    assert.equal(await page.locator(".sr-portraits").isVisible(), false);
+    await toggle.click();
+    await group.waitFor();
+    const star = group.getByRole("button", { name: "Favorite Vladimir Putin", exact: true });
+    await star.click();
+    await toggle.click();
+    assert.equal(await group.isVisible(), false);
+    await toggle.click();
+    assert.equal(await star.getAttribute("aria-pressed"), "true");
+    await star.click();
     const last = original[1];
     for (const c of [...roster].sort(
       (a, b) => Number(a.id === last) - Number(b.id === last),
