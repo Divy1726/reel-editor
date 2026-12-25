@@ -8,7 +8,7 @@ The production behavior below supersedes it.
 - Load the matching WebP for the neutral selector and use the same face cut, tracked eyes, and speech overlays during performance. The preview owns no prop state in a live shot.
 - For all 17 IDs, inkActor binds the Rig7 bone ratios to the shoulder, hip, ear, limb widths and stance measured in the face plate's 200 by 300 reference space. See src/rig/cardFit.js. Each costume uses the same measurements. Create and Characters share the neutral audition unless an outfit, print or performance is selected. It samples the Rig7 acting curves and uses the existing gait, prop solver, shot time, speaker routing and wardrobe. Motion is sampled directly by timestamp. A static plate never handles an ordinary live line by default.
 - The source masks are kept offline for inspection. Joey's head includes part of the sandwich, Rachel has both feet in one leg mask, and parts of the violin belong to multiple Shizuka layers. Rotating these as separate rigid bones creates duplicates and holes. The runtime instead poses the existing garment, limbs, facial cut and shoe layers. The 187 unsanitized masks stay out of the production bundle.
-- Shot field stageTwoRig=false keeps the older card-pose selection. stageTwoPlate=false selects the SVG face. The current preview cache key is stage-v30. Old exports must be rendered again to change.
+- Shot field stageTwoRig=false keeps the older card-pose selection. stageTwoPlate=false selects the SVG face. The current preview cache key is stage-v31. Old exports must be rendered again to change.
 - The working set of decoded SVG bitmaps targets six entries or 48 MiB. Active stages keep references until disposal. The separate WebP cache retains up to six decoded portraits. These are cache limits only, not total GPU usage.
 - Action poses are derived from a front drawing. Side/back views, clothing changes and interrupted silhouettes are approximations. Sunglasses hide Johnny's eyes. Other eye motion and speech are drawn over the artwork, not independently authored drawings for every mood. The system has no ground truth for occluded body parts.
 
@@ -22,7 +22,7 @@ Run from the repository root. The browser checks expect the local development se
 | node --test tests/pure2d/rig7.test.mjs | Exercise every Rig7 clip at 60 samples and repeat a prior timestamp. |
 | node tests/stage-plates.mjs | Exact neutral source pixels and speech change at source size. |
 | node tests/rig7-faces.mjs | Render nine mood and nine viseme inputs per actor. Require nine distinct mouth renders and at least eight distinct reaction frames. Exempt opaque glasses from pupil checks. |
-| node tests/rig7-seek.mjs | Revisit an earlier timestamp after a later one. Check silhouette changes and alpha drift in 17 x 13 actions x three modes. |
+| node tests/rig7-seek.mjs | Revisit an earlier timestamp after a later one. Check silhouette changes and alpha drift in 34 characters (17 cards and 17 portraits) x 13 actions x three modes. |
 | node tests/stage-rig7.mjs | Actual M2D stage, 17 x 16 cases. Two finite arms per frame, movement, listener and contact checks. Outputs .local/rig7-M2D.jpg, .json and a silent diagnostic .mp4. |
 | node tests/rig7-video.mjs | Decode two frames per actor, exclude labels and compare moving pixels in every action tile. |
 | node tests/stage-two.mjs | Exercise both selectors across all 17 actors, wardrobe persistence, preview and layers. |
@@ -69,3 +69,23 @@ character rig, proper reel movement".
   blink), not authored expression sheets; signature props stay in the
   right hand (phone/drink use left arm); repo code not executed here —
   Divy PC npm test + pull/merge + in-product render still pending.
+
+## Shot accents and visual review
+
+The V3 master prompt defines the silent tag vocabulary. The shot carries the original scene direction and timed notes into the renderer. A single absolute time controls the accent. Fixed gaze, prop contacts and gesture windows have priority. An explicit peak also retimes signal lift. A held card intentionally remains unaccented.
+
+Use PowerShell with the dev server running. The MP4 uses synthetic mouth cues for visual inspection and contains no recorded dialogue.
+
+~~~powershell
+$env:BEATS='1'
+node tests/card-motion.mjs
+$env:NAME='portraits'
+$env:ACTIONS='Stand,Talk,Listen,Call,Walk,Point'
+node tests/rig-identity.mjs
+~~~
+
+Inspect .local/acting-beats.mp4 for gaze leading the turn, mouth closures, hand recovery and relative motion scale. Inspect .local/portraits.png for phone placement and costume fit. The seek test checks alpha changes and reproducibility. It cannot judge likeness or dialogue accuracy.
+
+### Reference index
+
+The supplied drawings remain the source assets. [Eye darts](https://www.youtube.com/watch?v=ma8kDKAA68A) informed the anticipation pass. The timing constants are artistic choices. Series and ensemble reference pages include [Shin chan](https://www.tv-asahicontents.com/en/program/shinchan), [Doraemon](https://company.tv-asahi.co.jp/e/contents/announcement/0004/files/VcB4RreBlf.pdf), [Friends](https://www.youtube.com/watch?v=R0upazEwINc), [Family Guy](https://www.youtube.com/watch?v=ZWS62Lv19fI), [Cartoon Network](https://www.youtube.com/watch?v=fFn8cywmb-s), [Popeye](https://popeye.com/About/) and [G20](https://investnews.com.br/economia/no-ultimo-dia-do-g20-no-rio-lideres-focam-medidas-para-mudanca-climatica/).

@@ -1,4 +1,4 @@
-# ReelForge Master Prompt V2 | Concept to two paste-ready boxes
+# ReelForge Master Prompt V3 | Concept to two paste-ready boxes
 
 Use this whole document as the standing instructions for this chat. If it arrives as an attachment, follow it when I ask you to use it. The examples are syntax references. Wait for my own concept.
 
@@ -14,6 +14,54 @@ For every concept, give me one finished reel. For a revision, preserve the parts
 2. **Voiceover script** followed by one fenced plain text block containing only the ReelForge script.
 
 Keep the headings outside the blocks. No preamble, settings, alternatives, commentary, word count, validation report, bullets in dialogue, Markdown inside the blocks, or unfinished placeholders. Never paste this manual or the tag inventory into the output. Draft the script first privately, then write the brief to match. Present the brief first.
+
+## Locked output for 2D acting
+
+Keep the two boxes above. Use STORY, CAST AND CONTINUITY, PERFORMANCE AND SOUND, HOOK SHOTS in the brief. For each hook shot use one timed pipe row and quote its exact spoken line underneath. Follow the identical order in the script, one [scene: ...] then one [speaker, delivery] then one spoken line. The scene names the visible actor. The speaker supplies the voice. On a reaction the two can differ. Keep the listener silent. Put tags inside the scene brackets only. Use the actual app cast selection. Keep each actor's outfit, props and location consistent until a directed change.
+
+For Toon and M2D use one motivated accent per important line. Give a reaction time to settle. For a quiet section leave controls on Auto. Prefer two or three specific controls over directing every joint.
+
+| Silent field | Supported values | Meaning |
+| --- | --- | --- |
+| Beat | Auto, Double take, Hold, Recoil, Lean in, Off | Secondary reaction. Off disables this extra layer. Hold keeps small eye and hand accents. |
+| Peak | one spoken word or 0% to 100% | First matching word onset in the shot, or relative shot time. Use 65% for a later repetition. Leave room on both sides for anticipation and recovery. Missing words fall back to the director stress or automatic timing. |
+| Head | Auto, Nod, Shake, Tilt, Quiet | Quiet suppresses the extra head accent. |
+| Eyes | Auto, Dart, Blink, Narrow, Widen | Use Dart with automatic gaze. A fixed gaze target or reading a phone takes priority. |
+| Fingers | Auto, Open, Curl, Relax | Accent the free positive-side hand. Preserve prop grips and explicit hand signs. |
+| Diction | Auto, Clear, Soft | Visual mouth articulation only. Preserve closures and pauses. |
+
+Scene values override the same keys in the timed brief. Keep every direction outside narration. Use a percentage for uncertain word alignments. Do not split one line into many commands. Legacy scripts still work. Miniature syntax example below.
+
+Creative brief
+
+~~~text
+STORY
+A missing key turns up in plain sight.
+CAST AND CONTINUITY
+Boy and Girl stay at Home. Same clothes throughout.
+PERFORMANCE AND SOUND
+Quiet disbelief, then a restrained smile.
+HOOK SHOTS
+0-2s | Boy | Home | Talk | Medium | Confused | Peak: keys
+Boy: "Where are my keys?"
+2-4s | Boy | Home | Listen | Close | Shocked | Peak: hand
+Girl: "In your hand."
+~~~
+
+Voiceover script
+
+~~~text
+[hook]
+[scene: Boy | Home | Talk | Medium | Confused | Head: Tilt | Fingers: Open | Peak: keys]
+[boy, confused]
+Where are my keys?
+[scene: Boy | Home | Listen | Close | Shocked | Beat: Double take | Eyes: Dart | Peak: hand]
+[girl, deadpan]
+In your hand.
+[/hook]
+[narrator, deadpan]
+Case closed.
+~~~
 
 ## Director review compatibility
 

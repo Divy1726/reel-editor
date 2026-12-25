@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 mkdirSync(".local", { recursive: true });
 try {
   await page.goto("http://127.0.0.1:5173");
-  const result = await page.evaluate(async () => {
+  const director = process.env.BEATS === "1";
+  const result = await page.evaluate(async (director) => {
     const { stageTwoCast } = await import("/src/stageTwoCast.js");
     const { inkActor } = await import("/src/inkActor.js");
     const { workshop } = await import("/src/workshop.js");
@@ -13,9 +14,16 @@ try {
     const { movieWriter } = await import("/src/movieWriter.js");
     const motion = await import("/src/rig/m2d/performance.js");
     const k = Object.assign(workshop("Toon"), { makeCutout, motion });
-    const actors = ["nobita", "shinchan", "johnny-bravo", "mean-man"].map(
-      (id) => stageTwoCast.find((c) => c.id === id),
-    );
+    const { politicalCast } = await import("/src/politicalCast.js");
+    const actors = director
+      ? [
+          stageTwoCast.find((c) => c.id === "nobita"),
+          stageTwoCast.find((c) => c.id === "monica"),
+          ...politicalCast.slice(0, 2).map((c) => ({ ...c, role: "Boy" })),
+        ]
+      : ["nobita", "shinchan", "johnny-bravo", "mean-man"].map((id) =>
+          stageTwoCast.find((c) => c.id === id),
+        );
     const width = 1280,
       height = 720,
       frameRate = 24;
@@ -41,18 +49,28 @@ try {
       latencyMode: "realtime",
     });
     let i = 0;
-    const actions = [
-      "Card",
-      "Stand",
-      "Walk",
-      "Run",
-      "Wave",
-      "Check phone",
-      "Call",
-      "Sit",
-      "Listen",
-      "Point",
-    ];
+    const directions = {
+      Talk: "Head: Nod | Fingers: Open | Diction: Clear",
+      Listen: "Beat: Double take | Eyes: Dart | Fingers: Curl",
+      Call: "Beat: Lean in | Head: Tilt | Eyes: Narrow",
+      React: "Beat: Recoil | Eyes: Widen | Fingers: Open",
+      Stand: "Beat: Hold | Head: Shake | Eyes: Blink",
+      Walk: "Beat: Hold | Head: Quiet",
+    };
+    const actions = director
+      ? Object.keys(directions)
+      : [
+          "Card",
+          "Stand",
+          "Walk",
+          "Run",
+          "Wave",
+          "Check phone",
+          "Call",
+          "Sit",
+          "Listen",
+          "Point",
+        ];
     for (const label of actions) {
       const action = label === "Card" ? "Stand" : label;
       const views = await Promise.all(
@@ -65,7 +83,22 @@ try {
             {
               actor: c.role,
               side: c.role,
-              who: "Narrator",
+              who: director && action === "Talk" ? c.role : "Narrator",
+              direction: director ? directions[action] + " | Peak: 45%" : "",
+              mouthCues:
+                director && action === "Talk"
+                  ? [
+                      [0, 0.2, "X"],
+                      [0.2, 0.31, "A"],
+                      [0.31, 0.59, "C"],
+                      [0.59, 0.77, "B"],
+                      [0.77, 1, "D"],
+                      [1, 1.2, "F"],
+                      [1.2, 1.34, "A"],
+                      [1.34, 1.65, "E"],
+                      [1.65, 2, "X"],
+                    ]
+                  : undefined,
               look: "Toon",
               action,
               start: 0,
@@ -89,13 +122,22 @@ try {
         ctx.fillText("ReelForge   /   2D", 30, 54);
         ctx.textAlign = "right";
         ctx.fillStyle = "#febc74";
-        ctx.fillText(label, 1250, 54);
+        ctx.fillText(
+          director ? label + "   /   " + directions[action] : label,
+          1250,
+          54,
+        );
         for (const [idx, v] of views.entries()) {
           const x = idx * 320;
           ctx.fillStyle = idx % 2 ? "#e5d7c0" : "#f1e3cc";
           ctx.fillRect(x, 90, 320, 546);
-          v.draw(j / frameRate, j / 48, 0);
-          ctx.drawImage(v.cv, x, 117, 320, 495);
+          v.draw(
+            j / frameRate,
+            j / 48,
+            director && action === "Talk" ? 0.65 : 0,
+          );
+          const w = 320 * v.cv.width / 960;
+          ctx.drawImage(v.cv, x + (320 - w)/2, 183, w, 1088/3);
           ctx.textAlign = "center";
           ctx.fillStyle = "#fff";
           ctx.font = "bold 23px Arial";
@@ -143,9 +185,12 @@ try {
       r.onerror = no;
       r.readAsDataURL(file);
     });
-  });
+  }, director);
   assert.deepEqual(errors, []);
-  writeFileSync(".local/card-motion.mp4", Buffer.from(result, "base64"));
+  writeFileSync(
+    director ? ".local/acting-beats.mp4" : ".local/card-motion.mp4",
+    Buffer.from(result, "base64"),
+  );
 } finally {
   await browser.close();
 }

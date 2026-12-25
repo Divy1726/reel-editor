@@ -9,16 +9,25 @@ try {
   await page.evaluate(
     async ({ name, ids, actions }) => {
       const { stageTwoCast } = await import("/src/stageTwoCast.js");
+      const { politicalCast } = await import("/src/politicalCast.js");
+      const portraits = politicalCast.map((c) => ({ ...c, role: "Boy" }));
       const { inkActor } = await import("/src/inkActor.js");
       const { workshop } = await import("/src/workshop.js");
       const { makeCutout } = await import("/src/rig/cutout.js");
       const motion = await import("/src/rig/m2d/performance.js");
       const list = ids
-        ? ids.split(",").map((id) => stageTwoCast.find((c) => c.id === id))
-        : stageTwoCast;
+        ? ids
+            .split(",")
+            .map((id) =>
+              [...stageTwoCast, ...portraits].find((c) => c.id === id),
+            )
+        : name === "portraits"
+          ? portraits
+          : stageTwoCast;
       const cols = actions.split(",");
       const cv = document.createElement("canvas");
-      cv.width = 224 * cols.length;
+      const cell = cols.some(a => a.split("@")[0] === "Point") ? 306 : 224;
+      cv.width = cell * cols.length;
       cv.height = list.length * 340;
       const ctx = cv.getContext("2d");
       ctx.fillStyle = "#e8d7c2";
@@ -36,6 +45,10 @@ try {
             who: c.role,
             look: "Toon",
             action,
+            direction:
+              name === "portraits"
+                ? "Beat: Double take | Eyes: Dart | Fingers: Open | Peak: 28% | Diction: Clear"
+                : "",
             start: 0,
             end: 2,
             mood: "Calm",
@@ -46,14 +59,25 @@ try {
           const draw = await inkActor(k, root, c, shot, action === "Sit");
           draw(time, time / 2, action === "Talk" ? 0.7 : 0);
           const image = root.children[0].material.map.image;
-          const x = j * 224,
+          const x = j * cell,
             y = i * 340;
           ctx.fillStyle = "#232730";
-          ctx.fillRect(x, y, 224, 22);
+          ctx.fillRect(x, y, cell, 22);
           ctx.fillStyle = "#ffeecc";
           ctx.font = "bold 13px Arial";
           ctx.fillText(c.name + " · " + a, x + 10, y + 16);
-          ctx.drawImage(image, 0, 114, 704, 955, x, y + 25, 224, 305);
+          const width = image.width * 224 / 704;
+          ctx.drawImage(
+            image,
+            0,
+            114,
+            image.width,
+            955,
+            x + (cell-width)/2,
+            y + 25,
+            width,
+            305,
+          );
           root.traverse((o) => {
             o.geometry?.dispose();
             o.material?.map?.dispose();

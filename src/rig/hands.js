@@ -141,7 +141,7 @@ export function handFrame(plan, s, q, t, u) {
         Math.max(0.001, s.gestureWindow.end - s.gestureWindow.start),
     );
   const accent =
-    plan.at ??
+    (!s.gestureWindow ? s.directorBeat?.linePeak : undefined) ?? plan.at ??
     (!s.gestureWindow && !s.gesture && !s.locked && !s.edited
       ? s.directorBeat?.stress
       : undefined);
@@ -151,12 +151,13 @@ export function handFrame(plan, s, q, t, u) {
   else if (plan.tap || (take.loop && !plan.signal))
     phase = (elapsed / take.seconds + (q > 0 ? 0.39 : 0)) % 1;
   else if (plan.signal && Number.isFinite(accent)) {
-    const at = clamp(
+    const directed = !s.gestureWindow && Number.isFinite(s.directorBeat?.linePeak);
+    const at = directed ? clamp((accent-s.start)/Math.max(.001,s.end-s.start),.001,.999) : clamp(
       (accent - s.start + (plan.at == null ? 0 : 0.13)) / Math.max(0.1, s.end - s.start),
       0.16,
       0.72,
     );
-    const peak = clamp(take.peak, 0.18, 0.55);
+    const peak = directed ? .5/1.04 : clamp(take.peak, 0.18, 0.55);
     phase =
       u < at ? (u / at) * peak : peak + ((u - at) / (1 - at)) * (1 - peak);
   }
@@ -330,7 +331,7 @@ export function clayHand(k, hand, skin, q, s) {
   }
   return { prepare, fit };
 }
-export function inkHand(ctx, oval, line, skin, dark, plan, s, q, t, u, x, y, performance) {
+export function inkHand(ctx, oval, line, skin, dark, plan, s, q, t, u, x, y, performance, curlDelta=0) {
   const { pose, angle, lift } = handFrame(plan, s, q, t, u);
   ctx.save();
   ctx.translate(x, y);
@@ -350,7 +351,7 @@ export function inkHand(ctx, oval, line, skin, dark, plan, s, q, t, u, x, y, per
     const color = outline ? dark : skin;
     for (let j = 0; j < 4; j++) {
       const curl = clamp(
-        performance && performance.mode!=="open" && !plan.grip && plan.name!=="Point" ? performance.fingers[j+1] : (pose[j * 3] + pose[j * 3 + 1] + pose[j * 3 + 2]) / 2.6,
+        curlDelta*(.78+j*.09)+(performance && performance.mode!=="open" && !plan.grip && plan.name!=="Point" ? performance.fingers[j+1] : (pose[j * 3] + pose[j * 3 + 1] + pose[j * 3 + 2]) / 2.6),
       );
       const len = phone
         ? 0.124 - j * 0.004

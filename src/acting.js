@@ -113,7 +113,11 @@ export function performancePose(s, t, u) {
   const listen =
     s.offscreen || s.who === "Narrator" || (s.who && s.side !== s.who);
   const trigger = Math.max(0, (s.words?.at(-1)?.at ?? s.start) - s.start);
-  const surprise = ease((t - Math.min(trigger, 0.4) + 0.045) / 0.19);
+  const linePeak = s.directorBeat?.linePeak;
+  const reaction = listen && Number.isFinite(linePeak)
+    ? Math.max(0, linePeak - s.start - 0.13)
+    : null;
+  const surprise = ease((t - (reaction ?? Math.min(trigger, 0.4)) + 0.045) / 0.19);
   const dart =
     (ease((u - 0.21) * 18) - ease((u - 0.52) * 12)) * (stunned ? 0.32 : 0.11);
   const emotion = s.pace === "Quick" ? 1.22 : s.pace === "Slow" ? 0.77 : 1;
@@ -126,7 +130,7 @@ export function performancePose(s, t, u) {
   const style =
     s.expression === "Sarcastic" && s.mood === "Smirk" ? "Sarcastic" : s.mood;
   const emphasis = listen
-    ? Math.min(trigger, Math.max(0.05, (s.end - s.start) * 0.46))
+    ? reaction ?? Math.min(trigger, Math.max(0.05, (s.end - s.start) * 0.46))
     : 0.02;
   const react = ease((t - emphasis + 0.055) * 4.1);
   const release = 1 - 0.33 * ease((u - 0.81) * 5.2);

@@ -25,7 +25,7 @@ export function express(s, pose, t) {
   const pulse = Math.exp(-((delta / 0.17) ** 2));
   const settle = Math.max(0, Math.min(1, delta / 0.26));
   const carry = b.from && b.from !== s.mood ? Math.max(0, 1 - t / 0.26) : 0;
-  const a = b.energy,
+  const a = Number.isFinite(b.energy) ? b.energy : 0.85,
     side = s.side === "Girl" ? -1 : 1;
   const listening = b.listener || s.passive;
   const breath = Math.sin(clock * 2.68 + side) * 0.009;

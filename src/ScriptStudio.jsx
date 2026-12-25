@@ -1,3 +1,4 @@
+import { beatWarnings } from "./performance/lineBeat.js";
 import { actingEnabled, actingStrength } from "./performance/strength.js";
 import { createLooks, flatCast } from "./characterLooks.js";
 import { BodyEditor } from "./BodyEditor.jsx";
@@ -471,6 +472,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
   const person = cast[role];
   const tryingCast = tab === "Create" && showCast && !!person;
   const changed = !!d.shots.length && d.analysis?.key !== planKey(d);
+  const accents = React.useMemo(() => beatWarnings(d.script, d.brief), [d.script, d.brief]);
   const conflict = React.useMemo(() => timingWarning(d.brief), [d.brief]);
   const shot = d.shots[index];
   const shotIssues = React.useMemo(() => sceneReview(d.shots,d), [d.shots,d.wardrobe,d.brief,d.script,d.analysis]);
@@ -1306,6 +1308,12 @@ function ScriptEditor({ studio, ratio, close, build }) {
                     placeholder={example}
                   />
                 </label>
+                {accents.length > 0 && (
+                  <details className="sr-warning">
+                    <summary>Check acting tags ({accents.length})</summary>
+                    {accents.map((issue, i) => <p key={i}>{issue}</p>)}
+                  </details>
+                )}
                 <div className="sr-row">
                   <b />
                   {!d.track && (

@@ -219,8 +219,9 @@ function eyes(ctx, p, f) {
       ctx.restore();
     }
   }
+  const widen=Math.max(0,Math.min(.22,(f.acting?.eyeLift||0)*.36));
   const down=(f.lookDown || 0)*ry*.24*(1-close);
-  if (close < 0.12 && Math.abs(shift) < 0.25 && !down) return;
+  if (close < 0.12 && Math.abs(shift) < 0.25 && !down && !widen) return;
   const k = p.img.naturalHeight / p.h;
   for (const x of new Set([left, right])) {
     ctx.save();
@@ -238,9 +239,9 @@ function eyes(ctx, p, f) {
         2 * rx * k,
         2 * ry * k,
         shift - rx,
-        down - ry * (1 - close),
+        down - ry * (1 - close + widen),
         2 * rx,
-        2 * ry * (1 - close),
+        2 * ry * (1 - close + widen),
       );
     } else {
       ctx.fillStyle = "#281915";
