@@ -219,7 +219,8 @@ function eyes(ctx, p, f) {
       ctx.restore();
     }
   }
-  if (close < 0.12 && Math.abs(shift) < 0.25) return;
+  const down=(f.lookDown || 0)*ry*.24*(1-close);
+  if (close < 0.12 && Math.abs(shift) < 0.25 && !down) return;
   const k = p.img.naturalHeight / p.h;
   for (const x of new Set([left, right])) {
     ctx.save();
@@ -237,7 +238,7 @@ function eyes(ctx, p, f) {
         2 * rx * k,
         2 * ry * k,
         shift - rx,
-        -ry * (1 - close),
+        down - ry * (1 - close),
         2 * rx,
         2 * ry * (1 - close),
       );

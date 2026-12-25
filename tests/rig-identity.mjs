@@ -27,7 +27,9 @@ try {
       for (const [i, c] of list.entries()) {
         for (const [j, a] of cols.entries()) {
           const root = k.group({ add() {} });
-          const action = a === "Card" ? "Stand" : a;
+          const [label, stamp] = a.split("@");
+          const time = stamp == null ? 0.56 : Number(stamp);
+          const action = label === "Card" ? "Stand" : label;
           const shot = {
             actor: c.role,
             side: c.role,
@@ -39,10 +41,10 @@ try {
             mood: "Calm",
             place: "Home",
             marks: false,
-            cardPreview: a === "Card",
+            cardPreview: label === "Card",
           };
           const draw = await inkActor(k, root, c, shot, action === "Sit");
-          draw(0.56, 0.28, action === "Talk" ? 0.7 : 0);
+          draw(time, time / 2, action === "Talk" ? 0.7 : 0);
           const image = root.children[0].material.map.image;
           const x = j * 224,
             y = i * 340;

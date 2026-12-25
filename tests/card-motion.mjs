@@ -41,16 +41,19 @@ try {
       latencyMode: "realtime",
     });
     let i = 0;
-    for (const label of [
+    const actions = [
       "Card",
       "Stand",
       "Walk",
+      "Run",
       "Wave",
+      "Check phone",
       "Call",
       "Sit",
       "Listen",
       "Point",
-    ]) {
+    ];
+    for (const label of actions) {
       const action = label === "Card" ? "Stand" : label;
       const views = await Promise.all(
         actors.map(async (c) => {
@@ -124,8 +127,9 @@ try {
       v.onloadedmetadata = ok;
       v.onerror = no;
     });
-    if (Math.abs(v.duration - 16) > 0.05) throw Error("duration mismatch");
-    for (const time of [1, 3, 5, 7, 9, 11, 13, 15]) {
+    if (Math.abs(v.duration - actions.length * 2) > 0.05)
+      throw Error("duration mismatch");
+    for (const time of actions.map((_, i) => 2 * i + 1)) {
       await new Promise((ok, no) => {
         v.onseeked = ok;
         v.onerror = no;

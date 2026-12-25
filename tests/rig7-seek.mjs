@@ -21,6 +21,7 @@ try {
           "Talk",
           "Listen",
           "Call",
+          "Check phone",
           "Wave",
           "Point",
           "Walk",

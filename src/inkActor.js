@@ -1,4 +1,5 @@
-import { fitCard, fittedTorso, boot } from "./rig/cardFit.js";
+import {cardStep,cardSwing} from "./rig/cardStride.js";
+import { fitCard, fittedTorso, boot, phoneFingers } from "./rig/cardFit.js";
 import {bindMotion,motionAt} from "./pure2d/stageTwoRig.js";
 import { loadPlate,plateOffset } from "./rig/plate.js";
 import { cartoonBeat, toonMouth, toonParts } from "./rig/cartoon.js";
@@ -210,6 +211,7 @@ export async function inkActor(k, root, c, s, chairPose) {
       a === "Call" ||
       (s.hidden && !s.context?.callEnded && (a === "Freeze" || a === "Turn")),
     look = phonePose(a) || a === "Read" || a === "Type";
+  const checking = art?.sheet && (a === "Check phone" || a === "Phone");
   const phone = (x, y, theta, scale=1) => {
     ctx.save();
     ctx.translate(x, y);
@@ -217,7 +219,7 @@ export async function inkActor(k, root, c, s, chairPose) {
     ctx.scale(scale, scale);
     rect(-0.112, -0.183, 0.224, 0.366, 0.039, "#34384d");
     // The screen faces the ear during a call. Keep the display for message inserts.
-    if (art && call) {
+    if (art && (call || checking)) {
       rect(-.087,-.158,.087,.129,.022,"#202435",0);
       for (const cy of [-.126,-.066]) {
         oval(-.045,cy,.024,.024,"#090c18",0);
@@ -642,7 +644,7 @@ export async function inkActor(k, root, c, s, chairPose) {
       performance.sheet.translateY = 0;
       performance.face.brow += (pose.clip==="angry" ? -.5 : .25)*pose.envelope;
     }
-    const frame = art && { plate, originalArt, performance, speech, preview:!!previewCard, yaw:pose?.yaw||0, hair, skin,
+    const frame = art && { plate, originalArt, performance, speech, lookDown: checking ? ease((t+.07)/.32) : 0, preview:!!previewCard, yaw:pose?.yaw||0, hair, skin,
       acting:previewCard ? null : eyes.acting,
       expression:previewCard ? null : expressionAt(s,t,u,eyes.acting,design),
       gaze:previewCard ? 0 : eyes.gaze,
@@ -692,7 +694,8 @@ export async function inkActor(k, root, c, s, chairPose) {
     else for (const q of [-1, 1]) {
       const activeLeg=pose?.legs?.[q<0?0:1] ?? leg(g,q);
       if(art){
-        drawStageLeg(ctx,art,c,q,g,activeLeg,hip,seat,dance,boot);
+        const step=art.sheet && walk ? cardStep(art,q,activeLeg,hip) : null;
+        drawStageLeg(ctx,art,c,q,g,activeLeg,hip,seat,dance,boot,step);
         continue;
       }
       const { ankle, knee, angle } = activeLeg;
@@ -724,6 +727,7 @@ export async function inkActor(k, root, c, s, chairPose) {
     ctx.save();
     ctx.translate(0, hip);
     if(live){
+      if(art.sheet && walk) ctx.translate(g.shift*.65,0);
       if(art.sheet && (a==="Stand" || a==="Listen") && !seat){
         // A slow transfer of weight with a delayed counter-tilt in the head.
         const amplitude=Math.min(1,Math.max(0,intensity));
@@ -752,7 +756,7 @@ export async function inkActor(k, root, c, s, chairPose) {
     // Universal Performance Layer (all canvas looks, adult-damped upstream)
     applyBodyMotion();
     ctx.rotate(
-      (walk ? (run ? 0.196 : 0.077) : 0.013 * sin(beat * 3)) +
+      (walk ? (art?.sheet ? .037+g.twist*.135 : run ? 0.196 : 0.077) : 0.013 * sin(beat * 3)) +
         0.21 * seat * (1 - seat) * 4,
     );
     if (!walk) {
@@ -769,11 +773,12 @@ export async function inkActor(k, root, c, s, chairPose) {
     const h = rig?.nodes.head;
     if (art) {
       h.rotation=Math.max(-.28,Math.min(.28,h.rotation*.7+(live?.head||0) - (live && art.sheet && (a==="Stand" || a==="Listen") ? .018*sin(beat*1.51-.26)*Math.min(1,intensity) : 0)));
+      if(checking) h.rotation-=.073*frame.lookDown;
       const size = tailored ? art.scale : Math.min(.88/art.width, .85/(art.neck-art.eye));
       const neck = tailored ? (art.neck-art.hip)*size : -.69;
       const offset = (art.eye-art.neck)*size;
       h.x -= sin(h.rotation)*offset;
-      h.y = neck + offset*cos(h.rotation) + acting.nod*.55 + .01*sin(beat*3);
+      h.y = neck + offset*cos(h.rotation) + .027*frame.lookDown + acting.nod*.55 + .01*sin(beat*3);
       h.scale.set(size*art.width/.92);
     }
     const anchors = headAnchors(c, { adult, style: s.look, head: h ? {
@@ -990,12 +995,20 @@ export async function inkActor(k, root, c, s, chairPose) {
       let [sx, sy] = socket ? [(socket[0]-.5)*stageRig.width*art.scale,(socket[1]-stageRig.anchors.hip)*stageRig.height*art.scale]
         : tailored ? [q*art.shoulder*art.scale,(art.shoulderY-art.hip)*art.scale]
         : (q < 0 ? posture.left : posture.right).socket;
+      if(checking && q<0){
+        // Keep the top edge below the chin on short and tall bodies.
+        const raise=ease(t/.42);
+        x=sx*.47-.075-.04*(1-raise);
+        y=sy+Math.max(.23,-sy*.42)+.145*(1-raise)+.012*sin(beat*3.4);
+        ex=sx-.10;
+        ey=sy+limbRig.upperArm*.97;
+      }
       if(live && q<0 && propSol){
         // Keep a bent elbow low and outside the ribs during a call/sip.
         ex=sx-limbRig.upperArm*.65;
         ey=sy+limbRig.upperArm*.94;
       }
-      if(art && q>0 && call && !s.gestureCue && (!s.gesture || s.gesture==="Auto")){
+      if(art && q>0 && (call || checking) && !s.gestureCue && (!s.gesture || s.gesture==="Auto")){
         // Rest the free hand alongside the jacket, not at the chin.
         x=sx+.12+.045*sin(beat*2.2);
         y=sy+Math.min(.79,Math.max(.49,-sy+.03))-.10*accent;
@@ -1049,11 +1062,17 @@ export async function inkActor(k, root, c, s, chairPose) {
         ex=sx+q*(.085+.021*drift);
         ey=sy+length*.48;
       }
-      if(art && walk){
+      if(art?.sheet && walk){
+        const swingPose=cardSwing(g,q,limbRig.reach,Math.abs(sx));
+        sy+=swingPose.rise;
+        ex=sx+swingPose.ex;
+        ey=sy+swingPose.ey;
+        x=sx+swingPose.x;
+        y=sy+swingPose.y;
+      } else if(art && walk){
         // Swing about this shoulder rather than the centre of a generic torso.
-        const length=art.sheet ? limbRig.reach : Math.min(.92,Math.max(.46,-sy+.09));
-        const reach=(run ? .44:.26)*swing*(art.sheet ? length/.85 : 1);
-        if(art.sheet) sy+=.026*swing;
+        const length=Math.min(.92,Math.max(.46,-sy+.09));
+        const reach=(run ? .44:.26)*swing;
         ex=sx+reach*.47;
         ey=sy+length*.46;
         x=sx+reach+q*.085+(run ? .16:0);
@@ -1140,10 +1159,24 @@ export async function inkActor(k, root, c, s, chairPose) {
           }
           ctx.restore();
         }
-        if (q < 0 && call && propSol)
+        if (q < 0 && call && propSol) {
           phone(propSol.center[0], propSol.center[1], propSol.rotation,
             propSol.propScale);
-        else if (q < 0 && phonePose(a)) phone(x, y - 0.126, -0.12);
+          if (art?.sheet) {
+            phoneFingers(ctx,propSol,skin);
+            return;
+          }
+        } else if (q < 0 && checking) {
+          const rotation=-.13+.025*sin(beat*2.7);
+          const propScale=anchors.propScale;
+          const center=[
+            x-propScale*(.01*cos(rotation)-.07*sin(rotation)),
+            y-propScale*(.01*sin(rotation)+.07*cos(rotation)),
+          ];
+          phone(...center,rotation,propScale);
+          phoneFingers(ctx,{center,rotation,propScale},skin);
+          return;
+        } else if (q < 0 && phonePose(a)) phone(x, y - 0.126, -0.12);
         if (q < 0 && !call && ["Drink", "Toast", "Freeze"].includes(a) &&
             propSol) {
           // Mug drawn in solved space: rim point on the mouth, sip
@@ -1171,12 +1204,12 @@ export async function inkActor(k, root, c, s, chairPose) {
           ctx.translate(x, y);
           const resting = art?.sheet && !hands[q<0?0:1].grip &&
             !s.gestureCue && (!s.gesture || ["Auto","None"].includes(s.gesture)) &&
-            !crossed && !handsUp && !goal && (walk || a==="Stand" || a==="Listen" || (call && q>0));
+            !crossed && !handsUp && !goal && (walk || a==="Stand" || a==="Listen" || ((call || checking) && q>0));
           if(resting){
             // The hand bank points across the chest. Align the palm to the
             // projected forearm on downswings, with a little wrist lag.
             ctx.rotate(Math.atan2(y-ey,x-ex) - (q>0 ? PI : 0) - q*.28);
-            ctx.scale(.9,.78);
+            ctx.scale(run ? .73 : .9,run ? .82 : .78);
           }
           const handSize = art ? Math.min(1.08,Math.max(.69,art.armWidth/57)) : 1;
           ctx.scale(art ? handSize : body.handScale, art ? handSize : .66);
@@ -1222,7 +1255,7 @@ export async function inkActor(k, root, c, s, chairPose) {
           layer.map.needsUpdate=true;
         } finally {ctx.restore();ctx=base;}
       }
-    } else if (walk) arm(-1)();
+    } else if (walk && !art?.sheet) arm(-1)();
     ctx.save();
     const outlinePath = new Path2D();
     if (outline) {
@@ -1322,7 +1355,7 @@ export async function inkActor(k, root, c, s, chairPose) {
       printText(ctx, c.print, 0, 0.058, 0.27);
       ctx.restore();
     } else if (!top && !(frame?.yaw>.55)) printText(ctx, c.print, 0.01, -0.36, 0.46);
-    const leftGrip = walk || hugLayers ? null : arm(-1);
+    const leftGrip = (walk && !art?.sheet) || hugLayers ? null : arm(-1);
     const folded = !call && !phonePose(a) && (crossed || foldPose || ["Arms crossed","Fold arms"].includes(a));
     if (folded) leftGrip?.();
     const rightGrip = hugLayers ? null : arm(1);

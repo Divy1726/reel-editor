@@ -30,12 +30,12 @@ const ears = {
   brian: [44, 60],
   dekisugi: [64, 65],
   joey: [68, 54],
-  "johnny-bravo": [67, 88],
+  "johnny-bravo": [64, 88],
   lois: [64, 74],
-  "mean-man": [46, 39],
+  "mean-man": [40, 36],
   monica: [57, 57],
   nene: [49, 78],
-  nobita: [45, 74],
+  nobita: [40, 74],
   olive: [64, 34],
   peter: [62, 48],
   popeye: [86, 58],
@@ -182,6 +182,11 @@ export function fittedTorso(ctx, a, yaw, jacket, height) {
         "M-45 138Q-18 146 0 138Q20 145 46 137Q24 148 0 141Q-25 149 -45 138M-20 173Q0 178 20 173Q0 182 -20 173",
         0,
       );
+      shape(
+        "#12131a",
+        "M-32 159Q-10 164 0 161Q17 164 34 159Q16 167 0 163Q-15 167 -32 159",
+        0,
+      );
       shape("#191412", "M-21 195H21V207H-21Z");
       shape("#ffc52d", "M-9 195H9V207H-9Z");
       shape("#211b18", "M-5 198H5V204H-5Z", 0);
@@ -193,6 +198,11 @@ export function fittedTorso(ctx, a, yaw, jacket, height) {
       );
       shape("#f3b484", "M-40 59Q-36 97 39 63L21 48L-21 45Z");
       shape("#201817", "M-43 159Q0 166 44 157V163Q0 173 -43 165Z", 0);
+      shape(
+        "#88511a",
+        "M-9 168Q-8 187 4 195L-5 167M-33 167Q-31 175 -20 174Q-28 173 -30 167M28 165Q27 173 17 176Q30 175 31 164",
+        0,
+      );
       shape("#ab9066", "M-10 161H8V169H-10Z");
     }
   } else {
@@ -262,4 +272,50 @@ export function boot(ctx, a, q, angle) {
   ctx.ellipse(8, -18, 9, 5, 0.23, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
+
+  ctx.lineCap = "round";
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = big
+    ? "#402619"
+    : slim
+      ? "#828294"
+      : a.id === "shinchan"
+        ? "#771513"
+        : "#ceeaf5";
+  ctx.stroke(new Path2D("M14 -16L18 -12M20 -15L24 -12"));
+}
+
+// Draw in handset coordinates so the fingers stay wrapped around the rail
+// as the head tilts. The wrist target from the IK solver is (.01,.07).
+export function phoneFingers(ctx, prop, skin) {
+  ctx.save();
+  ctx.translate(...prop.center);
+  ctx.rotate(prop.rotation);
+  ctx.scale(prop.propScale, prop.propScale);
+  const palm = new Path2D(
+    "M-.108 .01Q-.143 .025 -.135 .114Q-.1 .189 -.024 .167L.053 .132L.05 .01Z",
+  );
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 0.018;
+  ctx.strokeStyle = "#28191b";
+  ctx.fillStyle = skin;
+  ctx.stroke(palm);
+  ctx.fill(palm);
+  for (let i = 3; i >= 0; i--) {
+    const y = i * 0.042;
+    ctx.beginPath();
+    ctx.roundRect(
+      -0.063,
+      y - 0.019,
+      0.168 - [0.01, 0, 0.012, 0.039][i],
+      0.048,
+      0.023,
+    );
+    ctx.stroke();
+    ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.ellipse(-0.062, 0.078, 0.047, 0.08, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 }

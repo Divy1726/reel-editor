@@ -793,9 +793,39 @@ function reverseLayer(art, head, color) {
   art[key] = canvas;
   return canvas;
 }
-export function drawStageLeg(ctx, art, c, q, g, leg, hip, seat, dance, boot) {
+function paintContact(ctx, step, width) {
+  const weight = Math.exp(-step.lift * 12);
+  ctx.save();
+  ctx.fillStyle = "rgba(39,17,35," + 0.16 * weight + ")";
+  ctx.beginPath();
+  ctx.ellipse(
+    step.x,
+    -step.depth,
+    Math.max(0.142, width * 0.68),
+    0.023,
+    0,
+    0,
+    Math.PI * 2,
+  );
+  ctx.fill();
+  ctx.restore();
+}
+export function drawStageLeg(
+  ctx,
+  art,
+  c,
+  q,
+  g,
+  leg,
+  hip,
+  seat,
+  dance,
+  boot,
+  step,
+) {
   const scale = art.scale;
-  const { ankle, knee, angle } = leg;
+  const { ankle, knee } = leg;
+  const angle = step?.angle ?? leg.angle;
   const width = art.legWidth * scale;
   const stride = Math.min(1, -hip / 0.85);
   const spread = art.stance
@@ -808,21 +838,26 @@ export function drawStageLeg(ctx, art, c, q, g, leg, hip, seat, dance, boot) {
   const pelvis = art.stance
     ? Math.min(spread, art.shoulder * scale * 0.57)
     : spread;
-  const sx = q * pelvis * (g.moving ? 0.74 : 1);
+  const sx = step?.sx ?? q * pelvis * (g.moving ? 0.74 : 1);
   const strideX = g.moving
     ? sx * 0.54 + ankle.z * stride
     : q * spread + (dance ? ankle.z * 0.26 : 0);
-  const x = strideX + seat * 0.068;
-  const sole = -(ankle.y - 0.093) * stride;
-  const y =
-    sole -
-    (art.boot
-      ? art.unit * scale * (art.id === "johnny-bravo" ? 9 : 17)
-      : 0.078);
-  const kx = g.moving
-    ? knee.z * stride + sx * 0.36
-    : (sx + x) * 0.5 + 0.19 * seat + (art.sheet ? q * 0.012 : 0);
-  const ky = hip * (g.moving ? knee.y / g.height : 0.52) - seat * 0.075;
+  const x = step?.x ?? strideX + seat * 0.068;
+  const sole = step?.sole ?? -(ankle.y - 0.093) * stride;
+  const y = step
+    ? step.y
+    : sole -
+      (art.boot
+        ? art.unit * scale * (art.id === "johnny-bravo" ? 9 : 17)
+        : 0.078);
+  const kx = step
+    ? step.kx
+    : g.moving
+      ? knee.z * stride + sx * 0.36
+      : (sx + x) * 0.5 + 0.19 * seat + (art.sheet ? q * 0.012 : 0);
+  const ky =
+    step?.ky ?? hip * (g.moving ? knee.y / g.height : 0.52) - seat * 0.075;
+  if (step) paintContact(ctx, step, width);
   const color = art.trouser || (art.legStyle ? c.skin : c.pants || c.bottoms);
   ctx.save();
   ctx.lineCap = ctx.lineJoin = "round";
@@ -855,6 +890,26 @@ export function drawStageLeg(ctx, art, c, q, g, leg, hip, seat, dance, boot) {
   stroke("#211919", width + 0.028);
   stroke(color, width);
   stroke("rgba(55,27,28,.12)", width * 0.48);
+  if (art.boot && (art.id === "mean-man" || art.id === "johnny-bravo")) {
+    // The cuff follows both end points of the shin.
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.atan2(kx - x, y - ky));
+    ctx.lineWidth = 0.014;
+    ctx.strokeStyle = "#311f29";
+    ctx.fillStyle = art.trouser;
+    ctx.beginPath();
+    ctx.roundRect(
+      -width * 0.56,
+      -width * 0.36,
+      width * 1.12,
+      width * 0.31,
+      0.023,
+    );
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
   if (
     art.legStyle === "sock" ||
     (art.boot && ["shinchan", "nobita"].includes(art.id))
@@ -863,15 +918,18 @@ export function drawStageLeg(ctx, art, c, q, g, leg, hip, seat, dance, boot) {
     stroke("#fffaf0", width, 0.62);
   }
   if (art.boot) {
-    ctx.translate(x, sole);
-    boot(ctx, art, q, angle);
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.translate(0, sole - y);
+    boot(ctx, art, q, 0);
     ctx.restore();
     return;
   }
   const shoe = art.shoes[q < 0 ? 0 : 1];
   const ratio = Math.min(scale, 0.44 / shoe.bitmap.width);
-  ctx.translate(x, y + 0.078);
+  ctx.translate(x, y);
   ctx.rotate(angle);
+  ctx.translate(0, 0.078);
   ctx.scale(art.id === "mean-man" && q > 0 ? -ratio : ratio, ratio);
   ctx.drawImage(shoe.bitmap, -shoe.bitmap.width * 0.5, -shoe.bitmap.height);
   ctx.restore();
