@@ -1,0 +1,396 @@
+{
+  "schema": 1,
+  "actors": {
+    "joey": {
+      "plate": "80b1de094dca9732b32688e9fcb29396a5cac2def1b965b2e189eda081b9a554",
+      "svg": "46bc8fb293dc05ca31702f6c223f7a234f663c62eff9a5033af73b4c7134edf2",
+      "size": [
+        480,
+        1100
+      ],
+      "bones": "ab3876cde25922619759a367edb8dc9ad2f86c64c1c09ec380cf8b766a1692ea",
+      "face": "9a4f9975abd206865d15b5f4936d3c6ec00d0f2f2868f4a0de18ea62cdce7ed2",
+      "masks": {
+        "head": "5a36e520392c63c1478562548aeda347586a7086841b23b4b30699503ed1a6f2",
+        "torso": "ec0be60a724151b0137d0c8fd85a7ea459bb662f4c6cfbacedeb662ae59997b3",
+        "pelvis": "02a021e85e223b21a2b7d9c68185f193e5cae984ef2fed423e53cc3ab941d285",
+        "arm_l_upper": "109e98d78f678f5b682d9de202176b20cd7bdd8820253ac90e945cd110fc2eb5",
+        "arm_l_lower": "8bc38ad765c6fd6ff53eb7998eae6692197917b45a5c3fab7cc7662b668852fc",
+        "arm_r_upper": "83e871a17a0a48359479eb28cb5da61107701bdb41aa6dc918c578b8c2774ff2",
+        "arm_r_lower": "b1d404567f8f518d029416f63868d3104d55c343cdba4a1ceb3e97163864695c",
+        "leg_l_upper": "1836b0c9817a45d04a016154b20b0956f70100748b9b68293c1a0467ea006dc7",
+        "leg_l_lower": "aad66e432bd3a940e90c72ef3368c059030577d51e0fbea7de516715e5310926",
+        "leg_r_upper": "da88e8ecc0a8f412e2fb1960f0b1d57f1962ecd4b4cc5d736b670f0080108240",
+        "leg_r_lower": "8407fad2ed73c33ac077d0dd33aeb145da7c0efcfb6518d206254291a51093e1"
+      }
+    },
+    "rachel": {
+      "plate": "a11b6104351b4d63ee742d9f892d4e2a958e51fef12867531251a97b4c57f791",
+      "svg": "fb8c2a40c9b390cc352ae3e7bd7ebc46e8557c41ac53372fb0f9e1761835965f",
+      "size": [
+        455,
+        1100
+      ],
+      "bones": "dda73b1072cc5c26be69d493863946beb867affc1ad23adfcd10e2f4818ed68b",
+      "face": "0c5857a2ea8d043284191006999004e63ce0676dec185d7a7c5bea94a64ef0d2",
+      "masks": {
+        "head": "4303e199d6d38b3600d271dab0aca4808779b54a3c59bd738310fa6934e5d0e3",
+        "torso": "8cb294ac3bcac23e179909b8dd4b2bc23c887459db1c00d4ee05773b3a91bb1f",
+        "pelvis": "dbda11ae84d1c8593efcb82381986d44cedcd4e012046c59e074fa1cc449fc83",
+        "arm_l_upper": "40a860939ce8718594fe5a5b643a9a86874ffdc5b3872b61c2a301199a8077ce",
+        "arm_l_lower": "9a36139d2158f1f6b4c98a89774d4616e95f47957461469ec62f6d840f9f9b6e",
+        "arm_r_upper": "d5786b8f7f74e775e7ef7f890799cea65c07166aabc8470fe877d9ebda6fd81b",
+        "arm_r_lower": "0c155ba1fa4e82e29d85904853f60791ef41a7f2edf2db0eb4e8f88ed5b32c70",
+        "leg_l_upper": "28908a9aa92d9aa7dcbab3ee48b99a99f456b1d436b691f43152a0a68d68e418",
+        "leg_l_lower": "5505705e39334e342ee11e3c148f430309d74a41b3da3ae8f29ff219cc70a8ab",
+        "leg_r_upper": "537d601ccafb26c0ad0d7235b59be5aac8cb60e2a8a0207257ea939ac39f929e",
+        "leg_r_lower": "2e1c4d1f534565e1847f6173e83662f9732b18df70b94372562f22ed3f383999"
+      }
+    },
+    "monica": {
+      "plate": "5614a7f65fbb2bcccdb7c28129c1c5c660975be17fbc4c95a394de1a2faf3bf4",
+      "svg": "faf0d47d690cb972f229582e9bd7732a120c21275e19675e34eaada725c80929",
+      "size": [
+        601,
+        1100
+      ],
+      "bones": "66325553aa5b4dee12559e2d9d10298b56758a1e07fdc075229b7944a92f728b",
+      "face": "be9f15d19f5b0f441f9dd1c15a1d8fba21462826cc15ead7b742125aae388ab1",
+      "masks": {
+        "head": "2db001b8c7743994b2682eec775cf6de43648e867fd526fff1899f9a1a7c33b2",
+        "torso": "836347beff7291daf4d9883c719477fdbcdd3c411387d377ac47cf183991f598",
+        "pelvis": "50c9ff86d08caf63a1e67f67fb8aa01701d042db2e50c06a34a001d5d15a3c40",
+        "arm_l_upper": "0ace16d192e0436f447f06f9486241f1647d63ee720802685daf4af02a2210ff",
+        "arm_l_lower": "4333ac464546f0d5256994b2604df709f2fe813dea71cacce9de7a6c8457294e",
+        "arm_r_upper": "b6423112e6cde91c407d93b858c5d120c8baa853f59189889a87e22eb8418bb9",
+        "arm_r_lower": "537d601ccafb26c0ad0d7235b59be5aac8cb60e2a8a0207257ea939ac39f929e",
+        "leg_l_upper": "17b4fb3d5d7c855ec6911924de2e5a62a31c0dddeffe338f9b298332d18ce948",
+        "leg_l_lower": "5620c23d56d4df5458c13c1f7a1c30dc3fcab2517877084b1f226c26c37eb241",
+        "leg_r_upper": "9757bfe7a11823d40d29b8ea22ee2491a4ca54c5b6a43fe1d24bd2e65dfbfe47",
+        "leg_r_lower": "4de4a52d69cc5d57623d9aace2a48d441b51c35fba0605a6269cf29b245dc3ab"
+      }
+    },
+    "dekisugi": {
+      "plate": "04e9ea7e7a4072c696ac056a9cd7c90b919f7995ad22fc7b4164c1e092c29b8d",
+      "svg": "71f4c7393544cb1666ac4449ec1c15a69f7b50032769a5ce70127b908dc63343",
+      "size": [
+        360,
+        900
+      ],
+      "bones": "5646f2e42cfc7170443d1121c4fff50652fd98032a791d211c173b97aff10518",
+      "face": "9201e7f51a1a7488fddcd066b4e7ed62dcc1cdb2002b7f0071a1430ddb4546d0",
+      "masks": {
+        "head": "d0e41edf65ae99951bf4bcfc652ec8e7abe4d0539bbfffc35b072b4941532074",
+        "torso": "32e64f9006074f4040965530301f18642e9910c3356130ce10d5a00f08387cea",
+        "pelvis": "0f73a3d4d656eaac15406eb41f5b9b0230619a84cc08904a6a0cba62989182a0",
+        "arm_l_upper": "08a3f0adc9dc623ccc6c0d9c6914d14d87ce098f19998532d795976621868ca3",
+        "arm_l_lower": "68e6b820899cd2c266a9d27e73bb5955f575755728c2abf5d69e0bf017da73bc",
+        "arm_r_upper": "a29ed6247ca2c725483bc8e5083fe866087c02073df7965641a7aeead246ba9b",
+        "arm_r_lower": "2156b1707fada6024b9f074167be9899313600e73e4002b4e3ecc2d23004c9ca",
+        "leg_l_upper": "a0179e5fc63535582f1fce8dbaf1a54d714af24f440620c0e9491a1d6f592e0e",
+        "leg_l_lower": "e8dcc8317f38796f09f70547218542cd00a33ae0ad6fc0f0ac33dd9c606d0212",
+        "leg_r_upper": "929edae9327ffc68db1584ff7001eb84af62eb434f82f1ea6ef54d030ca5d3d1",
+        "leg_r_lower": "6a85633acbc8def710d9493fb42856b1ab7c490c0950a3b9a4ab441174da1622"
+      }
+    },
+    "shizuka": {
+      "plate": "7500fe3f01acb11035ab057758dfff4e18d38553916cff690de89717b47d9f14",
+      "svg": "97faf58c2293b26008eb0831e208a4afc661c894cccd19719f3f5700ed5ed5f9",
+      "size": [
+        634,
+        888
+      ],
+      "bones": "eb4b8ff05f99a8e26cbed5acd9d77332de011b53a6c61d2275b607030336410b",
+      "face": "d5cdfd7d932f2c2e994b6c2ac935d5a5b746912efc593457ec8078fda2b69166",
+      "masks": {
+        "head": "d049f45ceaf4f10165bee2395fbc94d14e2cdc33945d8ea88d67394eb7fa463d",
+        "torso": "4387d4ba538b7a8f1c47f6bbb5cca072d1de5c76b6b93e57092ed318244a61b9",
+        "pelvis": "e9872b111e47124107ee8bdf100dbb659bdccaef4493aa8a6cf8a8d421b5a2e1",
+        "arm_l_upper": "85f25c0c933eed77ea4e7451454204587bb6aa938321612fa8188cd1c8f1856e",
+        "arm_l_lower": "5f7e72dcfc8fcc8c673617f6671a5cd4026dca36feb9c90f58fe31405fa53283",
+        "arm_r_upper": "a57a72a07e914c1545e455d44bd6e8cd6056e771eab14f0b037f845ef9ffd311",
+        "arm_r_lower": "82e7c640d357d4a8767715cebe2c32fa700a0d9ebb3d16fbe26ab67348575f01",
+        "leg_l_upper": "c5ce96c78e53bed3cac2b109a02c02fa03989370ee0c229efc64f35ee45233a5",
+        "leg_l_lower": "615d48e85e3ec8ed45b13dcfd7f9b48e8e61ce6382d2e8d40946fc03ca5b0353",
+        "leg_r_upper": "99da7580d4d9f7d847cbb72e4e73e7eba6dc5a7486ef381423b8ba8ff7d7e902",
+        "leg_r_lower": "362f7c6dc98d020d5564605e845c963b0b30f7d1955b722aae599d0b297e2f90"
+      }
+    },
+    "nobita": {
+      "plate": "d847587d2308c339017d04c316143ea8437a41eb77b4441ec64942e5010f6f28",
+      "svg": "10f13ba4cbef301a14c56849bcaf57d89fba7daf39543e13bc331b537a7fee01",
+      "size": [
+        404,
+        852
+      ],
+      "bones": "93f47257cb8c8da014ed8ca0b25961a49605fc4eababc6cb17c65b01d4199662",
+      "face": "a5404a4cf9760886e40268c113dbf5b0a7d566cff063d1efeb03818cbb8b6d23",
+      "masks": {
+        "head": "47ff4deb75689997f1321ca723eb5da269f7177f8c162e8c7d6e21ba5de210b9",
+        "torso": "0711bbac5475275eb1fd473d36860bc165b21f2ebe37a8f4d2ce69d849273378",
+        "pelvis": "74572056a0c9cac43c44a113e5bdd1b61e06343172431ea5e72fc1a7267118b2",
+        "arm_l_upper": "b5c856041db6e75060387595b05b7a280a42ce63973bfbda1d6b88baf39828ea",
+        "arm_l_lower": "537d601ccafb26c0ad0d7235b59be5aac8cb60e2a8a0207257ea939ac39f929e",
+        "arm_r_upper": "c724120867b2116aa884e47dde9b66869745f74aecc2ec560ef8e51e0c80639c",
+        "arm_r_lower": "19c1d3fd4ff61d058946b5d5daa1d429f3f4748e9d8f8ad2085d0eb13f576fb2",
+        "leg_l_upper": "cb5cd92c535bcbd49110a58f30caa976124c5e904fa80eef7c815575ead6053a",
+        "leg_l_lower": "ea854656c1bd8bde35e35b18d29b16e534d0b6ab56e5c9ef6aec7fea6e6a1032",
+        "leg_r_upper": "0b55bd60acdd2d0270233ce0cc5a3478f3349f04f4a7df851d47802efff8c861",
+        "leg_r_lower": "598c35a69c9973e7a60a1ff82f85cdadfddcc99622d364d625fe90ce8d58a1c7"
+      }
+    },
+    "shinchan": {
+      "plate": "a434f99e021cb3f35cf3cd58a88389fda511e59e524c8758d2c48055d269423f",
+      "svg": "b98c884bce9b03f0341331d804a75cdd7fe017882c1258564f199fd80e4662e2",
+      "size": [
+        422,
+        688
+      ],
+      "bones": "9de5ea84b1675325b103643a72f9eda02adb98faf02be3243eb74577601cd495",
+      "face": "fe368e7c28d1d6974824609427b3d07d05e688db75a8bf9c92743ebe129d97dc",
+      "masks": {
+        "head": "ce931cf92a785f6e438a6a7c4d3550acbdbb2335b15f5c76671121eb228b6d14",
+        "torso": "ea7c5af41faec75e26738f51b2d7673671846da13d5489c97298297089089f94",
+        "pelvis": "e464c494728158adb9f0f57604fd5f516e1a769df0b8a4b517a4ca52c7004212",
+        "arm_l_upper": "c049da606410d78f83e563951e9c891d9519a008565e10cbf142264f07e1d074",
+        "arm_l_lower": "a24ed90e4ac29208e8041cb9e8c53cf67c36c9f99f2c16081adc3dabecfb2d6d",
+        "arm_r_upper": "90c2dd10fd8425ad5b5ddfeaa41923bc1e76edad81b43d34c43f2a4064163abe",
+        "arm_r_lower": "e74341d97aaa93370641ea39e915438bcbc8c23eda2445ed7271029e205b6173",
+        "leg_l_upper": "d0d9739006b818d764cc99d9f7cf97692c7589a66ecc875170244dfefae402e9",
+        "leg_l_lower": "f1a9f3d099674eef320fd4c7214070e18f4aaa95baf1fae6578d6e80e63d275c",
+        "leg_r_upper": "6aece4eb68d72d5c90f06cb44936ef411aa7ae8d919fac836d1c2a8b25b9d62c",
+        "leg_r_lower": "1e9bdc11b2c3a85315bee6d73230ec313647a7ddecce47bc115c4d17351fbb01"
+      }
+    },
+    "nene": {
+      "plate": "ab686bc98559ba1785a99b8cb0d46cfc38afc73eac70f19bbd5cc0e122a51bc2",
+      "svg": "7c8eefb51a36093c8451866e20af7082369f7889ba2ac900e06e8ebac8d2f1e4",
+      "size": [
+        508,
+        850
+      ],
+      "bones": "5838a540b02e99b45d38d1789d9acbf6e864df2fd62394e57f63b9765d7ebd7f",
+      "face": "1c473e7aea066992d343d45fb4778083b8ba8c3cdcad84c6bd9e896d3a410f25",
+      "masks": {
+        "head": "c68606698acdb4c348b3c9493a46d00f3b93fa3e642b57c7f0d0d55e972f55f0",
+        "torso": "8d6938f62cc1f168dda2d554c78e248d151096c0777cbc4be63361a9073b0f2f",
+        "pelvis": "ae98cfe824d9a98f80a3a7ae4f2dedd56c7c32860779164f72c0b5f4d4763029",
+        "arm_l_upper": "5cd2ad9602678a93181f99dd4f69844fbf623c9b93e41c7f798f73e87740f43e",
+        "arm_l_lower": "22ca47e704c159769f35164c5f87dde8196e40e6cab5d386e7f24b1b9ef99878",
+        "arm_r_upper": "0e300f563a3117676907a0c8bfa80df6c93fb43c2b1e7e4c8ec1ef5b36a4fa0d",
+        "arm_r_lower": "99445b7fa037baddb7871f404db1ecfcafecb3e5154f957ac480ee891184eba8",
+        "leg_l_upper": "be92f0878fb35d414841f72d12b30db02ff74bff325641201d18c6536cd0b59e",
+        "leg_l_lower": "6f0a359e849a60ce87bd99364d3acd6f3f876080c473cd047e8af181c714797b",
+        "leg_r_upper": "72e97d42b109e2e95d04d6bf2609f6492819400b5fe5445f131e2116a07ab193",
+        "leg_r_lower": "639a78aa7b5aa1a368d300a93e8d45baf43eb2d18e289229a36cdc47c5f0997a"
+      }
+    },
+    "ai-chan": {
+      "plate": "342a0d86bc57a01ec7b64ec8a3d4d7aa8419e14eb8b22351e3933fec34a7892f",
+      "svg": "e9315a12b3d750edac79fb78f9a365a009a422405249f27fdb0136bfc2a219e9",
+      "size": [
+        448,
+        882
+      ],
+      "bones": "6395d49835789b1f54c63e252ebae6f2e4b5f08f479b58cc764c02fd84b00260",
+      "face": "618dac1e29c3a28622a542a214275c0e985c60a862107c811660a1d9e54d5a61",
+      "masks": {
+        "head": "2a3ca8009517f63e95686a2a4658296af7ffebb1d96d0f94baf2660117bfaa59",
+        "torso": "fb28786e06bf89ba03fe6335df878c6a78f81ee440a2b83ead097899ba052736",
+        "pelvis": "576740675cbd08883d6dffac45e2e5dc2772ac3dc6d32449ef14ccba86add5d4",
+        "arm_l_upper": "63ee9d0610325f948a8ff2103ba2a235a66e3601e88a51eb4bfe997b747dea86",
+        "arm_l_lower": "62f6063700ad1a56480c9a38775d469f1026a15ef00d2f69c7afcb47a3d459e4",
+        "arm_r_upper": "2fa58d77c78accf03735403a94e2bed8ed08c980fc99869406c98f6e52db5341",
+        "arm_r_lower": "8c689af654b3a138fb1ebb99726f17a59f9ef94eed8b287738b1909a2aec6ebf",
+        "leg_l_upper": "bea811adf3aef6c1a8bbc727b4810c548f8ca22d843fe32d8bac8f2f61e8d73a",
+        "leg_l_lower": "7d12bf131b1f385eb1b9ae9d7791b1da07dac36ff3f38ba68b87ea3fc478b786",
+        "leg_r_upper": "6c5a9399870fabb2417a381eaf3e5815dae48cb7b2d4d9c255d22ff832b2eeff",
+        "leg_r_lower": "f1fa3833afb5187d30dfd72afe1105ab02e445aac019876cf69cc5f32c585793"
+      }
+    },
+    "peter": {
+      "plate": "dcaf7a492e79f959961c1fa544daafdb38a0fbebcd4306861150eeebceb21dd9",
+      "svg": "a5722075aff55b32016314d57fc8193378a8adb89c623fff1c917d1623518f1d",
+      "size": [
+        599,
+        1100
+      ],
+      "bones": "d79012ab60b710f951f88b50edea136d4aa2e1a249e294438b427817fb3c192c",
+      "face": "8e450f956f473c26d4bd0231eaea80f1eaa03e3afcd446553e7ed5c4e03fb818",
+      "masks": {
+        "head": "e4fc215943f9b78a00ef4ecf55dc1ed4a56fdf150b6cc3350b9306639816be4e",
+        "torso": "fa081c0ceefb5117a23a6917f9ad0b28aaccecb61b67a976dee02057d95d473d",
+        "pelvis": "dbf8f542cd8209f5a0d938466b6e3d92662a6a10ba083145cc6b2bc2242f7df0",
+        "arm_l_upper": "b4d96369ccd891e75d0cb7dbf50b4805b695cb81996c9107e1e34a416c8b3c4f",
+        "arm_l_lower": "d7b9836523b89009476be06ddf900b13eae0b4b9f52cdf6bcd275b91f84e96d2",
+        "arm_r_upper": "73e1fddaf5b3d3a8f0b5edf252103cdd7677bb4842cca8662065c2acba0f17f1",
+        "arm_r_lower": "21d41ff426ae0b3db32dc284b03415e5443836660a7358d62b2fd35c84f4b138",
+        "leg_l_upper": "7e363413d43dcffd8c0769cb954cbd7e7a59928f70ba368a3194bedce0ae07b4",
+        "leg_l_lower": "edaa3229501750c56a2e9e6f13ed5e3e595f055b1221bc2a67010d041b69e5c0",
+        "leg_r_upper": "aad18d73e9c874526e974bc83d98b6ca2d332b9d916dfe482c2b9693c2c0e65b",
+        "leg_r_lower": "083f90d6dcd322ea0c28a51661363f46650c66aadad37309ace2a4c6a95109d8"
+      }
+    },
+    "lois": {
+      "plate": "7f14282550ff92f0f52358364fd643fe41b96c969d68ba608999b0aeb38437c6",
+      "svg": "9f3661363bdfd45b4fb0c257e98128bee927e82cb958b7a4f92c1c17a7883f7d",
+      "size": [
+        524,
+        1100
+      ],
+      "bones": "928d49527fa2af91eb59a768e0c0b1a34f35dc5b57b3c70cb5d42726fe532d1c",
+      "face": "4901522b2439135b011ca451770b273e86d3cf2b3ff5546af66174e950d6ef3d",
+      "masks": {
+        "head": "8150504372248cf92691ce7e474062b26e3704ba591a998ea3f2d197000a3899",
+        "torso": "a42a880e7611ec777050f9d1c518c3d6264403c0d800c52c800c0cfa10435bb1",
+        "pelvis": "fcddb737583534aa8cddac899ad7165e35732b0cf3ec9586f574b91c4dbd1fd9",
+        "arm_l_upper": "7409a920d5a6ab55d46fa54b2a2344146466ba26e17bc454aa91bf7856413e17",
+        "arm_l_lower": "be6bba2a53e7f771554b0b91daec83db73561d61f0117df46b889874b57548c8",
+        "arm_r_upper": "5a82c6277d7b0094d80d5829a5ac37989e4bf2bbc7a8727126afceed651f0729",
+        "arm_r_lower": "537d601ccafb26c0ad0d7235b59be5aac8cb60e2a8a0207257ea939ac39f929e",
+        "leg_l_upper": "8293363789019febd79c4b779822809e44633fe601f4c09c1e8e69de0093e16e",
+        "leg_l_lower": "7817d1a30a8589fb197a1032873f6e522c343c2056c676e9a3e9365f877fe092",
+        "leg_r_upper": "a43875229825bcf6861abef4b0279affa77815397aad47ad2d0b648a04e4e336",
+        "leg_r_lower": "6616b29f775b4c6f3d403fc78d20a9c91f5b56697d46a927c83c702ebc06459b"
+      }
+    },
+    "brian": {
+      "plate": "65a569922e4ca60f7c2eb8eaab19ee77514ccc85ce24f3fcc050377820b45f70",
+      "svg": "b48ddd3ed6798c2fd4952dc59c282c89369073bfca2a0a92ce86733fa942b85a",
+      "size": [
+        647,
+        1100
+      ],
+      "bones": "75277707a9b92329ea69c42a6c32b953b1acbaeda5d336d711b17ac6e1344996",
+      "face": "3269ccbc7f99e15c79acd3ab97585e9f3544a416b21202f9f5e4f41c170f5bcf",
+      "masks": {
+        "head": "89fd89c3fcb50f1891ce56590814ffa45ed7048ccdce906eeaba304dd16d74b2",
+        "torso": "8797ad934c9607bd55a8b75c160f70950f603148df8d88fe71496f337963290d",
+        "pelvis": "84b71f628c6e8d9c9f65aa88947fd8bb748bdb245a87433d1a900258b34a72fe",
+        "arm_l_upper": "4a2c13ab82719cf778684234ce54e3c5fe8388e916e90f1875b616b407324a9d",
+        "arm_l_lower": "28c32b14fb2e8317169e31d71fa4e29ecc5eb35f86d2fce90c31a55fac45511a",
+        "arm_r_upper": "3bb207ce3bfc9ddd2c171c1ec474236d0c4e19e27cc9e34b3cebcfe4f6feae60",
+        "arm_r_lower": "39a46f5399064327b53d6776f9da9a8b8c8f2f5a6504887b691c33c103581248",
+        "leg_l_upper": "53e458ec0940e2e93e4f66d677b0577dad3f416ddf537437ecec5a9a61fd5222",
+        "leg_l_lower": "2e9e0872d2fbecf04cb3e9c46f2a3e08aec14c707f9834e5fc414459e9fd06c8",
+        "leg_r_upper": "e6b7eb77d73dd69d32e7f4ec7ad595ec355305a8b6e91b39eea76dbfdac012a8",
+        "leg_r_lower": "e734f64e1f2b8598e56a34a302a4d369b8d076c44a3533b0862856c822fb7a2c"
+      }
+    },
+    "johnny-bravo": {
+      "plate": "ba215cf2b09fa802629f93f8a007c1e71ab4826400fb23d91e9ad77c2f9a544e",
+      "svg": "ff2db91e23d619878ed7c349b4e62086f52df1233f5a99154edee73df4671931",
+      "size": [
+        740,
+        1100
+      ],
+      "bones": "72be52effa8900b904d51099f43e0efe2f6e3b284bfb8e7224afe53e8fa190a8",
+      "face": "f2a52dabedafbffa89742c4d5062fafd467e184499928ff4973af5ef46d8a1bb",
+      "masks": {
+        "head": "2876b732dcc4169d44c74dad88bf3b87c3d33320e2f673e531e642eb4372a3c2",
+        "torso": "1a858504baf2c1f8ece6500dcc0b06ee8528437989af9e3493bb1522c36faa13",
+        "pelvis": "3889ee54625710fe3b5a31ceff36fe0ec94dc00d375e143357559b693a53481d",
+        "arm_l_upper": "b378610f6e12c85fc3069f78cf971c13148b163c238dfdf7dbfafaa49d38388f",
+        "arm_l_lower": "beb2d9eefb95a511684dd695c90106dbe703a7c02e2eaffe2f7cc8335066da32",
+        "arm_r_upper": "8a5209c73c9d4c50e605d5cda8a0f622b06bd879ed092eeff9a1a959312a80a8",
+        "arm_r_lower": "72a3fe4551806adcdeef09dc3f21607b065310dc0e07838e104050d2a05efee2",
+        "leg_l_upper": "c86641df452c04ccbc0521e1057e17a8bba8e84e796384054340ddded46bb86e",
+        "leg_l_lower": "bca7982075d019c8c067b9cafccb6792d4aab78c4d69c5c7e0164215c3bc27b3",
+        "leg_r_upper": "66c544818aca5632bae72e1ed300279a63f9225d002714082d1169057c951ea5",
+        "leg_r_lower": "00256c133b44fc074adf65ce30363a8c9de04da774d9ac64c627b236b8beadd7"
+      }
+    },
+    "mitzi": {
+      "plate": "a7462cc25f9083dc0bdd7e4a45d8418cf6bbf4cb456fc3f2f6c24287749c1c66",
+      "svg": "c33e6e71adbee85cfc6a044b2240b395cc66e6d9a77447df51686833f4c5529f",
+      "size": [
+        576,
+        1600
+      ],
+      "bones": "f884d62f917348a6f067d50d687973d266d1426360c0d462f71c4dd5a9e40a97",
+      "face": "5c86e8bfd9c60fdd89ca8489956c95074fc328d3806e2d87453fb844d302be60",
+      "masks": {
+        "head": "7faa11cb3182814e00b684093fca4297ec0fb80f45bed1edf7408084a822c163",
+        "torso": "ea7f6be9aae45bc27f08f1aad98a3c3dc56d8dbdd9651fc801209e6982061b83",
+        "pelvis": "94c93aee423dc55a1c9e8d33d16415d5a3af37c28a5862610430c5374fe58ca3",
+        "arm_l_upper": "817536c2fd1e47465df48b99ba7992c1369168f18b37e3272eb64d482b3755e9",
+        "arm_l_lower": "51b9d4c0cdd428d56c9e9185db02a6c2848970be0cd64fdd4639e8584a44e8c8",
+        "arm_r_upper": "ceaf42f0baaf17dd57f0ea62a5e73f0d7fe9406f61f413edbd09bad89dd862f1",
+        "arm_r_lower": "bab03f0562c07e13c4cb4ab9ea9189e1bb161682fe82c694178552d190a0911c",
+        "leg_l_upper": "6e079da82ec53da33e5c32b843e1d226f2519360cbefd40e81f909d8ecb26e1d",
+        "leg_l_lower": "d8726f2dc5ef58ce37fafb2442f9991cc6c87e766fe045a37a2bf26fd0c64f15",
+        "leg_r_upper": "36088d7c45502492fdd6bcd92c40f0f4837bf43a49045806ff55a035cf003380",
+        "leg_r_lower": "218a558d4e2a0bd18147ec1520e31e335ab02e0e4979d05efe1b2f3b8ecd78f0"
+      }
+    },
+    "popeye": {
+      "plate": "ca66ff2b8c555cca11f9b5dd7abede5fb07f32ec5f8e6c8991708b1db09a594c",
+      "svg": "a52b11ce823d52b5c4cb6f5510deacdfc688bb0f5e95e6e123ff4719b90d776d",
+      "size": [
+        428,
+        848
+      ],
+      "bones": "b52f1a8693de1c023b3e06b4cdf97b79077e7d5a63c145d2e19cc93e4f9f862e",
+      "face": "c2ae5fc8b5e926f8e7a04b8705637ca090411521c643ca0146d162b66ddb390b",
+      "masks": {
+        "head": "28baee7c32e24da8f6dcdb0a98d806a9d04d1011e645cf2d5f06ac6f0e091d39",
+        "torso": "3444361838087e655664b8190ae3db8eb022a3d0c6df06e29f32777fa907c3f7",
+        "pelvis": "bf35636b4c413c08d3523d32b3015cdc3b45aaaab797fb85c9de7989c2c3487d",
+        "arm_l_upper": "6d9045fbfb8d71f9d8b13b8b23457697bc1189183adcfc3de3bf0d7d3647569b",
+        "arm_l_lower": "b5e4b37547903042a2f14f91d2319e520b28699cd977119009c4b2d55bf107f1",
+        "arm_r_upper": "14d8ceaec2731e454b53a44fb2dc079f38843e7f6ad0838f230b0a0431897710",
+        "arm_r_lower": "1a95cc4982fab835feed4152c555380d5867dcd7b545af09ab04c47e974a12a0",
+        "leg_l_upper": "75ff6bfcfdfe5e4e8a1257e43c68af80742b25d2b424c11a03e1a439aadaf206",
+        "leg_l_lower": "a64a49f38891c7e3d37a4067660b7dcf623ceb042af71d9a68d14a2393c9ea42",
+        "leg_r_upper": "1c34a7e933b7003e736efdbd388b9b37dba5c8c59a13be3b4dbe16b41d8b1d41",
+        "leg_r_lower": "de300b27f29cde9f0a094c603bdf891789944b20ab63563a69a9c492b9478234"
+      }
+    },
+    "olive": {
+      "plate": "709b652ea6646859eda749fd3ee5d9b2baf2d8791d3a993671982db3d88b1e3c",
+      "svg": "fb2288aeb761d2e738ed3b83761e5df3d7dedd1e5e9a52962a36e2995126a9de",
+      "size": [
+        290,
+        990
+      ],
+      "bones": "3639d0ad88c2278b9e4756f199d91036277a103d33dc96e5445466f15678847b",
+      "face": "e10427d7040cd3c46c27ffbf7dec7e9854d7290d2efbe564ead606d39959f06f",
+      "masks": {
+        "head": "e1cd356f9d5b89d7dc2e2689c8197e58ee35bf091221ed4165a3f44eb31d7775",
+        "torso": "a9c536e56845212a966ccda8fd4860bd9811d3aa1ec4f210ae4e2309fcaa9270",
+        "pelvis": "49aa1f8ee5e0c5cce722169d71cb3d0d2175c263f9438e7d23cb33985c51ab0a",
+        "arm_l_upper": "054bbe53f3ac5eb3a335b7b376ec70035bf8bc00b0e4ba5f6094e532e637685d",
+        "arm_l_lower": "b765e8dabc9c609d4434d8d3e042976ae13175423d6847d26ebde1ad774b6d72",
+        "arm_r_upper": "0e878aa96d0688013bc936458f40de390e992a7b19d3305ff6965f7f1d6d0ae2",
+        "arm_r_lower": "4641d324f11f5b8a64e1e0690cbfbc047166b829f534565a7d80fc8053b781f1",
+        "leg_l_upper": "214a596a97aa70b28afc40729804124feea579d6e7068f6aeafbc4ab6ce3d5cd",
+        "leg_l_lower": "0024a33f0fca7c098e50aad7ba472c30e4bc2a5991f4f45575d6584a139892f4",
+        "leg_r_upper": "537d601ccafb26c0ad0d7235b59be5aac8cb60e2a8a0207257ea939ac39f929e",
+        "leg_r_lower": "163ea352b49261cc710c4544a3c306cbed710fb6fcc0425e36be257653a7963b"
+      }
+    },
+    "mean-man": {
+      "plate": "fab3f60567eb3042a3eefc08779d4f632595b8299e55994d20efc82d71250fe3",
+      "svg": "e60e076ff3299020881dc2cfb22084415cebcd094a269acec81cb7797b2c65c4",
+      "size": [
+        544,
+        1010
+      ],
+      "bones": "ae6e74ae2d037c72a5a7be7768059efdbc1a926dd1b1a462b03aede1939f32cd",
+      "face": "39e6877d9610fbda9d554e60c0b50e80a3f99a92f0f5e1f8babd2fd353fcf9dd",
+      "masks": {
+        "head": "a00109b18b450770818f42bdc49b08340a642717f769ba90380247f34c2ac987",
+        "torso": "108a5630d1d70387bd29e5d287db502fe3c2649121cba1c246c4e469ef65ff97",
+        "pelvis": "2c566701fb732e590aee39ea9ea034260f3cc4cbd3795c1ce3df33d1ea600e6e",
+        "arm_l_upper": "318bcba40314024396f61e6d88d09b911c1ef23ad6f737c5e6390f59eee008d1",
+        "arm_l_lower": "f993f363d1d4698f774ae617e6ca51cfee6622d320b951b4a609ff8563df2bc0",
+        "arm_r_upper": "5188be7a8cdcf0faa7b6548da6b96a81663ddf68ded5012718288533db2bff90",
+        "arm_r_lower": "e844d0d5316701fbaa9a2d7df2663cde87fefa465bc606b92445435c8f5071d9",
+        "leg_l_upper": "769636d68c3641b8301650a142d371eb36d2c3400ea92364b16a2aafe26ead92",
+        "leg_l_lower": "efddf006a8231d9b7bc21c4213b3c86f57792ead875c6f456214cafe46635c8f",
+        "leg_r_upper": "7054625044caf42d4b9cbc2241ffb986053170ef4dcacd0df1d866a987578c17",
+        "leg_r_lower": "d09f1efed6bc5055ee7562fc9a212dfde5c3d85afaf201f92e6f5017163d90cf"
+      }
+    }
+  }
+}

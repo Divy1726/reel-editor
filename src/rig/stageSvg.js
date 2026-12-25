@@ -495,20 +495,54 @@ async function loadSheet(c) {
     scale: Math.min(2.77 / floor, 0.00338),
   };
 }
+// Retain a bounded working set. Eviction drops cache ownership only:
+// an already loaded stage may still be drawing one of the same bitmaps.
+function decodedBytes(art) {
+  const parts = [
+    ...art.drawings,
+    ...art.shoes,
+    art.lip,
+    art.eyesLayer,
+    art.pupilLayer,
+    art.browLayer,
+    art.garment,
+    art.skirt,
+    art.rear,
+  ];
+  return parts.reduce(
+    (n, p) => n + (p?.bitmap ? 4 * p.bitmap.width * p.bitmap.height : 0),
+    0,
+  );
+}
 export function loadStageSheet(c) {
   if (!c.stageTwo || !Object.hasOwn(sheets, c.id)) return;
   const key = fabricKey(c);
-  if (!cache.has(key)) {
-    if (cache.size >= 6) cache.delete(cache.keys().next().value);
-    cache.set(
-      key,
-      loadSheet(c).catch((e) => {
-        cache.delete(key);
-        throw e;
-      }),
-    );
+  let entry = cache.get(key);
+  if (entry) {
+    cache.delete(key);
+    cache.set(key, entry);
+    return entry.promise;
   }
-  return cache.get(key);
+  entry = { bytes: 0 };
+  entry.promise = loadSheet(c)
+    .then((art) => {
+      entry.bytes = decodedBytes(art);
+      let total = [...cache.values()].reduce((n, v) => n + v.bytes, 0);
+      for (const [id, item] of cache) {
+        if (total <= 48 * 1024 * 1024 && cache.size <= 6) break;
+        if (item.bytes && item !== entry) {
+          cache.delete(id);
+          total -= item.bytes;
+        }
+      }
+      return art;
+    })
+    .catch((error) => {
+      if (cache.get(key) === entry) cache.delete(key);
+      throw error;
+    });
+  cache.set(key, entry);
+  return entry.promise;
 }
 
 function pivot(ctx, x, y, angle, sx = 1, sy = 1) {
@@ -608,7 +642,9 @@ function drawMouth(ctx, art, frame, [x, y, r], plate = false) {
       ? 0
       : Math.min(1, speech.volume || 0);
   const round = Math.min(1, speech.round || 0);
+  const shape = frame.speaking ? speech.shape : "X";
   if (
+    !plate &&
     !open &&
     !frame.speaking &&
     !/Sad|Angry|Nervous|Shocked|Confused|Embarrassed|Deadpan|Suspicious|Smirk|Scared|Worried|Frustrated/.test(
@@ -620,6 +656,28 @@ function drawMouth(ctx, art, frame, [x, y, r], plate = false) {
   }
   ctx.save();
   ctx.translate(x, y);
+  if (shape === "A") ctx.scale(0.84, 1);
+  const emotion = Math.min(1.3, Math.max(0, expression?.gain ?? 1));
+  // Keep reactions readable behind dark glasses. Silent reactions never
+  // consume the other speaker's vowel envelope.
+  if (plate && !frame.speaking) {
+    const width =
+      {
+        Shocked: 0.42,
+        Sad: 0.84,
+        Angry: 1.04,
+        Smirk: 0.86,
+        Confused: 0.65,
+        Suspicious: 0.72,
+        Worried: 0.68,
+      }[mood] ?? 1;
+    ctx.scale(1 + (width - 1) * emotion, 1);
+    ctx.rotate(
+      ({ Smirk: -0.22, Confused: 0.18, Suspicious: -0.09, Worried: 0.08 }[
+        mood
+      ] || 0) * emotion,
+    );
+  }
   const mouthGain = face && open ? Math.min(1.32, face.mouthScale) : 1;
   ctx.scale(
     r *
@@ -646,6 +704,23 @@ function drawMouth(ctx, art, frame, [x, y, r], plate = false) {
           ? -0.16
           : 0);
   const h = open > 0.03 ? 0.09 + open * 0.52 : 0;
+  if (plate && !frame.speaking) {
+    const curve =
+      ({
+        Sad: -0.42,
+        Angry: -0.25,
+        Shocked: 0.38,
+        Confused: -0.14,
+        Smirk: 0.42,
+        Worried: -0.33,
+        Suspicious: 0.07,
+      }[mood] ?? -0.03) * emotion;
+    ctx.moveTo(-0.87, 0);
+    ctx.quadraticCurveTo(-0.12, curve, 0.87, 0);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
   ctx.moveTo(-0.9, 0);
   ctx.quadraticCurveTo(0, smile - h, 0.9, -(expression?.asymmetry || 0) * 5);
   if (h) {
@@ -660,6 +735,17 @@ function drawMouth(ctx, art, frame, [x, y, r], plate = false) {
     if (round < 0.65) {
       ctx.fillStyle = "#fff9ee";
       ctx.fillRect(-0.84, -1, 1.68, 1 + smile * 0.5 - h * 0.17);
+    }
+    if (shape === "G" || shape === "B") {
+      ctx.fillStyle = "#fff8e8";
+      ctx.fillRect(-1, -0.38, 2, shape === "G" ? 0.42 : 0.65);
+      ctx.fillStyle = "#8b5148";
+      ctx.fillRect(-1, 0.02, 2, 0.045);
+    } else if (shape === "H") {
+      ctx.fillStyle = "#f68788";
+      ctx.beginPath();
+      ctx.ellipse(0, 0.13, 0.32, 0.25, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
   } else ctx.stroke();
   ctx.restore();

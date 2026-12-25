@@ -22,7 +22,7 @@ export const landmarks = {
     3,
     "#fefaef",
     46,
-    "M24 0H143V59L156 63V90L146 104H114L111 121L52 123L26 133Z",
+    "M24 0H143V59L156 63V90L146 104L132 113L111 121L52 123L26 133Z",
     82,
     102,
   ],
@@ -200,6 +200,25 @@ function eyes(ctx, p, f) {
     (f.blink || 0) + Math.max(0, f.acting?.squint || 0),
   );
   const shift = Math.min(1, Math.max(-1, (f.gaze || 0) * 4)) * rx * 0.28;
+  const strength = Math.min(1, Math.abs(f.expression?.gain ?? 1));
+  if (/Angry|Suspicious|Confused|Shocked|Sad|Worried|Smirk/.test(f.mood)) {
+    for (const x of new Set([left, right])) {
+      const side = x === left ? -1 : 1;
+      const raised = /Confused|Smirk/.test(f.mood) && side > 0;
+      const slope = (/Angry|Suspicious/.test(f.mood) ? -0.38 : 0.24) * strength;
+      ctx.save();
+      ctx.translate(x, p.eye - ry * (1.24 + (raised ? 0.8 : 0.2) * strength));
+      ctx.scale(side, 1);
+      ctx.lineWidth = Math.max(1, rx * 0.27);
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#36212a";
+      ctx.beginPath();
+      ctx.moveTo(-rx, -slope * rx);
+      ctx.quadraticCurveTo(0, -ry * 0.31, rx, slope * rx);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
   if (close < 0.02 && Math.abs(shift) < 0.05) return;
   const k = p.img.naturalHeight / p.h;
   for (const x of new Set([left, right])) {
@@ -233,38 +252,43 @@ const cache = new Map();
 export function loadPlate(id) {
   const data = stageTwoPlates[id];
   if (!data || !landmarks[id]) return null;
-  if (!cache.has(id)) {
+  if (cache.has(id)) {
+    const active = cache.get(id);
+    cache.delete(id);
+    cache.set(id, active);
+    return active;
+  }
+  {
     const img = new Image();
     img.src = data.src;
-    cache.set(
-      id,
-      img
-        .decode()
-        .then(() => {
-          const w = Math.min(200, (300 * data.w) / data.h),
-            h = (w * data.h) / data.w;
-          const [x, y, r, ry, color, eye, mask, cx, width] = landmarks[id];
-          return {
-            id,
-            img,
-            w,
-            h,
-            x,
-            y,
-            r,
-            ry,
-            color,
-            eye,
-            cut: mask && new Path2D(mask),
-            cx,
-            width,
-          };
-        })
-        .catch(() => {
-          cache.delete(id);
-          return null;
-        }),
-    );
+    if (cache.size >= 6) cache.delete(cache.keys().next().value);
+    const pending = img
+      .decode()
+      .then(() => {
+        const w = Math.min(200, (300 * data.w) / data.h),
+          h = (w * data.h) / data.w;
+        const [x, y, r, ry, color, eye, mask, cx, width] = landmarks[id];
+        return {
+          id,
+          img,
+          w,
+          h,
+          x,
+          y,
+          r,
+          ry,
+          color,
+          eye,
+          cut: mask && new Path2D(mask),
+          cx,
+          width,
+        };
+      })
+      .catch(() => {
+        if (cache.get(id) === pending) cache.delete(id);
+        return null;
+      });
+    cache.set(id, pending);
   }
   return cache.get(id);
 }
@@ -279,27 +303,7 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
     const scale = 0.92 / p.width;
     ctx.scale(scale, scale);
     // Pin the lower jaw to the animated neck even on broad or narrow faces.
-    const chin = {
-      shinchan: 121,
-      nene: 110,
-      nobita: 110,
-      shizuka: 95,
-      brian: 121,
-      popeye: 78,
-      "mean-man": 71,
-      joey: 87,
-      monica: 84,
-      rachel: 87,
-      peter: 119,
-      lois: 103,
-      "johnny-bravo": 129,
-      mitzi: 59,
-      dekisugi: 99,
-      olive: 51,
-      "ai-chan": 113,
-    }[p.id];
-    const socket = ((art.neck - art.eye) * p.width) / art.width;
-    ctx.translate(-p.cx, socket - chin + 2);
+    ctx.translate(-p.cx, plateOffset(p, art));
     ctx.clip(p.cut);
   } else {
     const sheet = frame.performance?.sheet;
@@ -316,7 +320,7 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
     eyes(ctx, p, frame);
     if (
       frame.speaking ||
-      /Sad|Angry|Shocked|Confused|Nervous|Worried|Smirk|Deadpan/.test(
+      /Sad|Angry|Shocked|Confused|Nervous|Worried|Smirk|Deadpan|Suspicious|Embarrassed|Frustrated|Scared|Listen/.test(
         frame.mood,
       )
     ) {
@@ -325,8 +329,10 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
       ctx.globalCompositeOperation = "source-atop";
       ctx.beginPath();
       // The smile corners extend beyond the lip center on the source plates.
-      const radius = p.r * (p.id === "shinchan" ? 1.17 : 1.09);
-      const height = p.ry + (p.id === "johnny-bravo" ? 0 : 1.2);
+      const radius =
+        p.r * (p.id === "shinchan" ? 1.24 : p.id === "rachel" ? 1.26 : 1.09);
+      const height =
+        p.ry + (p.id === "johnny-bravo" ? 0 : p.id === "lois" ? 2.15 : 1.2);
       ctx.translate(p.x, p.y);
       ctx.rotate(p.id === "shinchan" ? -0.13 : 0);
       ctx.roundRect(
@@ -351,4 +357,28 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
   }
   ctx.restore();
   return true;
+}
+
+export function plateOffset(p, art) {
+  const chin = {
+    shinchan: 121,
+    nene: 110,
+    nobita: 110,
+    shizuka: 95,
+    brian: 121,
+    popeye: 78,
+    "mean-man": 71,
+    joey: 87,
+    monica: 84,
+    rachel: 87,
+    peter: 119,
+    lois: 103,
+    "johnny-bravo": 129,
+    mitzi: 59,
+    dekisugi: 99,
+    olive: 51,
+    "ai-chan": 113,
+  }[p.id];
+  const socket = ((art.neck - art.eye) * p.width) / art.width;
+  return socket - chin + 2;
 }
