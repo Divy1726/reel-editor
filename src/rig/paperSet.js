@@ -1,3 +1,5 @@
+import { roomTheme } from "./sitcom.js";
+import { sitcomRoom } from "./sitcomRoom.js";
 import * as T from "three";
 const places =
   /^(Cafe|Home|Beach|Sunset Beach|Beach Party|Nightclub|Club|Library|Office|Meeting Room)$/;
@@ -17,7 +19,8 @@ export function paperSet(s) {
 }
 // Draw at shot load, including the paper fibre. Camera moves never trigger
 // noise resampling. A small overscan allows counter-motion during pans.
-export async function drawSet(scene, s, w, h) {
+export async function drawSet(scene, s, w, h, actorId) {
+  const theme = roomTheme(actorId,s.place);
   if(s.look==="M2D" && s.drawnSet){
     const {worldPlate}=await import("../pure2d/worldPlate.js");
     const layer=worldPlate(s,w,h);
@@ -25,7 +28,7 @@ export async function drawSet(scene, s, w, h) {
     scene.userData.animatePlate=t=>{if(layer.draw(t))texture.needsUpdate=true;};
     return texture;
   }
-  if (s.look === "M2D" && s.place !== "Beach Party") {
+  if (!theme && s.look === "M2D" && s.place !== "Beach Party") {
     const { loadPlate } = await import("./m2d/plates.js");
     const plate = await loadPlate(s, w, h);
     if (plate) return attach(scene, plate);
@@ -151,7 +154,8 @@ export async function drawSet(scene, s, w, h) {
       }
     }
     rect(-3, 654, W + 5, 38, club ? "#863d76" : "#99502d");
-    if (library) {
+    if(theme) sitcomRoom({theme,ctx,W,rect,oval,line,night,home,plant});
+    else if (library) {
       for (let x = 5; x < W; x += 155) {
         rect(x, 80, 149, 531, "#784331");
         for (let y = 176; y < 600; y += 87) {

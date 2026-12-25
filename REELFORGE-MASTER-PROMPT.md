@@ -63,6 +63,22 @@ In your hand.
 Case closed.
 ~~~
 
+## Six sitcom actors in 2D
+
+With the original cast selected, allow the signature prop automatically during ordinary talk, reaction, standing and walking shots. Joey carries a sandwich, Rachel a handbag, Monica a spatula, Peter a remote and Brian a martini glass. Lois rests a hand on her hip. Scripted phone, drinking and two-hand tasks take priority. Add `Signature prop: Off` to suppress the routine on an eligible shot. Keep the same choice across adjacent shots for continuity.
+
+Rachel occasionally adjusts her hair while standing, listening, talking, reacting or sitting. `Hair set: Off` suppresses it. `Hair set: On` starts the timing pattern at the cut. For an uninterrupted first adjustment, allow 1.5 seconds with the gesture hand free. Avoid explicit finger and gesture instructions on that shot.
+
+Example with Rachel selected as Girl
+
+~~~text
+[scene: Girl | Cafe | Listen | Medium | Smirk | Hair set: On]
+[boy, nervous]
+I was just about to call you.
+~~~
+
+Toon and M2D use illustrated Home and Cafe interiors for these actors when the default paper set is active. Custom sets, special family staging and explicit sofa setups retain their own staging.
+
 ## Director review compatibility
 
 Write the actual location of each performer independently from what they claim. Separate who is heard from who is visible. Use one unambiguous reveal boundary, preferably a unique exact spoken quote. If a role travels, describe the transition instead of declaring two permanent locations. For precise instructions, use @2 or another one-based spoken line number followed by a colon and the instruction in the silent brief. Do not count headings, blank lines or direction tags. Keep the voiceover clean. A performance vibe is an optional editor setting, never a spoken line or a new script tag. Put the intended tone in ordinary words in the brief. Preserve the two-box output.

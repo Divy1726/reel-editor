@@ -148,6 +148,9 @@ export function fittedTorso(ctx, a, yaw, jacket, height) {
         "M0 114Q9 166 0 245M-50 167Q-19 188 49 164Q-9 190 -50 167M-36 215Q0 232 36 214Q8 235 -36 215",
         0,
       );
+      shape("#f8fbff","M-24 108L0 125L-19 139L-34 119ZM24 108L0 125L19 139L34 119Z",1.4);
+      shape("#c9dbe1","M19 151L45 148L43 170L34 174L21 171Z",0);
+      shape("#fffefa","M20 152L44 149L42 168L34 172L22 169Z",0);
       for (let i = 126; i < 240; i += 26)
         shape("#364752", "M0 " + i + "a2 2 0 1 0 4 0a2 2 0 1 0 -4 0", 0);
     } else if (a.id === "nobita") {
@@ -224,7 +227,7 @@ export function fittedTorso(ctx, a, yaw, jacket, height) {
     ctx.scale(a.shoulder / b.shoulder, sy);
     drawTailoring(
       ctx,
-      ["nene", "ai-chan"].includes(b.id) ? { ...b, rear: null } : b,
+      ["nene", "ai-chan", "rachel", "monica"].includes(b.id) ? { ...b, rear: null } : b,
       false,
       yaw,
       jacket,

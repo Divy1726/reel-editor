@@ -36,6 +36,7 @@ import { inkHand, handPlan, handFrame } from "./rig/hands.js";
 import { stageTwoFrame } from "./pure2d/stageTwoPerformance.js";
 import { actingGain } from "./performance/strength.js";
 import { signatureTrack } from "./stageTwoCast.js";
+import { rearDetails, signaturePlan, carryPose, hairTuck, accessory } from "./rig/sitcom.js";
 import { stageProp } from "./rig/stageArt.js";
 import { paintArm } from "./rig/inkArm.js";
 import { bodyFor, postureFor, applyPosture, projectedArm, traceTorso } from "./pure2d/body.js";
@@ -64,6 +65,7 @@ export async function inkActor(k, root, c, s, chairPose) {
   const instruction = [s.gesture, s.direction, s.note, s.timing?.notes]
     .filter(Boolean)
     .join(" ");
+  const business = art?.sheet && !previewCard && c.stageTwo ? signaturePlan(c.id,s,instruction) : null;
   const crossed = /crossed|cross(?:es)? (?:his |her )?arms/i.test(instruction);
   const handsUp = /hands on head|hands on (?:his|her) head/i.test(instruction);
   const rig = toon ? k.makeCutout(adult) : null;
@@ -838,6 +840,10 @@ export async function inkActor(k, root, c, s, chairPose) {
       ["Drink","Toast","Freeze"].includes(a) ? solvePropContact("mug",anchors,{
         phase:a==="Drink"?react:a==="Toast"?react*.55:.25,
       }) : null;
+    const routine = !crossed && !handsUp && !foldPose && !call && !driving &&
+      B?.m2d?.preset !== "facepalm" ? business : null;
+    const tuck = !hands[1].grip && hands[1].at == null && !s.gestureWindow && routine ? hairTuck(routine,s,t) : 0;
+    if (art?.sheet && frame.yaw<.55) rearDetails(ctx,c.id,h,beat,tuck,walk,m);
     const arm = (q) => {
       const swing = g.foot(q).arm;
       let x = q * 0.422,
@@ -1132,6 +1138,19 @@ export async function inkActor(k, root, c, s, chairPose) {
         y-=lift;
         ex+=.31*lift;
       }
+      const held = q < 0 && !hands[0].grip && !goal && routine?.item;
+      let angle=0;
+      if (held) {
+        [x,y,angle]=carryPose(routine,sx,sy,beat,accent,walk);
+        ex=sx-.17;ey=sy+bones.upperArm*.91;
+      }
+      const brushing = q>0 && tuck>0 && !goal;
+      if (brushing) {
+        x+=(h.x+h.scale.x*.54-x)*tuck+.095*Math.sin(PI*tuck);
+        y+=(h.y+.064+.06*Math.sin(beat*5)-y)*tuck;
+        ex+=(sx+.23-ex)*tuck;
+        ey+=(sy+.14-ey)*tuck;
+      }
       let depth = 0;
       if (!driving) {
         if(pose && ((q<0 && propSol) || (a==="Hug" && goal)))
@@ -1149,7 +1168,7 @@ export async function inkActor(k, root, c, s, chairPose) {
         depth = solved.depth;
       }
       joints?.push({q,sx,sy,ex,ey,x,y});
-      const tank = c.cut === "tank" || (originalArt && ["brian","mitzi","peter"].includes(c.id));
+      const tank = c.cut === "tank" || (originalArt && ["brian","mitzi"].includes(c.id));
       const armPaint = {sx,sy,ex,ey,x,y,depth,width:(art ? art.armWidth*art.scale : body.armWidth)*(hugLayers ? .83 : 1),
         forearmBulge: art && c.id === "popeye" ? .082 : art && ["johnny-bravo","mean-man"].includes(c.id) ? .036 : 0,
         skin,sleeve,dark,short,tank,dress:c.cut==="dress",adult};
@@ -1184,7 +1203,9 @@ export async function inkActor(k, root, c, s, chairPose) {
             ctx.restore();
           }
         }
-        if (signature && (!art || !s.gesture || s.gesture === "Auto") && q < 0 && !hands[0].grip && !goal)
+        if(held) return accessory(ctx,held,x,y,angle,skin,accent);
+        if(brushing && tuck>.36) return accessory(ctx,"Tuck",x,y,.12*tuck,skin,accent);
+        if (!business && signature && (!art || !s.gesture || s.gesture === "Auto") && q < 0 && !hands[0].grip && !goal)
           { if(!live || s.signatureProp) stageProp(ctx, c.id, x, y, oval, rect, line); }
         if (toon && a === "Read" && q < 0) {
           ctx.save();
@@ -1448,7 +1469,7 @@ export async function inkActor(k, root, c, s, chairPose) {
         t,
         mood: m,
         angle: rig.nodes.head.rotation,
-        stagePose:pose,joints,clip:live?.name,stageTwo:performance,viseme:speech.shape,
+        ...(business ? { hairTuck:tuck,signatureItem:routine?.item } : {}),stagePose:pose,joints,clip:live?.name,stageTwo:performance,viseme:speech.shape,
         propContact: propSol ? qaPropContact(propSol, anchors) : null,
         hand: B.lift,
         delta: B.delta,

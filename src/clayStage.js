@@ -691,7 +691,8 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
     }
     if(!cut && paperSet(s)){
       for(const obj of scene.userData.dressing) obj.visible=false;
-      await drawSet(scene,s,width,height);
+      const lead = s.actor==="Both" ? "Boy" : s.actor;
+      await drawSet(scene,s,width,height,cast[lead]?.stageTwo ? cast[lead].id : undefined);
       if (disposed) return () => {};
     }
     relight(scene, s);

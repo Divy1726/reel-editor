@@ -1,3 +1,4 @@
+import { isSitcomActor } from "./rig/sitcom.js";
 import { flatCast } from "./characterLooks.js";
 import { speakerVoice } from "./speakers.js";
 import { lessonFor } from "./lesson.js";
@@ -84,9 +85,12 @@ export function renderKey(first, last, levels, scene, cast, config) {
     scene.focus !== "Performance"
       ? cast
       : cast[scene.actor];
+  const signature = visible === cast
+    ? Object.values(cast).some(isSitcomActor)
+    : isSitcomActor(visible);
   return JSON.stringify(
     [
-      ["M2D", "Ink", "Toon"].includes(scene.look) ? "stage-v31" : scene.performanceLayer ? "stage-v18" : "stage-v16",
+      ["M2D", "Ink", "Toon"].includes(scene.look) ? (signature ? "stage-v32" : "stage-v31") : scene.performanceLayer ? "stage-v18" : "stage-v16",
       first,
       last,
       config,
