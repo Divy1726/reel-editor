@@ -38,3 +38,9 @@ Honest defects listed in docs/stage-two-peak/README.md. PC npm test + render che
 - Characters: cel shadow, rim light, paper grain, clothing folds, hair strands, face depth, contact shadow, depth separation.
 - Proof: public/cast/M2D/stage-two/proofs/ALL-17-DEPTH-MONTAGE.png
 - Honest: still flat vector forms; depth is layered shading/texture, not painterly. Centre cushions partly hidden behind characters.
+
+## Identity pass (2026-12-25)
+- Har character dekhte hi pehchan: facial + body structure alag, label-independent, sab pure 2D.
+- Friends separate actor caricature heads, Johnny true inverted triangle, Peter pear/chin lobes, Shinchan potato/brow bars, Popeye squint/cleft/forearms, Nobita huge glasses slump.
+- Proof: public/cast/M2D/stage-two/proofs/ALL-17-IDENTITY-MONTAGE.png
+- Honest: caricature recognition, not photographic portrait; Mitzi minor character cue-based.

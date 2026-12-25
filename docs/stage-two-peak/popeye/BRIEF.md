@@ -37,3 +37,11 @@ Identity lock (Divy APPROVED PERFECT):
 - Characters: cel shadow, warm rim, clothing folds, hair/beard strands, face depth, blurred cast+contact shadow, backlight separation, paper grain (feTurbulence)+warm wash+vignette.
 - Popeye forearms, anchor tattoos, spinach can/label preserved. Rendered popeye/olive/mean-man.png + popeye-proof.png via ffmpeg, visually checked, 4 iterations (halo rings, beard-over-teeth, hair-on-forehead, pants cel gap fixed).
 - Remaining defects: flat vector vs painterly approved; lid grey blob; beard strands slightly rain-like; Olive sleeve ticks scratch-like, FG sack vase-like; contact shadow partly hidden by FG/label.
+
+## Identity pass (2026-12-25, NO PUSH)
+- Popeye: wide squat head, flat-top sailor cap (was dome), squint-shut eye vs popped eye, protruding cleft chin below grin, corncob pipe with cob dots, thin exposed upper arms vs huge tapered forearms, larger anchor tattoos, spinach leaves (was peas) + peeled lid disc, bowed legs.
+- Olive: thinner noodle arms/legs/waist/skirt, separated slender fingers both hands, bigger bun, slim long pointed nose (was wedge).
+- Mean man: head 112px, bull neck 204px visible both sides of 124px beard (neck > head now reads), black shirt trap wedges so neck emerges from shirt, smaller heavy-lid glaring eyes (was googly).
+- Depth/detail layers kept untouched except detail overlays realigned to new head/beard/skirt.
+- 3 render iterations, proof visually read each time (lid-spoon, goatee-chin, bib-neck fixed in iterations 2-3).
+- Remaining: forearms oval-leaning, cleft modest at proof scale, beard strands slightly rain-like, flat vector vs painterly approved. Not pushed.

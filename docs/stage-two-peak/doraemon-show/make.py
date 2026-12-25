@@ -262,10 +262,39 @@ def nob_detail():
     {rim(["M384 208 q22 40 16 86","M420 418 q8 20 2 38","M386 562 q4 34 0 62"],3.5,"#ffe98a")}
     <path d="M176 312 q-10 14 -4 26 M424 312 q10 14 4 26" fill="none" stroke="#ffffff" stroke-width="5" opacity=".8"/>'''
 
-# ---------------- DEKISUGI ----------------
+# ---------------- IDENTITY PASS: distinct silhouettes ----------------
+# Dekisugi = tallest, slim, small oval head, long legs, side-sweep hair.
+# Shizuka  = mid height, round face, short twin bunches + big pink bows, A-line dress.
+# Nobita   = shortest, huge head + huge glasses, straight bangs, slumped, knock-kneed.
+
+def dek_detail():
+    hair=folds(["M246 132 q58 -26 112 6","M252 152 q52 -20 100 4","M262 118 q46 -18 88 -2"],"#5a5348",3.5,.8)
+    shirt=folds(["M256 340 q-6 60 0 118","M344 340 q6 60 0 118","M252 462 q48 12 96 0"],"#4a9ec4",4,.7)
+    shorts=folds(["M262 512 q-4 40 0 76","M338 512 q4 40 0 76","M300 540 v36"],"#22354f",4,.8)
+    return f'''{hair}{shirt}{shorts}
+    <path d="M272 262 q28 14 56 0 l-3 18 q-25 10 -50 0Z" fill="{SKIN_SH}" opacity=".6"/>
+    <path d="M262 648 q-2 62 0 118 M338 648 q4 62 10 118" fill="none" stroke="{SKIN_SH}" stroke-width="6" opacity=".45"/>
+    {rim(["M366 140 q14 34 8 74","M368 330 q8 60 2 120"])}
+    {sparkle(196,120,.8)}{sparkle(424,168,.65)}'''
+
+def shi_detail():
+    hair=folds(["M196 252 q-16 44 -4 88","M404 252 q16 44 4 88","M246 186 q54 -22 108 0"],"#8a5a33",3.5,.85)
+    dress=folds(["M262 492 q-22 62 -38 118","M338 492 q22 62 38 118","M300 498 v116","M196 600 q104 26 208 0"],"#e55d8c",4,.6)
+    return f'''{hair}{dress}
+    <path d="M268 316 q32 14 64 0 l-3 16 q-29 10 -58 0Z" fill="{SKIN_SH}" opacity=".55"/>
+    <path d="M266 668 q-2 52 0 104 M334 668 q4 52 8 104" fill="none" stroke="{SKIN_SH}" stroke-width="6" opacity=".45"/>
+    {rim(["M420 250 q16 48 2 96","M404 470 q18 62 26 118"])}'''
+
+def nob_detail():
+    polo=folds(["M246 470 q-8 44 0 80","M354 470 q8 44 0 80","M240 540 q60 14 120 0"],"#d99a06",4,.75)
+    shorts=folds(["M254 576 q-2 34 4 62","M346 576 q2 34 -4 62"],"#16294f",4,.85)
+    return f'''{polo}{shorts}
+    <path d="M268 392 q32 14 64 0 l-3 16 q-29 10 -58 0Z" fill="{SKIN_SH}" opacity=".6"/>
+    {rim(["M392 430 q14 56 8 112"],3.5,"#ffe98a")}'''
+
+# ---------------- DEKISUGI (tall, slim, smart) ----------------
 def dekisugi():
     bg=sky()+distant()+cloud(90,118,.9)+cloud(452,92,1.0)
-    # classroom building left: rows of windows, clock, roof
     bg+=f'''<rect x="-10" y="300" width="238" height="330" fill="#fff3d6" {S(5)}/>
     <path d="M-24 306 L109 238 L242 306Z" fill="#4a7fb5" {S(5)}/>
     <circle cx="109" cy="330" r="24" fill="#ffffff" {S(4)}/><path d="M109 330 v-15 M109 330 l11 7" stroke="{O}" stroke-width="4"/>
@@ -282,170 +311,171 @@ def dekisugi():
     <path d="M462 430 h138 M462 560 h138" stroke="{O}" stroke-width="7"/>
     {''.join(f'<path d="M{478+i*20} 430 v130" stroke="{O}" stroke-width="5"/>' for i in range(6))}
     </g>'''+bush(520,700,.9)+bush(70,712,.8)+petals(5)
-    # legs / shoes (one foot forward)
     body=f'''
-    <path d="M252 618 h42 l-4 168 h-36 Z" fill="{SKIN}" {S(5)}/>
-    <path d="M312 618 h42 l16 168 h-38 Z" fill="{SKIN}" {S(5)}/>
-    <path d="M290 640 l-2 146 h-16 l4 -146Z" fill="{SKIN_SH}" opacity=".55"/>
-    {sock(252,772)}{sock(330,772)}
-    {shoe(262,838,"#2e9be6",-1)}{shoe(352,842,"#2e9be6",1)}
-    <!-- shorts -->
-    <path d="M228 540 h148 l8 104 h-64 l-18 -52 l-16 52 h-62 Z" fill="#3d5a80" {S(5.5)}/>
-    <path d="M228 540 h148 l2 26 h-152Z" fill="#2f4767"/>
-    <path d="M244 578 q18 14 34 4 M362 578 q-18 14 -34 4" fill="none" stroke="{O}" stroke-width="4"/>
-    <!-- torso shirt -->
-    <path d="M232 386 q68 -30 136 0 l14 164 q-82 22 -164 0 Z" fill="#8fd8f2" {S(5.5)}/>
-    <path d="M340 378 q34 8 42 26 l12 146 q-26 8 -48 10 Z" fill="#63b8dd" opacity=".65"/>
-    <path d="M272 366 l28 30 l28 -30 l16 22 l-44 34 l-44 -34 Z" fill="#c9f0fc" {S(4.5)}/>
-    <path d="M300 422 v118" stroke="{O}" stroke-width="4"/>
-    <circle cx="300" cy="446" r="5" fill="#fff" {S(3)}/><circle cx="300" cy="520" r="5" fill="#fff" {S(3)}/>
-    <!-- shoulder caps + arms to book -->
-    <path d="M238 382 q-44 6 -48 44 q22 20 52 8 l6 -38Z" fill="#8fd8f2" {S(5.5)}/>
-    <path d="M362 382 q44 6 48 44 q-22 20 -52 8 l-6 -38Z" fill="#8fd8f2" {S(5.5)}/>
-    <path d="M196 424 q-14 62 34 92 l44 22 l14 -34 l-48 -28 q-26 -20 -24 -52Z" fill="{SKIN}" {S(5)}/>
-    <path d="M404 424 q16 58 -22 92 l-40 30 l-20 -30 l44 -34 q24 -22 20 -58Z" fill="{SKIN}" {S(5)}/>
-    <!-- BOOK held to chest -->
-    <g transform="rotate(-4 300 490)">
-      <path d="M232 424 h128 l16 14 v128 h-128 Z" fill="#1d4e9e" {S(6)}/>
-      <path d="M360 424 l16 14 v128 l-16 -12Z" fill="#fff3d0" {S(4.5)}/>
-      <path d="M364 448 l8 6 M364 478 l8 6 M364 508 l8 6" stroke="#d9bd8f" stroke-width="4"/>
-      <rect x="250" y="444" width="88" height="66" rx="8" fill="#ffffff" {S(4)}/>
-      <text x="302" y="492" font-family="Verdana" font-size="36" font-weight="bold" text-anchor="middle" fill="#e23b3b">100</text>
-      <path d="M252 528 h84 M252 544 h60" stroke="#bcd9ea" stroke-width="6"/>
-      <path d="M232 424 h128 v18 h-128Z" fill="#2e6fd6"/>
+    <!-- long slim legs -->
+    <path d="M256 588 h38 l-4 196 h-32 Z" fill="{SKIN}" {S(5)}/>
+    <path d="M310 588 h38 l14 196 h-34 Z" fill="{SKIN}" {S(5)}/>
+    <path d="M290 610 l-2 174 h-14 l3 -174Z" fill="{SKIN_SH}" opacity=".5"/>
+    {sock(254,748,32,60)}{sock(326,748,32,60)}
+    {shoe(262,840,"#2e9be6",-1)}{shoe(350,844,"#2e9be6",1)}
+    <!-- slim shorts -->
+    <path d="M240 472 h122 l6 124 h-56 l-12 -58 l-12 58 h-54 Z" fill="#3d5a80" {S(5.5)}/>
+    <path d="M240 472 h122 l2 24 h-126Z" fill="#2f4767"/>
+    <path d="M254 508 q16 12 30 3 M348 508 q-16 12 -30 3" fill="none" stroke="{O}" stroke-width="4"/>
+    <!-- slim upright torso, tapered waist -->
+    <path d="M238 296 q62 -24 124 0 l-8 182 q-54 14 -108 0 Z" fill="#8fd8f2" {S(5.5)}/>
+    <path d="M330 288 q30 8 32 24 l-6 164 q-22 6 -42 7Z" fill="#63b8dd" opacity=".65"/>
+    <path d="M274 282 l26 28 l26 -28 l14 20 l-40 32 l-40 -32Z" fill="#c9f0fc" {S(4.5)}/>
+    <path d="M300 334 v132" stroke="{O}" stroke-width="4"/>
+    <circle cx="300" cy="362" r="5" fill="#fff" {S(3)}/><circle cx="300" cy="408" r="5" fill="#fff" {S(3)}/><circle cx="300" cy="450" r="5" fill="#fff" {S(3)}/>
+    <!-- left arm raised, index up (smart explaining pose) -->
+    <path d="M244 300 q-40 2 -52 34 q16 22 46 14 l10 -30Z" fill="#8fd8f2" {S(5.5)}/>
+    <path d="M200 332 q-26 -34 -18 -78 l32 -6 q0 40 22 66Z" fill="{SKIN}" {S(5)}/>
+    <g transform="translate(196,238)">
+      <path d="M-14 34 q-12 -30 2 -44 l6 -34 q3 -14 14 -12 q10 2 8 18 l-4 26 q22 -6 26 10 q3 14 -10 20 l-6 22 q-20 10 -36 -6Z" fill="{SKIN}" {S(4.5)}/>
+      <path d="M14 -8 q14 -2 22 4 M12 6 q14 0 22 6" fill="none" stroke="{O}" stroke-width="3.5"/>
     </g>
-    {fingers(214,486,-84,4)}
-    {fingers(318,548,8,4)}
+    <!-- right shoulder + arm down over tucked book -->
+    <path d="M356 300 q40 2 52 34 q-16 22 -46 14 l-10 -30Z" fill="#8fd8f2" {S(5.5)}/>
+    <path d="M398 330 q30 46 16 100 l-10 54 l-36 -10 l16 -56 q10 -46 -6 -80Z" fill="{SKIN}" {S(5)}/>
+    <!-- BOOK tucked under right arm, cover + 100 fully visible -->
+    <g transform="rotate(6 410 452)">
+      <path d="M362 358 h96 l14 12 v160 h-96Z" fill="#1d4e9e" {S(6)}/>
+      <path d="M458 358 l14 12 v160 l-14 -12Z" fill="#fff3d0" {S(4.5)}/>
+      <rect x="376" y="382" width="68" height="56" rx="7" fill="#ffffff" {S(4)}/>
+      <text x="410" y="423" font-family="Verdana" font-size="31" font-weight="bold" text-anchor="middle" fill="#e23b3b">100</text>
+      <path d="M378 460 h64 M378 478 h46 M378 496 h56" stroke="#bcd9ea" stroke-width="6"/>
+      <path d="M362 358 h96 v16 h-96Z" fill="#2e6fd6"/>
+    </g>
+    {fingers(360,470,-80,4)}
     '''
     head=f'''
-    <g transform="rotate(3 300 260)">
-    <path d="M282 330 h36 l4 44 q-22 12 -44 0Z" fill="{SKIN}" {S(4.5)}/>
-    <ellipse cx="206" cy="268" rx="17" ry="24" fill="{SKIN}" {S(4.5)}/>
-    <ellipse cx="394" cy="268" rx="17" ry="24" fill="{SKIN}" {S(4.5)}/>
-    <path d="M300 158 q96 0 94 102 q-2 84 -94 88 q-92 -4 -94 -88 q-2 -102 94 -102Z" fill="{SKIN}" {S(5.5)}/>
-    <path d="M352 176 q44 30 42 92 q-2 58 -40 76 q26 -84 -2 -168Z" fill="{SKIN_SH}" opacity=".4"/>
-    <!-- neat side-swept hair, pointed flick left -->
-    <path d="M202 262 q-14 -66 30 -96 l-34 -30 q44 -6 70 18 q58 -30 104 6 q40 32 24 102 q-8 -44 -34 -58 q-70 -34 -128 -6 q-26 14 -32 64Z" fill="{HAIR}" {S(5.5)}/>
-    <path d="M238 176 q60 -34 118 -8 M252 196 q52 -26 102 -8 M226 214 q34 -30 74 -34" fill="none" stroke="{HAIR_SH}" stroke-width="5"/>
+    <g transform="rotate(2 300 190)">
+    <path d="M284 248 h32 l3 40 q-19 10 -38 0Z" fill="{SKIN}" {S(4.5)}/>
+    <ellipse cx="228" cy="192" rx="14" ry="21" fill="{SKIN}" {S(4.5)}/>
+    <ellipse cx="372" cy="192" rx="14" ry="21" fill="{SKIN}" {S(4.5)}/>
+    <!-- narrow oval face, tapered chin -->
+    <path d="M300 100 q72 0 72 82 q0 62 -72 82 q-72 -20 -72 -82 q0 -82 72 -82Z" fill="{SKIN}" {S(5.5)}/>
+    <path d="M340 118 q32 26 32 70 q0 44 -30 64 q18 -68 -2 -134Z" fill="{SKIN_SH}" opacity=".38"/>
+    <!-- neat side-sweep: diagonal fringe, part + cowlick flick, short sideburns -->
+    <path d="M228 196 q-8 -72 44 -92 l-14 -18 q26 -2 38 14 q52 -16 78 22 q14 36 0 80 q-4 -30 -20 -42 q-52 -34 -102 -14 q-16 8 -22 56Z" fill="{HAIR}" {S(5.5)}/>
+    <path d="M250 140 q52 -30 104 2 M262 122 q44 -20 84 -2" fill="none" stroke="{HAIR_SH}" stroke-width="4.5"/>
+    <!-- straight neat brows -->
+    <path d="M248 176 q20 -7 38 -2 M314 174 q18 -5 38 2" fill="none" stroke="{O}" stroke-width="5"/>
+    <!-- calm almond eyes, half-lidded, NO glasses -->
+    <path d="M250 200 q17 -13 36 0 q-17 12 -36 0Z" fill="#ffffff" {S(4)}/>
+    <path d="M314 200 q17 -13 36 0 q-17 12 -36 0Z" fill="#ffffff" {S(4)}/>
+    <circle cx="269" cy="199" r="7.5" fill="#3a2417"/><circle cx="331" cy="199" r="7.5" fill="#3a2417"/>
+    <circle cx="272" cy="196" r="2.6" fill="#fff"/><circle cx="334" cy="196" r="2.6" fill="#fff"/>
+    <path d="M248 196 q20 -12 40 -2 M312 194 q20 -10 40 2" fill="none" stroke="{O}" stroke-width="5"/>
+    <path d="M298 212 q7 9 0 14" fill="none" stroke="{O}" stroke-width="4"/>
+    <path d="M282 240 q18 11 36 -1" fill="none" stroke="{O}" stroke-width="5"/>
+    <ellipse cx="252" cy="228" rx="11" ry="6" fill="#f49a8a" opacity=".65"/>
+    <ellipse cx="348" cy="228" rx="11" ry="6" fill="#f49a8a" opacity=".65"/>
+    </g>'''
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">{DEFS}{bg}{ground()}{dek_bg_depth()}{haze()}{back_separation()}{contact([(262,852,56),(350,856,56)])}{body}{head}{dek_detail()}{fg_outdoor()}{finish()}{nameplate("DEKISUGI","#2e9be6")}</svg>'
 
-    <!-- calm smart eyes, NO glasses -->
-    <path d="M232 244 q24 -12 46 -2 M322 242 q22 -10 46 2" fill="none" stroke="{O}" stroke-width="5"/>
-    <ellipse cx="256" cy="276" rx="20" ry="29" fill="#fff" {S(4)}/>
-    <ellipse cx="344" cy="276" rx="20" ry="29" fill="#fff" {S(4)}/>
-    <ellipse cx="258" cy="280" rx="8" ry="15" fill="{O}"/><ellipse cx="342" cy="280" rx="8" ry="15" fill="{O}"/>
-    <circle cx="261" cy="273" r="3.5" fill="#fff"/><circle cx="345" cy="273" r="3.5" fill="#fff"/>
-    <path d="M298 292 q8 10 0 16" fill="none" stroke="{O}" stroke-width="4"/>
-    <path d="M272 322 q28 16 54 -2" fill="none" stroke="{O}" stroke-width="5"/>
-    <path d="M228 308 q14 8 28 2 M344 310 q14 6 28 -2" stroke="#f49a8a" stroke-width="6" fill="none" opacity=".8"/>
-    </g>{sparkle(168,150,1.1)}{sparkle(440,196,.8)}'''
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">{DEFS}{bg}{ground()}{dek_bg_depth()}{haze()}{back_separation()}{contact([(262,850,60),(352,854,60)])}{body}{head}{dek_detail()}{fg_outdoor()}{finish()}{nameplate("DEKISUGI","#2e9be6")}</svg>'
-
-# ---------------- SHIZUKA ----------------
+# ---------------- SHIZUKA (round face, twin bunches, A-line) ----------------
 def shizuka():
     bg=sky("#6fd0f5")+distant()+cloud(96,112,.95)+cloud(462,140,.85)+house(368,300,244,246,"#b5652f","#fff0dc")+house(-66,330,196,216,"#4a7fb5","#ffe9c4")+pole(84,104,486)
     bg+=tree(520,452,.8)+fence(372,640,7)+bush(96,700,1)+bush(500,724,.75)+petals(8)
     bg+=f'<g><rect x="36" y="560" width="52" height="44" rx="6" fill="#c96f4a" {S(4)}/><circle cx="52" cy="548" r="13" fill="#ff7fae" {S(3)}/><circle cx="74" cy="540" r="11" fill="#ffb84d" {S(3)}/></g>'
-    # violin (behind bow, in front of dress left)
     violin=f'''
-    <g transform="rotate(-38 210 392)">
-      <path d="M205 322 q34 -6 38 26 q26 12 18 40 q22 26 2 56 q-16 30 -58 30 q-42 0 -58 -30 q-20 -30 2 -56 q-8 -28 18 -40 q4 -32 38 -26Z" fill="#b45f24" {S(5.5)}/>
-      <path d="M205 336 q26 -4 30 20 q20 12 12 34 q18 22 0 44 q-14 22 -42 22 q-28 0 -42 -22 q-18 -22 0 -44 q-8 -22 12 -34 q4 -24 30 -20Z" fill="#d9822e"/>
-      <path d="M168 398 q-8 22 4 38 M242 398 q8 22 -4 38" fill="none" stroke="{O}" stroke-width="5"/>
-      <rect x="186" y="420" width="38" height="10" rx="3" fill="#7a3d14" {S(3)}/>
-      <path d="M196 322 v118 M203 322 v118 M210 322 v118 M217 322 v118" stroke="#f7e7c3" stroke-width="2.2"/>
-      <ellipse cx="205" cy="462" rx="24" ry="10" fill="#3a2417" {S(3.5)}/>
+    <g transform="rotate(-34 212 430)">
+      <path d="M207 356 q32 -6 36 24 q24 11 17 37 q21 24 2 52 q-15 28 -55 28 q-40 0 -55 -28 q-19 -28 2 -52 q-7 -26 17 -37 q4 -30 36 -24Z" fill="#b45f24" {S(5.5)}/>
+      <path d="M207 370 q24 -4 28 18 q19 11 11 31 q17 21 0 41 q-13 21 -39 21 q-26 0 -39 -21 q-17 -21 0 -41 q-8 -20 11 -31 q4 -22 28 -18Z" fill="#d9822e"/>
+      <path d="M172 426 q-8 21 4 36 M242 426 q8 21 -4 36" fill="none" stroke="{O}" stroke-width="5"/>
+      <rect x="189" y="448" width="36" height="10" rx="3" fill="#7a3d14" {S(3)}/>
+      <path d="M198 356 v112 M205 356 v112 M212 356 v112 M219 356 v112" stroke="#f7e7c3" stroke-width="2.2"/>
+      <ellipse cx="207" cy="486" rx="23" ry="10" fill="#3a2417" {S(3.5)}/>
     </g>
-    <!-- neck + scroll to upper-left -->
-    <path d="M196 348 L112 286 l14 -18 l92 58Z" fill="#7a3d14" {S(4.5)}/>
-    <path d="M188 340 L116 288 M196 350 L126 300" stroke="#f7e7c3" stroke-width="2.2"/>
-    <circle cx="104" cy="272" r="17" fill="#b45f24" {S(4.5)}/>
-    <path d="M104 272 m-9 0 a9 9 0 1 1 9 9 a5 5 0 1 0 -5 -5" fill="none" stroke="{O}" stroke-width="3.5"/>
-    <path d="M122 282 l16 -14 M132 292 l16 -12" stroke="{O}" stroke-width="6"/>
+    <path d="M198 382 L118 316 l13 -17 l88 56Z" fill="#7a3d14" {S(4.5)}/>
+    <path d="M190 374 L122 318 M198 384 L132 330" stroke="#f7e7c3" stroke-width="2.2"/>
+    <circle cx="110" cy="302" r="16" fill="#b45f24" {S(4.5)}/>
+    <path d="M110 302 m-8 0 a8 8 0 1 1 8 8 a4.5 4.5 0 1 0 -4.5 -4.5" fill="none" stroke="{O}" stroke-width="3.5"/>
+    <path d="M126 312 l15 -13 M136 322 l15 -11" stroke="{O}" stroke-width="6"/>
     '''
     body=f'''
-    <path d="M258 640 h36 l-2 140 h-32Z" fill="{SKIN}" {S(5)}/>
-    <path d="M308 640 h36 l12 140 h-34Z" fill="{SKIN}" {S(5)}/>
-    {sock(256,758,34,40)}{sock(320,758,34,40)}
-    <g transform="translate(268,828)"><path d="M-36 8 q-6 -30 24 -34 l38 -2 q26 4 26 24 q0 14 -20 14Z" fill="#ff6f9c" {S(5)}/><path d="M-36 10 h88" stroke="#fff" stroke-width="8"/><rect x="-14" y="-30" width="52" height="13" rx="6" fill="#ff8fb2" {S(4)}/><rect x="8" y="-29" width="14" height="11" fill="#ffd94d" {S(3)}/></g>
-    <g transform="translate(344,832)"><path d="M-36 8 q-6 -30 24 -34 l38 -2 q26 4 26 24 q0 14 -20 14Z" fill="#ff6f9c" {S(5)}/><path d="M-36 10 h88" stroke="#fff" stroke-width="8"/><rect x="-14" y="-30" width="52" height="13" rx="6" fill="#ff8fb2" {S(4)}/><rect x="8" y="-29" width="14" height="11" fill="#ffd94d" {S(3)}/></g>
-    <!-- dress -->
-    <path d="M240 384 q60 -26 120 0 l16 92 l44 168 q-120 34 -240 0 l44 -168Z" fill="#ff8fb2" {S(5.5)}/>
-    <path d="M330 380 q30 6 40 26 l14 70 l40 162 q-30 10 -58 14 Z" fill="#ef6f97" opacity=".7"/>
-    <path d="M184 618 q116 32 232 0 l8 30 q-124 36 -248 0Z" fill="#ffffff" {S(4.5)}/>
-    <path d="M252 486 q-16 70 -30 128 M300 492 v132 M348 486 q16 70 30 128" fill="none" stroke="#e55d8c" stroke-width="4"/>
-    <path d="M238 476 q62 18 124 0 l4 22 q-66 18 -132 0Z" fill="#ef6f97" {S(4)}/>
-    <!-- puff shoulder caps -->
-    <circle cx="232" cy="404" r="34" fill="#ffa9c2" {S(5.5)}/>
-    <circle cx="368" cy="404" r="34" fill="#ffa9c2" {S(5.5)}/>
-    <path d="M210 428 q22 12 44 0 M346 428 q22 12 44 0" fill="none" stroke="{O}" stroke-width="4"/>
+    <path d="M260 632 h34 l-2 152 h-30Z" fill="{SKIN}" {S(5)}/>
+    <path d="M308 632 h34 l10 152 h-32Z" fill="{SKIN}" {S(5)}/>
+    {sock(256,748,32,56)}{sock(318,748,32,56)}
+    <g transform="translate(266,830)"><path d="M-36 8 q-6 -30 24 -34 l38 -2 q26 4 26 24 q0 14 -20 14Z" fill="#ff6f9c" {S(5)}/><path d="M-36 10 h88" stroke="#fff" stroke-width="8"/><rect x="-14" y="-30" width="52" height="13" rx="6" fill="#ff8fb2" {S(4)}/><rect x="8" y="-29" width="14" height="11" fill="#ffd94d" {S(3)}/></g>
+    <g transform="translate(342,834)"><path d="M-36 8 q-6 -30 24 -34 l38 -2 q26 4 26 24 q0 14 -20 14Z" fill="#ff6f9c" {S(5)}/><path d="M-36 10 h88" stroke="#fff" stroke-width="8"/><rect x="-14" y="-30" width="52" height="13" rx="6" fill="#ff8fb2" {S(4)}/><rect x="8" y="-29" width="14" height="11" fill="#ffd94d" {S(3)}/></g>
+    <!-- A-line dress: narrow waist, wide flared hem -->
+    <path d="M244 340 q56 -22 112 0 l10 128 l62 164 q-128 34 -256 0 l62 -164Z" fill="#ff8fb2" {S(5.5)}/>
+    <path d="M326 336 q28 8 32 28 l8 104 l58 158 q-30 10 -60 14Z" fill="#ef6f97" opacity=".65"/>
+    <path d="M178 602 q122 32 244 0 l7 32 q-129 36 -258 0Z" fill="#ffffff" {S(4.5)}/>
+    <path d="M240 464 q60 16 120 0 l3 22 q-63 16 -126 0Z" fill="#ef6f97" {S(4)}/>
+    <!-- puff sleeves -->
+    <circle cx="236" cy="362" r="31" fill="#ffa9c2" {S(5.5)}/>
+    <circle cx="364" cy="362" r="31" fill="#ffa9c2" {S(5.5)}/>
+    <path d="M214 384 q22 11 44 0 M342 384 q22 11 44 0" fill="none" stroke="{O}" stroke-width="4"/>
     <!-- left arm up to violin neck -->
-    <path d="M222 424 q-52 -30 -62 -86 l30 -12 q14 44 52 62Z" fill="{SKIN}" {S(5)}/>
+    <path d="M228 382 q-48 -22 -66 -72 l30 -12 q16 42 52 58Z" fill="{SKIN}" {S(5)}/>
     <!-- right arm out holding bow -->
-    <path d="M378 424 q58 6 84 -34 l26 20 q-34 56 -96 52Z" fill="{SKIN}" {S(5)}/>
+    <path d="M372 382 q54 2 82 -36 l26 20 q-32 54 -92 52Z" fill="{SKIN}" {S(5)}/>
     {violin}
-    <!-- bow across strings -->
-    <path d="M138 528 L452 322" stroke="#4a2a0e" stroke-width="8"/>
-    <path d="M150 540 L456 338" stroke="#fff6e0" stroke-width="4"/>
-    <rect x="430" y="344" width="30" height="14" rx="5" transform="rotate(-19 445 351)" fill="{O}"/>
-    {fingers(150,300,38,4)}
-    {fingers(438,362,-30,4)}
-    <!-- collar + bow (over dress, under chin) -->
-    <path d="M258 366 q42 30 84 0 l10 30 q-52 34 -104 0Z" fill="#ffffff" {S(4.5)}/>
-    <g><path d="M300 410 l-38 -20 q-14 22 0 40Z M300 410 l38 -20 q14 22 0 40Z" fill="#ffffff" {S(4.5)}/>
-    <circle cx="300" cy="410" r="11" fill="#ffe3ee" {S(4)}/>
-    <path d="M292 420 l-8 30 l16 -8 l8 14 l6 -34" fill="#ffffff" {S(4)}/></g>
+    <path d="M150 540 L462 348" stroke="#4a2a0e" stroke-width="8"/>
+    <path d="M162 552 L466 364" stroke="#fff6e0" stroke-width="4"/>
+    <rect x="438" y="368" width="30" height="14" rx="5" transform="rotate(-19 453 375)" fill="{O}"/>
+    {fingers(152,320,38,4)}
+    {fingers(446,382,-30,4)}
+    <!-- collar + chest bow -->
+    <path d="M260 324 q40 28 80 0 l9 28 q-49 32 -98 0Z" fill="#ffffff" {S(4.5)}/>
+    <g><path d="M300 366 l-36 -19 q-13 21 0 38Z M300 366 l36 -19 q13 21 0 38Z" fill="#ffffff" {S(4.5)}/>
+    <circle cx="300" cy="366" r="11" fill="#ffe3ee" {S(4)}/>
+    <path d="M292 376 l-8 28 l15 -7 l8 13 l6 -32" fill="#ffffff" {S(4)}/></g>
     '''
     notes=f'''<g fill="{O}" font-family="Verdana" font-weight="bold">
     <text x="452" y="270" font-size="52">♪</text><text x="500" y="340" font-size="40" fill="#e55d8c">♫</text>
     <text x="96" y="196" font-size="42" fill="#e55d8c">♪</text></g>{sparkle(470,210,.9,"#ff8fb2")}'''
     head=f'''
-    <!-- pigtails behind head -->
-    <path d="M214 232 q-58 10 -54 74 q2 52 40 78 q30 -52 28 -112Z" fill="#6b3f24" {S(5.5)}/>
-    <path d="M386 232 q58 10 54 74 q-2 52 -40 78 q-30 -52 -28 -112Z" fill="#6b3f24" {S(5.5)}/>
-    <path d="M188 262 q-14 52 8 96 M412 262 q14 52 -8 96" fill="none" stroke="#8a5a33" stroke-width="5"/>
-    <path d="M282 330 h36 l4 42 q-22 12 -44 0Z" fill="{SKIN}" {S(4.5)}/>
-    <ellipse cx="208" cy="270" rx="16" ry="23" fill="{SKIN}" {S(4.5)}/>
-    <ellipse cx="392" cy="270" rx="16" ry="23" fill="{SKIN}" {S(4.5)}/>
-    <path d="M300 156 q94 0 92 100 q-2 84 -92 88 q-90 -4 -92 -88 q-2 -100 92 -100Z" fill="{SKIN}" {S(5.5)}/>
-    <!-- hair cap + scalloped bangs -->
-    <path d="M204 268 q-10 -104 96 -112 q106 8 96 112 q-4 -52 -34 -66 q6 22 -6 30 q-16 -30 -56 -30 q-40 0 -56 30 q-12 -8 -6 -30 q-30 14 -34 66Z" fill="#6b3f24" {S(5.5)}/>
-    <path d="M244 182 q56 -26 112 0 M262 168 q38 -14 76 0" fill="none" stroke="#8a5a33" stroke-width="5"/>
-    <!-- pink bows at pigtail ties -->
-    <g><path d="M212 226 l-40 -22 q-12 26 4 44Z M212 226 l34 -30 q18 22 4 44Z" fill="#ff5d8f" {S(4.5)}/><circle cx="212" cy="226" r="11" fill="#ff8fb2" {S(4)}/></g>
-    <g><path d="M388 226 l40 -22 q12 26 -4 44Z M388 226 l-34 -30 q-18 22 -4 44Z" fill="#ff5d8f" {S(4.5)}/><circle cx="388" cy="226" r="11" fill="#ff8fb2" {S(4)}/></g>
-    <!-- sparkle eyes + lashes -->
-    <path d="M230 248 q24 -12 48 -2 M322 246 q24 -10 48 2" fill="none" stroke="{O}" stroke-width="5"/>
-    <ellipse cx="254" cy="280" rx="19" ry="28" fill="#fff" {S(4)}/>
-    <ellipse cx="346" cy="280" rx="19" ry="28" fill="#fff" {S(4)}/>
-    <ellipse cx="254" cy="284" rx="11" ry="19" fill="#5a3418"/><ellipse cx="346" cy="284" rx="11" ry="19" fill="#5a3418"/>
-    <ellipse cx="254" cy="288" rx="5.5" ry="10" fill="{O}"/><ellipse cx="346" cy="288" rx="5.5" ry="10" fill="{O}"/>
-    <circle cx="249" cy="274" r="5" fill="#fff"/><circle cx="341" cy="274" r="5" fill="#fff"/>
-    <circle cx="260" cy="296" r="3" fill="#fff"/><circle cx="352" cy="296" r="3" fill="#fff"/>
-    <path d="M236 258 l-14 -10 M366 258 l14 -10 M240 268 l-16 -4 M362 268 l16 -4" stroke="{O}" stroke-width="5"/>
-    <path d="M298 296 q7 9 0 14" fill="none" stroke="{O}" stroke-width="4"/>
-    <path d="M278 320 q22 20 44 0 q-4 24 -22 24 q-18 0 -22 -24Z" fill="#a63a4a" {S(4)}/>
-    <path d="M288 336 q12 8 24 0 q-4 9 -12 9 q-8 0 -12 -9Z" fill="#ff8fa3"/>
-    <ellipse cx="232" cy="312" rx="17" ry="9" fill="#f49a8a" opacity=".85"/>
-    <ellipse cx="368" cy="312" rx="17" ry="9" fill="#f49a8a" opacity=".85"/>
+    <!-- SHORT twin bunches flaring out at ear level, curled tips -->
+    <path d="M226 208 q-52 -6 -62 42 q-8 40 20 60 q-14 26 10 44 q28 18 46 -16 q14 -28 8 -78 q-4 -42 -22 -52Z" fill="#6b3f24" {S(5.5)}/>
+    <path d="M374 208 q52 -6 62 42 q8 40 -20 60 q14 26 -10 44 q-28 18 -46 -16 q-14 -28 -8 -78 q4 -42 22 -52Z" fill="#6b3f24" {S(5.5)}/>
+    <path d="M192 244 q-12 44 6 84 M408 244 q12 44 -6 84 M206 336 q10 16 26 14 M394 336 q-10 16 -26 14" fill="none" stroke="#8a5a33" stroke-width="5"/>
+    <path d="M284 306 h32 l3 34 q-19 10 -38 0Z" fill="{SKIN}" {S(4.5)}/>
+    <ellipse cx="216" cy="252" rx="15" ry="21" fill="{SKIN}" {S(4.5)}/>
+    <ellipse cx="384" cy="252" rx="15" ry="21" fill="{SKIN}" {S(4.5)}/>
+    <!-- ROUND face, wide low cheeks -->
+    <path d="M300 150 q86 0 86 84 q0 76 -86 86 q-86 -10 -86 -86 q0 -84 86 -84Z" fill="{SKIN}" {S(5.5)}/>
+    <path d="M352 172 q34 28 34 68 q0 48 -38 70 q24 -70 4 -138Z" fill="{SKIN_SH}" opacity=".35"/>
+    <!-- scalloped bangs -->
+    <path d="M212 246 q-8 -92 88 -96 q96 4 88 96 q-6 -40 -30 -54 q4 20 -8 28 q-14 -28 -50 -28 q-36 0 -50 28 q-12 -8 -8 -28 q-24 14 -30 54Z" fill="#6b3f24" {S(5.5)}/>
+    <path d="M248 176 q52 -22 104 0" fill="none" stroke="#8a5a33" stroke-width="5"/>
+    <!-- BIG pink bows outside silhouette at bunch ties -->
+    <g><path d="M214 204 l-48 -26 q-14 30 4 52Z M214 204 l36 -38 q20 26 4 52Z" fill="#ff5d8f" {S(4.5)}/><circle cx="214" cy="204" r="12" fill="#ff8fb2" {S(4)}/></g>
+    <g><path d="M386 204 l48 -26 q14 30 -4 52Z M386 204 l-36 -38 q-20 26 -4 52Z" fill="#ff5d8f" {S(4.5)}/><circle cx="386" cy="204" r="12" fill="#ff8fb2" {S(4)}/></g>
+    <!-- arched brows, big round sparkle eyes + lashes -->
+    <path d="M234 234 q24 -13 46 -3 M320 231 q22 -10 46 3" fill="none" stroke="{O}" stroke-width="5"/>
+    <ellipse cx="257" cy="264" rx="18" ry="22" fill="#fff" {S(4)}/>
+    <ellipse cx="343" cy="264" rx="18" ry="22" fill="#fff" {S(4)}/>
+    <ellipse cx="257" cy="267" rx="11" ry="16" fill="#5a3418"/><ellipse cx="343" cy="267" rx="11" ry="16" fill="#5a3418"/>
+    <ellipse cx="257" cy="270" rx="5.5" ry="9" fill="{O}"/><ellipse cx="343" cy="270" rx="5.5" ry="9" fill="{O}"/>
+    <circle cx="252" cy="258" r="5" fill="#fff"/><circle cx="338" cy="258" r="5" fill="#fff"/>
+    <circle cx="263" cy="278" r="3" fill="#fff"/><circle cx="349" cy="278" r="3" fill="#fff"/>
+    <path d="M240 246 l-15 -11 M362 246 l15 -11 M238 258 l-17 -4 M364 258 l17 -4" stroke="{O}" stroke-width="5"/>
+    <path d="M298 282 q6 8 0 13" fill="none" stroke="{O}" stroke-width="4"/>
+    <path d="M279 302 q21 19 42 0 q-4 23 -21 23 q-17 0 -21 -23Z" fill="#a63a4a" {S(4)}/>
+    <path d="M289 318 q11 7 22 0 q-4 8 -11 8 q-7 0 -11 -8Z" fill="#ff8fa3"/>
+    <ellipse cx="234" cy="294" rx="17" ry="9" fill="#f49a8a" opacity=".9"/>
+    <ellipse cx="366" cy="294" rx="17" ry="9" fill="#f49a8a" opacity=".9"/>
     '''
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">{DEFS}{bg}{ground("#f6e3c2")}{shi_bg_depth()}{haze()}{back_separation()}{contact([(268,842,58),(344,846,58)])}{body}{head}{shi_detail()}{notes}{fg_outdoor()}{finish()}{nameplate("SHIZUKA","#ff5d8f")}</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">{DEFS}{bg}{ground("#f6e3c2")}{shi_bg_depth()}{haze()}{back_separation()}{contact([(266,844,56),(342,848,56)])}{body}{head}{shi_detail()}{notes}{fg_outdoor()}{finish()}{nameplate("SHIZUKA","#ff5d8f")}</svg>'
 
-# ---------------- NOBITA ----------------
+# ---------------- NOBITA (shortest, huge head/glasses, slump) ----------------
 def nobita():
     bg=f'''<rect width="600" height="900" fill="#ffe9c9"/>
     <rect width="600" height="120" fill="#f7d9a8"/><path d="M0 120 H600" stroke="{O}" stroke-width="5"/>
-    <!-- window with curtains + street view -->
     <rect x="392" y="140" width="176" height="216" fill="#8fd8f2" {S(5)}/>
     <path d="M480 140 v216 M392 248 h176" stroke="{O}" stroke-width="4"/>
     <path d="M392 330 l50 -34 l44 26 l40 -30 l42 38 v26 h-176Z" fill="#57b83e" {S(3.5)}/>
     <circle cx="528" cy="182" r="22" fill="#ffd94d" {S(3.5)}/>
     <path d="M392 140 h44 q-8 110 6 216 h-50Z" fill="#7ec8e3" {S(4)}/>
     <path d="M568 140 h-44 q8 110 -6 216 h50Z" fill="#7ec8e3" {S(4)}/>
-    <!-- wall clock + calendar -->
     <circle cx="96" cy="196" r="42" fill="#ffffff" {S(5)}/><path d="M96 196 v-26 M96 196 l18 10" stroke="{O}" stroke-width="5"/>
     <rect x="168" y="152" width="74" height="92" fill="#ffffff" {S(4)}/><rect x="168" y="152" width="74" height="24" fill="#e23b3b" {S(3.5)}/>
     <path d="M180 192 h50 M180 210 h50 M180 228 h34" stroke="#b8c4c9" stroke-width="5"/>
-    <!-- bookshelf left -->
     <rect x="18" y="300" width="118" height="300" fill="#a06a3b" {S(5)}/>
     <path d="M18 398 h118 M18 498 h118" stroke="{O}" stroke-width="5"/>
     '''
@@ -454,7 +484,6 @@ def nobita():
     for i,c in enumerate(["#2e9be6","#ff8c42","#57b83e","#e23b3b"]):
         bg+=f'<rect x="{30+i*20}" y="424" width="16" height="68" fill="{c}" {S(2.5)}/>'
     bg+=f'''<circle cx="76" cy="548" r="30" fill="#ffd94d" {S(4)}/><path d="M76 518 v-14 M58 532 q18 -12 36 0" fill="none" stroke="{O}" stroke-width="4"/>
-    <!-- study desk right: lamp, books, paper, chair -->
     <rect x="420" y="560" width="168" height="22" fill="#a06a3b" {S(4.5)}/>
     <path d="M436 582 v150 M572 582 v150" stroke="{O}" stroke-width="10"/>
     <rect x="448" y="590" width="112" height="52" fill="#c98d54" {S(4)}/><circle cx="504" cy="616" r="6" fill="#ffd94d" {S(3)}/>
@@ -462,81 +491,82 @@ def nobita():
     <path d="M500 500 l64 -18 l10 34 l-64 16Z" fill="#57b83e" {S(4.5)}/><circle cx="532" cy="522" r="9" fill="#fff3a0"/>
     <rect x="438" y="528" width="66" height="30" fill="#ffffff" {S(3.5)}/><path d="M448 540 h46 M448 550 h34" stroke="#b8c4c9" stroke-width="4"/>
     <rect x="452" y="506" width="52" height="20" fill="#e23b3b" {S(3.5)}/>
-    <!-- futon left foreground -->
     <path d="M4 686 q118 -40 216 0 l8 76 q-114 30 -224 0Z" fill="#7ec8e3" {S(5)}/>
     <path d="M8 724 q102 -26 200 0" fill="none" stroke="#4a9ec4" stroke-width="6"/>
     <rect x="26" y="646" width="104" height="50" rx="20" fill="#ffffff" {S(4.5)}/>
-    <!-- tatami floor -->
     <rect y="742" width="600" height="158" fill="#d9c98a"/>
     <path d="M0 742 H600" stroke="{O}" stroke-width="5"/>
     <path d="M0 800 H600 M0 856 H600 M150 742 V900 M450 742 V900" stroke="#b3a05e" stroke-width="5"/>
     <ellipse cx="300" cy="852" rx="150" ry="24" fill="#000" opacity=".14"/>'''
     body=f'''
-    <!-- knock-kneed legs -->
-    <path d="M252 612 h40 l14 158 h-36Z" fill="{SKIN}" {S(5)}/>
-    <path d="M312 612 h40 l-12 158 h-36Z" fill="{SKIN}" {S(5)}/>
-    {sock(268,756)}{sock(300,756)}
-    {shoe(262,836,"#e23b3b",-1)}{shoe(338,836,"#e23b3b",1)}
+    <!-- short knock-kneed legs: knees together, calves out -->
+    <path d="M250 638 h42 l8 62 l-22 88 h-34 l14 -88Z" fill="{SKIN}" {S(5)}/>
+    <path d="M310 638 h42 l-6 62 l22 88 h-34 l-20 -88Z" fill="{SKIN}" {S(5)}/>
+    <path d="M282 700 q18 12 36 0" fill="none" stroke="{SKIN_SH}" stroke-width="6"/>
+    {sock(250,750,32,54)}{sock(324,750,32,54)}
+    <g transform="rotate(-14 252 838)">{shoe(252,838,"#e23b3b",-1)}</g>
+    <g transform="rotate(14 350 838)">{shoe(350,838,"#e23b3b",1)}</g>
     <!-- shorts -->
-    <path d="M224 532 h152 l10 102 h-66 l-20 -50 l-18 50 h-64Z" fill="#274b9f" {S(5.5)}/>
-    <path d="M224 532 h152 l2 24 h-156Z" fill="#1d3a7d"/>
-    <path d="M240 570 q18 14 34 4 M364 570 q-18 14 -34 4" fill="none" stroke="{O}" stroke-width="4"/>
-    <!-- hunched yellow polo, drooped shoulders -->
-    <path d="M226 402 q74 -34 148 0 q22 70 12 148 q-86 20 -172 0 q-10 -78 12 -148Z" fill="#ffd21f" {S(5.5)}/>
-    <path d="M336 392 q36 12 44 44 q10 56 4 112 q-26 8 -50 10Z" fill="#f0b90b" opacity=".7"/>
-    <path d="M268 378 l32 32 l32 -32 l18 24 l-50 36 l-50 -36Z" fill="#ffffff" {S(4.5)}/>
-    <path d="M300 438 v64" stroke="{O}" stroke-width="4"/>
-    <circle cx="300" cy="456" r="5" fill="#fff" {S(3)}/><circle cx="300" cy="482" r="5" fill="#fff" {S(3)}/>
-    <path d="M252 520 q48 14 96 0" fill="none" stroke="#d99a06" stroke-width="5"/>
-    <!-- drooped shoulder caps + limp arms -->
-    <path d="M232 398 q-46 2 -54 40 q20 24 54 14 l8 -34Z" fill="#ffd21f" {S(5.5)}/>
-    <path d="M368 398 q46 2 54 40 q-20 24 -54 14 l-8 -34Z" fill="#ffd21f" {S(5.5)}/>
-    <path d="M186 436 q-16 84 10 138 l34 -8 q-20 -64 -12 -122Z" fill="{SKIN}" {S(5)}/>
-    <path d="M414 436 q16 84 -10 138 l-34 -8 q20 -64 12 -122Z" fill="{SKIN}" {S(5)}/>
-    {fingers(196,572,14,4)}
-    {fingers(368,572,-14,4)}
+    <path d="M230 548 h140 l8 100 h-62 l-16 -48 l-16 48 h-62Z" fill="#274b9f" {S(5.5)}/>
+    <path d="M230 548 h140 l2 23 h-144Z" fill="#1d3a7d"/>
+    <path d="M246 584 q17 13 32 3 M358 584 q-17 13 -32 3" fill="none" stroke="{O}" stroke-width="4"/>
+    <!-- SLUMPED torso: drooped shoulders, hunched back, belly out -->
+    <path d="M300 402 q52 -2 78 40 q24 58 16 122 q-94 20 -188 0 q-8 -64 16 -122 q26 -42 78 -40Z" fill="#ffd21f" {S(5.5)}/>
+    <path d="M338 408 q34 14 44 48 q12 52 6 106 q-26 8 -52 10Z" fill="#f0b90b" opacity=".7"/>
+    <path d="M270 400 l30 30 l30 -30 l17 22 l-47 34 l-47 -34Z" fill="#ffffff" {S(4.5)}/>
+    <path d="M300 456 v52" stroke="{O}" stroke-width="4"/>
+    <circle cx="300" cy="472" r="5" fill="#fff" {S(3)}/><circle cx="300" cy="496" r="5" fill="#fff" {S(3)}/>
+    <path d="M248 532 q52 15 104 0" fill="none" stroke="#d99a06" stroke-width="5"/>
+    <!-- drooped sleeve caps sliding down shoulders -->
+    <path d="M224 438 q-44 10 -46 50 q22 20 52 6 l4 -38Z" fill="#ffd21f" {S(5.5)}/>
+    <path d="M376 438 q44 10 46 50 q-22 20 -52 6 l-4 -38Z" fill="#ffd21f" {S(5.5)}/>
+    <!-- limp arms hanging past shorts -->
+    <path d="M188 480 q-14 78 8 140 l34 -6 q-18 -66 -10 -128Z" fill="{SKIN}" {S(5)}/>
+    <path d="M412 480 q14 78 -8 140 l-34 -6 q18 -66 10 -128Z" fill="{SKIN}" {S(5)}/>
+    {fingers(196,612,12,4)}
+    {fingers(368,612,-12,4)}
     '''
     tears=f'''<g fill="#5ec8f2" {S(3.5)}>
-    <path d="M168 300 q-26 26 -14 44 q16 10 28 -8 q6 -20 -14 -36Z"/>
-    <path d="M432 300 q26 26 14 44 q-16 10 -28 -8 q-6 -20 14 -36Z"/>
-    <path d="M196 356 q-14 20 -4 32 q14 6 20 -10 q2 -14 -16 -22Z"/>
-    <path d="M404 356 q14 20 4 32 q-14 6 -20 -10 q-2 -14 16 -22Z"/></g>
-    <path d="M238 330 q-4 30 4 48 M362 330 q4 30 -4 48" fill="none" stroke="#5ec8f2" stroke-width="7"/>'''
+    <path d="M150 296 q-30 24 -20 46 q18 12 32 -6 q8 -22 -12 -40Z"/>
+    <path d="M450 296 q30 24 20 46 q-18 12 -32 -6 q-8 -22 12 -40Z"/>
+    <path d="M176 372 q-16 22 -6 36 q15 7 22 -10 q3 -16 -16 -26Z"/>
+    <path d="M424 372 q16 22 6 36 q-15 7 -22 -10 q-3 -16 16 -26Z"/></g>
+    <path d="M230 344 q-4 30 4 48 M370 344 q4 30 -4 48" fill="none" stroke="#5ec8f2" stroke-width="7"/>'''
     head=f'''
-    <g transform="rotate(-2 300 280)">
-    <path d="M282 348 h36 l4 40 q-22 12 -44 0Z" fill="{SKIN}" {S(4.5)}/>
-    <ellipse cx="202" cy="286" rx="18" ry="25" fill="{SKIN}" {S(4.5)}/>
-    <ellipse cx="398" cy="286" rx="18" ry="25" fill="{SKIN}" {S(4.5)}/>
-    <path d="M300 172 q98 0 96 104 q-2 88 -96 92 q-94 -4 -96 -92 q-2 -104 96 -104Z" fill="{SKIN}" {S(5.5)}/>
-    <path d="M356 192 q42 32 40 92 q-2 60 -42 80 q28 -88 2 -172Z" fill="{SKIN_SH}" opacity=".4"/>
-    <!-- straight bangs + spikes -->
-    <path d="M200 282 q-12 -92 58 -116 l-10 -22 q26 4 40 20 q14 -22 40 -24 q-4 16 6 26 q16 -14 38 -12 l-12 24 q44 26 40 104 q-6 -34 -20 -44 l-160 0 q-14 10 -20 44Z" fill="{HAIR}" {S(5.5)}/>
-    <path d="M222 238 h156 M240 210 q60 -22 120 0" fill="none" stroke="{HAIR_SH}" stroke-width="5"/>
-
-    <!-- worried brows above glasses line -->
-    <path d="M222 252 q26 -18 52 -6 M326 246 q26 -12 52 6" fill="none" stroke="{O}" stroke-width="6"/>
-    <!-- eyes inside -->
-    <ellipse cx="248" cy="292" rx="13" ry="19" fill="#fff"/>
-    <ellipse cx="352" cy="292" rx="13" ry="19" fill="#fff"/>
-    <ellipse cx="242" cy="284" rx="6.5" ry="11" fill="{O}"/><ellipse cx="346" cy="284" rx="6.5" ry="11" fill="{O}"/>
-    <circle cx="244" cy="279" r="2.8" fill="#fff"/><circle cx="348" cy="279" r="2.8" fill="#fff"/>
-    <path d="M228 316 q20 12 40 0 M332 316 q20 12 40 0" fill="none" stroke="{O}" stroke-width="4"/>
-    <!-- HUGE round glasses dominating face -->
-    <circle cx="248" cy="290" r="60" fill="#ffffff" opacity=".16"/>
-    <circle cx="352" cy="290" r="60" fill="#ffffff" opacity=".16"/>
-    <circle cx="248" cy="290" r="60" fill="none" stroke="{O}" stroke-width="8"/>
-    <circle cx="352" cy="290" r="60" fill="none" stroke="{O}" stroke-width="8"/>
-    <path d="M306 282 q-6 -8 -12 0" fill="none" stroke="{O}" stroke-width="7"/>
-    <path d="M188 282 L206 278 M412 282 L394 278" stroke="{O}" stroke-width="7"/>
-    <path d="M216 252 q-16 22 -12 48 M388 252 q16 22 12 48" fill="none" stroke="#ffffff" stroke-width="7" opacity=".65"/>
-    <path d="M298 322 q8 9 1 15" fill="none" stroke="{O}" stroke-width="4"/>
-    <!-- wavy cry mouth -->
-    <path d="M262 352 q12 -12 24 0 q12 12 24 0 q12 -12 24 0 q-2 30 -36 32 q-34 -2 -36 -32Z" fill="#a63a4a" {S(4.5)}/>
-    <path d="M280 374 q20 10 40 0 q-6 12 -20 12 q-14 0 -20 -12Z" fill="#ff8fa3"/>
-    <ellipse cx="228" cy="342" rx="16" ry="8" fill="#f49a8a" opacity=".8"/>
-    <ellipse cx="372" cy="342" rx="16" ry="8" fill="#f49a8a" opacity=".8"/>
+    <g transform="rotate(-3 300 290)">
+    <path d="M284 380 h32 l3 34 q-19 10 -38 0Z" fill="{SKIN}" {S(4.5)}/>
+    <ellipse cx="196" cy="312" rx="17" ry="24" fill="{SKIN}" {S(4.5)}/>
+    <ellipse cx="404" cy="312" rx="17" ry="24" fill="{SKIN}" {S(4.5)}/>
+    <!-- HUGE round head -->
+    <path d="M300 182 q104 0 104 104 q0 96 -104 108 q-104 -12 -104 -108 q0 -104 104 -104Z" fill="{SKIN}" {S(5.5)}/>
+    <path d="M362 208 q42 34 42 86 q0 62 -44 88 q30 -88 2 -174Z" fill="{SKIN_SH}" opacity=".38"/>
+    <!-- STRAIGHT bangs: flat horizontal fringe line + small top tufts -->
+    <path d="M196 302 q-8 -96 62 -118 l-8 -20 q24 2 38 16 q12 -20 36 -22 q-2 14 8 24 q14 -14 34 -12 l-10 22 q44 24 48 110 q-2 -26 -10 -40 l-188 0 q-8 14 -10 40Z" fill="{HAIR}" {S(5.5)}/>
+    <path d="M214 250 h172 M238 218 q62 -22 124 0" fill="none" stroke="{HAIR_SH}" stroke-width="5"/>
+    <!-- worried brows slanting up to centre, inside lens tops -->
+    <path d="M212 282 q28 -16 54 -4 M334 278 q26 -12 54 4" fill="none" stroke="{O}" stroke-width="6"/>
+    <!-- small eyes glancing up, squeezed lower lids -->
+    <ellipse cx="240" cy="312" rx="12" ry="17" fill="#fff"/>
+    <ellipse cx="360" cy="312" rx="12" ry="17" fill="#fff"/>
+    <ellipse cx="234" cy="304" rx="6" ry="10" fill="{O}"/><ellipse cx="354" cy="304" rx="6" ry="10" fill="{O}"/>
+    <circle cx="236" cy="299" r="2.6" fill="#fff"/><circle cx="356" cy="299" r="2.6" fill="#fff"/>
+    <path d="M222 332 q18 11 36 0 M342 332 q18 11 36 0" fill="none" stroke="{O}" stroke-width="4"/>
+    <!-- HUGE round glasses, lenses wider than cheeks, clear bridge gap -->
+    <circle cx="242" cy="310" r="56" fill="#ffffff" opacity=".16"/>
+    <circle cx="358" cy="310" r="56" fill="#ffffff" opacity=".16"/>
+    <circle cx="242" cy="310" r="56" fill="none" stroke="{O}" stroke-width="8"/>
+    <circle cx="358" cy="310" r="56" fill="none" stroke="{O}" stroke-width="8"/>
+    <path d="M298 300 q2 -8 4 0" fill="none" stroke="{O}" stroke-width="7"/>
+    <path d="M186 302 L200 298 M414 302 L400 298" stroke="{O}" stroke-width="7"/>
+    <path d="M212 272 q-15 22 -11 46 M390 272 q15 22 11 46" fill="none" stroke="#ffffff" stroke-width="7" opacity=".6"/>
+    <path d="M298 344 q7 8 0 13" fill="none" stroke="{O}" stroke-width="4"/>
+    <!-- wavy cry mouth below glasses -->
+    <path d="M266 368 q11 -11 22 0 q11 11 22 0 q11 -11 22 0 q-2 24 -33 26 q-31 -2 -33 -26Z" fill="#a63a4a" {S(4.5)}/>
+    <path d="M283 386 q17 8 34 0 q-5 10 -17 10 q-12 0 -17 -10Z" fill="#ff8fa3"/>
+    <ellipse cx="222" cy="362" rx="15" ry="8" fill="#f49a8a" opacity=".8"/>
+    <ellipse cx="378" cy="362" rx="15" ry="8" fill="#f49a8a" opacity=".8"/>
     </g>{tears}'''
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">{DEFS}{bg}{nob_bg_depth()}{back_separation()}{contact([(262,848,60),(338,848,60)])}{body}{head}{nob_detail()}{fg_room()}{finish()}{nameplate("NOBITA","#ffd21f")}</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">{DEFS}{bg}{nob_bg_depth()}{back_separation()}{contact([(252,850,58),(350,850,58)])}{body}{head}{nob_detail()}{fg_room()}{finish()}{nameplate("NOBITA","#ffd21f")}</svg>'
 
 for name,fn in [("dekisugi",dekisugi),("shizuka",shizuka),("nobita",nobita)]:
     open(os.path.join(OUT,name+".svg"),"w").write(fn())

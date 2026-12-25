@@ -21,7 +21,7 @@
     "chest_width_px": 392,
     "fist_width_px": 130,
     "heads_tall": 3.0,
-    "neck_vs_head": "neck wider than head (168px vs 144px)",
+    "neck_vs_head": "neck 204px (198-402, traps to 182-418) vs head 112px (244-356); beard 124px narrower than neck",
     "silhouette": "bull: huge chest/arms, short legs"
    },
    "signature": [
@@ -97,7 +97,7 @@
    "proportions": {
     "forearm_to_upper_arm": "3:1",
     "forearm_width_px": 175,
-    "head_width_px": 174,
+    "head_width_px": 184,
     "heads_tall": 2.6,
     "silhouette": "squat wide stance, bowed legs"
    },
@@ -154,6 +154,22 @@
    "Mean beard strands still slightly rain-like; chest fold lines faintly gridded",
    "Olive sleeve crease ticks read as small red scratches; FG sack reads vase-like",
    "contact shadow under Popeye/Mean partly hidden by FG props + label; faint halo arc still visible in sky"
+  ]
+ },
+ "identity_pass": {
+  "date": "2026-12-25",
+  "pushed": false,
+  "scope": "Popeye/Olive/Mean man only, depth layers kept",
+  "popeye": "wide squat head, flat sailor cap, squint-shut > eye vs popped eye, protruding cleft chin under grin, corncob pipe, thin upper arms vs huge tapered forearms, bigger anchors, spinach leaves + peeled lid disc, bowed legs",
+  "olive": "thinner noodle arms/legs/waist/skirt, separated slender fingers, bigger bun, slim long pointed nose",
+  "mean-man": "head narrowed to 112px, bull neck 204px visible both sides of narrower beard, shirt trap wedges, smaller heavy-lid glaring eyes",
+  "iterations": 3,
+  "render": "python3 build_popeye.py; ffmpeg svg->png; hstack popeye-proof.png; visually read each iteration",
+  "defects": [
+   "forearms still oval-leaning though tapered/anchored",
+   "cleft chin modest at proof scale",
+   "beard strands still slightly vertical/rain-like",
+   "flat vector vs painterly approved"
   ]
  }
 }

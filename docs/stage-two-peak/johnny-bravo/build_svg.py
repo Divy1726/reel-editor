@@ -34,10 +34,10 @@ def svg(body, title):
 <pattern id="halftone" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.7" fill="#000" opacity=".20"/><circle cx="8.5" cy="8.5" r="1.2" fill="#000" opacity=".14"/></pattern>
 <pattern id="sequin" width="30" height="34" patternUnits="userSpaceOnUse"><circle cx="7" cy="9" r="2.2" fill="#e9c6ff" opacity=".75"/><circle cx="21" cy="24" r="1.6" fill="#fff" opacity=".65"/><path d="M22 4l1.5 4L27 9.5 23.5 11 22 15 20.5 11 17 9.5 20.5 8Z" fill="#fff" opacity=".5"/></pattern>
 <pattern id="grain2" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#2a1a08" opacity=".16"/><circle cx="11" cy="10" r=".8" fill="#fff" opacity=".20"/><path d="M1 13l5-2M9 2l4 3" stroke="#2a1a08" stroke-width=".8" opacity=".12"/></pattern>
-<clipPath id="clipTee"><path d="M106 398c0-38 48-60 112-62h164c64 2 112 24 112 62 0 66-56 124-112 166l-12 28H230l-12-28C162 522 106 464 106 398Z"/></clipPath>
-<clipPath id="clipHairJ"><path d="M230 216L238 92q2-34 36-44l64-10q34-4 44 28l8 92q2 40-22 62-34-26-96-26-26 0-42 22Z"/></clipPath>
-<clipPath id="clipDress"><path d="M218 336q82-36 164 0 14 58-6 104-10 24-28 40 48 22 56 92 6 62-2 218H198q-8-156-2-218 8-70 56-92-18-16-28-40-20-46-6-104Z"/></clipPath>
-<clipPath id="clipHairM"><path d="M300 58c-80 0-120 60-118 144 1 40-12 62-6 96 5 28-8 48 2 82 6 38 32 58 54 42 14 28 44 34 68 18 24 16 54 10 68-18 22 16 48-4 54-42 10-34-3-54 2-82 6-34-7-56-6-96 2-84-38-144-118-144Z"/></clipPath>
+<clipPath id="clipTee"><path d="M206 336L94 368L240 590h120L506 368L394 336q-94 28-188 0Z"/></clipPath>
+<clipPath id="clipHairJ"><path d="M220 218L226 104q2-34 30-48l18-14 112-6q14 0 14 22l-10 142q-2 24-30 16-58-20-116-4-24 8-24 6Z"/></clipPath>
+<clipPath id="clipDress"><path d="M224 336q38-20 76 4 38-24 76-4 12 62-38 112 58 34 60 104 2 96-14 168l-12 72H228l-12-72q-14-72-14-168 2-70 60-104-50-50-38-112Z"/></clipPath>
+<clipPath id="clipHairM"><path d="M300 50c-72 0-116 52-118 132-1 44-14 68-6 104 6 30-8 52 4 84l26-26 10 62 28-34 14 58 30-40 12 44 12-44 30 40 14-58 28 34 10-62 26 26c12-32-2-54 4-84 8-36-5-60-6-104-2-80-46-132-118-132Z"/></clipPath>
 </defs>
 {body}
 <rect width="600" height="900" fill="url(#grain)" pointer-events="none"/>
@@ -99,20 +99,20 @@ johnny_body = f'''
 <ellipse cx="300" cy="858" rx="150" ry="20" fill="#b97e2e" opacity=".55"/>
 <!-- toothpick legs in jeans -->
 <g stroke="{INK}" stroke-width="7" stroke-linejoin="round">
-<path d="M228 586h66l-5 118-6 104h-38l-10-104Z" fill="url(#jeans)"/>
-<path d="M306 586h66l-7 118-8 104h-38l-7-104Z" fill="url(#jeans)"/>
-<path d="M262 592l4 104 4 108h13l6-100 5-118Z" fill="#174a86" opacity=".55" stroke="none"/>
-<path d="M338 592l3 104 4 108h12l8-100 7-118Z" fill="#174a86" opacity=".55" stroke="none"/>
+<path d="M246 586h40l-4 112-4 110h-24l-6-110Z" fill="url(#jeans)"/>
+<path d="M314 586h40l-2 112-6 110h-24l-6-110Z" fill="url(#jeans)"/>
+<path d="M272 592l2 106 2 106h8l4-100-2-112Z" fill="#174a86" opacity=".55" stroke="none"/>
+<path d="M340 592l0 106-2 106h8l6-100 2-112Z" fill="#174a86" opacity=".55" stroke="none"/>
 <!-- cuffs -->
-<path d="M242 786h44l-2 26h-40Z" fill="#6db3ec"/><path d="M316 786h44l-3 26h-40Z" fill="#6db3ec"/>
+<path d="M252 784h28l-2 26h-24Z" fill="#6db3ec"/><path d="M320 784h28l-2 26h-24Z" fill="#6db3ec"/>
 </g>
-<g fill="none" stroke="#ffb347" stroke-width="3" stroke-dasharray="7 6"><path d="M252 620l-4 160M348 620l-2 160"/></g>
+<g fill="none" stroke="#ffb347" stroke-width="3" stroke-dasharray="7 6"><path d="M258 620l-2 160M326 620l0 160"/></g>
 <!-- boots, toes out -->
 <g stroke="{INK}" stroke-width="7" stroke-linejoin="round">
-<path d="M244 808h42l4 22q30 4 30 20H212q-14 0-10-14q4-16 34-20Z" fill="#1c1c22"/>
-<path d="M316 808h42l8 12q30 6 32 20 2 12-14 12H300q-12 0-8-14q4-14 24-18Z" fill="#1c1c22"/>
-<path d="M202 852h118M292 852h106" stroke="#000" stroke-width="7" stroke-linecap="round"/>
-<path d="M228 826q18-6 34 0M332 826q18-6 34 0" fill="none" stroke="#8f9bb3" stroke-width="5" stroke-linecap="round"/>
+<path d="M254 808h26l2 20q24 2 26 16 1 10-14 10H226q-14 0-9-13 5-12 29-15Z" fill="#1c1c22"/>
+<path d="M322 808h26l6 14q24 4 26 16 1 10-14 10H308q-13 0-8-13 4-11 22-15Z" fill="#1c1c22"/>
+<path d="M218 854h88M300 854h84" stroke="#000" stroke-width="7" stroke-linecap="round"/>
+<path d="M240 828q16-6 30 0M330 828q16-6 30 0" fill="none" stroke="#8f9bb3" stroke-width="5" stroke-linecap="round"/>
 </g>
 <!-- arms behind torso: left flex, right chop -->
 <g stroke="{INK}" stroke-width="7" stroke-linejoin="round">
@@ -129,29 +129,30 @@ johnny_body = f'''
 <path d="M468 500c34-8 62 8 76 40l22 58-42 20-48-62c-14-24-20-48-8-56Z" fill="url(#skinJ)"/>
 </g>
 <!-- torso: black tee, inverted triangle 390 wide -> 144 waist -->
-<path d="M106 398c0-38 48-60 112-62h164c64 2 112 24 112 62 0 66-56 124-112 166l-12 28H230l-12-28C162 522 106 464 106 398Z"
+<path d="M206 336L94 368L240 590h120L506 368L394 336q-94 28-188 0Z"
  fill="#191920" stroke="{INK}" stroke-width="8" stroke-linejoin="round"/>
-<!-- cel shadow + pecs + stretch folds -->
-<path d="M382 336c64 2 112 24 112 62 0 66-56 124-112 166l-12 28h-34c30-78 44-164 46-256Z" fill="#33333f"/>
+<!-- cel shadow + pec shelf + stretch folds (inside triangle) -->
+<path d="M394 336L506 368L360 590h-44q42-128 52-242Z" fill="#33333f"/>
+<path d="M128 388q172 30 344 0" fill="none" stroke="#0a0a0e" stroke-width="5" opacity=".65"/>
 <g fill="none" stroke="#55556a" stroke-width="5" stroke-linecap="round">
-<path d="M150 448q62 34 128 8M322 456q66 26 128-8"/><path d="M196 500q14 34 8 66M404 500q-14 34-8 66"/>
-<path d="M252 492q48 16 96 0"/></g>
-<path d="M246 340q54 30 108 0l-10 24q-44 20-88 0Z" fill="#2c2c38" stroke="{INK}" stroke-width="5"/>
-<!-- shoulder caps / rolled sleeves -->
+<path d="M146 444q74 36 146 10M308 454q72 26 146-10"/><path d="M214 492q10 40 6 76M386 492q-10 40-6 76"/>
+<path d="M254 500q46 14 92 0"/></g>
+<path d="M244 338q56 30 112 0l-10 24q-46 20-92 0Z" fill="#2c2c38" stroke="{INK}" stroke-width="5"/>
+<!-- pointed delt caps / rolled sleeves at the triangle corners -->
 <g stroke="{INK}" stroke-width="7" stroke-linejoin="round">
-<path d="M88 402c-4-44 34-72 84-74l26 34c-30 30-62 52-94 62Z" fill="#23232c"/>
-<path d="M512 402c4-44-34-72-84-74l-26 34c30 30 62 52 94 62Z" fill="#23232c"/>
-<path d="M104 424q44-12 86-48M496 424q-44-12-86-48" fill="none" stroke="#5a5a70" stroke-width="6"/>
+<path d="M94 368l84-30 22 36-66 52Z" fill="#23232c"/>
+<path d="M506 368l-84-30-22 36 66 52Z" fill="#23232c"/>
+<path d="M118 402l66-40M482 402l-66-40" fill="none" stroke="#5a5a70" stroke-width="6"/>
 </g>
 <!-- belt + buckle + comb in pocket -->
 <g stroke="{INK}" stroke-width="6" stroke-linejoin="round">
-<path d="M226 574h148l4 34H222Z" fill="#3a2415"/>
+<path d="M238 574h124l2 34H236Z" fill="#3a2415"/>
 <rect x="272" y="578" width="56" height="26" rx="6" fill="#ffd21f"/><rect x="288" y="584" width="24" height="14" fill="#3a2415"/>
-<path d="M238 576v30M356 576v30" stroke="#ffd21f" stroke-width="5"/>
+<path d="M250 576v30M350 576v30" stroke="#ffd21f" stroke-width="5"/>
 </g>
-<g transform="rotate(18 372 612)" stroke="{INK}" stroke-width="4"><rect x="362" y="584" width="14" height="48" rx="5" fill="#111"/>
-<path d="M376 592h14M376 602h14M376 612h14M376 622h14" stroke="#111" stroke-width="5"/></g>
-<g fill="none" stroke="{INK}" stroke-width="5"><path d="M232 614q28 20 52 6M368 614q-28 20-52 6"/></g>
+<g transform="rotate(18 356 612)" stroke="{INK}" stroke-width="4"><rect x="346" y="584" width="14" height="48" rx="5" fill="#111"/>
+<path d="M360 592h14M360 602h14M360 612h14M360 622h14" stroke="#111" stroke-width="5"/></g>
+<g fill="none" stroke="{INK}" stroke-width="5"><path d="M248 614q20 16 38 6M352 614q-20 16-38 6"/></g>
 <!-- flex fist: knuckle bumps, thumb -->
 <g stroke="{INK}" stroke-width="6" stroke-linejoin="round" fill="url(#skinJ)">
 <path d="M50 396q-8-30 12-44-2-18 16-22 14-3 22 10 8-14 24-10 14 3 16 18 16-4 24 10 7 13-2 26 8 20-6 34-16 16-46 14-44-2-60-36Z"/>
@@ -171,34 +172,36 @@ johnny_body = f'''
 <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M40 330q-18 42-6 86M566 560q26 30 24 72"/></g>
 <g fill="#fff" stroke="{INK}" stroke-width="3"><path d="M36 286l6 16 16 6-16 6-6 16-6-16-16-6 16-6Z"/><path d="M556 452l5 13 13 5-13 5-5 13-5-13-13-5 13-5Z"/></g>
 <!-- neck + traps -->
-<path d="M260 300h80l14 52q-54 24-108 0Z" fill="url(#skinJ)" stroke="{INK}" stroke-width="7" stroke-linejoin="round"/>
+<path d="M264 298h72l10 44q-46 18-92 0Z" fill="url(#skinJ)" stroke="{INK}" stroke-width="7" stroke-linejoin="round"/>
 <path d="M260 300h80l6 24q-46 16-92 0Z" fill="#d97c46"/>
 <!-- ears + square-jaw head -->
-<circle cx="230" cy="272" r="17" fill="url(#skinJ)" stroke="{INK}" stroke-width="6"/>
-<circle cx="370" cy="272" r="17" fill="url(#skinJ)" stroke="{INK}" stroke-width="6"/>
-<path d="M236 196h128l6 88c1 34-16 54-44 58h-52c-28-4-45-24-44-58Z" fill="url(#skinJ)" stroke="{INK}" stroke-width="8" stroke-linejoin="round"/>
-<path d="M330 196h34l6 88c1 34-16 54-44 58h-18c16-46 22-96 22-146Z" fill="#e58a52" opacity=".75"/>
+<circle cx="228" cy="268" r="16" fill="url(#skinJ)" stroke="{INK}" stroke-width="6"/>
+<circle cx="372" cy="268" r="16" fill="url(#skinJ)" stroke="{INK}" stroke-width="6"/>
+<path d="M242 196h116l12 92-24 56h-92l-24-56Z" fill="url(#skinJ)" stroke="{INK}" stroke-width="8" stroke-linejoin="round"/>
+<path d="M330 196h28l12 92-24 56h-24q12-74 8-148Z" fill="#e58a52" opacity=".75"/>
+
 <!-- sideburns -->
-<path d="M232 200h20l-4 62h-16Z" fill="#f5b80c" stroke="{INK}" stroke-width="5"/>
-<path d="M348 200h20l-2 62h-18Z" fill="#f5b80c" stroke="{INK}" stroke-width="5"/>
+<path d="M228 198h22l-2 66h-18Z" fill="#f5b80c" stroke="{INK}" stroke-width="5"/>
+<path d="M350 198h22l-2 66h-20Z" fill="#f5b80c" stroke="{INK}" stroke-width="5"/>
 <!-- pompadour: angular golden wedge, taller than face -->
-<path d="M230 216L238 92q2-34 36-44l64-10q34-4 44 28l8 92q2 40-22 62-34-26-96-26-26 0-42 22Z"
+<path d="M220 218L226 104q2-34 30-48l18-14 112-6q14 0 14 22l-10 142q-2 24-30 16-58-20-116-4-24 8-24 6Z"
  fill="url(#hairJ)" stroke="{INK}" stroke-width="8" stroke-linejoin="round"/>
-<path d="M338 38q34-4 44 28l8 92q2 40-22 62-10-8-24-13 6-58 2-112Z" fill="#e79a06" opacity=".85"/>
-<path d="M244 196q56-26 118-8M250 158q52-24 104-10M262 112q44-20 88-10" fill="none" stroke="#b97a06" stroke-width="5" stroke-linecap="round"/>
-<path d="M252 66q36-18 76-16-40 4-76 16Z" fill="#fff3a0"/>
+<path d="M344 38l42-2q14 0 14 22l-10 142q-2 24-30 16-8-3-18-6 8-86 2-172Z" fill="#e79a06" opacity=".85"/>
+<path d="M238 196q30-84 92-132M282 202q26-78 84-124M330 204q20-66 58-104" fill="none" stroke="#b97a06" stroke-width="5" stroke-linecap="round"/>
+<path d="M252 84q44-30 96-38-50 14-96 38Z" fill="#fff3a0"/>
+
 <!-- shades with glare -->
 <g stroke="{INK}" stroke-width="6" stroke-linejoin="round">
-<path d="M226 232h148l-8 42q-4 16-24 16h-32q-12 0-16-12l-4-10-4 10q-4 12-16 12h-32q-20 0-24-16Z" fill="#101014"/>
+<path d="M222 230h156l-10 44q-4 14-22 14h-34q-12 0-16-12l-4-10-4 10q-4 12-16 12h-34q-18 0-22-14Z" fill="#101014"/>
 <path d="M252 238l14 0-22 40h-14Z" fill="#fff" opacity=".9" stroke="none"/><path d="M276 238h8l-20 40h-8Z" fill="#fff" opacity=".55" stroke="none"/>
 <path d="M330 238l14 0-22 40h-14Z" fill="#fff" opacity=".9" stroke="none"/><path d="M354 238h8l-20 40h-8Z" fill="#fff" opacity=".55" stroke="none"/>
-<path d="M226 238l-16-8M374 238l16-8" fill="none" stroke-width="7"/>
+<path d="M222 236l-16-8M378 236l16-8" fill="none" stroke-width="7"/>
 </g>
 <!-- nose + tooth grin + chin -->
 <path d="M304 282l10 22q-8 8-20 4" fill="none" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>
-<path d="M252 312q48 30 96 0l-8 24q-40 18-80 0Z" fill="#fff" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>
-<g stroke="{INK}" stroke-width="3"><path d="M276 322v16M300 326v16M324 322v16"/></g>
-<path d="M284 346h32" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>
+<path d="M246 306q54 32 108 0l-10 28q-44 18-88 0Z" fill="#fff" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>
+<g stroke="{INK}" stroke-width="3"><path d="M272 318v18M300 322v18M328 318v18"/></g>
+<path d="M278 340h44" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>
 '''
 # ---- DEPTH PASS: Johnny MG (between bg and body) ----
 johnny_mg = f'''
@@ -229,61 +232,63 @@ johnny_mg = f'''
 <path d="M0 620Q150 596 300 620T600 620V900H0Z" fill="url(#sandTex)"/>
 <g fill="#c98a34" opacity=".62"><ellipse cx="196" cy="742" rx="10" ry="17" transform="rotate(-18 196 742)"/><ellipse cx="228" cy="776" rx="10" ry="17" transform="rotate(14 228 776)"/><ellipse cx="200" cy="812" rx="10" ry="17" transform="rotate(-16 200 812)"/><ellipse cx="392" cy="748" rx="10" ry="17" transform="rotate(16 392 748)"/><ellipse cx="366" cy="786" rx="10" ry="17" transform="rotate(-14 366 786)"/></g>
 <!-- separation halo + long cast shadow (sun top-right -> shadow down-left) -->
-<path d="M118 410c0-40 50-62 114-64h150c62 2 110 24 110 64 0 62-50 116-102 156l-12 26H232l-12-26C168 526 118 472 118 410Z" fill="#083f57" opacity=".16"/>
+<path d="M206 348L82 380l146 222h144L518 380 394 348q-94 26-188 0Z" fill="#083f57" opacity=".16"/>
 <path d="M238 596h128l-96 252H150Z" fill="#9a6420" opacity=".30"/>
 <ellipse cx="292" cy="860" rx="168" ry="24" fill="#8a5718" opacity=".42"/>
 <ellipse cx="300" cy="856" rx="126" ry="17" fill="#6e430e" opacity=".45"/>
 '''
 # ---- DEPTH PASS: Johnny character overlay (cel / rim / folds / strands / face) ----
 johnny_depth = f'''
-<g clip-path="url(#clipTee)"><rect x="100" y="330" width="400" height="270" fill="url(#halftone)" opacity=".55"/>
-<path d="M100 398c0-38 48-60 112-62h60c-46 66-66 168-58 262h-20c-52-50-94-124-94-200Z" fill="#fff" opacity=".07"/>
-<path d="M352 336h30c64 2 112 24 112 62 0 66-56 124-112 166l-12 28h-30c34-84 40-170 12-256Z" fill="#000" opacity=".34"/></g>
-<g clip-path="url(#clipHairJ)"><rect x="226" y="30" width="170" height="196" fill="url(#halftone)" opacity=".4"/>
-<path d="M226 216l8-124q2-34 36-44l26-4c-22 52-30 114-26 176Z" fill="#fff" opacity=".20"/></g>
+<g clip-path="url(#clipTee)"><rect x="90" y="330" width="420" height="270" fill="url(#halftone)" opacity=".55"/>
+<path d="M94 368l112-32h40q-34 84-30 254h-20Z" fill="#fff" opacity=".07"/>
+<path d="M362 342l32-6 112 32L360 590h-30q38-124 32-248Z" fill="#000" opacity=".34"/></g>
+<g clip-path="url(#clipHairJ)"><rect x="212" y="34" width="186" height="190" fill="url(#halftone)" opacity=".4"/>
+<path d="M220 218l6-114q2-34 30-48l20-14q-34 74-38 172Z" fill="#fff" opacity=".20"/></g>
 <!-- hair strands: sweep + slick sides + underside shadow -->
 <g fill="none" stroke-linecap="round">
-<g stroke="#b97a06" stroke-width="3.5" opacity=".4"><path d="M246 182q60-30 124-12M250 146q54-26 110-14M262 106q46-20 90-12M280 72q34-12 64-8"/></g>
-<g stroke="#d98e06" stroke-width="3" opacity=".45"><path d="M244 208q8-52 18-92M368 198q-2-50-10-92"/></g>
-<g stroke="#fff3a0" stroke-width="5" opacity=".9"><path d="M252 84q42-24 88-20M246 124q30-16 62-18"/></g>
-<path d="M232 214q34-22 72-20 40 2 64 26-34-12-70-12t-66 6Z" fill="#c47f06" opacity=".8" stroke="none"/>
+<g stroke="#b97a06" stroke-width="3.5" opacity=".4"><path d="M262 198q28-76 84-120M306 202q24-70 76-112"/></g>
+<g stroke="#d98e06" stroke-width="3" opacity=".45"><path d="M234 206q0-54 6-100M378 196q4-66 8-124"/></g>
+<g stroke="#fff3a0" stroke-width="5" opacity=".9"><path d="M258 76q42-26 90-34M248 116q34-30 74-44"/></g>
+<path d="M222 212q70-22 140-2-70-8-140 2Z" fill="#c47f06" opacity=".8" stroke="none"/>
 <!-- rim light: sun side (right) warm, sky side (left) cool -->
-<path d="M384 66q10 44 6 92-2 36-20 60" stroke="#fff6b0" stroke-width="7"/>
-<path d="M240 96q-6 62-8 116" stroke="#bff3ee" stroke-width="5" opacity=".85"/>
-<path d="M492 402c2 34-14 68-42 96" stroke="#ffe873" stroke-width="6" opacity=".75"/>
-<path d="M112 404c0 34 16 68 44 96" stroke="#7fd4e8" stroke-width="5" opacity=".55"/>
+<path d="M398 58l-8 142" stroke="#fff6b0" stroke-width="7"/>
+<path d="M228 104l-6 112" stroke="#bff3ee" stroke-width="5" opacity=".85"/>
+<path d="M488 396L402 528" stroke="#ffe873" stroke-width="6" opacity=".75"/>
+<path d="M114 396l84 132" stroke="#7fd4e8" stroke-width="5" opacity=".55"/>
 <path d="M540 408c4 30-6 60-26 82" stroke="#fff0c0" stroke-width="5" opacity=".8"/>
 <path d="M62 412c-2 28 8 56 26 76" stroke="#bff3ee" stroke-width="4" opacity=".6"/>
-<path d="M364 612l-6 92-6 104" stroke="#9fd8ff" stroke-width="5" opacity=".8"/>
-<path d="M240 612l4 96 4 100" stroke="#bfe6ff" stroke-width="4" opacity=".55"/>
+<path d="M348 612l-2 92-4 104" stroke="#9fd8ff" stroke-width="5" opacity=".8"/>
+<path d="M252 612l2 96 2 100" stroke="#bfe6ff" stroke-width="4" opacity=".55"/>
 <!-- face depth: jaw/cheek cel, chin shadow, ear inners, grin shade -->
-<path d="M332 196h32l6 88c1 34-16 54-44 58h-16c16-46 22-96 22-146Z" fill="#c96a34" opacity=".45" stroke="none"/>
-<path d="M252 330q48 22 96 0l-6 16q-42 14-84 0Z" fill="#c96a34" opacity=".55" stroke="none"/>
+<path d="M332 196h26l12 92-24 56h-20q12-74 6-148Z" fill="#c96a34" opacity=".45" stroke="none"/>
+<path d="M250 332q50 20 100 0l-6 14q-44 12-88 0Z" fill="#c96a34" opacity=".55" stroke="none"/>
 <path d="M238 262q8 4 6 14-2 8-10 8M362 262q-8 4-6 14 2 8 10 8" stroke="#a85a2e" stroke-width="4"/>
-<path d="M226 232h148" stroke="#8f9bb3" stroke-width="4" opacity=".8"/>
+<path d="M222 230h156" stroke="#8f9bb3" stroke-width="4" opacity=".8"/>
 <path d="M300 282l12 24" stroke="#c96a34" stroke-width="5" opacity=".7"/>
 <!-- muscle definition: delts, bicep split, forearm tendons -->
 <g stroke="#a85a2e" stroke-width="4" opacity=".8"><path d="M104 392q34-22 66-16M496 392q-34-22-66-16"/>
 <path d="M76 438q30 26 66 24M524 438q-30 26-66 24"/><path d="M84 470q-8 34-2 62M500 500q22 4 40 22"/>
 <path d="M92 520q18-30 20-66M486 540q20 14 34 38"/></g>
-<g stroke="#ffd9b0" stroke-width="5" opacity=".85"><path d="M70 386q34-24 76-18M530 386q-34-24-76-18"/><path d="M62 352q22-16 48-12"/></g>
+<g stroke="#ffd9b0" stroke-width="5" opacity=".85"><path d="M70 386q34-24 76-18M530 386q-34-24-76-18"/><path d="M62 352q22-16 48-12"/><path d="M84 452q10-44 44-66" /></g>
 <!-- fist / chop shading -->
 <g stroke="#a85a2e" stroke-width="4"><path d="M62 410q34 14 74 6M516 612l26-14M500 640l18 34M526 634l16 36"/></g>
 <path d="M48 420q44 26 96 14l-4 20q-52 8-90-16Z" fill="#c96a34" opacity=".45" stroke="none"/>
 <!-- tee folds: stretch from pecs, armpit creases, waist bunching -->
-<g stroke="#55556a" stroke-width="4" opacity=".9"><path d="M168 430q52 44 112 52M432 430q-52 44-112 52"/>
-<path d="M206 468q10 44 2 88M394 468q-10 44-2 88"/><path d="M238 532q62 18 124 0M246 556q54 14 108 0"/>
-<path d="M140 448q26 8 44 28M460 448q-26 8-44 28"/><path d="M118 414q34-6 62-26M482 414q-34-6-62-26"/></g>
-<g stroke="#0a0a0e" stroke-width="5" opacity=".8"><path d="M150 452q62 34 128 8M322 456q66 26 128-8"/><path d="M224 574q76 14 152 0"/></g>
+<g stroke="#55556a" stroke-width="4" opacity=".9"><path d="M164 424q62 46 122 54M436 424q-62 46-122 54"/>
+<path d="M222 478q8 40 4 78M378 478q-8 40-4 78"/><path d="M246 532q54 16 108 0M248 556q52 12 104 0"/>
+<path d="M150 444q30 8 50 30M450 444q-30 8-50 30"/></g>
+<g stroke="#0a0a0e" stroke-width="5" opacity=".8"><path d="M148 452q72 34 142 8M310 460q70 24 142-8"/><path d="M238 574q62 12 124 0"/></g>
 <!-- jeans: fly, creases, knee folds, pocket stitch, cuff shadow -->
-<g stroke="#174a86" stroke-width="4"><path d="M300 612v64M252 700h38M322 700h38M250 742h40M320 742h40"/>
-<path d="M236 618q26 18 48 8M364 618q-26 18-48 8"/></g>
-<g stroke="#ffb347" stroke-width="3" stroke-dasharray="6 5"><path d="M238 622q24 16 44 8M362 622q-24 16-44 8M244 792h40M318 792h40"/></g>
-<path d="M242 806h44v8h-44ZM316 806h44v8h-44Z" fill="#174a86" opacity=".6" stroke="none"/>
-<g stroke="#dbeafe" stroke-width="4" opacity=".7"><path d="M258 640l-2 70M330 640l0 70"/></g>
+<g stroke="#174a86" stroke-width="4"><path d="M300 612v52M254 700h28M320 700h28M254 742h28M320 742h28"/>
+<path d="M250 618q18 14 34 6M350 618q-18 14-34 6"/></g>
+<g stroke="#ffb347" stroke-width="3" stroke-dasharray="6 5"><path d="M252 622q16 12 30 6M348 622q-16 12-30 6M254 792h26M322 792h26"/></g>
+<path d="M252 806h28v8h-28ZM320 806h28v8h-28Z" fill="#174a86" opacity=".6" stroke="none"/>
+<g stroke="#dbeafe" stroke-width="4" opacity=".7"><path d="M262 640l-1 70M330 640l0 70"/></g>
 <!-- belt holes + boot shine/sole -->
-<g fill="#141414"><circle cx="252" cy="591" r="4"/><circle cx="348" cy="591" r="4"/></g>
-<g stroke="#aebbd2" stroke-width="5"><path d="M222 836q28-10 58-4M318 836q28-10 58-4"/></g>
+<g fill="#141414"><circle cx="258" cy="591" r="4"/><circle cx="342" cy="591" r="4"/></g>
+<g stroke="#aebbd2" stroke-width="5"><path d="M232 838q24-8 48-4M318 838q24-8 48-4"/></g>
+<path d="M240 336q60 34 120 0l-8 28q-52 22-104 0Z" fill="#2c2c38" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>
+<path d="M254 342L150 372M346 342l104 30" stroke="#0a0a0e" stroke-width="5" opacity=".7"/>
 </g>
 '''
 # ---- DEPTH PASS: Johnny FG (in front: dune corners, frond, grass, shells, light) ----
@@ -364,49 +369,49 @@ mitzi_bg = f'''
 mitzi_body = f'''
 <ellipse cx="300" cy="856" rx="128" ry="17" fill="#3d1a5e" opacity=".6"/>
 <!-- back hair mass -->
-<path d="M300 58c-80 0-120 60-118 144 1 40-12 62-6 96 5 28-8 48 2 82 6 38 32 58 54 42 14 28 44 34 68 18 24 16 54 10 68-18 22 16 48-4 54-42 10-34-3-54 2-82 6-34-7-56-6-96 2-84-38-144-118-144Z"
+<path d="M300 50c-72 0-116 52-118 132-1 44-14 68-6 104 6 30-8 52 4 84l26-26 10 62 28-34 14 58 30-40 12 44 12-44 30 40 14-58 28 34 10-62 26 26c12-32-2-54 4-84 8-36-5-60-6-104-2-80-46-132-118-132Z"
  fill="url(#hairM)" stroke="{INK}" stroke-width="8" stroke-linejoin="round"/>
 <g fill="none" stroke="#3d1408" stroke-width="5" stroke-linecap="round" opacity=".8">
-<path d="M214 150c-8 90 2 180-8 262M386 150c8 90-2 180 8 262M238 112c-16 80-10 170-18 250M362 112c16 80 10 170 18 250"/></g>
+<path d="M208 150c-10 92 0 184-12 268M392 150c10 92 0 184 12 268M236 112c-18 84-12 178-22 262M364 112c18 84 12 178 22 262"/></g>
 <!-- arms: left hair-toss raised, right hand-on-hip -->
 <g stroke="{INK}" stroke-width="7" stroke-linejoin="round">
 <path d="M238 344C196 330 160 306 146 268l34-20c20 30 48 52 78 64Z" fill="url(#skinM)"/>
 <path d="M146 272C128 236 122 204 132 176l38 8c-2 34 4 64 16 90Z" fill="url(#skinM)"/>
-<path d="M362 344c42 8 76 40 92 82l-36 20c-18-34-42-60-72-76Z" fill="url(#skinM)"/>
-<path d="M454 426c-8 48-32 84-68 106l-24-34c28-20 46-48 56-82Z" fill="url(#skinM)"/>
+<path d="M360 342c48 10 90 46 112 96l-38 22c-22-38-50-68-86-86Z" fill="url(#skinM)"/>
+<path d="M472 438c-14 44-44 78-88 98l-22-38c34-18 58-44 72-80Z" fill="url(#skinM)"/>
 </g>
 <!-- opera gloves over forearms -->
 <g stroke="{INK}" stroke-width="6" stroke-linejoin="round" fill="url(#dress)">
 <path d="M132 224c-4-18-4-34 0-48l38 8c-2 20 0 40 6 58Z"/>
-<path d="M452 442c-8 36-24 62-50 80l-28-30c26-18 42-40 50-68Z"/>
+<path d="M464 452c-14 34-38 60-72 78l-30-32c34-18 58-44 72-80Z"/>
 </g>
 <!-- neck / chest -->
 <path d="M272 252h56l10 76q-38 20-76 0Z" fill="url(#skinM)" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>
 <path d="M272 252h56l4 30q-32 14-64 0Z" fill="#8a4a26"/>
 <!-- dress: strapless, hourglass, long, slit -->
-<path d="M218 336q82-36 164 0 14 58-6 104-10 24-28 40 48 22 56 92 6 62-2 218H198q-8-156-2-218 8-70 56-92-18-16-28-40-20-46-6-104Z"
+<path d="M224 336q38-20 76 4 38-24 76-4 12 62-38 112 58 34 60 104 2 96-14 168l-12 72H228l-12-72q-14-72-14-168 2-70 60-104-50-50-38-112Z"
  fill="url(#dress)" stroke="{INK}" stroke-width="8" stroke-linejoin="round"/>
-<path d="M330 320q30 4 52 16 14 58-6 104-10 24-28 40 48 22 56 92 6 62-2 218h-54q16-234-18-470Z" fill="#3d0a5c" opacity=".65"/>
+<path d="M330 322q26 2 46 14 12 62-38 112 58 34 60 104 2 96-14 168l-12 72h-28q16-238-14-470Z" fill="#3d0a5c" opacity=".65"/>
 <!-- sweetheart neckline + bust cel -->
-<path d="M222 338q39 30 78 4 39 26 78-4-8 28-38 38-40 12-80 0-30-10-38-38Z" fill="#b06ad8" stroke="{INK}" stroke-width="5"/>
-<path d="M224 452q76 30 152 0l-8 34q-68 24-136 0Z" fill="#2e0747" opacity=".85"/>
+<path d="M224 338q38 32 76 4 38 28 76-4-6 30-36 42-40 14-80 0-30-12-36-42Z" fill="#b06ad8" stroke="{INK}" stroke-width="5"/>
+<path d="M260 442q40 16 80 0l4 30q-44 14-88 0Z" fill="#2e0747" opacity=".85"/>
 <g fill="none" stroke="#2e0747" stroke-width="5" stroke-linecap="round">
-<path d="M236 392q30 26 62 8M364 392q-30 26-62 8"/>
-<path d="M248 500q-16 120-8 280M300 510q-4 130 2 280M356 500q18 90 14 180"/>
-<path d="M232 462q68 26 136 0"/></g>
+<path d="M238 392q30 28 62 8M362 392q-30 28-62 8"/>
+<path d="M244 516q-14 124-8 264M296 524q-4 128 2 266M356 516q16 88 14 168"/>
+<path d="M258 456q42 16 84 0"/></g>
 <g fill="#e9c6ff"><circle cx="252" cy="560" r="4"/><circle cx="300" cy="620" r="4"/><circle cx="258" cy="690" r="4"/><circle cx="330" cy="540" r="4"/><circle cx="282" cy="760" r="4"/></g>
 <!-- waist gem (zirconium nod) -->
-<g stroke="{INK}" stroke-width="4" stroke-linejoin="round"><path d="M300 452l24 22-24 30-24-30Z" fill="#bff3ee"/><path d="M276 474h48M300 452v52" fill="none"/></g>
+<g stroke="{INK}" stroke-width="4" stroke-linejoin="round"><path d="M300 448l22 20-22 28-22-28Z" fill="#bff3ee"/><path d="M278 468h44M300 448v48" fill="none"/></g>
 <!-- slit leg + heel (viewer right) -->
 <g stroke="{INK}" stroke-width="7" stroke-linejoin="round">
-<path d="M338 592c22 8 34 34 34 74l-6 132h-34l-8-128c-2-40 2-68 14-78Z" fill="url(#skinM)"/>
-<path d="M338 592c22 8 34 34 34 74l-2 44-34-6-8-34c-2-40 2-68 14-78Z" fill="#8a4a26" opacity=".55" stroke="none"/>
-<path d="M330 796h38l22 30q6 12-8 14h-58q-12-2-8-14l14-18Z" fill="#48106e"/>
-<path d="M338 826l-6 24h14l8-20Z" fill="#2e0747"/>
+<path d="M330 584c22 4 40 28 46 64l-18 150h-26l-12-134c-4-42 0-72 10-80Z" fill="url(#skinM)"/>
+<path d="M330 584c22 4 40 28 46 64l-4 42-36-6-14-20c-4-42 0-72 10-80Z" fill="#8a4a26" opacity=".55" stroke="none"/>
+<path d="M330 796h30l34 24q10 10-4 16h-66q-12-2-6-14l12-16Z" fill="#48106e"/>
+<path d="M336 828l-4 24h12l8-20Z" fill="#2e0747"/>
 </g>
-<path d="M322 586q36 30 40 96" fill="none" stroke="{INK}" stroke-width="7" stroke-linecap="round"/>
+<path d="M324 578q38 26 46 90" fill="none" stroke="{INK}" stroke-width="7" stroke-linecap="round"/>
 <!-- other heel peeking under hem -->
-<g stroke="{INK}" stroke-width="6" stroke-linejoin="round"><path d="M228 800h36l20 28q6 12-8 14h-54q-12-2-8-14Z" fill="#48106e"/>
+<g stroke="{INK}" stroke-width="6" stroke-linejoin="round"><path d="M232 800h30l26 24q8 10-6 14h-56q-12-2-6-14Z" fill="#48106e"/>
 <path d="M236 828l-6 22h14l8-18Z" fill="#2e0747"/></g>
 <!-- hands, fingered: toss hand open, hip hand spread -->
 <g stroke="{INK}" stroke-width="5" stroke-linejoin="round" fill="url(#dress)">
@@ -414,36 +419,38 @@ mitzi_body = f'''
 <path d="M134 150l-12-28q-3-12 9-13 10-1 15 12l8 26Z"/>
 <path d="M152 146l0-32q3-12 14-8 9 4 8 18l-6 28Z"/>
 <path d="M168 154l16-24q8-9 16-2 7 7 0 18l-18 22Z"/>
-<path d="M392 498q24-4 34 12 8 16-8 28l-30 14q-18 6-26-8-6-16 8-30Z"/>
-<path d="M402 548l-4 28q-1 11 10 11 10 0 12-13l2-24Z"/>
-<path d="M422 540l6 26q4 10 14 7 9-4 6-16l-8-22Z"/>
-<path d="M384 552l-12 24q-4 10 7 12 10 2 15-10l8-22Z"/>
+<path d="M384 500q26-6 38 10 10 16-6 30l-30 16q-20 8-28-8-6-18 8-32Z"/>
+<path d="M396 552l-6 28q-2 11 9 12 10 1 13-12l4-24Z"/>
+<path d="M416 544l4 27q3 11 13 8 10-3 7-16l-6-23Z"/>
+<path d="M376 556l-14 23q-5 10 6 13 10 2 16-9l10-22Z"/>
 </g>
 <!-- head, tilted sassy -->
-<path d="M300 108c-44 0-68 32-66 78 2 42 24 76 52 88 10 4 18 4 28 0 28-12 50-46 52-88 2-46-22-78-66-78Z"
+<path d="M300 104c-42 0-66 30-65 74 1 34 14 62 36 84l29 28 29-28c22-22 35-50 36-84 1-44-23-74-65-74Z"
  fill="url(#skinM)" stroke="{INK}" stroke-width="7" stroke-linejoin="round"/>
-<path d="M340 122c18 16 28 40 26 64-2 42-24 76-52 88-4 2-8 3-12 3 24-48 36-100 38-155Z" fill="#8a4a26" opacity=".6"/>
+<path d="M338 118c17 15 27 38 27 60-1 34-14 62-36 84l-27 26q26-84 36-170Z" fill="#8a4a26" opacity=".6"/>
 <circle cx="368" cy="206" r="13" fill="url(#skinM)" stroke="{INK}" stroke-width="5"/>
 <circle cx="372" cy="232" r="11" fill="none" stroke="#ffd21f" stroke-width="6"/>
 <!-- front hair sweep covering her right eye (viewer left) -->
-<path d="M300 66c-52 2-84 36-88 88-2 36 8 74 26 104 8-44 22-78 44-102 24-26 58-36 88-28-14-38-40-64-70-62Z"
+<path d="M368 78c-56-26-124-12-150 40-20 40-16 96 6 148l14-52q6 30 22 44-8-62 22-104 28-38 74-44Z"
  fill="url(#hairM)" stroke="{INK}" stroke-width="7" stroke-linejoin="round"/>
-<path d="M232 250q10-70 52-104M252 258q14-62 52-94" fill="none" stroke="#3d1408" stroke-width="5" stroke-linecap="round"/>
+<path d="M238 252q-6-66 30-108M262 248q0-58 34-96" fill="none" stroke="#3d1408" stroke-width="5" stroke-linecap="round"/>
+<path d="M232 140q44-44 104-46" fill="none" stroke="#e08a4c" stroke-width="6" stroke-linecap="round"/>
 <!-- tossed strand to raised hand -->
 <path d="M222 142C186 112 150 108 124 130c30 0 58 12 80 34Z" fill="url(#hairM)" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>
 <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M96 120q34-28 78-22M88 160q30-20 66-16"/></g>
 <!-- visible eye: eye-roll up, heavy lashes, shadow, arched brow -->
-<path d="M306 168q24-16 48-4" fill="none" stroke="{INK}" stroke-width="7" stroke-linecap="round"/>
-<path d="M308 192q22-20 46-2-10 18-26 18-14 0-20-16Z" fill="#fff" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
-<circle cx="338" cy="188" r="9" fill="#2a1408"/><circle cx="341" cy="185" r="3" fill="#fff"/>
-<path d="M306 190q24-22 50-4l-6-14q-24-10-44 6Z" fill="#9b4dca" opacity=".8"/>
-<g stroke="{INK}" stroke-width="5" stroke-linecap="round"><path d="M350 182l16-10M342 178l12-14M330 176l6-16"/></g>
+<path d="M304 160q26-20 54-8" fill="none" stroke="{INK}" stroke-width="8" stroke-linecap="round"/>
+<path d="M306 194q24-24 52-4-8 22-28 24-18 1-24-20Z" fill="#fff" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="340" cy="188" r="10" fill="#2a1408"/><circle cx="343" cy="184" r="3" fill="#fff"/>
+<path d="M306 192q26-26 54-6l-8-16q-26-12-46 6Z" fill="#9b4dca" opacity=".85"/>
+<path d="M304 190q28-26 58-6l14-8" fill="none" stroke="{INK}" stroke-width="7" stroke-linecap="round"/>
+<g stroke="{INK}" stroke-width="5" stroke-linecap="round"><path d="M354 180l18-12M344 174l14-16M330 172l7-18"/></g>
 <!-- lash tips peeking under hair, covered eye -->
 <g stroke="{INK}" stroke-width="5" stroke-linecap="round"><path d="M248 212l-12 8M258 220l-8 12"/></g>
 <!-- nose, pink smirk, beauty mark, blush -->
 <path d="M318 204l8 22q-6 7-16 4" fill="none" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>
-<path d="M282 248q22-12 44-2-6 16-24 16-16 0-20-14Z" fill="#f25c8a" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
-<path d="M282 248q24 8 44-2" fill="none" stroke="{INK}" stroke-width="4"/>
+<path d="M278 254q24-16 50-10-4 18-26 20-18 1-24-10Z" fill="#f25c8a" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
+<path d="M278 254q26 6 50-10" fill="none" stroke="{INK}" stroke-width="4"/>
 <circle cx="344" cy="240" r="4" fill="{INK}"/>
 <ellipse cx="272" cy="232" rx="14" ry="8" fill="#e86a7a" opacity=".55"/>
 <!-- necklace gem -->
@@ -490,59 +497,61 @@ mitzi_mg = f'''
 <path d="M28 470h58l-8 52H36Z" fill="#b5763a"/><path d="M28 470h58" stroke-width="7"/><rect x="14" y="522" width="86" height="10" rx="4" fill="#7a4a21"/><path d="M26 532l-6 20M88 532l6 20" fill="none" stroke="#7a4a21" stroke-width="6"/></g>
 <g fill="none" stroke="#1e8a4c" stroke-width="10" stroke-linecap="round"><path d="M57 470q-30-44-52-52M57 470q-4-54 14-78M57 470q28-40 54-44M57 470q-24-30-46-30"/></g>
 <!-- separation halo + cast shadow on mat/floor (lamps above -> pool shadow) -->
-<path d="M300 66c-76 0-114 58-112 138 1 38-11 60-6 92 5 27-7 46 2 78 6 36 30 55 51 40 13 26 42 32 65 17 23 15 52 9 65-17 21 15 46-4 51-40 9-32-3-51 2-78 5-32-7-54-6-92 2-80-36-138-112-138Z" fill="#0b2e35" opacity=".20" transform="translate(14 12)"/>
-<path d="M226 344q74-32 148 0 12 54-6 98-9 22-25 37 44 20 51 86 6 58-2 204H208q-8-146-2-204 7-66 51-86-16-15-25-37-18-44-6-98Z" fill="#0b2e35" opacity=".18" transform="translate(14 10)"/>
+<path d="M300 58c-72 0-116 52-118 132-1 44-14 68-6 104 6 30-8 52 4 84l26-26 10 62 28-34 14 58 30-40 12 44 12-44 30 40 14-58 28 34 10-62 26 26c12-32-2-54 4-84 8-36-5-60-6-104-2-80-46-132-118-132Z" fill="#0b2e35" opacity=".20" transform="translate(14 12)"/>
+<path d="M224 336q38-20 76 4 38-24 76-4 12 62-38 112 58 34 60 104 2 96-14 168l-12 72H228l-12-72q-14-72-14-168 2-70 60-104-50-50-38-112Z" fill="#0b2e35" opacity=".18" transform="translate(14 10)"/>
 <ellipse cx="306" cy="858" rx="150" ry="22" fill="#24083f" opacity=".55"/>
 <ellipse cx="300" cy="854" rx="112" ry="15" fill="#18042c" opacity=".6"/>
 '''
 # ---- DEPTH PASS: Mitzi character overlay ----
 mitzi_depth = f'''
-<g clip-path="url(#clipHairM)"><rect x="172" y="50" width="256" height="400" fill="url(#halftone)" opacity=".38"/>
-<path d="M182 202c-2-84 38-144 118-144h26c-56 30-86 96-88 182-1 62 8 128 30 196l-36 6c-22 16-48-4-54-42-10-34 3-54-2-82-6-34 7-56 6-96Z" fill="#fff" opacity=".10"/>
-<path d="M368 72c34 26 52 72 50 130-1 40 12 62 6 96-5 28 8 48-2 82-6 38-32 58-54 42-8 16-24 24-42 22 34-118 46-244 42-372Z" fill="#000" opacity=".30"/></g>
-<g clip-path="url(#clipDress)"><rect x="192" y="316" width="216" height="480" fill="url(#sequin)" opacity=".34"/>
-<rect x="192" y="316" width="216" height="480" fill="url(#halftone)" opacity=".42"/>
-<path d="M196 572q8-70 56-92-18-16-28-40-20-46-6-104l30-10c-6 160 0 320 16 464h-66q-8-156-2-218Z" fill="#fff" opacity=".10"/>
-<path d="M356 330q16 4 26 6 14 58-6 104-10 24-28 40 48 22 56 92 6 62-2 218h-40q10-230-6-460Z" fill="#000" opacity=".34"/>
-<path d="M198 742q102 26 204 0v48H198Z" fill="#000" opacity=".30"/></g>
+<g clip-path="url(#clipHairM)"><rect x="172" y="46" width="256" height="400" fill="url(#halftone)" opacity=".38"/>
+<path d="M182 182c2-80 46-132 118-132h24q-62 34-82 116-18 76-6 180l-20 60-10-62-26 26c-12-32 2-54-4-84-8-36 5-60 6-104Z" fill="#fff" opacity=".10"/>
+<path d="M366 66c32 24 50 64 52 116 1 44 14 68 6 104-6 30 8 52-4 84l-26-26-10 62-28-34q22-156 10-306Z" fill="#000" opacity=".30"/></g>
+<g clip-path="url(#clipDress)"><rect x="208" y="316" width="188" height="480" fill="url(#sequin)" opacity=".34"/>
+<rect x="208" y="316" width="188" height="480" fill="url(#halftone)" opacity=".42"/>
+<path d="M202 552q2-70 60-104-50-50-38-112l26-10q-8 70 28 118-42 40-40 108 0 96 2 168l-12 72h-14l-12-72q-14-72-14-168Z" fill="#fff" opacity=".10"/>
+<path d="M350 328q14 2 26 8 12 62-38 112 58 34 60 104 2 96-14 168l-12 72h-12q14-232 2-464Z" fill="#000" opacity=".34"/>
+<path d="M220 736q80 24 160 0l-8 56H228Z" fill="#000" opacity=".30"/></g>
 <!-- hair strands: flowing highlight/shadow, toss strand, front sweep -->
 <g fill="none" stroke-linecap="round">
-<g stroke="#3d1408" stroke-width="4" opacity=".7"><path d="M220 150c-10 90-2 186-12 274M398 150c8 90 0 186 10 274"/>
-<path d="M240 250q12-72 54-108M222 150C192 124 158 118 132 132"/></g>
-<g stroke="#e08a4c" stroke-width="5" opacity=".75"><path d="M232 140c-10 80-6 168-14 248M390 140c8 80 4 168 12 248"/>
+<g stroke="#3d1408" stroke-width="4" opacity=".7"><path d="M214 150c-10 92-2 188-14 276M402 150c10 92 2 188 14 276"/>
+<path d="M244 248q-4-62 32-102M222 150C192 124 158 118 132 132"/></g>
+<g stroke="#e08a4c" stroke-width="5" opacity=".75"><path d="M228 140c-10 82-6 170-16 252M394 140c10 82 6 170 16 252"/>
 <path d="M262 88q38-16 76 0M240 150q20-46 56-70"/></g>
 <g stroke="#f2b07a" stroke-width="4" opacity=".6"><path d="M206 230c-2 62 0 124-6 184M406 230c2 62 0 124 6 184"/></g>
 <!-- rim light: warm lamp right, cool mirror left -->
-<path d="M408 150c12 52 6 96 14 140 5 30-6 52 0 84" stroke="#ffcf8a" stroke-width="6"/>
+<path d="M414 150c10 52 4 96 12 140 5 30-6 52 0 84" stroke="#ffcf8a" stroke-width="6"/>
 <path d="M196 170c-8 44-4 84-10 122" stroke="#bff3ee" stroke-width="4" opacity=".55"/>
-<path d="M382 344q12 52-4 94M398 492q10 66 4 150" stroke="#e9c6ff" stroke-width="6" opacity=".85"/>
+<path d="M378 344q10 56-32 100M398 500q6 80-4 170" stroke="#e9c6ff" stroke-width="6" opacity=".85"/>
 <path d="M368 640q6 44 2 92" stroke="#ffcf8a" stroke-width="4" opacity=".55"/>
 <!-- face depth: cheek/jaw cel, lid crease, brow strands, lip light -->
-<path d="M338 120c18 16 28 40 26 64-2 42-24 76-52 88-4 2-8 3-12 3 24-48 36-100 38-155Z" fill="#7c3f1c" opacity=".42" stroke="none"/>
+<path d="M338 118c17 15 27 38 27 60-1 34-14 62-36 84l-27 26q26-84 36-170Z" fill="#7c3f1c" opacity=".42" stroke="none"/>
 <path d="M286 268q14 8 28 0l-4 14q-10 4-20 0Z" fill="#7c3f1c" opacity=".5" stroke="none"/>
 <ellipse cx="272" cy="232" rx="16" ry="9" fill="#e86a7a" opacity=".18" stroke="none"/>
-<g stroke="#2a1408" stroke-width="3"><path d="M310 166q20-12 42-4M314 160q18-10 36-4"/></g>
-<path d="M310 184q20-14 42-2" stroke="#7c2d5e" stroke-width="4"/>
-<path d="M290 244q12-6 24-4" stroke="#ffd0de" stroke-width="4"/>
+<g stroke="#2a1408" stroke-width="3"><path d="M308 158q22-14 46-6M312 152q20-12 40-6"/></g>
+<path d="M310 182q22-16 46-4" stroke="#7c2d5e" stroke-width="4"/>
+<path d="M288 250q14-8 28-6" stroke="#ffd0de" stroke-width="4"/>
 <path d="M318 204l9 24" stroke="#7c3f1c" stroke-width="4" opacity=".7"/>
 <!-- skin cel: shoulder/arm undersides, collarbone, glove folds -->
-<g stroke="#7c3f1c" stroke-width="4" opacity=".85"><path d="M150 262q28 34 66 50M440 430q-16 40-48 66"/>
+<g stroke="#7c3f1c" stroke-width="4" opacity=".85"><path d="M150 262q28 34 66 50M456 446q-20 42-58 70"/>
 <path d="M256 322q20 12 44 12t44-12M246 356q18 10 36 8M354 356q-18 10-36 8"/>
-<path d="M140 232q16 6 34 4M424 470q16-14 26-34M398 520q14 8 30 4"/></g>
-<g stroke="#f2b07a" stroke-width="5" opacity=".7"><path d="M232 338q-26-10-48-32M370 340q28 8 50 32"/></g>
-<g stroke="#2e0747" stroke-width="4"><path d="M134 246q20 8 40 4M414 500q18-16 30-40"/></g>
+<path d="M140 232q16 6 34 4M442 478q18-16 28-36M398 524q16 8 32 2"/></g>
+<g stroke="#f2b07a" stroke-width="5" opacity=".7"><path d="M232 338q-26-10-48-32M368 340q34 10 62 40"/></g>
+<g stroke="#2e0747" stroke-width="4"><path d="M134 246q20 8 40 4M424 506q20-18 34-44"/></g>
 <!-- dress folds: bust, waist cinch, skirt drape, slit edge, hem -->
-<g stroke="#2e0747" stroke-width="4" opacity=".9"><path d="M232 384q32 30 66 10M368 384q-32 30-66 10"/>
-<path d="M240 440q60 22 120 0M248 470q52 16 104 0"/>
-<path d="M242 512q-16 124-10 260M332 522q10 90 6 168"/>
-<path d="M224 700q76 20 152 0"/></g>
-<g stroke="#c98af0" stroke-width="4" opacity=".6"><path d="M262 514q-12 120-6 256M352 516q12 78 10 162"/>
-<path d="M226 350q36 26 74 4M300 354q38 22 74-4"/></g>
-<path d="M330 600q26 24 30 72" stroke="#e9c6ff" stroke-width="4" opacity=".7"/>
+<g stroke="#2e0747" stroke-width="4" opacity=".9"><path d="M234 384q32 30 66 10M366 384q-32 30-66 10"/>
+<path d="M262 440q38 14 76 0M258 468q42 12 84 0"/>
+<path d="M232 524q-16 120-10 248M334 528q12 88 6 164"/>
+<path d="M216 700q84 22 168 0"/></g>
+<g stroke="#c98af0" stroke-width="4" opacity=".6"><path d="M258 528q-14 116-8 244M354 528q12 76 8 160"/>
+<path d="M228 350q36 28 72 4M300 354q36 24 72-4"/></g>
+<path d="M326 594q32 24 40 72" stroke="#e9c6ff" stroke-width="4" opacity=".7"/>
 <!-- leg cel + knee/ankle, heel shine -->
-<path d="M352 620q16 18 18 54l-4 124h-16l2-178Z" fill="#7c3f1c" opacity=".45" stroke="none"/>
-<g stroke="#7c3f1c" stroke-width="4"><path d="M336 706q16 8 32 0M334 786q16 6 32 0"/></g>
-<g stroke="#e9c6ff" stroke-width="5"><path d="M336 812q20-8 40 2M234 816q20-8 38 2"/></g>
+<path d="M354 616q18 18 20 54l-14 128h-14l8-182Z" fill="#7c3f1c" opacity=".45" stroke="none"/>
+<g stroke="#7c3f1c" stroke-width="4"><path d="M338 706q16 8 32 0M336 786q14 6 28 0"/></g>
+<g stroke="#e9c6ff" stroke-width="5"><path d="M340 812q22-8 42 2M238 816q20-8 38 2"/></g>
+<g stroke="{INK}" stroke-width="4" stroke-linejoin="round"><path d="M404 566l20 18-20 26-20-26Z" fill="#bff3ee"/><path d="M384 584h40M404 566v44" fill="none"/></g>
+<path d="M404 540l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z" fill="#fff" stroke="{INK}" stroke-width="3"/>
 </g>
 '''
 # ---- DEPTH PASS: Mitzi FG ----

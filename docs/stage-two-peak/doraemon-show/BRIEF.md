@@ -85,3 +85,7 @@ Layered FG/MG/BG added in make.py (identity/props/geometry unchanged):
   shoe highlight/shadow.
 - FG plane: blurred corner leaves, dark cropped foreground bushes + soft petals (outdoor);
   cropped futon edge + floor book stack (room); vignette + paper grain over whole card.
+
+## Identity pass (2026-12-25)
+- Distinct heights/silhouettes, depth backgrounds kept: Dekisugi tallest/slim/narrow oval face/side-sweep diagonal fringe/almond eyes/index-up + tucked 100 book; Shizuka mid/round face/short twin bunches + big pink bows/A-line dress/violin; Nobita shortest/huge head + huge glasses with bridge gap/straight bangs/slumped drooped shoulders/limp arms/knock-knees/cry tears.
+- Proof regenerated and visually iterated (book visibility, slump, bunch length, sock/shoe joins). No Doraemon. No push.

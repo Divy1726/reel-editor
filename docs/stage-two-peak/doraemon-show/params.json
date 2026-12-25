@@ -1,13 +1,28 @@
 {
   "show": "doraemon-show",
-  "cast_exact": ["dekisugi", "shizuka", "nobita"],
-  "excluded": "Doraemon character — nowhere in any card",
-  "canvas": {"w": 600, "h": 900, "style": "pure-2d thick-outline flat-color cel-shadow"},
+  "cast_exact": [
+    "dekisugi",
+    "shizuka",
+    "nobita"
+  ],
+  "excluded": "Doraemon character \u2014 nowhere in any card",
+  "canvas": {
+    "w": 600,
+    "h": 900,
+    "style": "pure-2d thick-outline flat-color cel-shadow"
+  },
   "outline": "#2b2118",
   "characters": {
     "dekisugi": {
-      "proportions": "3.2 heads, upright confident, one foot forward, head tilt 3deg",
-      "palette": {"hair": "#26221f", "skin": "#ffd9b0", "shirt": "#8fd8f2", "shorts": "#3d5a80", "shoes": "#2e9be6", "book": "#1d4e9e"},
+      "proportions": "TALLEST: head top ~100, narrow oval head 144w, slim tapered torso, long legs, side-sweep diagonal fringe, almond half-lidded eyes, index-up smart pose, book tucked under arm",
+      "palette": {
+        "hair": "#26221f",
+        "skin": "#ffd9b0",
+        "shirt": "#8fd8f2",
+        "shorts": "#3d5a80",
+        "shoes": "#2e9be6",
+        "book": "#1d4e9e"
+      },
       "face": "calm smart oval eyes, highlights, gentle brows, confident smile, NO glasses",
       "hair": "neat side-swept, pointed cowlick flick, strand lines",
       "body": "upright torso, shoulder caps, arms bent to chest",
@@ -15,11 +30,37 @@
       "prop": "thick navy book to chest, cream page block, red 100 on cover, fingers gripping edge + supporting hand",
       "signature_animation": "smart nod: head dips 4deg, blink, book locked to chest, sparkle at hair flick",
       "bg": "school: classroom building window grid + clock, school gate + nameplate pillar, pole/wires, tree",
-      "bg_anchors": {"classroom": [0,238,228,630], "gate_pillar": [420,368,470,742], "pole": [548,110], "ground_y": 742}
+      "bg_anchors": {
+        "classroom": [
+          0,
+          238,
+          228,
+          630
+        ],
+        "gate_pillar": [
+          420,
+          368,
+          470,
+          742
+        ],
+        "pole": [
+          548,
+          110
+        ],
+        "ground_y": 742
+      }
     },
     "shizuka": {
-      "proportions": "3.2 heads, sway pose, A-line dress silhouette",
-      "palette": {"hair": "#6b3f24", "skin": "#ffd9b0", "dress": "#ff8fb2", "dress_shadow": "#ef6f97", "bows": "#ff5d8f", "shoes": "#ff6f9c", "violin": "#b45f24"},
+      "proportions": "MID: head top ~150, round face 172w wide low cheeks, SHORT twin bunches flaring at ear level + big pink bows outside silhouette, A-line dress wide hem",
+      "palette": {
+        "hair": "#6b3f24",
+        "skin": "#ffd9b0",
+        "dress": "#ff8fb2",
+        "dress_shadow": "#ef6f97",
+        "bows": "#ff5d8f",
+        "shoes": "#ff6f9c",
+        "violin": "#b45f24"
+      },
       "face": "big sparkle brown eyes, lashes, blush, open smile",
       "hair": "brown twin pigtails, pink bows at ties, scalloped bangs, strand lines",
       "body": "puff shoulder caps, left arm up to violin neck, right arm out with bow",
@@ -27,11 +68,42 @@
       "prop": "violin under chin: figure-8 body, f-holes, bridge, 4 strings, neck, scroll, chin rest; bow stick+hair across strings; music notes",
       "signature_animation": "violin sway: torso/head sway +-3deg, bow saws, pigtails and hem lag, notes pop",
       "bg": "street: Japanese houses both sides, pole/wires, picket fence, flowering bushes, petals",
-      "bg_anchors": {"house_left": [-66,330,130,546], "house_right": [368,300,612,546], "fence": [372,640,582,726], "pole": [84,104], "ground_y": 742}
+      "bg_anchors": {
+        "house_left": [
+          -66,
+          330,
+          130,
+          546
+        ],
+        "house_right": [
+          368,
+          300,
+          612,
+          546
+        ],
+        "fence": [
+          372,
+          640,
+          582,
+          726
+        ],
+        "pole": [
+          84,
+          104
+        ],
+        "ground_y": 742
+      }
     },
     "nobita": {
-      "proportions": "3.1 heads, slumped drooped shoulders, hunched torso, knock-kneed legs, limp arms",
-      "palette": {"hair": "#26221f", "skin": "#ffd9b0", "shirt": "#ffd21f", "shorts": "#274b9f", "shoes": "#e23b3b", "tears": "#5ec8f2"},
+      "proportions": "SHORTEST/slumped: head top ~182, huge head 208w, glasses r56 with bridge gap wider than cheeks, straight flat bangs, drooped shoulders, limp arms past shorts, knock-knees, splayed shoes",
+      "palette": {
+        "hair": "#26221f",
+        "skin": "#ffd9b0",
+        "shirt": "#ffd21f",
+        "shorts": "#274b9f",
+        "shoes": "#e23b3b",
+        "tears": "#5ec8f2"
+      },
       "face": "HUGE round glasses r=60 dominating face, worried raised brows, pupils up, wavy cry mouth, tear streaks + flying tears",
       "hair": "straight black bangs, top spikes, strand lines",
       "body": "drooped shoulder caps, limp hanging arms, loose fingers",
@@ -39,7 +111,33 @@
       "prop": "big round glasses",
       "signature_animation": "cry fountain: head shakes, tears arc both sides, glasses bounce/fog, shoulders heave, mouth wails",
       "bg": "Nobita room: window+curtains, study desk green lamp/books/paper, futon+pillow, bookshelf, clock, calendar, tatami",
-      "bg_anchors": {"window": [392,140,568,356], "desk": [420,506,588,732], "futon": [4,646,228,762], "bookshelf": [18,300,136,600], "ground_y": 742}
+      "bg_anchors": {
+        "window": [
+          392,
+          140,
+          568,
+          356
+        ],
+        "desk": [
+          420,
+          506,
+          588,
+          732
+        ],
+        "futon": [
+          4,
+          646,
+          228,
+          762
+        ],
+        "bookshelf": [
+          18,
+          300,
+          136,
+          600
+        ],
+        "ground_y": 742
+      }
     }
   }
 }

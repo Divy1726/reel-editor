@@ -246,16 +246,16 @@ RIM="#ffe0b3"; CEL="#8a4a1e"
 def detail_popeye():
     s=f'''<g fill="none" stroke-linecap="round">
     <!-- face depth: forehead wrinkles, cheek cel, nose light/shade, chin shadow -->
-    <path d="M248 238 q30-14 58-6 M252 254 q24-10 46-4" stroke="#b96f3e" stroke-width="4" opacity=".75"/>
+    <path d="M330 238 q22-8 40 0" stroke="#b96f3e" stroke-width="4" opacity=".6"/>
     <path d="M356 252 Q384 316 352 392 Q374 316 356 252Z" fill="{CEL}" stroke="none" opacity=".30"/>
     <path d="M226 268 Q220 340 254 398 Q232 336 236 282Z" fill="#fff0d0" stroke="none" opacity=".38"/>
     <path d="M300 306 q16 22 12 40" stroke="#fff0d0" stroke-width="7" opacity=".8"/>
-    <path d="M282 402 Q300 420 322 404 Q312 430 300 432 Q288 428 282 402Z" fill="{CEL}" stroke="none" opacity=".35"/>
-    <path d="M272 428 Q300 440 330 428 L330 452 Q300 464 272 452Z" fill="{CEL}" stroke="none" opacity=".4"/>
+    <path d="M256 404 Q246 428 268 444 Q254 424 256 404Z M344 404 Q354 428 332 444 Q346 424 344 404Z" fill="{CEL}" stroke="none" opacity=".3"/>
+    <path d="M266 448 Q300 462 336 448 L336 460 Q300 474 266 460Z" fill="{CEL}" stroke="none" opacity=".35"/>
     {hatch(338,352,4,8,16,"#8a4a1e66",2.6)}
     <!-- cap rim + sheen -->
-    <path d="M218 196 Q236 148 296 142" stroke="{RIM}" stroke-width="7" opacity=".9"/>
-    <path d="M330 150 Q374 160 390 204" stroke="#4a5566" stroke-width="6" opacity=".8"/>
+    <path d="M212 210 Q220 168 268 158" stroke="{RIM}" stroke-width="7" opacity=".9"/>
+    <path d="M344 160 Q386 172 394 214" stroke="#4a5566" stroke-width="6" opacity=".8"/>
     <!-- shirt folds / collar shadow / torso cel -->
     <path d="M352 452 Q396 500 398 616 Q368 628 344 624 Q362 536 352 452Z" fill="#000" stroke="none" opacity=".42"/>
     <path d="M226 520 q22 16 48 12 M224 566 q24 14 46 8 M356 540 q20 8 34 2" stroke="#3d4654" stroke-width="5" opacity=".85"/>
@@ -306,8 +306,8 @@ def detail_olive():
     <path d="M196 292 q-14 4-24-6 M182 232 q-14 2-22-8 M392 436 q14 2 22-8 M386 492 q12 4 20-4" stroke="#8f0f1c" stroke-width="5" opacity=".85"/>
     <path d="M176 236 Q162 192 186 156 M398 420 Q404 482 372 526" stroke="#ffb0a0" stroke-width="6" opacity=".65"/>
     <!-- skirt fold bands: light left, cel right, hem shade -->
-    <path d="M262 492 Q244 596 248 706 Q236 712 232 692 Q240 580 262 492Z" fill="#4a4e5a" stroke="none" opacity=".55"/>
-    <path d="M322 492 Q352 590 356 714 Q368 716 372 696 Q364 580 334 488Z" fill="#000" stroke="none" opacity=".5"/>
+    <path d="M270 492 Q254 596 256 706 Q246 712 244 692 Q250 580 270 492Z" fill="#4a4e5a" stroke="none" opacity=".55"/>
+    <path d="M320 492 Q346 590 350 714 Q362 716 364 696 Q356 580 330 488Z" fill="#000" stroke="none" opacity=".5"/>
     <path d="M288 500 q-8 100-4 208 M312 500 q10 100 8 208" stroke="#3a3d46" stroke-width="5" opacity=".9"/>
     <path d="M242 682 Q300 704 364 680 L366 704 Q300 728 240 704Z" fill="#000" stroke="none" opacity=".38"/>
     <path d="M240 640 Q236 690 244 716" stroke="{RIM}" stroke-width="5" opacity=".45"/>
@@ -322,24 +322,24 @@ def detail_mean():
     beard=""
     rnd=random.Random(5)
     for i in range(34):
-        x=232+i*4.1; top=262+abs(i-16)*2.2; ln=42+rnd.random()*40-abs(i-16)*1.2
-        if 258<x<342: top=max(top,340); ln=min(ln,52)
+        x=250+i*3.0; top=286+abs(i-16)*1.4; ln=34+rnd.random()*30-abs(i-16)*.8
+        if 264<x<336: top=max(top,332); ln=min(ln,40)
         col="#33333c" if i%3 else "#4a3520"
         beard+=f'<path d="M{x:.0f} {top:.0f} q{rnd.uniform(-7,7):.0f} {ln*.55:.0f} {rnd.uniform(-9,9):.0f} {ln:.0f}" fill="none" stroke="{col}" stroke-width="3" opacity=".34" stroke-linecap="round"/>'
     hair=""
     for i in range(16):
-        x=238+i*8.4; hair+=f'<path d="M{x:.0f} {124+abs(i-7)*2:.0f} q5 12 1 24" fill="none" stroke="#3d3d46" stroke-width="3" opacity=".5" stroke-linecap="round"/>'
+        x=252+i*6.4; hair+=f'<path d="M{x:.0f} {128+abs(i-7)*2:.0f} q5 12 1 24" fill="none" stroke="#3d3d46" stroke-width="3" opacity=".5" stroke-linecap="round"/>'
     s=f'''<g fill="none" stroke-linecap="round">
     {hair}{beard}
-    <path d="M236 168 Q248 124 302 118" stroke="{RIM}" stroke-width="5" opacity=".45"/>
-    <path d="M228 268 Q218 340 250 392" stroke="#8a7a66" stroke-width="5" opacity=".55"/>
+    <path d="M250 168 Q260 130 302 124" stroke="{RIM}" stroke-width="5" opacity=".45"/>
+    <path d="M240 268 Q234 330 256 368" stroke="#8a7a66" stroke-width="5" opacity=".55"/>
     <!-- face depth: brow shadow, cheek cel, nose, forehead crease, ears -->
-    <path d="M240 214 L296 238 L296 252 Q264 240 242 228Z M360 214 L304 238 L304 252 Q336 240 358 228Z" fill="{CEL}" stroke="none" opacity=".34"/>
-    <path d="M262 168 q36-12 72 0 M272 184 q28-8 54 0" stroke="#b96f3e" stroke-width="4" opacity=".75"/>
+    <path d="M252 210 L296 232 L296 244 Q270 234 254 224Z M348 210 L304 232 L304 244 Q330 234 346 224Z" fill="{CEL}" stroke="none" opacity=".34"/>
+    <path d="M268 166 q32-10 64 0 M276 182 q24-7 48 0" stroke="#b96f3e" stroke-width="4" opacity=".75"/>
     <path d="M300 240 q14 20 10 34" stroke="#fff0d0" stroke-width="7" opacity=".8"/>
-    <path d="M238 252 Q246 292 266 314 Q246 290 242 262Z M362 252 Q354 292 334 314 Q354 290 358 262Z" fill="{CEL}" stroke="none" opacity=".3"/>
-    <path d="M222 224 q12 16 2 34 M378 224 q-12 16-2 34" stroke="#b96f3e" stroke-width="5" opacity=".8"/>
-    <path d="M240 382 Q300 408 360 382 L386 360 Q300 396 214 360Z" fill="#000" stroke="none" opacity=".34"/>
+    <path d="M252 250 Q258 286 274 306 Q258 284 256 260Z M348 250 Q342 286 326 306 Q342 284 344 260Z" fill="{CEL}" stroke="none" opacity=".3"/>
+    <path d="M238 222 q10 14 2 30 M362 222 q-10 14-2 30" stroke="#b96f3e" stroke-width="5" opacity=".8"/>
+    <path d="M254 372 Q300 392 346 372 L368 354 Q300 384 232 354Z" fill="#000" stroke="none" opacity=".3"/>
     <!-- chest pec cel + shirt folds -->
     <path d="M150 402 Q220 438 296 428 M304 428 Q380 438 450 402" stroke="#000" stroke-width="9" opacity=".5"/>
     <path d="M164 372 q-16 84-8 162 M436 372 q16 84 8 162 M238 452 q-8 52-2 96 M364 452 q8 52 2 96" stroke="#333842" stroke-width="5" opacity=".35"/>
@@ -366,10 +366,10 @@ def popeye():
     s+=bollard(66,742,.95)+rope_coil(92,858,.9)+crate(512,742,.9,3)+barrel(548,640,.82)
     # bowed blue legs (wide stance, knees out)
     s+=f'''<g {S(7)}>
-    <path d="M238 612 Q168 640 158 724 Q152 792 176 832 L252 832 Q258 760 286 700 L300 668 L318 702 Q344 762 352 832 L428 832 Q452 786 442 716 Q430 642 364 612Z" fill="#1673c8"/>
+    <path d="M238 612 Q152 630 138 712 Q132 788 172 832 L254 832 Q248 756 288 698 L300 668 L314 700 Q354 758 348 832 L430 832 Q470 788 464 712 Q450 630 364 612Z" fill="#1673c8"/>
     <path d="M300 668 L300 612" fill="none" stroke-width="5"/>
     <path d="M168 800 Q210 818 254 802 L252 832 L176 832 Q166 816 168 800Z M350 802 Q394 818 436 800 L428 832 L352 832Z" fill="#0f5da6"/>
-    <path d="M206 660 q-28 44-22 96 M398 660 q28 44 20 96" fill="none" stroke="#0b4a86" stroke-width="6"/>
+    <path d="M192 656 q-34 48-26 104 M410 656 q34 48 26 104 M252 706 q-18 52-14 96 M350 706 q18 52 14 96" fill="none" stroke="#0b4a86" stroke-width="6"/>
     <path d="M238 612 Q300 636 364 612 L360 646 Q300 668 242 646Z" fill="#0f5da6"/>
     </g>'''
     s+=shoe(176,836,1.05,-1)+shoe(424,836,1.05,1)
@@ -392,22 +392,27 @@ def popeye():
     </g>'''
     # ENORMOUS forearms holding can front-centre
     s+=f'''<g {S(7)}>
-    <path d="M168 536 Q82 544 74 612 Q70 684 156 694 Q224 700 244 644 Q256 580 214 550 Q194 538 168 536Z" fill="#f6b98a"/>
-    <path d="M434 536 Q520 544 528 612 Q532 684 446 694 Q378 700 358 644 Q346 580 388 550 Q408 538 434 536Z" fill="#f6b98a"/>
+    <path d="M238 562 Q196 522 140 530 Q76 540 70 606 Q66 678 142 696 Q214 708 242 652 Q254 606 238 562Z" fill="#f6b98a"/>
+    <path d="M364 562 Q406 522 462 530 Q526 540 532 606 Q536 678 460 696 Q388 708 360 652 Q348 606 364 562Z" fill="#f6b98a"/>
     <path d="M102 640 Q150 684 226 672 Q160 700 108 664Z M500 640 Q452 684 376 672 Q442 700 494 664Z" fill="#d98a5a" stroke="none" opacity=".75"/>
-    <path d="M128 590 q28-24 62-18 M412 572 q34-6 62 18" fill="none" stroke="#b96f3e" stroke-width="5"/>
-    </g>{anchor(142,622,.8)}{anchor(460,622,.8)}'''
+    <path d="M104 588 q34-34 84-36 M414 552 q50 2 84 36 M118 646 q30 22 70 20 M414 666 q40 2 70-20" fill="none" stroke="#b96f3e" stroke-width="5"/>
+    </g>{anchor(148,618,.98)}{anchor(454,618,.98)}'''
+    s+=f'''<g fill="none" stroke-linecap="round">
+    <path d="M222 474 Q188 506 170 542 M380 474 Q414 506 432 542" stroke="{INK}" stroke-width="32"/>
+    <path d="M222 474 Q188 506 170 542 M380 474 Q414 506 432 542" stroke="#f6b98a" stroke-width="20"/>
+    <path d="M240 460 Q222 474 210 492 M362 460 Q380 474 392 492" stroke="{INK}" stroke-width="42"/>
+    <path d="M240 460 Q222 474 210 492 M362 460 Q380 474 392 492" stroke="#15181d" stroke-width="30"/>
+    </g>'''
     # spinach can squeezed between fists, open lid, label
     s+=f'''<g {S(6)}>
-    <path d="M238 500 Q196 452 216 420 Q252 398 286 448 Q292 486 262 506Z" fill="#a9b4ba"/>
-    <path d="M232 492 Q210 452 228 432 M252 496 Q238 452 252 428" fill="none" stroke="#8a959c" stroke-width="4"/>
+    <g transform="rotate(-20 250 498)"><ellipse cx="250" cy="498" rx="38" ry="15" fill="#c7d2d8"/><ellipse cx="250" cy="498" rx="27" ry="9" fill="none" stroke="#8a959c" stroke-width="3.5"/></g>
     <path d="M238 508 L362 508 L354 656 Q300 672 246 656Z" fill="#1e9e4a"/>
     <path d="M244 512 L356 512 L352 556 Q300 570 248 556Z" fill="#157a36"/>
     <ellipse cx="300" cy="512" rx="56" ry="17" fill="#d7dee2"/>
     <ellipse cx="300" cy="512" rx="44" ry="12" fill="#145c2a"/>
     </g>'''
-    for x,y in [(272,506),(292,500),(314,505),(330,510),(282,516),(306,517)]:
-        s+=f'<circle cx="{x}" cy="{y}" r="9" fill="#2fbf5a" stroke="#0e4d22" stroke-width="3"/>'
+    for x,y,r,a in [(268,502,15,-24),(290,494,17,-8),(312,494,17,10),(332,504,14,26),(280,512,13,-14),(306,510,14,4),(326,514,12,18)]:
+        s+=f'<g transform="translate({x},{y}) rotate({a})"><path d="M0 {-r} Q{r} {-r*.3} 0 {r} Q{-r} {-r*.3} 0 {-r}Z" fill="#2fbf5a" stroke="#0e4d22" stroke-width="3"/><path d="M0 {-r+3} V{r-3}" stroke="#0e4d22" stroke-width="2.4"/></g>' 
     s+=f'''<g font-family="Arial Black,Arial" font-weight="900" text-anchor="middle">
     <rect x="258" y="564" width="84" height="60" rx="8" fill="#fff3b0" {S(4)}/>
     <text x="300" y="590" font-size="13" fill="#145c2a">SPINACH</text>
@@ -420,40 +425,43 @@ def popeye():
     <path d="M232 600 q30-12 38 10 q6 22-20 28 q-28 4-32-16 q-2-16 14-22Z"/>
     <path d="M368 600 q-30-12-38 10 q-6 22 20 28 q28 4 32-16 q2-16-14-22Z"/>
     </g><path d="M238 562 q16 8 28 2 M334 564 q14 6 28-2 M240 614 q14 6 26 0 M336 614 q12 6 24 0" fill="none" stroke="#b96f3e" stroke-width="4"/>'''
-    # neck + head: bald dome, squint one eye, huge nose, cleft chin grin, pipe
-    s+=f'''<g {S(7)}>
-    <path d="M272 398 L272 448 Q300 464 330 448 L330 398Z" fill="#eaa271"/>
-    <path d="M214 300 Q210 196 300 188 Q392 196 388 302 Q386 386 336 424 Q300 448 264 424 Q216 388 214 300Z" fill="#f6b98a"/>
-    <path d="M214 300 Q210 386 264 424 Q230 340 238 250 Q218 268 214 300Z" fill="#d98a5a" stroke="none" opacity=".65"/>
-    <ellipse cx="212" cy="322" rx="24" ry="34" fill="#f6b98a"/><path d="M206 306 q16 14 2 34" fill="none" stroke="#b96f3e" stroke-width="5"/>
-    <!-- chin/jaw -->
-    <path d="M248 392 Q300 446 354 392 Q348 438 300 446 Q252 438 248 392Z" fill="#f2a878"/>
-    <path d="M300 420 v18" fill="none" stroke-width="6"/>
-    </g>'''
-    # sailor cap black tilted
-    s+=f'''<g transform="rotate(-7 300 196)" {S(7)}>
-    <path d="M206 214 Q214 142 302 138 Q388 142 396 214 Q300 190 206 214Z" fill="#15181d"/>
-    <path d="M196 214 Q300 186 406 214 Q414 240 378 244 Q300 224 224 244 Q188 240 196 214Z" fill="#232830"/>
-    <circle cx="302" cy="176" r="10" fill="#ffcf3f"/></g>'''
-    # face: left eye squint shut (>< wrinkles), right eye pop, brows, nose, grin teeth, pipe right
-    s+=f'''<g fill="none" {S(6)}>
-    <path d="M238 262 q28-20 52-4 M312 258 q26-16 48 2" stroke-width="9"/>
-    <path d="M240 292 q24 16 48 0 M244 306 q20 10 40 0" />
-    <path d="M252 276 l-14-12 M264 272 l-8-16" stroke-width="4"/>
+    # neck + head: WIDE squat head, protruding cleft chin below grin
+    s+=f"""<g {S(7)}>
+    <path d="M266 396 L266 452 Q300 468 336 452 L336 396Z" fill="#eaa271"/>
+    <path d="M208 282 Q204 198 300 190 Q396 198 392 284 Q390 350 356 394 Q330 424 300 424 Q270 424 244 394 Q210 350 208 282Z" fill="#f6b98a"/>
+    <path d="M208 282 Q210 350 244 394 Q222 330 230 248 Q210 260 208 282Z" fill="#d98a5a" stroke="none" opacity=".6"/>
+    <ellipse cx="206" cy="324" rx="22" ry="32" fill="#f6b98a"/><path d="M200 308 q15 14 2 32" fill="none" stroke="#b96f3e" stroke-width="5"/>
+    <ellipse cx="394" cy="320" rx="18" ry="28" fill="#f6b98a"/>
+    </g>"""
+    # flat-top sailor cap (band + flat crown, tilted) - not a dome helmet
+    s+=f"""<g transform="rotate(-5 300 210)" {S(7)}>
+    <path d="M206 224 Q210 168 262 156 L342 156 Q392 168 396 224 Q300 200 206 224Z" fill="#15181d"/>
+    <path d="M262 156 L342 156 Q392 168 396 224 Q368 214 340 208 Q352 176 342 156Z" fill="#2a2f38" stroke="none"/>
+    <path d="M194 224 Q300 198 408 224 Q412 250 370 254 Q300 234 230 254 Q188 250 194 224Z" fill="#232830"/>
+    <path d="M214 184 Q260 168 330 172" fill="none" stroke="#4a5566" stroke-width="5"/></g>"""
+    # face: squint eye squeezed shut (>) vs popped eye, bulbous nose, grin, CLEFT chin
+    s+=f"""<g fill="none" {S(6)}>
+    <path d="M232 256 L290 270" stroke-width="11"/>
+    <path d="M316 256 Q344 240 370 256" stroke-width="10"/>
+    <path d="M236 294 L274 306 L238 320" stroke-width="8"/>
+    <path d="M228 292 l-15-8 M230 322 l-15 8" stroke-width="4"/>
+    <path d="M244 332 q18 12 36 4" stroke="#b96f3e" stroke-width="4"/>
     </g>
-    <ellipse cx="340" cy="280" rx="16" ry="19" fill="#fff" {S(5)}/><circle cx="345" cy="283" r="7" fill="{INK}"/><circle cx="348" cy="279" r="2.5" fill="#fff"/>
-    <path d="M298 300 Q342 306 340 338 Q336 366 304 362 Q278 356 282 330 Q286 310 298 300Z" fill="#f8c49b" {S(6)}/>
-    <path d="M318 352 q14 8 26-2" fill="none" stroke="#b96f3e" stroke-width="4"/>
-    <path d="M244 378 Q300 412 356 376 Q350 414 300 420 Q250 414 244 378Z" fill="#fff" {S(6)}/>
-    <path d="M272 394 v18 M300 400 v18 M328 394 v16 M248 386 Q300 410 352 384" fill="none" stroke="{INK}" stroke-width="3.5"/>
-    <!-- corncob pipe from grin corner -->
-    <g {S(5)}><path d="M348 392 L414 356 L428 374 L366 410Z" fill="#8a5426"/>
-    <path d="M404 318 L452 318 L444 376 Q424 392 406 374Z" fill="#c98a2e"/>
-    <ellipse cx="428" cy="318" rx="24" ry="10" fill="#5e3714"/>
-    <path d="M412 338 h34 M410 356 h36" stroke="#8a5a00" stroke-width="4" fill="none"/></g>
-    <path d="M432 300 q-26-24 2-42 q30-18 14-44" fill="none" stroke="#ffffff" stroke-width="9" opacity=".85" stroke-linecap="round"/>
-    <path d="M452 306 q-18-20 4-36" fill="none" stroke="#ffffff" stroke-width="6" opacity=".6" stroke-linecap="round"/>
-    <text x="300" y="884" font-family="Arial Black,Arial" font-size="30" font-weight="900" text-anchor="middle" fill="#fff" stroke="{INK}" stroke-width="6" paint-order="stroke">POPEYE</text>'''
+    <ellipse cx="344" cy="288" rx="20" ry="24" fill="#fff" {S(5)}/><circle cx="350" cy="292" r="8" fill="{INK}"/><circle cx="353" cy="288" r="2.6" fill="#fff"/>
+    <path d="M292 294 Q328 298 330 326 Q328 352 302 354 Q276 352 274 328 Q276 304 292 294Z" fill="#f8c49b" {S(6)}/>
+    <path d="M296 344 q12 8 24-1" fill="none" stroke="#b96f3e" stroke-width="4"/>
+    <path d="M246 364 Q300 398 354 362 Q350 402 300 408 Q250 402 246 364Z" fill="#fff" {S(6)}/>
+    <path d="M274 382 v18 M300 388 v18 M326 382 v16 M250 372 Q300 396 350 370" fill="none" stroke="{INK}" stroke-width="3.5"/>
+    <path d="M240 396 Q300 426 360 396 Q362 438 330 452 Q312 458 300 446 Q288 458 270 452 Q238 438 240 396Z" fill="#f6b98a" {S(6)}/>
+    <path d="M300 446 V420" fill="none" stroke="{INK}" stroke-width="7" stroke-linecap="round"/><path d="M282 450 Q290 438 296 434 M318 450 Q310 438 304 434" fill="none" stroke="#b96f3e" stroke-width="4" stroke-linecap="round"/>
+    <!-- corncob pipe: thin stem from grin corner, upright cob bowl -->
+    <g {S(5)}><path d="M350 380 L404 352 L412 366 L360 394Z" fill="#6e3d16"/>
+    <path d="M398 318 L444 318 L436 374 Q420 388 404 372Z" fill="#c98a2e"/>
+    <ellipse cx="421" cy="318" rx="23" ry="9" fill="#4a2c0e"/>
+    <g fill="#8a5a00" stroke="none"><circle cx="410" cy="336" r="3.4"/><circle cx="422" cy="336" r="3.4"/><circle cx="434" cy="336" r="3.4"/><circle cx="412" cy="352" r="3.4"/><circle cx="424" cy="352" r="3.4"/><circle cx="434" cy="352" r="3.4"/><circle cx="416" cy="366" r="3.2"/><circle cx="428" cy="366" r="3.2"/></g></g>
+    <path d="M424 302 q-26-24 2-42 q30-18 14-44" fill="none" stroke="#ffffff" stroke-width="9" opacity=".85" stroke-linecap="round"/>
+    <path d="M446 306 q-18-20 4-36" fill="none" stroke="#ffffff" stroke-width="6" opacity=".6" stroke-linecap="round"/>
+    <text x="300" y="884" font-family="Arial Black,Arial" font-size="30" font-weight="900" text-anchor="middle" fill="#fff" stroke="{INK}" stroke-width="6" paint-order="stroke">POPEYE</text>"""
     return inject(s,detail_popeye()+fg_props(0))+grain_finish()
 
 # ---------------- OLIVE ----------------
@@ -462,8 +470,8 @@ def olive():
     s+=bollard(72,756,.85)+rope_coil(520,856,.85)+crate(500,760,.8,-3)+barrel(84,648,.7)
     # noodle legs (very thin, crossed ankles) + huge heeled shoes (approved black)
     s+=f'''<g {S(6)}>
-    <path d="M282 664 Q276 742 262 806 L286 812 Q298 748 302 690Z" fill="#f8cdb0"/>
-    <path d="M322 664 Q340 736 356 800 L332 812 Q314 750 306 692Z" fill="#f2b98f"/>
+    <path d="M286 664 Q282 742 268 806 L284 810 Q294 748 300 690Z" fill="#f8cdb0"/>
+    <path d="M318 664 Q334 736 350 800 L334 810 Q318 750 308 692Z" fill="#f2b98f"/>
     </g>'''
     # big shoes
     s+=f'''<g {S(6)}>
@@ -475,7 +483,7 @@ def olive():
     </g>'''
     # long black skirt, narrow waist, sway hem
     s+=f'''<g {S(7)}>
-    <path d="M268 470 Q300 456 334 470 Q366 560 372 690 Q374 724 338 728 Q300 716 262 728 Q230 722 236 686 Q244 562 268 470Z" fill="#17181c"/>
+    <path d="M274 470 Q300 458 328 470 Q356 562 364 692 Q366 724 334 728 Q300 716 266 728 Q238 722 242 688 Q250 564 274 470Z" fill="#17181c"/>
     <path d="M334 470 Q366 560 372 690 Q374 724 338 728 Q348 600 322 486Z" fill="#2c2e35" stroke="none"/>
     <path d="M240 700 Q300 722 368 698" fill="none" stroke="#c9a227" stroke-width="6"/>
     <path d="M276 500 q-16 96-12 196 M326 500 q18 96 16 196" fill="none" stroke="#3a3d46" stroke-width="5"/>
@@ -489,20 +497,21 @@ def olive():
     </g>{hatch(276,420,3,12,30,"#00000044",3)}'''
     # noodle arms: left waving high S-curve, right hand to cheek (swoon) - thin red sleeves then skin hands
     s+=f'''<g fill="none" stroke-linecap="round">
-    <path d="M268 348 Q196 320 178 238 Q160 190 188 152" stroke="{INK}" stroke-width="30"/>
-    <path d="M268 348 Q196 320 178 238 Q160 190 188 152" stroke="#e01e2b" stroke-width="19"/>
-    <path d="M338 352 Q402 400 392 470 Q386 516 356 540" stroke="{INK}" stroke-width="28"/>
-    <path d="M338 352 Q402 400 392 470 Q386 516 356 540" stroke="#e01e2b" stroke-width="17"/>
+    <path d="M268 348 Q196 320 178 238 Q160 190 188 152" stroke="{INK}" stroke-width="24"/>
+    <path d="M268 348 Q196 320 178 238 Q160 190 188 152" stroke="#e01e2b" stroke-width="14"/>
+    <path d="M338 352 Q402 400 392 470 Q386 516 356 540" stroke="{INK}" stroke-width="22"/>
+    <path d="M338 352 Q402 400 392 470 Q386 516 356 540" stroke="#e01e2b" stroke-width="13"/>
     </g>'''
-    # waving hand fingers
-    s+=f'''<g {S(5)} fill="#f8cdb0">
-    <path d="M188 154 Q166 124 182 106 Q196 96 206 114 L216 84 Q230 78 232 98 L234 126 Q252 118 254 138 Q254 162 222 170 Q196 172 188 154Z"/>
-    <path d="M206 116 v36 M228 110 v38" fill="none" stroke="#b96f3e" stroke-width="3.5"/>
-    <!-- dangling swoon hand at skirt -->
-    <path d="M356 538 Q340 576 350 612 Q360 638 376 630 Q392 620 384 580 Q378 546 356 538Z"/>
-    <path d="M360 594 v32 M374 592 v30" fill="none" stroke="#b96f3e" stroke-width="3.5"/>
-    </g>
-    <path d="M150 120 q-22-18-8-40 M286 96 q24-14 18-38" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/>'''
+    # waving hand: slender separated fingers (ink under-stroke + skin)
+    s+=f"""<g fill="none" stroke-linecap="round">
+    <path d="M196 160 L178 112 M204 156 L198 100 M214 154 L220 98 M224 158 L242 112" stroke="{INK}" stroke-width="17"/>
+    <path d="M196 160 L178 112 M204 156 L198 100 M214 154 L220 98 M224 158 L242 112" stroke="#f8cdb0" stroke-width="9"/>
+    </g><path d="M184 146 Q210 132 232 150 Q238 176 210 182 Q186 178 184 146Z" fill="#f8cdb0" {S(5)}/>
+    <g fill="none" stroke-linecap="round">
+    <path d="M358 566 L350 618 M368 570 L366 626 M378 566 L384 616" stroke="{INK}" stroke-width="15"/>
+    <path d="M358 566 L350 618 M368 570 L366 626 M378 566 L384 616" stroke="#f8cdb0" stroke-width="8"/>
+    </g><path d="M346 540 Q370 528 386 548 Q390 578 366 584 Q346 576 346 540Z" fill="#f8cdb0" {S(5)}/>
+    <path d="M150 120 q-22-18-8-40 M286 96 q24-14 18-38" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/>"""
     # long thin neck + elongated head, bun, pointed nose profile-ish 3/4
     s+=f'''<g {S(6)}>
     <path d="M288 282 L286 336 Q302 348 318 336 L314 282Z" fill="#f2b98f"/>
@@ -510,11 +519,11 @@ def olive():
     <path d="M252 196 Q252 256 282 288 Q264 220 270 150 Q254 166 252 196Z" fill="#e8a878" stroke="none" opacity=".7"/>
     <!-- hair cap + bun stick -->
     <path d="M252 188 Q248 108 308 104 Q360 108 360 176 Q344 132 306 130 Q266 132 252 188Z" fill="#111"/>
-    <circle cx="366" cy="150" r="34" fill="#111"/>
-    <path d="M366 116 q10 34 0 68 M340 132 q26 18 52 0" fill="none" stroke="#333" stroke-width="4"/>
-    <path d="M386 138 L424 126" stroke="#111" stroke-width="9"/>
+    <circle cx="370" cy="140" r="42" fill="#111"/>
+    <path d="M370 100 q12 40 0 80 M336 124 q34 22 68 0 M344 158 q26 16 52 0" fill="none" stroke="#333" stroke-width="4"/>
+    <path d="M398 128 L426 118" stroke="#111" stroke-width="8"/>
     <!-- long pointed nose -->
-    <path d="M300 202 Q262 214 240 238 Q252 252 292 248 Q310 228 300 202Z" fill="#f8cdb0"/>
+    <path d="M298 200 Q256 214 230 244 Q234 258 258 254 Q292 248 305 226 Q309 210 298 200Z" fill="#f8cdb0"/><circle cx="246" cy="248" r="3.4" fill="#b96f3e"/>
     </g>'''
     # face swoon: half-lid eyes lashes, small o mouth, cheek, brow
     s+=f'''<g fill="none" {S(5)}>
@@ -569,33 +578,30 @@ def mean():
     <path d="M62 584 Q40 650 92 676 Q152 696 178 644 Q192 592 140 574 Q92 560 62 584Z"/>
     <path d="M538 584 Q560 650 508 676 Q448 696 422 644 Q408 592 460 574 Q508 560 538 584Z"/>
     </g><path d="M82 610 q28 18 58 8 M86 642 q30 14 58 4 M460 618 q30 10 58-8 M456 646 q28 10 58-4" fill="none" stroke="#9a5a30" stroke-width="5"/>'''
-    # bull neck (wider than head) + head + beard mass
-    s+=f'''<g {S(7)}>
-    <path d="M216 300 Q220 200 300 192 Q380 200 384 300 L398 356 Q300 392 202 356Z" fill="#eaa271"/>
-    <path d="M216 300 L202 356 Q246 380 300 382 L300 210 Q230 220 216 300Z" fill="#d98a5a" stroke="none" opacity=".65"/>
-    <!-- head -->
-    <path d="M228 236 Q228 132 300 126 Q372 132 372 236 Q372 300 338 328 Q300 348 262 328 Q228 300 228 236Z" fill="#f4b183"/>
-    <ellipse cx="226" cy="240" rx="20" ry="30" fill="#f4b183"/><ellipse cx="374" cy="240" rx="20" ry="30" fill="#f4b183"/>
-    <!-- hair -->
-    <path d="M228 210 Q224 118 302 112 Q374 118 372 206 Q350 150 300 148 Q250 150 228 210Z" fill="#0d0d10"/>
-    </g>'''
-    # beard: big jagged mass with texture strokes
-    beard="M224 240 Q210 336 248 388 Q276 422 300 398 Q324 422 352 388 Q390 336 376 240 Q350 298 300 300 Q250 298 224 240Z"
+    # BULL NECK wider than head: skin neck 198-402 (204px) vs head 244-356 (112px), beard 238-362
+    s+=f"""<g {S(7)}>
+    <path d="M182 378 L212 244 Q300 216 388 244 L418 378 Q300 404 182 378Z" fill="#eaa271"/>
+    <path d="M212 244 L182 378 Q236 396 300 398 L300 228 Q244 230 212 244Z" fill="#d98a5a" stroke="none" opacity=".5"/><path d="M388 244 L418 378 Q372 394 330 398 Q392 330 388 244Z" fill="#c97e4e" stroke="none" opacity=".45"/>
+    <path d="M222 286 Q206 330 192 368 M378 286 Q394 330 408 368" fill="none" stroke="#b96f3e" stroke-width="6"/>
+    <path d="M244 234 Q244 142 300 136 Q356 142 356 234 Q356 292 330 316 Q300 332 270 316 Q244 292 244 234Z" fill="#f4b183"/>
+    <ellipse cx="242" cy="238" rx="16" ry="26" fill="#f4b183"/><ellipse cx="358" cy="238" rx="16" ry="26" fill="#f4b183"/>
+    <path d="M244 208 Q242 126 302 120 Q358 126 356 204 Q340 152 300 150 Q260 152 244 208Z" fill="#0d0d10"/>
+    </g>"""
+    s+=f'<path d="M172 388 L212 288 Q232 338 242 388Z M428 388 L388 288 Q368 338 358 388Z" fill="#14161a" {S(6)}/>'
+    beard="M238 238 Q228 318 250 362 L264 348 L278 374 L292 356 L306 376 L320 356 L334 374 L348 348 L360 362 Q372 318 362 238 Q340 292 300 294 Q260 292 238 238Z"
     s+=f'<path d="{beard}" fill="#0d0d10" {S(6)}/>'
-    for i,x in enumerate(range(240,368,14)):
-        y=318+ (18 if i%2 else 0)
-        s+=f'<path d="M{x} {y} q6 28-4 52" fill="none" stroke="#3a3a42" stroke-width="4" stroke-linecap="round"/>'
-    # angry face: V brows, glaring eyes, big nose, gritted teeth in beard gap
-    s+=f'''<g fill="none" {S(7)}><path d="M238 196 L292 222 M362 196 L308 222" stroke-width="13"/></g>
-    <ellipse cx="268" cy="232" rx="19" ry="15" fill="#fff" {S(5)}/><ellipse cx="332" cy="232" rx="19" ry="15" fill="#fff" {S(5)}/>
-    <circle cx="274" cy="234" r="7" fill="{INK}"/><circle cx="326" cy="234" r="7" fill="{INK}"/>
-    <path d="M300 232 Q330 252 322 276 Q308 292 288 282 Q276 258 300 232Z" fill="#f8c49b" {S(6)}/>
-    <path d="M262 306 Q300 292 338 306 Q334 334 300 336 Q266 334 262 306Z" fill="#fff" {S(6)}/>
-    <path d="M282 302 v28 M300 300 v34 M318 302 v28 M264 318 H336" fill="none" stroke="{INK}" stroke-width="3.5"/>
-    <path d="M240 168 q20-14 42-8 M322 160 q22-6 40 10" fill="none" stroke="#333" stroke-width="5"/>
-    <!-- anger veins / steam -->
+    for i,x in enumerate(range(256,352,13)):
+        y=312+(14 if i%2 else 0)
+        s+=f'<path d="M{x} {y} q5 24-3 44" fill="none" stroke="#2e2e36" stroke-width="3" stroke-linecap="round"/>'
+    s+=f"""<g fill="none" {S(7)}><path d="M250 192 L294 218 M350 192 L306 218" stroke-width="13"/></g>
+    <ellipse cx="272" cy="230" rx="15" ry="12" fill="#fff" {S(5)}/><ellipse cx="328" cy="230" rx="15" ry="12" fill="#fff" {S(5)}/>
+    <path d="M257 224 Q272 216 287 224 M313 224 Q328 216 343 224" fill="none" stroke="{INK}" stroke-width="6"/>
+    <circle cx="276" cy="233" r="6" fill="{INK}"/><circle cx="324" cy="233" r="6" fill="{INK}"/>
+    <path d="M300 230 Q326 248 319 270 Q307 284 289 276 Q279 254 300 230Z" fill="#f8c49b" {S(6)}/>
+    <path d="M268 300 Q300 288 332 300 Q329 326 300 328 Q271 326 268 300Z" fill="#fff" {S(6)}/>
+    <path d="M284 297 v24 M300 295 v30 M316 297 v24 M270 312 H330" fill="none" stroke="{INK}" stroke-width="3.5"/>
     <path d="M196 150 q-24-28 0-52 M404 150 q24-28 0-52" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".85"/>
-    <text x="300" y="892" font-family="Arial Black,Arial" font-size="28" font-weight="900" text-anchor="middle" fill="#fff" stroke="{INK}" stroke-width="6" paint-order="stroke">MEAN MAN</text>'''
+    <text x="300" y="892" font-family="Arial Black,Arial" font-size="28" font-weight="900" text-anchor="middle" fill="#fff" stroke="{INK}" stroke-width="6" paint-order="stroke">MEAN MAN</text>"""
     return inject(s,detail_mean()+fg_props(2))+grain_finish()
 
 for name,fn in [("popeye",popeye),("olive",olive),("mean-man",mean)]:

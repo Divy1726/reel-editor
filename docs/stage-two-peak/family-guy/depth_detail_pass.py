@@ -4,7 +4,7 @@ No generator existed in folder, so this edits the SVGs directly, idempotently:
 strips prior <!--DEPTH--> blocks, injects layered BG/MG/CHAR/FG detail
 (sofa seams/tufting/wear, stairs/TV/lamp/window texture+light+shadow,
 character cel shadow/rim/folds/hair/face depth, contact shadow, paper grain)
-WITHOUT touching identity geometry. Then renders PNGs + proof via ffmpeg.
+Identity geometry lives in the SVGs (Peter pear/glasses=eyes/two-lobe chin, Lois red bell bob/long oval scold, Brian muzzle/ears/collar/martini); CHAR shading below is aligned to it. Sofa/room depth untouched. Then renders PNGs + proof via ffmpeg.
 """
 import re, subprocess, pathlib
 D = pathlib.Path(__file__).parent
@@ -149,49 +149,24 @@ def mg(mirror, dy):
     s.append('<!--/DEPTH-->'); return "".join(s)
 
 CHAR = {
+# identity-aligned cel shading only (Peter pear/chin, Lois oval/bob, Brian muzzle/ears)
 "peter": """<!--DEPTH:char--><g fill="none" stroke-linecap="round">
-<path d="M205 120 Q250 82 330 84" stroke="#a9743f" stroke-width="7" opacity=".8"/><path d="M220 132 Q270 100 345 102 M390 118 Q405 140 406 166" stroke="#4a2c14" stroke-width="4" opacity=".65"/>
-<path d="M196 190 Q192 255 225 300" stroke="#d99a68" stroke-width="10" opacity=".5"/><path d="M404 190 Q408 255 378 298" stroke="#fff0d8" stroke-width="7" opacity=".75"/>
-<ellipse cx="228" cy="238" rx="17" ry="11" fill="#e89a72" stroke="none" opacity=".45"/><ellipse cx="374" cy="238" rx="15" ry="10" fill="#e89a72" stroke="none" opacity=".35"/>
-<path d="M240 158 q14-12 34-10 M332 150 q18-4 30 8" stroke="#fff" stroke-width="6" opacity=".75"/>
-<path d="M238 318 Q300 342 362 318 Q340 352 300 354 Q260 352 238 318Z" fill="#c9854f" stroke="none" opacity=".28"/>
-<path d="M150 420 Q128 540 185 632 Q150 540 168 438Z" fill="#c7d3da" stroke="none" opacity=".75"/>
-<path d="M452 420 Q478 545 420 634 Q456 538 436 436Z" fill="#eef6f8" stroke="none" opacity=".55"/>
-<path d="M205 392 q42 34 84 42 M398 392 q-40 34-80 42 M196 568 q48 26 92 22 M408 568 q-46 26-90 22 M300 372 v250" stroke="#aebfca" stroke-width="4" opacity=".8"/>
-<path d="M118 470 q20 22 44 18 M474 472 q-20 20-42 16" stroke="#aebfca" stroke-width="5" opacity=".8"/>
-<path d="M96 430 q-8 52 22 74 M500 432 q10 50-18 72" stroke="#d99a68" stroke-width="9" opacity=".45"/>
-<path d="M252 700 v104 M348 700 v104" stroke="#27452d" stroke-width="6" opacity=".6"/><path d="M266 700 v100 M334 700 v100" stroke="#7fae72" stroke-width="4" opacity=".7"/>
-<path d="M218 826 q34-14 72-6 M316 826 q34-14 70-6" stroke="#a9743f" stroke-width="6" opacity=".85"/>
-<path d="M186 344 Q150 384 140 440" stroke="#fff" stroke-width="5" opacity=".55"/></g><!--/DEPTH-->""",
+<path d="M150 470 Q146 590 196 666" stroke="#c7d3da" stroke-width="9" opacity=".55"/>
+<path d="M452 470 Q456 590 406 666" stroke="#fff" stroke-width="7" opacity=".6"/>
+<ellipse cx="230" cy="246" rx="15" ry="9" fill="#e89a72" stroke="none" opacity=".4"/>
+<ellipse cx="370" cy="246" rx="14" ry="9" fill="#e89a72" stroke="none" opacity=".3"/>
+<path d="M240 164 q16-10 34-8 M328 158 q16-3 30 7" stroke="#fff" stroke-width="5" opacity=".7"/>
+</g><!--/DEPTH-->""",
 "lois": """<!--DEPTH:char--><g fill="none" stroke-linecap="round">
-<path d="M240 96 Q208 176 218 292 M368 92 Q400 180 390 294" stroke="#a83a10" stroke-width="5" opacity=".6"/>
-<path d="M230 104 Q206 190 218 280" stroke="#ff9a55" stroke-width="7" opacity=".7"/><path d="M372 104 Q398 190 388 284" stroke="#8f2f0c" stroke-width="10" opacity=".55"/>
-<path d="M238 176 Q234 238 262 278" stroke="#d99a68" stroke-width="8" opacity=".45"/><path d="M364 176 Q368 236 342 276" stroke="#fff0d8" stroke-width="6" opacity=".7"/>
-<ellipse cx="252" cy="232" rx="13" ry="9" fill="#e89a72" stroke="none" opacity=".45"/><ellipse cx="350" cy="232" rx="12" ry="8" fill="#e89a72" stroke="none" opacity=".35"/>
-<circle cx="218" cy="232" r="4" fill="#bcd2ff" stroke="none" opacity=".9"/><circle cx="374" cy="232" r="4" fill="#bcd2ff" stroke="none" opacity=".9"/>
-<path d="M252 164 q12-9 28-8 M328 158 q14-3 24 6" stroke="#fff" stroke-width="5" opacity=".75"/>
-<path d="M330 330 Q372 420 352 560 Q338 430 318 348Z" fill="#145a54" stroke="none" opacity=".55"/>
-<path d="M232 336 Q214 450 238 558 Q224 440 246 352Z" fill="#7fe0d2" stroke="none" opacity=".55"/>
-<path d="M248 452 q52 18 104 0 M262 340 q-8 110 4 214 M340 340 q8 110-4 214" stroke="#145a54" stroke-width="3" opacity=".38"/>
-<path d="M168 420 q-6 44 26 66 M462 250 q8-40-6-74" stroke="#d99a68" stroke-width="8" opacity=".45"/>
-<path d="M252 600 v204 M348 600 v204" stroke="#9a7f55" stroke-width="5" opacity=".65"/><path d="M266 600 v200 M334 600 v200" stroke="#efe0bc" stroke-width="4" opacity=".8"/>
-<path d="M224 826 q34-12 70-5 M314 826 q34-12 68-5" stroke="#ff8ac0" stroke-width="6" opacity=".85"/>
-<path d="M226 330 Q184 366 166 420" stroke="#a8fff2" stroke-width="4.5" opacity=".5"/></g><!--/DEPTH-->""",
+<path d="M248 380 Q238 470 250 552" stroke="#7fe0d2" stroke-width="7" opacity=".5"/>
+<path d="M352 380 Q362 470 350 552" stroke="#0b5f55" stroke-width="8" opacity=".45"/>
+<path d="M232 120 Q220 210 230 296" stroke="#ff9a55" stroke-width="5" opacity=".55"/>
+</g><!--/DEPTH-->""",
 "brian": """<!--DEPTH:char--><g fill="none" stroke-linecap="round">
-<path d="M168 300 Q158 420 196 520" stroke="#c9bfa4" stroke-width="12" opacity=".65"/><path d="M430 470 Q448 620 372 726 Q430 600 414 486Z" fill="#ddd6c4" stroke="none" opacity=".8"/>
-<path d="M196 470 Q188 620 262 724 Q206 610 214 486Z" fill="#fff" stroke="none" opacity=".5"/>
-<path d="M206 280 Q198 360 218 424" stroke="#cfc4a8" stroke-width="4.5" opacity=".5"/>
-<path d="M310 146 Q378 130 428 188" stroke="#fff" stroke-width="5" opacity=".55"/><path d="M452 300 Q440 352 386 372 Q446 360 462 318Z" fill="#ddd6c4" stroke="none" opacity=".8"/>
-<path d="M300 238 q44-16 92-4" stroke="#e3dac6" stroke-width="7" opacity=".9"/>
-<ellipse cx="486" cy="280" rx="11" ry="6" fill="#fff" stroke="none" opacity=".85" transform="rotate(18 486 280)"/>
-<path d="M262 170 q16-11 36-9 M352 162 q18-4 30 7" stroke="#fff" stroke-width="6" opacity=".8"/>
-<path d="M214 402 q86 30 176 2" stroke="#8f1414" stroke-width="9" opacity=".65"/><path d="M220 382 q82 26 164 0" stroke="#ff8a7a" stroke-width="6" opacity=".8"/>
-<circle cx="288" cy="462" r="7" fill="#fff6c8" stroke="none" opacity=".9"/>
-<path d="M252 560 l13 14 l13-14 M258 660 l12 13 l12-13" stroke="#d8cfb6" stroke-width="3.4" opacity=".5"/>
-<path d="M420 430 q44-18 66-58" stroke="#c9bfa4" stroke-width="8" opacity=".45"/>
-<path d="M196 806 q40 14 84 4 M322 806 q40 14 82 4" stroke="#c9bfa4" stroke-width="6" opacity=".8"/>
-<circle cx="468" cy="286" r="3" fill="#dff4fa" stroke="none"/><circle cx="480" cy="300" r="2.4" fill="#dff4fa" stroke="none"/><circle cx="520" cy="282" r="2.6" fill="#dff4fa" stroke="none"/>
-<path d="M184 320 Q176 396 198 468" stroke="#fff" stroke-width="4.5" opacity=".4"/></g><!--/DEPTH-->""",
+<path d="M214 470 Q208 610 262 712" stroke="#fff" stroke-width="8" opacity=".5"/>
+<path d="M388 470 Q396 610 344 712" stroke="#ddd6c4" stroke-width="9" opacity=".7"/>
+<ellipse cx="452" cy="286" rx="10" ry="5" fill="#fff" stroke="none" opacity=".8" transform="rotate(16 452 286)"/>
+</g><!--/DEPTH-->""",
 }
 
 def fg(mirror):

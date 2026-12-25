@@ -147,7 +147,7 @@ def grain(seed):
         x,y=r.uniform(4,596),r.uniform(4,896); l=r.uniform(2,8)
         c="#000" if i%3 else "#fff6e0"
         s.append(f'<path d="M{x:.0f} {y:.0f} l{l:.0f} {r.uniform(-2.5,2.5):.0f}" stroke="{c}" stroke-width="1" opacity="{r.uniform(.04,.1):.2f}"/>')
-    for i in range(90):
+    for i in range(58):
         x,y=r.uniform(4,596),r.uniform(4,896)
         s.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r.uniform(.7,1.8):.1f}" fill="#2a1a10" opacity=".12"/>')
     return ''.join(s)
@@ -464,21 +464,28 @@ def fg_overlay():
 def depth_overlay(name):
     """Character depth: face modelling, hair strands, rim light, cel + folds."""
     r=random.Random({'joey':5,'rachel':6,'monica':7}[name]); s=[]
-    # --- face depth (shared construction, per-face tweaks) ---
-    s.append('<path d="M330 128 Q352 180 346 232 Q340 264 314 276 Q338 210 330 128Z" fill="#c97e52" opacity=".20"/>'  # right cheek/jaw cel
-             '<path d="M300 196 q12 24 4 36 l14 2 q-2 -22 -8 -38Z" fill="#c97e52" opacity=".30"/>'  # nose side shadow
-             '<ellipse cx="262" cy="222" rx="16" ry="9" fill="#e89a8a" opacity=".35"/>'
-             '<ellipse cx="340" cy="222" rx="15" ry="9" fill="#d97a68" opacity=".38"/>'
-             '<path d="M250 206 q14 8 28 4 M322 206 q14 4 28 -4" fill="none" stroke="#c97e52" stroke-width="4" opacity=".6"/>'  # under-eye/brow bone
-             '<path d="M282 272 q18 8 36 0" fill="none" stroke="#c97e52" stroke-width="4" opacity=".55"/>')  # chin shadow
+    # --- face depth: per-actor modelling, NO shared template ---
+    if name=='joey':  # full cheeks, jaw shadow, no blush
+        s.append('<path d="M338 130 Q356 190 348 240 Q342 266 322 278 Q344 210 338 130Z" fill="#c97e52" opacity=".22"/>'
+                 '<path d="M300 200 q12 22 4 32 l14 2 q-2 -20 -8 -34Z" fill="#c97e52" opacity=".28"/>'
+                 '<path d="M252 214 q14 10 28 6 M320 214 q14 4 28 -6" fill="none" stroke="#c97e52" stroke-width="4" opacity=".55"/>'
+                 '<path d="M276 282 q24 7 48 0" fill="none" stroke="#a8663e" stroke-width="4" opacity=".6"/>')
+    elif name=='rachel':  # soft blush, small chin shadow
+        s.append('<path d="M330 128 Q350 184 342 230 Q334 258 314 272 Q336 206 330 128Z" fill="#d99a6e" opacity=".20"/>'
+                 '<ellipse cx="264" cy="222" rx="15" ry="9" fill="#e89a8a" opacity=".26"/>'
+                 '<ellipse cx="336" cy="222" rx="14" ry="9" fill="#e89a8a" opacity=".26"/>'
+                 '<path d="M288 272 q12 6 24 0" fill="none" stroke="#c97e52" stroke-width="3.5" opacity=".5"/>')
+    else:  # monica: angular cheek planes + jaw shadow
+        s.append('<path d="M332 126 Q352 186 346 232 Q338 262 318 276 Q340 208 332 126Z" fill="#d99a6e" opacity=".24"/>'
+                 '<path d="M254 216 L282 252 L262 254 Q250 236 254 216Z" fill="#d99a6e" opacity=".20"/>'
+                 '<path d="M346 216 L318 252 L338 254 Q350 236 346 216Z" fill="#c97e52" opacity=".22"/>'
+                 '<ellipse cx="264" cy="224" rx="13" ry="8" fill="#e89a8a" opacity=".30"/>'
+                 '<ellipse cx="336" cy="224" rx="13" ry="8" fill="#e89a8a" opacity=".30"/>')
     if name=='joey':
-        s.append('<path d="M232 150 Q228 210 240 252" fill="none" stroke="#ffe2b0" stroke-width="6" opacity=".9" stroke-linecap="round"/>'  # face rim L
-                 '<path d="M366 150 Q370 210 358 250" fill="none" stroke="#9fd8d2" stroke-width="4" opacity=".55" stroke-linecap="round"/>'  # cool rim R
-                 '<ellipse cx="226" cy="198" rx="7" ry="13" fill="none" stroke="#b97a52" stroke-width="3.5"/>'
-                 '<ellipse cx="374" cy="198" rx="7" ry="13" fill="none" stroke="#a8663e" stroke-width="3.5"/>')
-        for i in range(16):  # hair strands following sweep
-            hx=r.uniform(238,362); hy=r.uniform(82,128)
-            s.append(f'<path d="M{hx:.0f} {hy:.0f} q{r.uniform(14,34):.0f} {r.uniform(-6,8):.0f} {r.uniform(30,54):.0f} {r.uniform(2,16):.0f}" fill="none" stroke="{"#6b4f3d" if i%3 else "#0f0a08"}" stroke-width="2.6" opacity=".8"/>')
+        s.append('<ellipse cx="228" cy="198" rx="6" ry="12" fill="none" stroke="#a8663e" stroke-width="3"/>')
+        for i in range(6):  # hair strands following sweep
+            hx=r.uniform(246,340); hy=r.uniform(78,108)
+            s.append(f'<path d="M{hx:.0f} {hy:.0f} q{r.uniform(14,34):.0f} {r.uniform(-6,8):.0f} {r.uniform(30,54):.0f} {r.uniform(2,16):.0f}" fill="none" stroke="{"#6b4f3d" if i%3 else "#0f0a08"}" stroke-width="2.6" opacity=".45"/>')
         s.append('<path d="M244 96 Q300 74 356 98" fill="none" stroke="#a87a5c" stroke-width="6" opacity=".8" stroke-linecap="round"/>'  # hair highlight band
                  # jacket/tee/jeans cel + folds + rim
                  '<path d="M214 320 Q196 430 206 540" fill="none" stroke="#ffe2b0" stroke-width="6" opacity=".75" stroke-linecap="round"/>'
@@ -490,12 +497,10 @@ def depth_overlay(name):
                  '<path d="M322 560 L378 560 L384 800 h-56Z" fill="#16283f" opacity=".35"/>'
                  '<path d="M252 640 q22 8 44 0 M306 640 q22 8 42 0" fill="none" stroke="#16283f" stroke-width="4" opacity=".7"/>')
     elif name=='rachel':
-        s.append('<path d="M244 150 Q240 214 254 252" fill="none" stroke="#ffe2b0" stroke-width="6" opacity=".9" stroke-linecap="round"/>'
-                 '<path d="M356 150 Q360 214 346 252" fill="none" stroke="#9fd8d2" stroke-width="4" opacity=".55" stroke-linecap="round"/>'
-                 '<path d="M284 250 q16 6 32 0" fill="none" stroke="#fff" stroke-width="3.5" opacity=".85"/>')  # lip gloss
+        s.append('<path d="M286 252 q14 4 28 0" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>')  # lip gloss
         for i in range(40):  # layered hair strands, both falls
-            side=-1 if i%2==0 else 1; hx=300+side*r.uniform(44,62); hy=r.uniform(96,180)
-            s.append(f'<path d="M{hx:.0f} {hy:.0f} q{side*r.uniform(2,12):.0f} {r.uniform(60,110):.0f} {side*r.uniform(-6,10):.0f} {r.uniform(100,150):.0f}" fill="none" stroke="{"#e3c188" if i%3 else "#7d5a30"}" stroke-width="2.6" opacity=".75"/>')
+            side=-1 if i%2==0 else 1; hx=300+side*r.uniform(46,66); hy=r.uniform(90,150)
+            s.append(f'<path d="M{hx:.0f} {hy:.0f} q{side*r.uniform(2,12):.0f} {r.uniform(44,78):.0f} {side*r.uniform(-6,10):.0f} {r.uniform(72,112):.0f}" fill="none" stroke="{"#e3c188" if i%3 else "#7d5a30"}" stroke-width="2.6" opacity=".75"/>')
         s.append('<path d="M248 92 Q300 66 352 92" fill="none" stroke="#f4dcb0" stroke-width="7" opacity=".85" stroke-linecap="round"/>'
                  '<path d="M238 320 Q228 420 234 510" fill="none" stroke="#ffe2b0" stroke-width="6" opacity=".8" stroke-linecap="round"/>'
                  '<path d="M362 320 Q372 420 366 510" fill="none" stroke="#9fd8d2" stroke-width="4" opacity=".5" stroke-linecap="round"/>'
@@ -506,9 +511,7 @@ def depth_overlay(name):
                  '<path d="M258 640 q-4 80 0 158 M342 640 q4 80 0 158" fill="none" stroke="#fff0dd" stroke-width="5" opacity=".55"/>'  # leg light
                  '<path d="M322 640 L348 620 L360 800 h-30Z" fill="#c97e52" opacity=".30"/>')
     else:
-        s.append('<path d="M246 150 Q242 214 258 254" fill="none" stroke="#ffe2b0" stroke-width="6" opacity=".9" stroke-linecap="round"/>'
-                 '<path d="M354 150 Q358 214 342 254" fill="none" stroke="#9fd8d2" stroke-width="4" opacity=".55" stroke-linecap="round"/>'
-                 '<path d="M282 252 q18 6 36 0" fill="none" stroke="#ffb0a8" stroke-width="3.5" opacity=".9"/>')
+        s.append('<path d="M286 252 q14 4 28 0" fill="none" stroke="#ffb0a8" stroke-width="3" opacity=".8"/>')
         for i in range(42):  # silky long strands
             side=-1 if i%2==0 else 1; hx=300+side*r.uniform(40,60); hy=r.uniform(92,170)
             s.append(f'<path d="M{hx:.0f} {hy:.0f} q{side*r.uniform(2,10):.0f} {r.uniform(80,130):.0f} {side*r.uniform(-4,8):.0f} {r.uniform(140,195):.0f}" fill="none" stroke="{"#7a5a44" if i%3 else "#140c08"}" stroke-width="2.6" opacity=".8"/>')
@@ -541,17 +544,169 @@ def eyes(cx,cy,dx,color,lash=False,brow="#2a1c14",raise_l=0,raise_r=0):
                  f'<circle cx="{ex+sgn*2-3}" cy="{cy-2}" r="2.6" fill="#fff"/>'
                  f'<path d="M{ex-19} {cy-34+ry} Q{ex} {cy-44+ry} {ex+19} {cy-32+ry}" fill="none" stroke="{brow}" stroke-width="7" stroke-linecap="round"/>')
         if lash:
-            for a in (-14,-5,5,14):
+            for a in (-13,-4,5,13):
                 s.append(f'<path d="M{ex+a} {cy-18} l{a//3} -8" stroke="#211712" stroke-width="3.5" stroke-linecap="round"/>')
             s.append(f'<path d="M{ex-16} {cy-14} Q{ex} {cy-24} {ex+16} {cy-14}" fill="none" stroke="#b98a9a" stroke-width="5" opacity=".8"/>')
     return ''.join(s)
 
+
+# ============================================================
+# IDENTITY PASS: actor likeness in 2D caricature.
+# Joey = Matt LeBlanc / Rachel = Jennifer Aniston /
+# Monica = Courteney Cox. No shared eye/face template:
+# different face geometry, eye shape+colour, brow weight,
+# nose, mouth, hair silhouette, neck and build per actor.
+# ============================================================
+def almond_eye(cx,cy,color,sgn,droop=0,lash=False,iris_r=8):
+    ix,ox=cx-sgn*22,cx+sgn*22  # inner, outer corner
+    s=[f'<path d="M{ix} {cy} Q{cx} {cy-18} {ox} {cy-2+droop} Q{cx} {cy+13} {ix} {cy}Z" fill="#fff" {o3}/>'
+       f'<circle cx="{cx}" cy="{cy-1}" r="{iris_r}" fill="{color}"/>'
+       f'<circle cx="{cx}" cy="{cy-1}" r="{iris_r*0.45:.1f}" fill="#17100c"/>'
+       f'<circle cx="{cx-3}" cy="{cy-4}" r="2.4" fill="#fff"/>'
+       # upper lid line (droopy for Joey, upturned wing for Rachel)
+       f'<path d="M{ix} {cy} Q{cx} {cy-19} {ox+sgn*3} {cy-3+droop}" fill="none" stroke="#211712" stroke-width="4.5" stroke-linecap="round"/>'
+       # lid fold + lower lid / bag line
+       f'<path d="M{ix+sgn*3} {cy-11} Q{cx} {cy-21} {ox-sgn*2} {cy-10+droop}" fill="none" stroke="#b97a52" stroke-width="3" opacity=".75"/>'
+       f'<path d="M{ix+sgn*5} {cy+9} Q{cx} {cy+15} {ox-sgn*5} {cy+8+droop*0.5:.0f}" fill="none" stroke="#c98d63" stroke-width="3" opacity=".8"/>']
+    if lash:
+        for a in (-14,-5,5,14):
+            s.append(f'<path d="M{cx+a} {cy-15} l{a//3} -6" stroke="#211712" stroke-width="3.2" stroke-linecap="round"/>')
+    return ''.join(s)
+
+def joey_head(skin,hair):
+    """Matt LeBlanc: heavy straight brows low over droopy-lidded brown
+    eyes, broad nose, square jaw + flat chin, asymmetric smirk,
+    thick neck, forehead lock, jaw stubble."""
+    s=[f'<path d="M262 236 h76 v74 h-76Z" fill="{skin}"/>'
+       f'<path d="M262 236 h76 v34 q-38 16 -76 0Z" fill="#c98a5e"/>'
+              f'<ellipse cx="230" cy="198" rx="14" ry="23" fill="{skin}" {o4}/><ellipse cx="370" cy="198" rx="14" ry="23" fill="{skin}" {o4}/>'
+       f'<path d="M226 188 q8 10 0 22 M374 188 q-8 10 0 22" fill="none" stroke="#a8663e" stroke-width="3.5"/>'
+       # square-jaw face: vertical sides, angular jaw corners, flat broad chin
+       f'<path d="M236 124 Q238 90 300 88 Q362 90 364 124 L362 206 Q362 242 344 262 L328 282 Q300 290 272 282 L256 262 Q238 242 238 206Z" fill="{skin}" {O}/>'
+       f'<path d="M338 112 L362 206 Q362 242 344 262 L328 282 L312 284 Q340 214 338 112Z" fill="#d99a6e" opacity=".5"/>'
+       f'<path d="M256 262 L272 282 M344 262 L328 282" stroke="#b97a52" stroke-width="4" stroke-linecap="round"/>'  # jaw edge
+       # brow-ridge shadow band
+       f'<path d="M244 150 Q300 136 356 150 L356 170 Q300 158 244 170Z" fill="#c98a5e" opacity=".45"/>']
+    # heavy brows: thick filled bars, left raised (how-you-doin), right low+straight
+    s.append(f'<path d="M243 158 Q269 146 294 153 Q270 159 246 167 Q242 165 243 159Z" fill="#2a1c14"/>'
+             f'<path d="M306 154 Q332 147 357 156 Q333 161 309 167 Q305 161 306 155Z" fill="#2a1c14"/>')
+    s.append(almond_eye(268,188,"#4a2c18",-1,droop=4,iris_r=8.5))
+    s.append(almond_eye(332,188,"#4a2c18",1,droop=4,iris_r=8.5))
+    # broad straight nose, wide nostril base
+    s.append(f'<path d="M295 192 L290 220 Q298 230 312 228" fill="none" stroke="#211712" stroke-width="4.5" stroke-linecap="round"/>'
+             f'<path d="M282 226 q8 7 16 2 M306 228 q9 5 16 -2" fill="none" stroke="#211712" stroke-width="4" stroke-linecap="round"/>'
+             f'<circle cx="291" cy="224" r="2.6" fill="#7a4a30"/><circle cx="313" cy="224" r="2.6" fill="#7a4a30"/>')
+    # asymmetric smirk (rises viewer-right), teeth glimpse, dimple creases
+    s.append(f'<path d="M262 248 Q296 263 340 241" fill="none" stroke="#211712" stroke-width="5.5" stroke-linecap="round"/>'
+             f'<path d="M309 254 Q325 251 337 244 Q335 255 323 258 Q312 259 309 254Z" fill="#fff" {o3}/>'
+             f'<path d="M280 266 Q302 273 324 262" fill="none" stroke="#b97a52" stroke-width="4" stroke-linecap="round"/>'
+             f'<path d="M248 234 q-7 14 3 25 M352 228 q9 13 1 24" fill="none" stroke="#a8663e" stroke-width="4.5" stroke-linecap="round"/>'
+             f'<path d="M300 272 v8" stroke="#a8663e" stroke-width="3.5" stroke-linecap="round"/>')  # chin cleft hint
+    # jaw stubble, denser at jawline, mouth kept clear
+    r=random.Random(7)
+    for i in range(90):
+        x=r.uniform(246,354)
+        y=r.uniform(256,284) if abs(x-300)>30 else r.uniform(266,284)
+        s.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="1.4" fill="#4a3428" opacity=".42"/>')
+    # hair: thick mass, low hairline, big diagonal forehead lock, sideburns
+    s.append(f'<path d="M224 178 Q212 66 300 60 Q388 66 376 178 L358 166 Q364 112 328 100 Q300 126 262 110 Q238 120 242 166Z" fill="{hair}" {O}/>'
+             f'<path d="M244 118 Q286 80 356 98 Q324 106 302 128 Q282 152 258 148 Q240 138 244 118Z" fill="{hair}" {o4}/>'
+             f'<path d="M258 146 Q272 128 300 118" fill="none" stroke="#6b4f3d" stroke-width="5" stroke-linecap="round"/>'
+             f'<rect x="230" y="158" width="15" height="52" rx="6" fill="{hair}" {o3}/>'
+             f'<rect x="355" y="158" width="15" height="52" rx="6" fill="{hair}" {o3}/>'
+             f'<path d="M244 96 Q292 74 346 94 M254 114 Q300 94 340 108" fill="none" stroke="#6b4f3d" stroke-width="5" stroke-linecap="round"/>')
+    return ''.join(s)
+
+def rachel_head(skin,hair,hairL,hairD):
+    """Jennifer Aniston: heart-oval face, small chin, GREEN almond
+    eyes, soft arched brows, small nose, full natural lips,
+    'The Rachel' layered collarbone cut with face-framing steps."""
+    s=[f'<rect x="283" y="238" width="34" height="62" rx="12" fill="{skin}" {o5}/>'
+       f'<path d="M283 238 h34 v26 q-17 10 -34 0Z" fill="#dd9f74"/>'
+       # heart-oval: wider forehead, narrow jaw, small chin
+       f'<path d="M236 132 Q238 88 300 86 Q362 88 364 132 L358 194 Q352 236 326 256 Q313 273 300 274 Q287 273 274 256 Q248 236 242 194Z" fill="{skin}" {O}/>'
+       f'<path d="M330 106 L350 198 Q344 242 322 262 Q312 276 302 280 Q332 212 330 106Z" fill="#e0a87e" opacity=".5"/>'
+       f'<circle cx="246" cy="212" r="6.5" fill="#f0d9a0" {o3}/><circle cx="354" cy="212" r="6.5" fill="#f0d9a0" {o3}/>'
+       # eyeshadow wash
+       f'<path d="M248 176 Q270 160 294 174 Q270 166 248 176Z" fill="#c9a0ae" opacity=".8"/>'
+       f'<path d="M306 174 Q330 160 352 176 Q330 166 306 174Z" fill="#c9a0ae" opacity=".8"/>'
+       # soft arched light-brown brows (right raised: knowing look)
+       f'<path d="M248 158 Q271 145 295 155" fill="none" stroke="#7d5a30" stroke-width="6.5" stroke-linecap="round"/>'
+       f'<path d="M305 150 Q329 139 352 151" fill="none" stroke="#7d5a30" stroke-width="6.5" stroke-linecap="round"/>']
+    s.append(almond_eye(268,185,"#4a7a4a",-1,droop=-3,lash=True,iris_r=8.5))  # green eyes
+    s.append(almond_eye(332,185,"#4a7a4a",1,droop=-3,lash=True,iris_r=8.5))
+    # small straight nose
+    s.append(f'<path d="M300 192 q5 16 -2 24 q7 5 14 1" fill="none" stroke="#211712" stroke-width="4" stroke-linecap="round"/>'
+             f'<circle cx="297" cy="217" r="2" fill="#a8663e"/><circle cx="309" cy="217" r="2" fill="#a8663e"/>'
+             # full natural lips, slight teeth glimpse, chin crease
+             f'<path d="M278 239 Q289 231 300 237 Q311 231 322 239 Q318 253 300 255 Q282 253 278 239Z" fill="#c96a7a" {o4}/>'
+             f'<path d="M285 241 Q300 246 315 241 Q311 247 300 248 Q289 247 285 241Z" fill="#fff"/>'
+             f'<path d="M286 253 q14 4 28 0" fill="none" stroke="#e89aa8" stroke-width="3.5" stroke-linecap="round"/>'
+             f'<path d="M291 266 q9 4 18 0" fill="none" stroke="#c98a5e" stroke-width="3.5" stroke-linecap="round"/>')
+    # THE RACHEL: side part, crown volume, stepped face-framing layers,
+    # choppy collarbone ends flipping out, dark roots + blonde ribbons
+    s.append(f'<path d="M226 170 Q214 46 300 38 Q386 46 374 170 L352 146 Q358 94 324 82 Q302 112 266 100 Q242 108 248 148Z" fill="{hair}" {O}/>'
+             f'<path d="M324 84 Q306 106 282 110 Q306 92 324 84Z" fill="{hairD}"/>'  # root shadow at part
+             # left layered lock: 3 steps in at cheek/jaw, flip-out tip
+             f'<path d="M230 136 Q206 212 222 278 L242 258 L230 316 L264 292 Q246 224 248 150Z" fill="#c49a5e" {o5}/>'
+             f'<path d="M230 316 q-28 12 -38 -12 q32 -14 50 2Z" fill="#c49a5e" {o4}/>'
+             # right layered lock
+             f'<path d="M370 136 Q394 212 378 278 L358 258 L370 316 L336 292 Q354 224 352 150Z" fill="#b98a52" {o5}/>'
+             f'<path d="M370 316 q28 12 38 -12 q-32 -14 -50 2Z" fill="#b98a52" {o4}/>')
+    for d in ["M250 96 Q288 70 334 88","M242 150 Q234 226 248 292","M358 150 Q366 226 352 292",
+              "M262 78 Q302 62 342 80","M252 190 Q246 250 258 300","M348 190 Q354 250 342 300"]:
+        s.append(f'<path d="{d}" fill="none" stroke="{hairL}" stroke-width="7" stroke-linecap="round"/>')
+    s.append(f'<path d="M238 170 L258 160 L252 250 L234 262Z" fill="{hairL}" opacity=".55"/>'
+             f'<path d="M362 170 L342 160 L348 250 L366 262Z" fill="{hairL}" opacity=".55"/>'
+             f'<path d="M252 84 Q292 62 338 80 L332 96 Q292 78 258 98Z" fill="{hairL}" opacity=".8"/>')
+    for d in ["M258 160 Q252 232 264 286","M342 160 Q348 232 336 286"]:
+        s.append(f'<path d="{d}" fill="none" stroke="{hairD}" stroke-width="4" stroke-linecap="round"/>')
+    s.append('<path d="M274 292 Q300 312 326 292" fill="none" stroke="#d9a45b" stroke-width="4"/>'
+             '<circle cx="300" cy="306" r="6" fill="#d9a45b" stroke="#211712" stroke-width="3"/>')
+    return ''.join(s)
+
+def monica_head(skin,hair,hairL):
+    """Courteney Cox: long angular face, widest at cheekbones,
+    strong defined jaw, intense BLUE eyes, defined dark brows,
+    straight nose, structured red lips, sleek centre-part hair."""
+    s=[f'<rect x="280" y="240" width="40" height="52" rx="10" fill="{skin}" {o5}/>'
+       f'<path d="M280 240 h40 v24 q-20 11 -40 0Z" fill="#dd9f74"/>'
+       # angular face: cheekbones widest, jaw tapers to firm chin
+       f'<path d="M238 128 Q240 86 300 84 Q360 86 362 128 L358 190 Q368 218 346 242 L326 266 Q300 278 274 266 L254 242 Q232 218 242 190Z" fill="{skin}" {O}/>'
+       f'<path d="M330 102 L350 194 Q358 222 340 246 L322 272 L308 280 Q336 208 330 102Z" fill="#e6ae87" opacity=".55"/>'
+       # jaw edge lines ear->chin (defined jaw read)
+       f'<path d="M250 210 L276 264 M350 210 L324 264" fill="none" stroke="#c98a5e" stroke-width="4" stroke-linecap="round"/>'
+       f'<circle cx="356" cy="208" r="6" fill="#f0d9a0" {o3}/>'  # stud, hair tucked this side
+       # deep-set socket shadow
+       f'<path d="M248 174 Q271 159 295 172 Q271 165 248 174Z" fill="#d9a878" opacity=".8"/>'
+       f'<path d="M305 172 Q329 159 352 174 Q329 165 305 172Z" fill="#d9a878" opacity=".8"/>'
+       # defined dark brows, inner ends down (determined), left raised
+       f'<path d="M248 154 Q272 143 296 154" fill="none" stroke="#241610" stroke-width="6.5" stroke-linecap="round"/>'
+       f'<path d="M304 154 Q328 144 352 153" fill="none" stroke="#241610" stroke-width="6.5" stroke-linecap="round"/>']
+    s.append(almond_eye(269,184,"#2563a8",-1,droop=0,lash=True,iris_r=8.5))  # blue eyes, direct stare
+    s.append(almond_eye(331,184,"#2563a8",1,droop=0,lash=True,iris_r=8.5))
+    # straight defined nose, structured red lips, tight proud smile
+    s.append(f'<path d="M298 190 L295 214 Q302 223 313 221" fill="none" stroke="#211712" stroke-width="4" stroke-linecap="round"/>'
+             f'<circle cx="295" cy="218" r="2.2" fill="#a8663e"/><circle cx="310" cy="218" r="2.2" fill="#a8663e"/>'
+             f'<path d="M278 240 Q289 232 300 238 Q311 232 322 240 Q318 254 300 256 Q282 254 278 240Z" fill="#b81f2a" {o4}/>'
+             f'<path d="M278 243 Q300 250 322 243" fill="none" stroke="#7a1219" stroke-width="3.5"/>'
+             f'<path d="M286 253 q14 4 28 0" fill="none" stroke="#e86a72" stroke-width="3.5" stroke-linecap="round"/>'
+             f'<path d="M258 232 q-5 10 2 18 M342 232 q5 10 -2 18" fill="none" stroke="#c98a5e" stroke-width="3.5"/>')
+    # sleek centre-part hair: flat crown, straight panels to chest,
+    # tucked behind viewer-right ear, sheen bands
+    s.append(f'<path d="M230 164 Q224 76 300 70 Q376 76 370 164 L348 138 Q350 96 307 88 L300 98 L293 88 Q250 96 252 138Z" fill="{hair}" {O}/>'
+                          f'<path d="M232 142 Q218 240 232 330 Q226 366 244 384 Q260 392 270 364 Q252 266 250 154Z" fill="{hair}" {o5}/>'
+             f'<path d="M368 142 Q382 240 368 322 Q374 348 358 352 Q342 354 334 332 Q348 256 350 154Z" fill="#241610" {o5}/>')  # tucked side, shorter
+    for d in ["M252 98 Q280 74 297 90","M348 98 Q320 74 303 90","M246 180 Q240 286 254 368","M354 180 Q360 268 350 338"]:
+        s.append(f'<path d="{d}" fill="none" stroke="{hairL}" stroke-width="6" stroke-linecap="round"/>')
+    return ''.join(s)
+
 # ---------- JOEY ----------
 def joey():
-    skin="#eab086"; hair="#2a1e18"; jacket="#3b2e29"; jsh="#261c18"; jeans="#31517d"
+    skin="#e2a173"; hair="#2a1e18"; jacket="#3b2e29"; jsh="#261c18"; jeans="#31517d"
     s=[bg('joey'),char_shadow()]
     # legs / boots
-    s.append(f'<path d="M232 528 L218 796 h62 l14 -196 22 196 h62 L366 528Z" fill="{jeans}" {O}/>'
+    s.append(f'<path d="M224 528 L208 796 h68 l16 -196 24 196 h68 L376 528Z" fill="{jeans}" {O}/>'
       f'<path d="M316 600 L330 796 h48 L366 528 h-50Z" fill="#274266" opacity=".8"/>'
       f'<path d="M232 528 h134 M252 560 q10 34 4 66 M348 560 q-8 34 -2 66" {thin}/>'
       f'<path d="M238 540 q26 22 52 4 M360 540 q-24 22 -48 4" fill="none" stroke="#d9a45b" stroke-width="3" stroke-dasharray="6 5"/>'
@@ -563,7 +718,7 @@ def joey():
       f'<path d="M188 838 h98 M312 838 h104" stroke="#211712" stroke-width="7"/>'
       f'<path d="M232 808 l28 10 M232 820 l28 8 M338 808 l28 10 M338 820 l28 8" stroke="#d9c9a8" stroke-width="4"/>')
     # left arm (viewer) down
-    s.append(f'<path d="M214 322 Q152 360 158 462 Q162 528 190 566 L232 548 Q214 470 226 392Z" fill="{jacket}" {O}/>'
+    s.append(f'<path d="M208 322 Q138 362 146 464 Q150 530 184 568 L230 548 Q210 468 222 392Z" fill="{jacket}" {O}/>'
       f'<path d="M176 430 q22 12 44 4 M186 540 l44 -16" {thin}/>'
       f'<ellipse cx="206" cy="578" rx="27" ry="30" fill="{skin}" {o5}/>'+fingers(206,596,skin,8))
     # torso tee + jacket open
@@ -571,8 +726,8 @@ def joey():
       f'<path d="M262 300 q38 30 76 0 l-8 34 q-30 18 -60 0Z" fill="#e3dac6" {o4}/>'
       f'<path d="M252 390 q18 60 8 130 M348 390 q-16 60 -6 130 M282 470 q20 10 38 0" {thin}/>'
       # jacket panels
-      f'<path d="M300 292 L214 308 Q192 420 202 552 L268 552 Q258 430 272 340Z" fill="{jacket}" {O}/>'
-      f'<path d="M300 292 L386 308 Q408 420 398 552 L332 552 Q342 430 328 340Z" fill="{jsh}" {O}/>'
+      f'<path d="M300 292 L202 306 Q178 420 190 552 L268 552 Q256 430 272 340Z" fill="{jacket}" {O}/>'
+      f'<path d="M300 292 L398 306 Q422 420 410 552 L332 552 Q344 430 328 340Z" fill="{jsh}" {O}/>'
       # lapels
       f'<path d="M272 296 L300 292 L282 386 L250 330Z" fill="#54423a" {o5}/>'
       f'<path d="M328 296 L300 292 L318 386 L350 330Z" fill="#46362f" {o5}/>'
@@ -609,45 +764,26 @@ def joey():
     s.append(f'<ellipse cx="448" cy="410" rx="34" ry="24" fill="{skin}" {o5}/>')
     for i,dx in enumerate([-24,-9,7,22]):
         s.append(f'<rect x="{448+dx-7}" y="372" width="14" height="38" rx="7" fill="{skin}" {o3}/>')
-    # neck + head square-soft jaw
-    s.append(f'<path d="M272 252 h56 v58 h-56Z" fill="{skin}"/><path d="M272 252 h56 v30 q-28 14 -56 0Z" fill="#d19168"/>'
-      f'<ellipse cx="226" cy="196" rx="16" ry="24" fill="{skin}" {o4}/><ellipse cx="374" cy="196" rx="16" ry="24" fill="{skin}" {o4}/>'
-      f'<path d="M232 128 Q232 96 300 94 Q368 96 368 128 L364 224 Q362 268 326 280 L274 280 Q238 268 236 224Z" fill="{skin}" {O}/>'
-      f'<path d="M340 120 L364 224 Q362 268 326 280 L306 280 Q338 220 340 120Z" fill="#d99a6e" opacity=".55"/>')
-    # stubble stipple jaw
-    r=random.Random(7)
-    for i in range(46):
-        x=r.uniform(248,352); y=r.uniform(238,274) if abs(x-300)>24 else r.uniform(258,276)
-        s.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="1.7" fill="#5a4030" opacity=".55"/>')
-    s.append(eyes(300,188,36,"#5a3a22",raise_l=-6,raise_r=0))
-    # nose, grin teeth, dimples
-    s.append(f'<path d="M302 196 q10 26 -4 36 q10 8 22 2" fill="none" stroke="#211712" stroke-width="4.5" stroke-linecap="round"/>'
-      f'<path d="M258 244 Q300 278 344 242 Q338 272 300 274 Q264 272 258 244Z" fill="#fff" {o5}/>'
-      f'<path d="M258 244 Q300 262 344 242 M278 256 v14 M300 260 v14 M322 256 v13" {thin}/>'
-      f'<path d="M248 232 q-8 12 2 22 M354 230 q8 12 -2 22" fill="none" stroke="#b97a52" stroke-width="4"/>')
-    # hair mass + forehead lock + strands
-    s.append(f'<path d="M224 168 Q214 78 300 72 Q386 78 376 168 L362 150 Q366 108 330 100 Q300 132 262 118 Q238 128 240 158Z" fill="{hair}" {O}/>'
-      f'<path d="M262 104 Q300 84 348 102 Q316 118 292 138 Q276 156 258 150 Q246 124 262 104Z" fill="{hair}" {o4}/>'  # forehead lock
-      f'<path d="M240 130 q-4 44 4 70 M360 130 q4 44 -4 70" stroke="{hair}" stroke-width="16" stroke-linecap="round"/>'
-      f'<path d="M248 104 Q292 82 344 100 M258 122 Q300 102 338 116" fill="none" stroke="#6b4f3d" stroke-width="5" stroke-linecap="round"/>')
+    s.append(joey_head(skin,hair))
     s.append(depth_overlay('joey')); s.append(fg_overlay()); s.append(grain(11))
     return wrap(''.join(s),'Joey Tribbiani — Central Perk')
 
 def rachel():
-    skin="#f0c09a"; hair="#a97c46"; hairL="#e3c188"; hairD="#7d5a30"
+    skin="#eebd94"; hair="#a97c46"; hairL="#e3c188"; hairD="#7d5a30"
     s=[bg('rachel'),char_shadow()]
     # legs + heels (behind skirt)
-    s.append(f'<path d="M258 620 L252 800 h38 l12 -150 20 150 h38 L348 620Z" fill="{skin}" {O}/>'
+    s.append(f'<path d="M264 620 L258 800 h34 l11 -150 18 150 h34 L340 620Z" fill="{skin}" {O}/>'
       f'<path d="M322 650 L330 800 h30 L348 620 h-26Z" fill="#dd9f74" opacity=".7"/>'
       f'<ellipse cx="272" cy="716" rx="15" ry="10" fill="#dd9f74"/><ellipse cx="338" cy="716" rx="15" ry="10" fill="#d19168"/>'
       # heels
       f'<path d="M244 800 h52 l22 34 h-70 l-6 -20Z" fill="#211712" {O}/><path d="M252 834 l-4 22 h14 l6 -22Z" fill="#211712" {o3}/>'
       f'<path d="M322 800 h52 l24 34 h-72 l-6 -20Z" fill="#2c211b" {O}/><path d="M330 834 l-4 22 h14 l6 -22Z" fill="#211712" {o3}/>'
       f'<path d="M250 806 q22 12 44 2 M328 806 q22 12 44 2" stroke="#d9a45b" stroke-width="4" fill="none"/>')
-    # back hair mass
-    s.append(f'<path d="M300 66 Q196 78 202 210 Q204 306 232 356 L262 330 Q244 260 252 190 L348 190 Q356 260 338 330 L368 356 Q396 306 398 210 Q404 78 300 66Z" fill="{hair}" {O}/>')
+    # back hair: Rachel-cut layered mass, choppy pointed ends at collarbone
+    s.append(f'<path d="M300 40 Q186 48 188 168 Q190 232 208 286 L196 330 L240 312 L254 344 L284 312 L316 344 L330 312 L374 330 L362 286 Q380 232 382 168 Q384 48 300 40Z" fill="{hair}" {O}/>'
+             f'<path d="M214 200 Q220 280 244 332 M386 200 Q380 280 356 332" fill="none" stroke="{hairD}" stroke-width="5" opacity=".7"/>')
     # torso shirt
-    s.append(f'<path d="M238 302 Q300 282 362 302 L374 516 H226Z" fill="#faf6ec" {O}/>'
+    s.append(f'<path d="M244 302 Q300 284 356 302 L360 414 Q366 468 364 516 H236 Q234 468 240 414Z" fill="#faf6ec" {O}/>'
       f'<path d="M336 296 L362 302 L374 516 H336Z" fill="#e6ddcb"/>'
       f'<path d="M238 420 q-6 50 2 88 M362 420 q6 50 -2 88 M262 470 q14 18 10 42 M338 470 q-14 18 -10 42" {thin}/>'
       # collar + placket + buttons
@@ -669,9 +805,9 @@ def rachel():
       f'<circle cx="204" cy="420" r="5" fill="#fff" {o3}/>'
       f'<path d="M196 414 Q188 348 214 302 L248 322 Q232 368 232 420Z" fill="{skin}" {O}/>')
     # hand in hair + fingers
-    s.append(f'<ellipse cx="228" cy="300" rx="24" ry="28" fill="{skin}" {o5}/>')
+    s.append(f'<ellipse cx="246" cy="320" rx="23" ry="26" fill="{skin}" {o5}/>')
     for i,dx in enumerate([-14,-5,5,14]):
-        s.append(f'<rect x="{228+dx-6}" y="252" width="12" height="34" rx="6" transform="rotate({-10+i*7} {228+dx} 286)" fill="{skin}" {o3}/>')
+        s.append(f'<rect x="{256+dx-6}" y="282" width="12" height="28" rx="6" transform="rotate({-14+i*9} {256+dx} 310)" fill="{skin}" {o3}/>')
     # right arm down bent, handbag on forearm
     s.append(f'<path d="M358 310 Q424 340 432 428 L386 446 Q376 384 344 344Z" fill="#efe7d6" {O}/>'
       f'<rect x="384" y="418" width="52" height="34" rx="8" transform="rotate(-16 410 435)" fill="#fffdf6" {o4}/>'
@@ -685,36 +821,12 @@ def rachel():
       f'<rect x="420" y="598" width="34" height="24" rx="5" fill="#d9a45b" {o4}/><circle cx="437" cy="610" r="5" fill="#8a5a34"/>'
       f'<circle cx="396" cy="556" r="10" fill="none" stroke="#d9a45b" stroke-width="6"/><circle cx="466" cy="556" r="10" fill="none" stroke="#d9a45b" stroke-width="6"/>'
       f'<path d="M376 640 H500 M380 566 Q436 588 492 566" stroke="#f0d9a0" stroke-width="3" stroke-dasharray="7 6" fill="none"/>')
-    # neck/head oval
-    s.append(f'<rect x="278" y="252" width="44" height="52" rx="12" fill="{skin}" {o5}/>'
-      f'<path d="M240 140 Q240 96 300 94 Q360 96 360 140 L354 216 Q346 266 300 278 Q254 266 246 216Z" fill="{skin}" {O}/>'
-      f'<path d="M332 110 L354 216 Q346 266 300 278 L292 278 Q330 210 332 110Z" fill="#e0a87e" opacity=".55"/>'
-      f'<circle cx="242" cy="214" r="7" fill="#f0d9a0" {o3}/><circle cx="358" cy="214" r="7" fill="#f0d9a0" {o3}/>'
-      f'<ellipse cx="258" cy="226" rx="17" ry="10" fill="#e89a8a" opacity=".65"/><ellipse cx="342" cy="226" rx="17" ry="10" fill="#e89a8a" opacity=".65"/>')
-    s.append(eyes(300,184,34,"#3a6ea8",lash=True,brow="#6b4a26",raise_l=0,raise_r=-7))
-    s.append(f'<path d="M301 192 q8 22 -4 32 q9 7 19 2" fill="none" stroke="#211712" stroke-width="4" stroke-linecap="round"/>'
-      f'<path d="M272 242 Q300 232 328 242 Q322 262 300 264 Q278 262 272 242Z" fill="#c96a7a" {o4}/>'
-      f'<path d="M278 246 Q300 254 322 246" stroke="#fff" stroke-width="4" fill="none"/>')
-    # front hair: crown volume, face-framing layered strands, flips, highlights
-    s.append(f'<path d="M232 176 Q222 70 300 62 Q378 70 368 176 L350 150 Q352 104 318 96 Q300 122 272 108 Q248 116 250 152Z" fill="{hair}" {O}/>'
-      # side layered locks
-      f'<path d="M236 140 Q214 240 238 340 L266 318 Q246 238 254 158Z" fill="{hair}" {o5}/>'
-      f'<path d="M364 140 Q386 240 362 340 L334 318 Q354 238 346 158Z" fill="{hairD}" {o5}/>'
-      # flip tips
-      f'<path d="M238 340 q-22 6 -28 -14 q26 -8 40 6Z" fill="{hairL}" {o4}/>'
-      f'<path d="M362 340 q22 6 28 -14 q-26 -8 -40 6Z" fill="{hairL}" {o4}/>')
-    for d in ["M252 108 Q286 82 330 96","M244 150 Q236 240 252 316","M356 150 Q364 240 348 316","M266 92 Q300 76 338 92"]:
-        s.append(f'<path d="{d}" fill="none" stroke="{hairL}" stroke-width="7" stroke-linecap="round"/>')
-    for d in ["M258 170 Q250 244 262 300","M342 170 Q350 244 338 300"]:
-        s.append(f'<path d="{d}" fill="none" stroke="{hairD}" stroke-width="4" stroke-linecap="round"/>')
-    # necklace
-    s.append('<path d="M272 292 Q300 314 328 292" fill="none" stroke="#d9a45b" stroke-width="4"/><circle cx="300" cy="308" r="6" fill="#d9a45b" stroke="#211712" stroke-width="3"/>')
-    s.append(f'<path d="M248 118 Q300 84 352 118 Q318 104 300 126 Q276 104 248 118Z" fill="{hairD}" opacity=".8"/>')
+    s.append(rachel_head(skin,hair,hairL,hairD))
     s.append(depth_overlay('rachel')); s.append(fg_overlay()); s.append(grain(23))
     return wrap(''.join(s),'Rachel Green — Central Perk')
 
 def monica():
-    skin="#f3c6a5"; hair="#332016"; hairL="#5d4030"; red="#c1272d"; redD="#8f1d22"
+    skin="#f6cdb0"; hair="#332016"; hairL="#5d4030"; red="#c1272d"; redD="#8f1d22"
     s=[bg('monica'),char_shadow()]
     # jeans + sneakers
     s.append(f'<path d="M240 560 L232 800 h54 l14 -180 18 180 h54 L360 560Z" fill="#2c3e63" {O}/>'
@@ -726,8 +838,9 @@ def monica():
       f'<path d="M312 802 h74 q22 8 26 26 q2 16 -16 16 h-90Z" fill="#e8e0cd" {O}/>'
       f'<path d="M206 836 h114 M306 836 h110" stroke="#c1272d" stroke-width="7"/>'
       f'<path d="M240 810 l30 10 M240 822 l30 8 M332 810 l30 10 M332 822 l30 8" stroke="#8a7a5f" stroke-width="4"/>')
-    # back hair long
-    s.append(f'<path d="M300 62 Q202 74 208 220 Q212 340 238 428 L272 402 Q254 300 260 200 L340 200 Q346 300 328 402 L362 428 Q388 340 392 220 Q398 74 300 62Z" fill="{hair}" {O}/>')
+    # back hair: sleek narrow fall to chest, pointed layered ends
+    s.append(f'<path d="M300 66 Q212 76 216 224 Q220 342 242 432 L270 404 L284 436 L300 408 L316 436 L330 404 L358 432 Q380 342 384 224 Q388 76 300 66Z" fill="{hair}" {O}/>'
+             f'<path d="M232 200 Q236 320 254 402 M368 200 Q364 320 346 402" fill="none" stroke="{hairL}" stroke-width="5" opacity=".65"/>')
     # left arm hand on hip
     s.append(f'<path d="M246 314 Q176 348 172 434 L220 452 Q230 388 262 350Z" fill="{red}" {O}/>'
       f'<path d="M188 380 q20 10 40 2 M196 424 q18 8 34 0" stroke="{redD}" stroke-width="4" fill="none"/>'
@@ -736,7 +849,7 @@ def monica():
     for i,dx in enumerate([-18,-6,6,18]):
         s.append(f'<rect x="{268+dx-6}" y="532" width="12" height="28" rx="6" transform="rotate({-14+i*8} {268+dx} 540)" fill="{skin}" {o3}/>')
     # torso red turtleneck
-    s.append(f'<path d="M240 300 Q300 282 360 300 L372 566 H228Z" fill="{red}" {O}/>'
+    s.append(f'<path d="M238 300 Q300 282 362 300 L366 452 Q362 520 368 566 H232 Q238 520 234 452Z" fill="{red}" {O}/>'
       f'<path d="M334 294 L360 300 L372 566 H334Z" fill="{redD}"/>')
     for x in range(248,360,14):
         s.append(f'<path d="M{x} 330 V540" stroke="{redD}" stroke-width="3" opacity=".55"/>')
@@ -744,7 +857,7 @@ def monica():
     for x in range(274,332,10):
         s.append(f'<path d="M{x} 278 V310" stroke="{redD}" stroke-width="3"/>')
     # apron over torso
-    s.append(f'<path d="M262 344 H338 L356 606 Q300 622 244 606Z" fill="#f2e8d5" {O}/>'
+    s.append(f'<path d="M262 344 H338 L348 452 L356 606 Q300 622 244 606 L252 452Z" fill="#f2e8d5" {O}/>'
       f'<path d="M322 344 H338 L356 606 Q340 612 322 614Z" fill="#ddcfb2"/>'
       f'<path d="M276 344 Q300 306 324 344" fill="none" stroke="#211712" stroke-width="9"/>'
       f'<path d="M250 452 H350" stroke="#211712" stroke-width="5"/>'
@@ -774,24 +887,7 @@ def monica():
     for i,dy in enumerate([-18,-6,6,18]):
         s.append(f'<rect x="462" y="{306+dy-7}" width="40" height="14" rx="7" transform="rotate(-12 482 {306+dy})" fill="{skin}" {o3}/>')
     s.append(f'<rect x="500" y="278" width="13" height="34" rx="6" transform="rotate(28 506 295)" fill="{skin}" {o3}/>')
-    # head defined jaw / cheekbones
-    s.append(f'<rect x="278" y="244" width="44" height="44" rx="10" fill="{skin}" {o5}/>'
-      f'<path d="M242 138 Q242 94 300 92 Q358 94 358 138 L352 202 Q360 232 338 256 Q322 280 300 280 Q278 280 262 256 Q240 232 248 202Z" fill="{skin}" {O}/>'
-      f'<path d="M330 104 L352 202 Q360 232 338 256 Q324 276 306 280 Q334 210 330 104Z" fill="#e6ae87" opacity=".6"/>'
-      f'<path d="M252 214 q16 12 30 8 M348 214 q-16 12 -30 8" fill="none" stroke="#d99a6e" stroke-width="4"/>'
-      f'<ellipse cx="260" cy="226" rx="15" ry="9" fill="#e89a8a" opacity=".55"/><ellipse cx="340" cy="226" rx="15" ry="9" fill="#e89a8a" opacity=".55"/>'
-      f'<circle cx="356" cy="206" r="6" fill="#f0d9a0" {o3}/>')
-    s.append(eyes(300,182,34,"#2e6da8",lash=True,brow="#2a1c14",raise_l=-8,raise_r=2))
-    s.append(f'<path d="M301 190 q8 22 -4 32 q9 7 19 2" fill="none" stroke="#211712" stroke-width="4" stroke-linecap="round"/>'
-      f'<path d="M270 244 Q300 234 330 244 Q324 266 300 268 Q276 266 270 244Z" fill="#b81f2a" {o4}/>'
-      f'<path d="M278 248 Q300 256 322 248" stroke="#fff" stroke-width="4" fill="none"/>')
-    # front hair centre part long layers
-    s.append(f'<path d="M234 180 Q226 66 300 58 Q374 66 366 180 L348 150 Q350 100 306 92 L300 118 L294 92 Q250 100 252 150Z" fill="{hair}" {O}/>'
-      f'<path d="M238 150 Q226 280 244 356 L272 336 Q256 270 258 168Z" fill="{hair}" {o5}/>'
-      f'<path d="M362 150 Q374 280 356 356 L328 336 Q344 270 342 168Z" fill="#241610" {o5}/>')
-    for d in ["M254 104 Q282 80 298 96","M346 104 Q318 80 302 96","M250 180 Q244 280 256 340","M350 180 Q356 280 344 340"]:
-        s.append(f'<path d="{d}" fill="none" stroke="{hairL}" stroke-width="6" stroke-linecap="round"/>')
-    s.append(f'<path d="M230 300 q-22 26 0 52 M370 300 q22 26 0 52" fill="none" stroke="{hairL}" stroke-width="6" stroke-linecap="round"/>')
+    s.append(monica_head(skin,hair,hairL))
     s.append(depth_overlay('monica')); s.append(fg_overlay()); s.append(grain(37))
     return wrap(''.join(s),'Monica Geller — Central Perk')
 
