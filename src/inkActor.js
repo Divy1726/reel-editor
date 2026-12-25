@@ -530,7 +530,7 @@ export function inkActor(k, root, c, s, chairPose) {
         ? Math.exp(-(((s.start + t - word.at - 0.08) / 0.114) ** 2))
         : 0;
     const acting = performancePose(s, t, u);
-    // Stage-two canonical evaluator (v5, local NO PUSH): one motion authority
+    // Stage-two canonical evaluator (v6): one motion authority
     // for stage-two cast; opt out per shot with stageTwoEvaluator:false.
     const stageTwoPose = (c.card && c.performance && s.stageTwoEvaluator !== false)
       ? evaluateActor({ anchors: { mouth: [.5, .2], ear: [.67, .155], hip: .62,

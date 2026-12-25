@@ -1,0 +1,364 @@
+{
+ "pixelDiffVsNeutral": {
+  "joey": {
+   "shock": 10.28,
+   "angry": 0.65,
+   "happy": 0.65,
+   "sad": 13.45,
+   "laugh": 0.61,
+   "walk": 22.35,
+   "run": 29.66,
+   "sit": 39.55,
+   "phone": 1.51,
+   "drink": 1.58,
+   "turn": 30.25,
+   "back": 27.51
+  },
+  "rachel": {
+   "shock": 11.59,
+   "angry": 0.65,
+   "happy": 0.69,
+   "sad": 13.56,
+   "laugh": 0.7,
+   "walk": 16.3,
+   "run": 24.24,
+   "sit": 35.62,
+   "phone": 1.66,
+   "drink": 1.6,
+   "turn": 21.02,
+   "back": 27.38
+  },
+  "monica": {
+   "shock": 16.32,
+   "angry": 1.09,
+   "happy": 1.1,
+   "sad": 16.54,
+   "laugh": 1.1,
+   "walk": 22.57,
+   "run": 36.83,
+   "sit": 44.22,
+   "phone": 2.7,
+   "drink": 2.52,
+   "turn": 32.23,
+   "back": 46.82
+  },
+  "dekisugi": {
+   "shock": 13.12,
+   "angry": 0.89,
+   "happy": 0.96,
+   "sad": 14.11,
+   "laugh": 1.06,
+   "walk": 14.88,
+   "run": 24.21,
+   "sit": 37.93,
+   "phone": 1.83,
+   "drink": 1.97,
+   "turn": 24.2,
+   "back": 22.28
+  },
+  "shizuka": {
+   "shock": 21.05,
+   "angry": 1.51,
+   "happy": 1.55,
+   "sad": 13.48,
+   "laugh": 1.54,
+   "walk": 12.47,
+   "run": 19.76,
+   "sit": 33.28,
+   "phone": 2.81,
+   "drink": 2.63,
+   "turn": 22.27,
+   "back": 32.81
+  },
+  "nobita": {
+   "shock": 14.42,
+   "angry": 2.09,
+   "happy": 2.22,
+   "sad": 15.52,
+   "laugh": 2.0,
+   "walk": 17.03,
+   "run": 24.49,
+   "sit": 41.98,
+   "phone": 3.14,
+   "drink": 3.05,
+   "turn": 23.62,
+   "back": 35.6
+  },
+  "shinchan": {
+   "shock": 25.63,
+   "angry": 3.14,
+   "happy": 3.23,
+   "sad": 16.67,
+   "laugh": 3.23,
+   "walk": 17.39,
+   "run": 26.79,
+   "sit": 42.92,
+   "phone": 4.24,
+   "drink": 3.62,
+   "turn": 32.41,
+   "back": 31.5
+  },
+  "nene": {
+   "shock": 26.48,
+   "angry": 1.53,
+   "happy": 1.58,
+   "sad": 17.25,
+   "laugh": 1.67,
+   "walk": 17.34,
+   "run": 26.84,
+   "sit": 39.7,
+   "phone": 3.2,
+   "drink": 3.01,
+   "turn": 27.92,
+   "back": 31.61
+  },
+  "ai-chan": {
+   "shock": 17.1,
+   "angry": 1.35,
+   "happy": 1.36,
+   "sad": 16.99,
+   "laugh": 1.49,
+   "walk": 17.64,
+   "run": 27.58,
+   "sit": 43.74,
+   "phone": 2.82,
+   "drink": 2.39,
+   "turn": 33.1,
+   "back": 29.45
+  },
+  "peter": {
+   "shock": 13.19,
+   "angry": 1.32,
+   "happy": 1.44,
+   "sad": 14.1,
+   "laugh": 1.36,
+   "walk": 17.63,
+   "run": 22.34,
+   "sit": 28.73,
+   "phone": 2.24,
+   "drink": 2.22,
+   "turn": 16.74,
+   "back": 5.0
+  },
+  "lois": {
+   "shock": 14.16,
+   "angry": 0.99,
+   "happy": 0.97,
+   "sad": 16.4,
+   "laugh": 0.96,
+   "walk": 15.67,
+   "run": 24.07,
+   "sit": 36.62,
+   "phone": 2.08,
+   "drink": 2.07,
+   "turn": 25.16,
+   "back": 30.73
+  },
+  "brian": {
+   "shock": 24.38,
+   "angry": 1.98,
+   "happy": 2.13,
+   "sad": 19.48,
+   "laugh": 2.31,
+   "walk": 16.6,
+   "run": 24.91,
+   "sit": 31.11,
+   "phone": 3.44,
+   "drink": 3.22,
+   "turn": 25.26,
+   "back": 35.15
+  },
+  "johnny-bravo": {
+   "shock": 16.51,
+   "angry": 0.8,
+   "happy": 0.86,
+   "sad": 12.32,
+   "laugh": 1.02,
+   "walk": 16.83,
+   "run": 21.65,
+   "sit": 40.36,
+   "phone": 1.97,
+   "drink": 1.77,
+   "turn": 22.88,
+   "back": 23.19
+  },
+  "mitzi": {
+   "shock": 11.58,
+   "angry": 0.91,
+   "happy": 0.87,
+   "sad": 13.48,
+   "laugh": 0.84,
+   "walk": 14.98,
+   "run": 25.75,
+   "sit": 36.53,
+   "phone": 1.93,
+   "drink": 1.78,
+   "turn": 28.71,
+   "back": 35.46
+  },
+  "popeye": {
+   "shock": 14.15,
+   "angry": 0.83,
+   "happy": 0.89,
+   "sad": 16.84,
+   "laugh": 0.98,
+   "walk": 26.28,
+   "run": 33.21,
+   "sit": 37.03,
+   "phone": 2.36,
+   "drink": 2.22,
+   "turn": 33.2,
+   "back": 26.83
+  },
+  "olive": {
+   "shock": 6.61,
+   "angry": 0.35,
+   "happy": 0.36,
+   "sad": 12.75,
+   "laugh": 0.37,
+   "walk": 13.82,
+   "run": 19.33,
+   "sit": 22.49,
+   "phone": 1.61,
+   "drink": 1.57,
+   "turn": 15.9,
+   "back": 28.72
+  },
+  "mean-man": {
+   "shock": 21.53,
+   "angry": 1.34,
+   "happy": 1.33,
+   "sad": 17.47,
+   "laugh": 1.4,
+   "walk": 22.51,
+   "run": 30.32,
+   "sit": 50.98,
+   "phone": 2.81,
+   "drink": 2.17,
+   "turn": 40.83,
+   "back": 48.35
+  }
+ },
+ "contacts": {
+  "joey": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 14.7,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 0.557
+  },
+  "rachel": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 15.1,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 1.874
+  },
+  "monica": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 16.5,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 1.061
+  },
+  "dekisugi": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 8.3,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 0.0
+  },
+  "shizuka": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 11.5,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 0.418
+  },
+  "nobita": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 8.6,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 0.0
+  },
+  "shinchan": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 8.2,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 0.0
+  },
+  "nene": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 9.8,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 0.004
+  },
+  "ai-chan": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 9.2,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 0.0
+  },
+  "peter": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 15.9,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 0.049
+  },
+  "lois": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 15.6,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 0.436
+  },
+  "brian": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 16.9,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 2.84
+  },
+  "johnny-bravo": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 18.9,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 1.922
+  },
+  "mitzi": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 14.5,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 0.141
+  },
+  "popeye": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 8.9,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 0.005
+  },
+  "olive": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 8.0,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 0.214
+  },
+  "mean-man": {
+   "phoneEarPx": 0.0,
+   "mugMouthPx": 10.8,
+   "walkFootPlantErrPx": 0.0,
+   "runFootPlantErrPx": 0.0,
+   "recompositeDiff": 0.0
+  }
+ },
+ "hugContactErrPx": 0.0
+}

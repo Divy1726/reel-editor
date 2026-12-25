@@ -1,4 +1,4 @@
-// Canonical actor evaluator (repo-ready proof, NO PUSH).
+// Canonical actor evaluator v6 (second half).
 // One motion authority per MD: intent channels in, final pose out, no double transform.
 // Mirrors src/rig/m2d/ik.js solveTwoBone semantics; wire into inkActor cardPose path
 // replacing early-return + procedural fallback for certified rigs only.
@@ -29,7 +29,8 @@ export const CLIPS = { // normalized intents, channel masks, contact windows
   sit:{dur:1.0,mask:['legL','legR','root'],seatContact:true},
   phone:{dur:2.0,mask:['armR','face'],propTarget:'ear'}, drink:{dur:1.6,mask:['armR','face'],propTarget:'mouth'},
   hug:{dur:1.8,mask:['armL','armR','root'],pairContact:'partnerBack'},
-  turn:{dur:0.9,mask:['root','head']}, deadpan:{dur:1.2,mask:['face','head']},
+  turn:{dur:0.9,mask:['root','head'],views:['front','threequarter','side','back']}, deadpan:{dur:1.2,mask:['face','head']},
+  sad:{dur:1.6,mask:['face','head','root']}, happy:{dur:1.2,mask:['face','head','root']},
 };
 export function evaluateActor(rig, intent, t) {
   const clip = CLIPS[intent.clip] || CLIPS.idle;
@@ -53,8 +54,14 @@ export function evaluateActor(rig, intent, t) {
         (H - hipY) * 0.52, (H - hipY) * 0.52, -1);
     });
   }
-  if (intent.clip === 'hug' && intent.partnerBack)
+  if (intent.clip === 'hug' && intent.partnerBack) {
+    // near arm over partner back (visible hand), far arm occluded behind partner
     pose.armR = solveTwoBone(shoulderR, intent.partnerBack, H * 0.24, H * 0.24, -1);
+    pose.armL = solveTwoBone(shoulderL, intent.partnerBack, H * 0.24, H * 0.24, 1);
+    pose.occlusion = { armL: 'behindPartner', armR: 'overPartnerBack' };
+  }
+  if (intent.clip === 'turn') pose.view = intent.view || 'side';
+  if (intent.clip === 'sit') pose.seatY = H * 0.80;
   return pose;
 }
 // Certification gate per MD acceptance: refuse uncertified rigs, never generic fallback.
