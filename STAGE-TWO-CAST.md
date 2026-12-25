@@ -20,3 +20,14 @@ Highlights: Popeye enormous forearms/anchor tattoos/squint/cleft chin, Olive tal
 - Shinchan/Nene/Ai-chan: https://hungama.fandom.com/wiki/Crayon_Shin-Chan_(Shinchan) ; https://www.absoluteanime.com/crayon_shin-chan/nene
 - Friends fashion/hair: https://indianexpress.com/article/lifestyle/fashion/5-iconic-fashion-moments-from-f-r-i-e-n-d-s-that-are-still-etched-on-our-minds-10141774/ ; https://screenrant.com/friends-main-characters-first-last-outfits/
 - GitHub character-sheet structure (turnaround/expression/proportion guide): https://github.com/Saeyeon-developer/character-design-sheet ; https://github.com/seeapi/awesome-gpt-image-2.5-prompts/blob/HEAD/cases/p104-production-character-reference-sheet.md
+
+## Peak detailing pass 2026-12-25 (Divy approved)
+Generic-template cards replaced with unique peak-detail 600x900 pure-2D cards:
+instant-recognition face/body/outfit/prop + real show backgrounds
+(Central Perk orange sofa, Nobita room/school/street, Kasukabe/Futaba/Suotome,
+Griffin living room, Aron Beach/Gym, Popeye dock/ship).
+Cards: public/cast/M2D/stage-two/*.svg, montage.png, proofs/ (one-per-show + all-17 + show strips).
+Params wired: src/stageTwoPeak.js (stageTwoPeakParams/Cards, peakFor),
+stageTwoCast c.peak + c.card, each character JSON `peak` field. Defaults preserved.
+Briefs/sources/generators: docs/stage-two-peak/ (README + per-show BRIEF.md/params.json).
+Honest defects listed in docs/stage-two-peak/README.md. PC npm test + render check pending.

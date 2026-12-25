@@ -121,5 +121,59 @@
   "pain shin hold"
  ],
  "animation_timing": "laugh squash 3 beats, chin wobble lag",
- "detail_pass": "deep-2026-12-25"
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/peter.svg",
+  "show_folder": "family-guy",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "palette": {
+    "belt": "#1c1c1c",
+    "buckle": "#f2c230",
+    "hair": "#6b3f22",
+    "pants": "#3f6b35",
+    "shirt": "#ffffff",
+    "shirt_shadow": "#dfe6ea",
+    "shoes": "#5a3a22",
+    "skin": "#f6c9a0"
+   },
+   "pose": "belly laugh: mouth wide open teeth+tongue, left hand up fingers splayed, right hand on gut",
+   "proportions": {
+    "chin_lobes": "2 circles r48 at (254,318)/(346,318), cleft line centre",
+    "glasses": "r43 circles = eyeball r40, tiny bridge, temple arms to ears",
+    "gut_w": 364,
+    "gut_y": [
+     300,
+     688
+    ],
+    "head_w": 240,
+    "leg_w": 48
+   },
+   "signature_animation": {
+    "chin_lobe_lag_ms": 60,
+    "gut_scale_x": [
+     1.0,
+     0.98,
+     1.03,
+     1.0
+    ],
+    "gut_scale_y": [
+     1.0,
+     1.04,
+     0.98,
+     1.0
+    ],
+    "head_bob_px": 8,
+    "loop_ms": 600,
+    "mouth_open_hold": true,
+    "name": "belly_laugh_shake",
+    "shoulders_shake_px": 5
+   },
+   "silhouette": "giant pear/teardrop gut on two thin tube legs, head merged into neck, ~4 heads tall"
+  }
+ }
 }

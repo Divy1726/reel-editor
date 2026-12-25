@@ -120,5 +120,54 @@
   "fight determined"
  ],
  "animation_timing": "spinach gulp, muscle pop 200ms overshoot, pipe bob",
- "detail_pass": "deep-2026-12-25"
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/popeye.svg",
+  "show_folder": "popeye",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "file": "popeye.svg",
+   "palette": {
+    "anchor_tattoo": "#14508c",
+    "buttons_buckle": "#ffcf3f",
+    "cap_shirt": "#15181d",
+    "collar": "#c81f2e",
+    "pants": "#1673c8",
+    "shoes": "#9a551f",
+    "skin": "#f6b98a",
+    "spinach_can": "#1e9e4a"
+   },
+   "proportions": {
+    "forearm_to_upper_arm": "3:1",
+    "forearm_width_px": 175,
+    "head_width_px": 174,
+    "heads_tall": 2.6,
+    "silhouette": "squat wide stance, bowed legs"
+   },
+   "signature": [
+    "squint one eye / popped other",
+    "cleft chin grin teeth",
+    "corncob pipe + smoke curl",
+    "anchor tattoos both forearms",
+    "open spinach can squeezed, SPINACH label"
+   ],
+   "signature_animation": {
+    "beats": [
+     "squeeze can, lid pops",
+     "spinach mound bounce",
+     "forearms scale 1.0->1.18 with overshoot",
+     "anchor tattoos stretch",
+     "pipe smoke puff + squint tighten",
+     "chest pop, grin widen"
+    ],
+    "easing": "back-out overshoot, squash-and-stretch",
+    "name": "spinach muscle pop",
+    "timing_ms": 900
+   }
+  }
+ }
 }

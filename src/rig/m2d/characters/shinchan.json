@@ -121,5 +121,58 @@
   "blank stare"
  ],
  "animation_timing": "hip wiggle 4 beats 160ms, grin hold",
- "detail_pass": "deep-2026-12-25"
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/shinchan.svg",
+  "show_folder": "shinchan",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "background": "Kasukabe street: Nohara two-storey house (NOHARA plate, windows, door, AC, laundry), block wall + hedge, utility poles + wires, KASUKABE street sign, road, cone, bucket",
+   "file": "shinchan.svg",
+   "identity": "Shinnosuke Nohara — potato head, massive cheeks, caterpillar brows",
+   "palette": {
+    "hairBrows": "#17120F",
+    "shoes": "#F04E23",
+    "shorts": "#FFE135",
+    "shortsShadow": "#E8B90E",
+    "skin": "#FFD2A1",
+    "skinShadow": "#F0A868",
+    "socks": "#FFFDF4",
+    "tee": "#ED1C24",
+    "teeShadow": "#B80F18"
+   },
+   "pose": "clothed butt-dance-ready: hands gripping hips, elbows out, hips cocked, knees bent opposite, dashed hip-sway motion arcs",
+   "proportions": {
+    "cheekBulge": "widest at y=330-400, flat wide chin",
+    "headHeightPx": 306,
+    "headToBody": "approx 1:1.35, chubby 5yo",
+    "headWidthPx": 348,
+    "neck": "none visible, head sits on tee collar"
+   },
+   "signatureAnimation": [
+    {
+     "loop": true,
+     "motion": "hips translateX -14px..+14px, torso rotate -4deg..+4deg around (300,620), knees counter-bend, head bob 6px lagging 80ms",
+     "name": "buri-buri hip sway",
+     "timingMs": 480
+    },
+    {
+     "loop": true,
+     "motion": "brows translateY alternate -5px/+3px, grin scaleX 1.0..1.04",
+     "name": "brow waggle",
+     "timingMs": 960
+    },
+    {
+     "loop": true,
+     "motion": "cheek ellipses scale 1.0..1.08 synced to hip hit",
+     "name": "cheek squash",
+     "timingMs": 480
+    }
+   ]
+  }
+ }
 }

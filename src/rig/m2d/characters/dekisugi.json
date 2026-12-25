@@ -120,5 +120,51 @@
   "focused study"
  ],
  "animation_timing": "nod 200ms, page turn 300ms",
- "detail_pass": "deep-2026-12-25"
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/dekisugi.svg",
+  "show_folder": "doraemon-show",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "proportions": "3.2 heads, upright confident, one foot forward, head tilt 3deg",
+   "palette": {
+    "hair": "#26221f",
+    "skin": "#ffd9b0",
+    "shirt": "#8fd8f2",
+    "shorts": "#3d5a80",
+    "shoes": "#2e9be6",
+    "book": "#1d4e9e"
+   },
+   "face": "calm smart oval eyes, highlights, gentle brows, confident smile, NO glasses",
+   "hair": "neat side-swept, pointed cowlick flick, strand lines",
+   "body": "upright torso, shoulder caps, arms bent to chest",
+   "outfit": "light-blue collared shirt, slate shorts, white socks, blue lace sneakers",
+   "prop": "thick navy book to chest, cream page block, red 100 on cover, fingers gripping edge + supporting hand",
+   "signature_animation": "smart nod: head dips 4deg, blink, book locked to chest, sparkle at hair flick",
+   "bg": "school: classroom building window grid + clock, school gate + nameplate pillar, pole/wires, tree",
+   "bg_anchors": {
+    "classroom": [
+     0,
+     238,
+     228,
+     630
+    ],
+    "gate_pillar": [
+     420,
+     368,
+     470,
+     742
+    ],
+    "pole": [
+     548,
+     110
+    ],
+    "ground_y": 742
+   }
+  }
+ }
 }

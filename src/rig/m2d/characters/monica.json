@@ -121,5 +121,60 @@
   "victory grin"
  ],
  "animation_timing": "spatula point snap 90ms, bounce 2 beats",
- "detail_pass": "deep-2026-12-25"
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/monica.svg",
+  "show_folder": "friends",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "body": "hourglass, upright boss posture, hand on hip",
+   "face": "blue eyes, thin arched brows (one raised), red lips, cheekbone lines, determined chef expression",
+   "hair": "silky dark brown, centre part, long layered fall to chest, sheen strands",
+   "outfit": "red ribbed turtleneck (rib lines, fold collar) + cream chef apron (neck strap, waist ties, pocket with utensil, stitching), jeans, sneakers",
+   "palette": {
+    "apron": "#f2e8d5",
+    "hair": "#332016",
+    "hairHighlight": "#5d4030",
+    "jeans": "#2c3e63",
+    "skin": "#f3c6a5",
+    "sneakers": "#f4efe4",
+    "turtleneck": "#c1272d",
+    "turtleneckShadow": "#8f1d22"
+   },
+   "prop": {
+    "detail": [
+     "3 slots",
+     "metal neck",
+     "highlight"
+    ],
+    "grip": "fingers wrapped around dark handle, thumb over",
+    "name": "slotted metal spatula",
+    "sizePx": [
+     80,
+     224
+    ]
+   },
+   "proportions": {
+    "faceShape": "defined jaw, sculpted cheekbones",
+    "headUnits": 3.8,
+    "shoulderWidth": 148,
+    "waistWidth": 126
+   },
+   "signatureAnimation": {
+    "name": "spatula wrist-flick conductor point",
+    "timingMs": {
+     "hold": 700,
+     "loop": 2200,
+     "motionArcs": true,
+     "raise": 220,
+     "wristFlickDeg": 28
+    }
+   },
+   "vibe": "competitive perfectionist chef, I KNOW energy"
+  }
+ }
 }

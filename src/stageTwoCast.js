@@ -1,3 +1,4 @@
+import { peakFor, stageTwoPeakCards } from "./stageTwoPeak.js";
 // Stage-two cast (Divy exact list, 17 characters, 6 shows). Pure 2D,
 // universal engine auto-wire (M2D/Toon/Ink), real props normal proportion,
 // signature real-show animation per character. Additive; defaults preserved.
@@ -1919,3 +1920,6 @@ export const stageTwoDeepDetail = {
  }
 };
 for (const c of stageTwoCast) Object.assign(c, { deepDetail: stageTwoDeepDetail[c.id] });
+
+// Peak detailing layer (Divy approved): card + researched params per character.
+for (const c of stageTwoCast) Object.assign(c, { peak: peakFor(c.id), card: stageTwoPeakCards[c.id] });

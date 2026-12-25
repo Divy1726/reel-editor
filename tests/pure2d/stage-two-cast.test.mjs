@@ -12,4 +12,5 @@ for (const c of stageTwoCast) {
 assert.equal(stageTwoByShow("Friends").length, 3);
 assert.equal(stageTwoByShow("Popeye").length, 3);
 for (const c of stageTwoCast) { assert.ok(c.deepDetail?.face?.jaw && c.deepDetail?.body?.head_body && c.deepDetail?.expr?.length>=3, c.id); }
+for (const c of stageTwoCast) { assert.ok(c.card?.endsWith(c.id + ".svg"), c.id); assert.ok(c.peak?.character, c.id); }
 console.log("stage-two cast: 17 characters, 6 shows OK");

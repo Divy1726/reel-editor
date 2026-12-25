@@ -120,5 +120,58 @@
   "pout"
  ],
  "animation_timing": "punch 3 hits 110ms, rabbit squash",
- "detail_pass": "deep-2026-12-25"
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/nene.svg",
+  "show_folder": "shinchan",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "background": "Futaba Kindergarten: FUTABA roof sign, sunflower emblem, classroom windows with curtains, door, picket fence, red slide + ladder, sandbox, balls, trees",
+   "file": "nene.svg",
+   "identity": "Nene Sakurada — auburn twin puffs, angry half-lid eyes, rabbit plush punching bag",
+   "outfitNote": "yellow top / pink skirt per task spec; approved reference shows pink top / yellow skirt — flagged in BRIEF.md",
+   "palette": {
+    "hair": "#C65A1E",
+    "hairShadow": "#96400F",
+    "rabbit": "#FFFDF7",
+    "rabbitInnerEar": "#FFB7D5",
+    "shoes": "#D7261E",
+    "skin": "#FFD9B3",
+    "skirt": "#FF6FA5",
+    "skirtShadow": "#D94F83",
+    "top": "#FFD93B"
+   },
+   "pose": "feet planted apart, rabbit plush squeezed front-centre, left hand gripping, right fist punching rabbit cheek with impact star, anger vein at temple",
+   "proportions": {
+    "hair": "bob + jagged bangs + twin side puffs with red bobbles, right puff flying up",
+    "headHeightPx": 282,
+    "headToBody": "approx 1:1.5, squarer jaw than Shinchan",
+    "headWidthPx": 242
+   },
+   "signatureAnimation": [
+    {
+     "loop": true,
+     "motion": "right fist drives 18px into rabbit cheek on beat, rabbit head squash scaleX 1.0..0.92, impact star scale 0.6..1.15, ears lag-flop 120ms",
+     "name": "rabbit punch",
+     "timingMs": 560
+    },
+    {
+     "loop": true,
+     "motion": "whole body translateX jitter +-2px, anger vein pulse scale 1.0..1.25",
+     "name": "anger tremble",
+     "timingMs": 140
+    },
+    {
+     "loop": true,
+     "motion": "puffs rotate +-6deg opposite phase",
+     "name": "pigtail bounce",
+     "timingMs": 560
+    }
+   ]
+  }
+ }
 }

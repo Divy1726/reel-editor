@@ -1,0 +1,32 @@
+# Popeye group — PEAK redraw brief (NO PUSH)
+
+Identity lock (Divy APPROVED PERFECT):
+- `~/workspace/imagine_media/media-generation-pure-2d-absurd-hand-drawn-cart-0-3d144620-c31e-446c-88f3-027bf5d089b8.webp`
+- Sunset dock: tug/ship, sea, lighthouse, harbour houses, crates, barrels, bollards, rope, seagulls, pier planks.
+- Popeye short/squat left, Olive tall-thin centre, Mean man huge right. No generic plant/picture backgrounds — dock/ship only, varied per card.
+
+## Research (browser.search, 2026-12-25)
+- Smithsonian / King Features assets: sailor cap, pipe, prominent cleft chin, one squinty eye, bulging forearms with anchor tattoos; Fleischer 1930s–50s. https://americanhistory.si.edu/collections/object/nmah_2043434
+- Fleischer model sheets (Pop Eye / Olive Oyl / Bluto): Bluto notes literally "NECK IS WIDER THAN HEAD", "THICK BULL NECK - PROTRUDING JAW"; Olive tall/thin construction poses. https://www.instagram.com/p/DMY22ZVSsW6/ and https://www.facebook.com/FleischerCartoons/posts/pfbid02Q6t3Uu6au328efX8e5FTL9PUqdfKR54Mrusb1HYE6FBzJjs2f2DQSGWLxXhYspiXl
+- Fleischer "I Wanna Be A Lifeguard" sheet (Dave Tendlar): Bluto large muscular build, waist halfway shoulders–feet, Popeye suit loose/slightly wrinkled. https://www.instagram.com/p/Dd2nsx3Migp/
+- Olive design: tall, skinny/lanky, exaggerated slim build, long limbs, big nose, black hair in bun, red long-sleeved shirt, black skirt, unusually large feet; rubber/boneless limbs. https://popeye.fandom.com/wiki/Olive_Oyl ; Britannica: tall, gangly, big-footed, bun. https://mendel-qa.dev-ext.britannica.com/print/article/1494443
+- Bluto design: large, somewhat portly but muscular, very large arms, shorter legs, shaggy beard, black shirt. https://popeye.fandom.com/wiki/Bluto_the_Terrible ; Chester Library: large bearded muscle-bound nemesis. https://www.chesterpubliclibrary.com/links/bluto/
+- Popeye construction: right eye squinches shut, left pops open; forearms balloon, anchor tattoo; corncob pipe; spinach = superhuman strength. http://www.cataroo.com/cst_POPEYE.html
+
+## Construction per character (600x900, unrelated silhouettes)
+- Popeye (squat, ~2.6 heads): black tilted sailor cap + yellow dot, squint-shut eye with wrinkle ticks vs popped eye, huge round nose, cleft-chin tooth grin, corncob pipe + smoke curl, black shirt/red collar/yellow buttons, gold buckle, bowed blue legs, brown shoes. Tiny upper arms vs forearms ~3x with blue anchor tattoos (ring/stock/flukes). Open green spinach can squeezed centre, peeled lid, spinach mound, SPINACH/POWER label, fingers wrapping.
+- Olive (noodle, ~4.2 heads tall-thin): elongated head, black bun + pin, long pointed nose, half-lid swoon eyes + lashes, O mouth, blush, red long-sleeve top/white collar, narrow waist, long black skirt gold hem, noodle S-curve waving arm + dangling noodle arm, stick legs, oversized black heeled shoes.
+- Mean man / Bluto (bull): head small vs body, neck wider than head, traps into huge black-shirt chest, V angry brows, glaring eyes, big nose, wide textured black beard (stroke hatching), gritted teeth, massive arms/fists with hatch, blue jeans, gold buckle, one planted boot + one raised stomping boot sole-to-viewer, cracked planks.
+
+## Backgrounds (dock/ship, varied)
+- Popeye: tug boat (cabin, funnel smoke, life ring, mast/rigging, crate) left.
+- Olive: sailboat + anchor-emblem sail on mast right, lighthouse/harbour houses.
+- Mean man: big mast + anchor sail + rigging/hook right, harbour boat left.
+- All: sunset sky, clouds, seagulls, sea wave lines, pier planks in perspective with knots, bollard+rope, crates, barrels, rope coils.
+
+## Honest gaps vs approved image
+- Flat cel vector vs approved painterly paper-grain rendering; no grain/brush texture.
+- Popeye head longer/narrower than approved; forearms read as ovals, fingers partly behind can.
+- Olive waving hand fingers simplified; skirt straighter than approved drape.
+- Mean man beard longer than approved; stomping boot sole simplified; eyes googlier.
+- Instant recognition: yes for all three (squint+anchors+spinach / bun+noodle+red-black / beard+bull chest). Not claimed OG/perfect.

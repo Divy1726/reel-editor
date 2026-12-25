@@ -120,5 +120,58 @@
   "surprised O mouth"
  ],
  "animation_timing": "bow sway 800ms loop, blink soft",
- "detail_pass": "deep-2026-12-25"
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/shizuka.svg",
+  "show_folder": "doraemon-show",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "proportions": "3.2 heads, sway pose, A-line dress silhouette",
+   "palette": {
+    "hair": "#6b3f24",
+    "skin": "#ffd9b0",
+    "dress": "#ff8fb2",
+    "dress_shadow": "#ef6f97",
+    "bows": "#ff5d8f",
+    "shoes": "#ff6f9c",
+    "violin": "#b45f24"
+   },
+   "face": "big sparkle brown eyes, lashes, blush, open smile",
+   "hair": "brown twin pigtails, pink bows at ties, scalloped bangs, strand lines",
+   "body": "puff shoulder caps, left arm up to violin neck, right arm out with bow",
+   "outfit": "pink dress, white Peter-Pan collar, white chest bow, white hem band, pleats, white socks, pink Mary Janes",
+   "prop": "violin under chin: figure-8 body, f-holes, bridge, 4 strings, neck, scroll, chin rest; bow stick+hair across strings; music notes",
+   "signature_animation": "violin sway: torso/head sway +-3deg, bow saws, pigtails and hem lag, notes pop",
+   "bg": "street: Japanese houses both sides, pole/wires, picket fence, flowering bushes, petals",
+   "bg_anchors": {
+    "house_left": [
+     -66,
+     330,
+     130,
+     546
+    ],
+    "house_right": [
+     368,
+     300,
+     612,
+     546
+    ],
+    "fence": [
+     372,
+     640,
+     582,
+     726
+    ],
+    "pole": [
+     84,
+     104
+    ],
+    "ground_y": 742
+   }
+  }
+ }
 }

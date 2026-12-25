@@ -120,5 +120,52 @@
   "love eyes"
  ],
  "animation_timing": "noodle sway sine, swoon lean 500ms",
- "detail_pass": "deep-2026-12-25"
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/olive.svg",
+  "show_folder": "popeye",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "file": "olive.svg",
+   "palette": {
+    "collar": "#fff6df",
+    "hair_bun": "#111111",
+    "hem": "#c9a227",
+    "shoes": "#17181c",
+    "skin": "#f8cdb0",
+    "skirt": "#17181c",
+    "top": "#e01e2b"
+   },
+   "proportions": {
+    "heads_tall": 4.2,
+    "limb_width_px": 17,
+    "shoe_length_px": 150,
+    "silhouette": "tall-thin noodle, narrow waist",
+    "skirt_width_px": 140
+   },
+   "signature": [
+    "black bun + pin",
+    "long pointed nose",
+    "half-lid swoon eyes + lashes, O mouth",
+    "noodle S-curve arms",
+    "oversized black heeled shoes"
+   ],
+   "signature_animation": {
+    "beats": [
+     "whole body sway +-4deg from ankles",
+     "waving noodle arm lag/follow-through",
+     "bun bounce delayed",
+     "skirt hem wave",
+     "eyelid flutter, O mouth pulse"
+    ],
+    "easing": "sine sway, overlapping action",
+    "name": "swoon sway",
+    "timing_ms": 1600
+   }
+  }
+ }
 }

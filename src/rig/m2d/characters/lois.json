@@ -120,5 +120,52 @@
   "shock"
  ],
  "animation_timing": "hip hands snap, head shake",
- "detail_pass": "deep-2026-12-25"
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/lois.svg",
+  "show_folder": "family-guy",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "palette": {
+    "blouse": "#2aa198",
+    "blouse_shadow": "#1d7a72",
+    "earrings": "#24407a",
+    "flats": "#b03072",
+    "hair": "#d94f1e",
+    "hair_shadow": "#b83e14",
+    "lipstick": "#c2183a",
+    "pants": "#cbb287",
+    "skin": "#f8cfa8"
+   },
+   "pose": "scold: left hand on hip elbow out, right index finger raised, angry brows, open scolding mouth",
+   "proportions": {
+    "hair": "orange-red bell bob y38-300, flip ends out, strand lines",
+    "head_h": 214,
+    "head_w": 148,
+    "leg_len": 292,
+    "waist_w": 112
+   },
+   "signature_animation": {
+    "brow_pulse": true,
+    "finger_wag_deg": [
+     -8,
+     8,
+     -8
+    ],
+    "hair_flip_lag_ms": 80,
+    "head_tilt_deg": [
+     -3,
+     3
+    ],
+    "hip_shift_px": 6,
+    "loop_ms": 900,
+    "name": "scold"
+   },
+   "silhouette": "tall slim hourglass, long oval face pointed chin, bell bob wider than shoulders at flip"
+  }
+ }
 }

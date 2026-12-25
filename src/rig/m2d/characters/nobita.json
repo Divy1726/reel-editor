@@ -121,5 +121,59 @@
   "determined rare"
  ],
  "animation_timing": "cry shake 120ms, tears arc, beg bounce",
- "detail_pass": "deep-2026-12-25"
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/nobita.svg",
+  "show_folder": "doraemon-show",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "proportions": "3.1 heads, slumped drooped shoulders, hunched torso, knock-kneed legs, limp arms",
+   "palette": {
+    "hair": "#26221f",
+    "skin": "#ffd9b0",
+    "shirt": "#ffd21f",
+    "shorts": "#274b9f",
+    "shoes": "#e23b3b",
+    "tears": "#5ec8f2"
+   },
+   "face": "HUGE round glasses r=60 dominating face, worried raised brows, pupils up, wavy cry mouth, tear streaks + flying tears",
+   "hair": "straight black bangs, top spikes, strand lines",
+   "body": "drooped shoulder caps, limp hanging arms, loose fingers",
+   "outfit": "yellow polo white collar + buttons, blue shorts, white socks, red-white sneakers",
+   "prop": "big round glasses",
+   "signature_animation": "cry fountain: head shakes, tears arc both sides, glasses bounce/fog, shoulders heave, mouth wails",
+   "bg": "Nobita room: window+curtains, study desk green lamp/books/paper, futon+pillow, bookshelf, clock, calendar, tatami",
+   "bg_anchors": {
+    "window": [
+     392,
+     140,
+     568,
+     356
+    ],
+    "desk": [
+     420,
+     506,
+     588,
+     732
+    ],
+    "futon": [
+     4,
+     646,
+     228,
+     762
+    ],
+    "bookshelf": [
+     18,
+     300,
+     136,
+     600
+    ],
+    "ground_y": 742
+   }
+  }
+ }
 }

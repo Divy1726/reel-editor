@@ -120,5 +120,49 @@
   "eye roll"
  ],
  "animation_timing": "sip 400ms, ear lag, tail 600ms",
- "detail_pass": "deep-2026-12-25"
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/brian.svg",
+  "show_folder": "family-guy",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "palette": {
+    "collar": "#d92323",
+    "fur": "#fbf9f2",
+    "fur_shadow": "#ddd6c4",
+    "glass": "#cfeef7",
+    "martini": "#f2d06b",
+    "nose": "#161616",
+    "olive": "#5d7a2e",
+    "tag": "#f2c230"
+   },
+   "pose": "smug martini hold: right paw up holding stem, olive on toothpick, heavy lids, smirk under muzzle, left paw down",
+   "proportions": {
+    "collar": "red band y368-452 + gold tag r26",
+    "ears_len": 240,
+    "feet": "big ovals rx62 with toe lines",
+    "muzzle": "x285-505 y232-390, black oval nose at tip (478,292)",
+    "torso_w": 265
+   },
+   "signature_animation": {
+    "ear_lag_ms": 120,
+    "ear_swing_deg": 6,
+    "glass_raise_px": 26,
+    "head_tilt_back_deg": 7,
+    "lid_blink_slow": true,
+    "loop_ms": 1600,
+    "name": "martini_sip_ear_lag",
+    "olive_bob_px": 3,
+    "tail_wag_deg": [
+     -5,
+     5
+    ]
+   },
+   "silhouette": "upright white dog, kidney-bean torso no neck, muzzle brick protruding 3/4, floppy ears to shoulders, tail out left"
+  }
+ }
 }

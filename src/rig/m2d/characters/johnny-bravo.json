@@ -120,5 +120,68 @@
   "comb hair proud"
  ],
  "animation_timing": "flex pop 150ms, chop whoosh, hair bounce",
- "detail_pass": "deep-2026-12-25"
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/johnny-bravo.svg",
+  "show_folder": "johnny-bravo",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "background": "Aron Beach: palm, sun, sea with waves + buoy, Aron Beach sign, cooler, beach ball, starfish, barbell + dumbbell on sand",
+   "file": "johnny-bravo.svg",
+   "id": "johnny-bravo",
+   "identity_lock": [
+    "golden wedge pompadour taller than face, sweep strand lines, sideburns",
+    "black angular sunglasses, eyes never shown, diagonal glare",
+    "square jaw, wide tooth grin, chin line",
+    "tight black tee, rolled shoulder-cap sleeves high on bicep, pec + stretch folds, cel shadow right side",
+    "black belt, gold buckle, comb in pocket",
+    "hip-hugging blue jeans, orange stitch, cuffs, narrow legs",
+    "black boots, toes out",
+    "left bicep flexed up with fingered fist, right karate-chop blade hand"
+   ],
+   "palette": {
+    "boots": "#1c1c22",
+    "hair": "#ffd21f",
+    "hair_shadow": "#e79a06",
+    "jeans": "#3f8fe0/#1d5fae",
+    "outline": "#16120e",
+    "skin": "#ffc79a/#f49b62",
+    "tee": "#191920"
+   },
+   "proportions_px": {
+    "ankle_leg_width": 34,
+    "face_height": 146,
+    "hair_height": 178,
+    "hair_to_face_ratio": 1.22,
+    "hips_jeans": 144,
+    "rule": "Extreme inverted triangle. Shoulders ~3x waist/hips, toothpick legs. Never normalise toward a generic body template.",
+    "shoulder_outer_deltoid_to_deltoid": 424,
+    "shoulder_to_hip_ratio": 2.94,
+    "shoulder_to_waist_ratio": 3.03,
+    "waist": 140
+   },
+   "signature_animation": [
+    {
+     "desc": "Whip-crack snap into flex: chest out, butt out, bicep scales 1.0->1.18 in 4 frames, hold, sparkle. Grunt 'Hyah!'",
+     "name": "flex_pop"
+    },
+    {
+     "desc": "Pose-to-pose chop chain: blade hand chops down-right, motion arcs, torso twists, pompadour stays rigid (hair never flops).",
+     "name": "karate_chop"
+    },
+    {
+     "desc": "Comb from pocket, one slick through pompadour, tooth grin, shades glare sweep.",
+     "name": "comb_slick"
+    },
+    {
+     "desc": "Tiny legs strut under immovable massive torso; shoulders sway, waist stays locked narrow.",
+     "name": "hey_baby_strut"
+    }
+   ]
+  }
+ }
 }

@@ -120,5 +120,51 @@
   "shock spinach"
  ],
  "animation_timing": "stomp shake 180ms, beard shake lag",
- "detail_pass": "deep-2026-12-25"
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/mean-man.svg",
+  "show_folder": "popeye",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "file": "mean-man.svg",
+   "palette": {
+    "boots": "#8a4a1c",
+    "buckle": "#ffcf3f",
+    "hair_beard": "#0d0d10",
+    "jeans": "#175a9e",
+    "shirt": "#14161a",
+    "skin": "#f4b183"
+   },
+   "proportions": {
+    "chest_width_px": 392,
+    "fist_width_px": 130,
+    "heads_tall": 3.0,
+    "neck_vs_head": "neck wider than head (168px vs 144px)",
+    "silhouette": "bull: huge chest/arms, short legs"
+   },
+   "signature": [
+    "neck wider than head, bull traps",
+    "V angry brows, glaring eyes",
+    "wide textured black beard, gritted teeth",
+    "massive fists",
+    "stomping boot sole to viewer, cracked planks"
+   ],
+   "signature_animation": {
+    "beats": [
+     "raise stomping boot, body coil",
+     "slam down, plank crack lines pop",
+     "camera/dock shake 6px decay",
+     "beard + chest jiggle",
+     "steam puffs, brows press lower"
+    ],
+    "easing": "anticipation slow, slam fast, shake decay",
+    "name": "stomp shake",
+    "timing_ms": 700
+   }
+  }
+ }
 }

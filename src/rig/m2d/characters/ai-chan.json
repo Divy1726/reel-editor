@@ -120,5 +120,57 @@
   "rival glare"
  ],
  "animation_timing": "hair flip 300ms, sparkle pop",
- "detail_pass": "deep-2026-12-25"
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/ai-chan.svg",
+  "show_folder": "shinchan",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "background": "Suotome mansion in Kasukabe: SUOTOME plaque, columns with gold capitals, arched windows, gold gate, rose hedges, black limousine, red-carpet path",
+   "file": "ai-chan.svg",
+   "identity": "Ai Suotome (Ai-chan) — waist blonde waves, huge red bow, rich-girl laugh",
+   "palette": {
+    "bow": "#E7263A",
+    "dress": "#FF9EC7",
+    "dressShadow": "#E56AA0",
+    "eyes": "#2E7FC2",
+    "hair": "#FFD93B",
+    "hairShadow": "#E8A90E",
+    "lace": "#FFF3F8",
+    "shoes": "#D7261E",
+    "skin": "#FFE3C2"
+   },
+   "pose": "crossed-leg elegant step, left fingered hand near laughing mouth, right hand flipping hair curl, sparkles + rose petals",
+   "proportions": {
+    "hairMass": "wider than body, waves to y=716 (waist/hip), separate hair-flip curl arc right",
+    "headHeightPx": 276,
+    "headToBody": "approx 1:1.7, narrow oval, soft pointed chin",
+    "headWidthPx": 188
+   },
+   "signatureAnimation": [
+    {
+     "loop": false,
+     "motion": "right hand + hair curl arc sweep rotate -18deg..+10deg, dashed arc trail fades, sparkles pop staggered 90ms",
+     "name": "hair flip",
+     "timingMs": 900
+    },
+    {
+     "loop": true,
+     "motion": "head tilt back 3deg, shoulders bounce 4px x3, hand near mouth trembles 2px, mouth open scaleY 1.0..1.12",
+     "name": "rich laugh",
+     "timingMs": 720
+    },
+    {
+     "loop": true,
+     "motion": "rose petals fall 60px with sway rotate +-24deg",
+     "name": "petal drift",
+     "timingMs": 2400
+    }
+   ]
+  }
+ }
 }

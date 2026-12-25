@@ -1,1 +1,129 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rect width="600" height="900" fill="#f6d9a8"/><rect x="40" y="40" width="520" height="700" rx="30" fill="#fdf3df" stroke="#241611" stroke-width="8"/><circle cx="300" cy="300" r="130" fill="#f0bd93" stroke="#241611" stroke-width="8"/><path d="M170 290 Q300 120 430 290 L430 220 Q300 90 170 220Z" fill="#14100c"/><circle cx="255" cy="300" r="26" fill="#fff"/><circle cx="345" cy="300" r="26" fill="#fff"/><circle cx="255" cy="305" r="9" fill="#14100c"/><circle cx="345" cy="305" r="9" fill="#14100c"/><path d="M250 375 Q300 420 350 375" stroke="#241611" stroke-width="8" fill="none"/><rect x="215" y="440" width="170" height="190" rx="40" fill="#d9382e" stroke="#241611" stroke-width="8"/><rect x="230" y="630" width="55" height="150" fill="#f2d13c"/><rect x="315" y="630" width="55" height="150" fill="#f2d13c"/><text x="300" y="835" font-family="sans-serif" font-size="44" font-weight="bold" text-anchor="middle">Shinchan</text><text x="300" y="875" font-family="sans-serif" font-size="26" text-anchor="middle">Shinchan · none</text><text class="deep-detail" x="300" y="820" text-anchor="middle" font-size="22" fill="#241611">1:2.2 | wide round potato head</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">
+<title>shinchan.svg — stage-two peak, pure 2D</title>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35B6F2"/><stop offset="1" stop-color="#CDEFFF"/></linearGradient>
+<pattern id="grain" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="4" cy="6" r="1.3" fill="#000" opacity=".05"/><circle cx="17" cy="18" r="1" fill="#fff" opacity=".14"/><circle cx="22" cy="4" r=".8" fill="#000" opacity=".04"/></pattern>
+</defs>
+
+<rect width="600" height="900" fill="url(#sky)"/>
+<circle cx="556" cy="70" r="34" fill="#FFE45C" stroke="#2B1A12" stroke-width="4"/>
+<g transform="translate(118,86) scale(0.9)" opacity="1">
+<path d="M-70,18 Q-88,-12 -48,-18 Q-38,-44 0,-40 Q22,-62 52,-38 Q88,-34 80,2 Q96,22 62,28 L-44,30 Q-74,30 -70,18Z" fill="#FFFDF4" stroke="#2B1A12" stroke-width="4" stroke-linejoin="round"/>
+<path d="M-44,24 Q10,34 62,22 Q40,34 -10,34 Q-38,33 -44,24Z" fill="#BFE3F2" opacity=".8"/></g><g transform="translate(392,58) scale(0.7)" opacity="1">
+<path d="M-70,18 Q-88,-12 -48,-18 Q-38,-44 0,-40 Q22,-62 52,-38 Q88,-34 80,2 Q96,22 62,28 L-44,30 Q-74,30 -70,18Z" fill="#FFFDF4" stroke="#2B1A12" stroke-width="4" stroke-linejoin="round"/>
+<path d="M-44,24 Q10,34 62,22 Q40,34 -10,34 Q-38,33 -44,24Z" fill="#BFE3F2" opacity=".8"/></g><g transform="translate(500,168) scale(0.62)" opacity="0.95">
+<path d="M-70,18 Q-88,-12 -48,-18 Q-38,-44 0,-40 Q22,-62 52,-38 Q88,-34 80,2 Q96,22 62,28 L-44,30 Q-74,30 -70,18Z" fill="#FFFDF4" stroke="#2B1A12" stroke-width="4" stroke-linejoin="round"/>
+<path d="M-44,24 Q10,34 62,22 Q40,34 -10,34 Q-38,33 -44,24Z" fill="#BFE3F2" opacity=".8"/></g>
+<!-- distant Kasukabe rooftops -->
+<path d="M356,318 L420,272 L486,318 L486,392 L356,392Z" fill="#F2D8A7" stroke="#2B1A12" stroke-width="4"/>
+<path d="M344,322 L420,262 L498,322 L478,322 L420,282 L364,322Z" fill="#B5542D" stroke="#2B1A12" stroke-width="4" stroke-linejoin="round"/>
+<rect x="392" y="330" width="46" height="42" fill="#9AD6F5" stroke="#2B1A12" stroke-width="3.5"/><path d="M415,330 V372 M392,351 H438" stroke="#2B1A12" stroke-width="3"/>
+<!-- NOHARA HOUSE left -->
+<rect x="-10" y="238" width="252" height="330" fill="#FFF3D6" stroke="#2B1A12" stroke-width="5"/>
+<path d="M-26,246 L116,158 L258,246 L226,246 L116,182 L6,246Z" fill="#C0392B" stroke="#2B1A12" stroke-width="5" stroke-linejoin="round"/>
+<path d="M20,226 L116,170 M60,238 L140,186 M170,238 L118,196" stroke="#8E2418" stroke-width="4" opacity=".6"/>
+<rect x="26" y="272" width="78" height="72" fill="#9AD6F5" stroke="#2B1A12" stroke-width="4"/><path d="M65,272 V344 M26,308 H104" stroke="#2B1A12" stroke-width="3.5"/>
+<path d="M26,272 L58,344 M78,272 L104,322" stroke="#fff" stroke-width="7" opacity=".55"/>
+<rect x="132" y="272" width="78" height="72" fill="#9AD6F5" stroke="#2B1A12" stroke-width="4"/><path d="M171,272 V344 M132,308 H210" stroke="#2B1A12" stroke-width="3.5"/>
+<rect x="140" y="386" width="66" height="112" fill="#8A5A33" stroke="#2B1A12" stroke-width="4.5"/><circle cx="194" cy="444" r="6" fill="#FFC93C" stroke="#2B1A12" stroke-width="3"/>
+<rect x="24" y="396" width="88" height="64" fill="#BFE9FF" stroke="#2B1A12" stroke-width="4"/><path d="M68,396 V460 M24,428 H112" stroke="#2B1A12" stroke-width="3"/>
+<rect x="6" y="356" width="104" height="28" rx="5" fill="#FFFDF4" stroke="#2B1A12" stroke-width="3.5"/>
+<text x="58" y="376" font-family="sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#2B1A12">NOHARA</text>
+<!-- AC unit + laundry -->
+<rect x="214" y="392" width="52" height="42" fill="#D9DEE3" stroke="#2B1A12" stroke-width="3.5"/><circle cx="240" cy="413" r="14" fill="none" stroke="#2B1A12" stroke-width="3"/><path d="M240,399 V427 M226,413 H254" stroke="#2B1A12" stroke-width="2.5"/>
+<path d="M238,300 Q300,286 352,302" fill="none" stroke="#2B1A12" stroke-width="3"/>
+<path d="M258,296 l26,-4 4,38 -28,4Z" fill="#FF7EB6" stroke="#2B1A12" stroke-width="3"/><path d="M302,294 l28,2 -2,36 -28,-2Z" fill="#7ED957" stroke="#2B1A12" stroke-width="3"/>
+<!-- block wall + hedge + gate -->
+<rect x="-6" y="498" width="250" height="118" fill="#E8E2D2" stroke="#2B1A12" stroke-width="4.5"/>
+<path d="M-6,538 H244 M-6,578 H244 M54,498 V538 M124,498 V538 M194,498 V538 M88,538 V578 M160,538 V578 M54,578 V616 M140,578 V616" stroke="#9A917E" stroke-width="3.5"/>
+<path d="M-8,506 Q20,462 58,488 Q82,450 122,480 Q156,446 192,478 Q228,452 250,492 L250,514 L-8,514Z" fill="#2E8B3A" stroke="#2B1A12" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="44" cy="486" r="7" fill="#FF9EC7" stroke="#2B1A12" stroke-width="2.5"/><circle cx="132" cy="476" r="7" fill="#FF9EC7" stroke="#2B1A12" stroke-width="2.5"/><circle cx="208" cy="484" r="7" fill="#FFE45C" stroke="#2B1A12" stroke-width="2.5"/>
+<!-- utility poles + wires right -->
+<rect x="512" y="128" width="17" height="492" fill="#8D99A6" stroke="#2B1A12" stroke-width="4"/>
+<path d="M468,176 H574 M478,222 H564" stroke="#2B1A12" stroke-width="7" stroke-linecap="round"/>
+<path d="M468,176 Q330,236 242,206 M574,176 Q470,120 360,150 M478,222 Q350,282 250,250 M564,222 Q470,176 380,196" fill="none" stroke="#2B1A12" stroke-width="3"/>
+<rect x="438" y="330" width="13" height="290" fill="#8D99A6" stroke="#2B1A12" stroke-width="3.5"/><path d="M408,362 H482" stroke="#2B1A12" stroke-width="6" stroke-linecap="round"/>
+<path d="M408,362 Q520,330 512,300 M482,362 Q520,400 520,470" fill="none" stroke="#2B1A12" stroke-width="2.5"/>
+<g transform="translate(452,438) scale(0.82)">
+<path d="M-8,120 Q-4,60 -16,10 L4,0 Q10,55 14,120Z" fill="#7A4A26" stroke="#2B1A12" stroke-width="4"/>
+<path d="M0,45 Q-38,25 -55,2 M4,35 Q38,18 58,-6" fill="none" stroke="#7A4A26" stroke-width="9" stroke-linecap="round"/>
+<path d="M-78,-8 Q-95,-48 -58,-58 Q-60,-92 -22,-88 Q-8,-118 28,-102 Q58,-122 76,-88 Q112,-82 100,-44 Q124,-14 88,4 Q84,36 44,28 Q22,52 -14,36 Q-48,52 -62,22 Q-92,24 -78,-8Z" fill="#3E9B3A" stroke="#2B1A12" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M-60,-40 Q-30,-70 10,-62 M-20,-10 Q20,-34 62,-22 M-48,8 Q-10,-8 34,4" fill="none" stroke="#2C7429" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+<circle cx="-38" cy="-66" r="7" fill="#7ED957" opacity=".8"/><circle cx="42" cy="-78" r="8" fill="#7ED957" opacity=".8"/><circle cx="66" cy="-30" r="6" fill="#FFD1E8"/><circle cx="-66" cy="-18" r="6" fill="#FFD1E8"/></g>
+<!-- Kasukabe street sign -->
+<rect x="18" y="150" width="10" height="150" fill="#6B7A89" stroke="#2B1A12" stroke-width="3"/>
+<rect x="8" y="104" width="152" height="46" rx="8" fill="#1D6FB8" stroke="#2B1A12" stroke-width="4"/>
+<text x="84" y="135" font-family="sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#fff">KASUKABE</text>
+<!-- road / sidewalk -->
+<path d="M0,700 L600,668 L600,900 L0,900Z" fill="#F6DFAE" stroke="#2B1A12" stroke-width="4"/>
+<path d="M0,792 L600,752 L600,900 L0,900Z" fill="#7C8DA6" stroke="#2B1A12" stroke-width="4"/>
+<path d="M24,848 L150,838 M226,830 L352,820 M428,812 L554,802" stroke="#FFF6D8" stroke-width="10" stroke-dasharray="2 4" stroke-linecap="round"/>
+<path d="M0,730 L600,700 M0,762 L600,728" stroke="#D9B978" stroke-width="4"/>
+<!-- bicycle hint right -->
+<g><path d="M528,724 L552,656 L576,724Z" fill="#F2762E" stroke="#2B1A12" stroke-width="4" stroke-linejoin="round"/><path d="M538,694 h28" stroke="#FFFDF4" stroke-width="9"/><rect x="518" y="720" width="68" height="12" fill="#D35400" stroke="#2B1A12" stroke-width="3.5"/>
+<path d="M34,724 h64 l-8,52 h-48Z" fill="#FFC93C" stroke="#2B1A12" stroke-width="4" stroke-linejoin="round"/><path d="M36,724 q30,-26 60,0" fill="none" stroke="#1D6FB8" stroke-width="5"/></g>
+<path d="M18,890 q4,-20 10,-26 M30,890 q0,-18 -6,-28 M40,890 q6,-16 14,-20" fill="none" stroke="#2C7429" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="864" r="6" fill="#FF7EB6" stroke="#2B1A12" stroke-width="2.5"/><circle cx="34" cy="864" r="2.4" fill="#FFE45C"/><path d="M64,890 q4,-20 10,-26 M76,890 q0,-18 -6,-28 M86,890 q6,-16 14,-20" fill="none" stroke="#2C7429" stroke-width="4" stroke-linecap="round"/><path d="M110,890 q4,-20 10,-26 M122,890 q0,-18 -6,-28 M132,890 q6,-16 14,-20" fill="none" stroke="#2C7429" stroke-width="4" stroke-linecap="round"/><circle cx="126" cy="864" r="6" fill="#FF7EB6" stroke="#2B1A12" stroke-width="2.5"/><circle cx="126" cy="864" r="2.4" fill="#FFE45C"/><path d="M156,890 q4,-20 10,-26 M168,890 q0,-18 -6,-28 M178,890 q6,-16 14,-20" fill="none" stroke="#2C7429" stroke-width="4" stroke-linecap="round"/><path d="M202,890 q4,-20 10,-26 M214,890 q0,-18 -6,-28 M224,890 q6,-16 14,-20" fill="none" stroke="#2C7429" stroke-width="4" stroke-linecap="round"/><circle cx="218" cy="864" r="6" fill="#FF7EB6" stroke="#2B1A12" stroke-width="2.5"/><circle cx="218" cy="864" r="2.4" fill="#FFE45C"/><path d="M248,890 q4,-20 10,-26 M260,890 q0,-18 -6,-28 M270,890 q6,-16 14,-20" fill="none" stroke="#2C7429" stroke-width="4" stroke-linecap="round"/><path d="M294,890 q4,-20 10,-26 M306,890 q0,-18 -6,-28 M316,890 q6,-16 14,-20" fill="none" stroke="#2C7429" stroke-width="4" stroke-linecap="round"/><circle cx="310" cy="864" r="6" fill="#FF7EB6" stroke="#2B1A12" stroke-width="2.5"/><circle cx="310" cy="864" r="2.4" fill="#FFE45C"/><path d="M340,890 q4,-20 10,-26 M352,890 q0,-18 -6,-28 M362,890 q6,-16 14,-20" fill="none" stroke="#2C7429" stroke-width="4" stroke-linecap="round"/><path d="M386,890 q4,-20 10,-26 M398,890 q0,-18 -6,-28 M408,890 q6,-16 14,-20" fill="none" stroke="#2C7429" stroke-width="4" stroke-linecap="round"/><circle cx="402" cy="864" r="6" fill="#FF7EB6" stroke="#2B1A12" stroke-width="2.5"/><circle cx="402" cy="864" r="2.4" fill="#FFE45C"/><path d="M432,890 q4,-20 10,-26 M444,890 q0,-18 -6,-28 M454,890 q6,-16 14,-20" fill="none" stroke="#2C7429" stroke-width="4" stroke-linecap="round"/><path d="M478,890 q4,-20 10,-26 M490,890 q0,-18 -6,-28 M500,890 q6,-16 14,-20" fill="none" stroke="#2C7429" stroke-width="4" stroke-linecap="round"/><circle cx="494" cy="864" r="6" fill="#FF7EB6" stroke="#2B1A12" stroke-width="2.5"/><circle cx="494" cy="864" r="2.4" fill="#FFE45C"/><path d="M524,890 q4,-20 10,-26 M536,890 q0,-18 -6,-28 M546,890 q6,-16 14,-20" fill="none" stroke="#2C7429" stroke-width="4" stroke-linecap="round"/><path d="M570,890 q4,-20 10,-26 M582,890 q0,-18 -6,-28 M592,890 q6,-16 14,-20" fill="none" stroke="#2C7429" stroke-width="4" stroke-linecap="round"/><circle cx="586" cy="864" r="6" fill="#FF7EB6" stroke="#2B1A12" stroke-width="2.5"/><circle cx="586" cy="864" r="2.4" fill="#FFE45C"/>
+
+<ellipse cx="300" cy="856" rx="178" ry="26" fill="#1E3A5F" opacity=".28"/>
+<!-- motion arcs: butt-dance hip sway (clothed) -->
+<path d="M96,612 Q52,664 84,724 M504,600 Q552,656 518,720" fill="none" stroke="#1D6FB8" stroke-width="7" stroke-linecap="round" stroke-dasharray="16 12"/>
+<path d="M118,580 Q84,614 96,656 M486,566 Q524,604 510,648" fill="none" stroke="#FF7EB6" stroke-width="6" stroke-linecap="round" stroke-dasharray="13 11"/>
+<path transform="translate(92,520) scale(0.75)" d="M0,-26 L6,-7 L26,0 L6,7 L0,26 L-6,7 L-26,0 L-6,-7Z" fill="#FFC93C" stroke="#2B1A12" stroke-width="3" stroke-linejoin="round"/><path transform="translate(512,508) scale(0.85)" d="M0,-26 L6,-7 L26,0 L6,7 L0,26 L-6,7 L-26,0 L-6,-7Z" fill="#FFC93C" stroke="#2B1A12" stroke-width="3" stroke-linejoin="round"/>
+<!-- legs: knees bent opposite, hip cocked -->
+<path d="M212,690 Q188,748 176,796 L226,806 Q240,756 258,716Z" fill="#FFD2A1" stroke="#2B1A12" stroke-width="5" stroke-linejoin="round"/>
+<path d="M356,700 Q392,742 402,790 L352,804 Q334,754 322,720Z" fill="#FFD2A1" stroke="#2B1A12" stroke-width="5" stroke-linejoin="round"/>
+<path d="M356,700 Q392,742 402,790 L380,798 Q366,748 344,712Z" fill="#F0A868" opacity=".65"/>
+<!-- socks + shoes (orange-red per approved ref) -->
+<path d="M174,788 L228,798 L226,826 L172,818Z" fill="#FFFDF4" stroke="#2B1A12" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M350,788 L404,782 L410,810 L354,820Z" fill="#FFFDF4" stroke="#2B1A12" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M158,818 Q150,848 186,852 L248,850 Q264,850 256,830 Q246,812 222,814 L196,806 Q170,802 158,818Z" fill="#F04E23" stroke="#2B1A12" stroke-width="5" stroke-linejoin="round"/>
+<path d="M340,820 Q334,850 372,854 L434,850 Q452,848 442,828 Q430,810 404,814 L378,806 Q352,804 340,820Z" fill="#F04E23" stroke="#2B1A12" stroke-width="5" stroke-linejoin="round"/>
+<path d="M158,842 L254,840 M342,844 L440,840" stroke="#FFFDF4" stroke-width="7"/>
+<path d="M196,820 l22,4 M384,820 l22,3" stroke="#FFF" stroke-width="5" stroke-linecap="round"/>
+<!-- yellow baggy shorts, shifted for hip sway -->
+<path d="M176,606 Q300,584 430,612 L448,712 Q386,732 330,716 L306,662 L282,720 Q218,734 158,708Z" fill="#FFE135" stroke="#2B1A12" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="M372,600 Q424,608 430,612 L448,712 Q402,728 356,720 Q386,664 372,600Z" fill="#E8B90E" opacity=".75"/>
+<path d="M196,624 Q214,652 206,684 M404,630 Q392,660 400,690 M282,720 Q292,686 306,662 M330,716 Q320,688 306,662" fill="none" stroke="#2B1A12" stroke-width="3.5" opacity=".55"/>
+<path d="M188,612 Q222,640 252,636 M420,618 Q392,644 362,640" fill="none" stroke="#2B1A12" stroke-width="3.5" opacity=".6"/>
+<!-- arms behind torso sides: elbows out, hands to hips -->
+<path d="M176,500 Q112,524 104,586 Q100,632 146,646 L196,640 L188,596 Q150,596 148,566 Q150,534 190,522Z" fill="#FFD2A1" stroke="#2B1A12" stroke-width="5" stroke-linejoin="round"/>
+<path d="M428,496 Q494,516 504,578 Q510,626 462,642 L412,636 L420,592 Q460,594 460,562 Q456,530 416,518Z" fill="#FFD2A1" stroke="#2B1A12" stroke-width="5" stroke-linejoin="round"/>
+<!-- red tee, wide chubby torso, shoulder caps -->
+<path d="M196,452 Q300,428 408,452 L452,530 Q420,552 392,540 L402,624 Q300,646 202,622 L212,540 Q182,552 150,526Z" fill="#ED1C24" stroke="#2B1A12" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="M356,442 Q408,452 408,452 L452,530 Q420,552 392,540 L402,624 Q366,634 330,636 Q372,540 356,442Z" fill="#B80F18" opacity=".8"/>
+<path d="M150,526 Q182,552 212,540 M452,530 Q420,552 392,540" fill="none" stroke="#2B1A12" stroke-width="4"/>
+<path d="M238,560 Q252,596 244,624 M340,556 Q330,592 340,626 M262,492 Q300,506 338,490" fill="none" stroke="#8E0B12" stroke-width="3.5" opacity=".65"/>
+<path d="M258,446 Q300,474 344,446 Q336,482 300,486 Q264,482 258,446Z" fill="#C8101A" stroke="#2B1A12" stroke-width="4"/>
+<!-- fingered hands gripping hips over shorts -->
+<g fill="#FFD2A1" stroke="#2B1A12" stroke-width="4" stroke-linejoin="round">
+<path d="M168,612 Q146,614 142,634 Q140,656 164,660 L206,656 Q222,652 218,634 Q214,616 192,612Z"/>
+<path d="M436,608 Q458,608 464,628 Q468,650 444,656 L402,652 Q386,648 390,630 Q394,612 416,608Z"/></g>
+<path d="M162,620 q4,16 0,34 M184,618 q4,16 2,36 M206,620 q2,14 -2,32 M444,616 q-4,16 0,34 M422,614 q-4,16 -2,36 M402,616 q-2,14 2,32" fill="none" stroke="#2B1A12" stroke-width="3"/>
+<!-- HEAD: massive potato cheeks -->
+<ellipse cx="138" cy="338" rx="30" ry="42" fill="#FFD2A1" stroke="#2B1A12" stroke-width="5"/>
+<ellipse cx="466" cy="332" rx="32" ry="46" fill="#FFD2A1" stroke="#2B1A12" stroke-width="5"/>
+<path d="M456,316 q18,14 2,34 M146,322 q-16,14 -2,32" fill="none" stroke="#2B1A12" stroke-width="3.5"/>
+<path d="M152,286 C146,196 214,140 302,138 C392,140 456,198 452,288 C476,352 448,424 374,442 Q300,454 228,442 C156,426 128,354 152,286Z" fill="#FFD2A1" stroke="#2B1A12" stroke-width="6" stroke-linejoin="round"/>
+<path d="M392,160 C440,196 456,240 452,288 C476,352 448,424 374,442 Q402,340 392,160Z" fill="#F0A868" opacity=".5"/>
+<!-- black hair cap, high hairline, side points -->
+<path d="M152,292 C146,196 214,138 302,136 C394,138 458,198 454,296 L428,252 L414,300 L398,238 Q340,196 268,204 Q196,212 176,262 L162,306Z" fill="#17120F" stroke="#2B1A12" stroke-width="5" stroke-linejoin="round"/>
+<path d="M196,196 Q262,160 344,176" fill="none" stroke="#4A4038" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+<!-- caterpillar brows, one cheekily higher -->
+<path d="M192,272 Q228,232 284,252 Q292,256 286,270 Q238,292 198,288 Q186,284 192,272Z" fill="#17120F"/>
+<path d="M326,244 Q374,212 424,240 Q432,246 424,258 Q376,274 334,262 Q320,256 326,244Z" fill="#17120F"/>
+<!-- eyes -->
+<ellipse cx="242" cy="322" rx="24" ry="31" fill="#17120F"/><ellipse cx="356" cy="316" rx="24" ry="31" fill="#17120F"/>
+<circle cx="250" cy="310" r="8" fill="#fff"/><circle cx="364" cy="304" r="8" fill="#fff"/>
+<circle cx="234" cy="334" r="3.5" fill="#fff" opacity=".85"/><circle cx="348" cy="328" r="3.5" fill="#fff" opacity=".85"/>
+<path d="M212,300 Q242,282 272,300 M326,294 Q356,276 386,294" fill="none" stroke="#2B1A12" stroke-width="4" stroke-linecap="round"/>
+<!-- nose + giant side grin -->
+<path d="M300,344 q10,8 0,16 q-8,5 -14,-2" fill="none" stroke="#2B1A12" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M206,372 Q292,344 402,362 Q398,428 316,440 Q226,444 206,372Z" fill="#7A1F1F" stroke="#2B1A12" stroke-width="5" stroke-linejoin="round"/>
+<path d="M216,374 Q300,354 392,366 Q384,380 348,380 L254,382 Q224,382 216,374Z" fill="#FFFDF4"/>
+<path d="M252,424 Q306,398 362,420 Q340,440 304,440 Q268,440 252,424Z" fill="#FF7E93"/>
+<path d="M402,362 q18,-8 24,6 M206,372 q-16,-4 -20,10" fill="none" stroke="#2B1A12" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="192" cy="356" rx="30" ry="16" fill="#FF9E9E" opacity=".65"/><ellipse cx="420" cy="348" rx="28" ry="15" fill="#FF9E9E" opacity=".65"/>
+<path d="M162,322 Q170,388 212,420 M448,314 Q442,384 398,416" fill="none" stroke="#2B1A12" stroke-width="3.5" opacity=".45"/>
+<rect width="600" height="900" fill="url(#grain)" pointer-events="none"/>
+<rect x="5" y="5" width="590" height="890" fill="none" stroke="#2B1A12" stroke-width="7"/>
+</svg>

@@ -121,5 +121,62 @@
   "puppy eyes"
  ],
  "animation_timing": "tilt 180ms, hold 600ms, sandwich raise on stress",
- "detail_pass": "deep-2026-12-25"
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/joey.svg",
+  "show_folder": "friends",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "body": "broadest shoulders, chest out, swagger weight shift",
+   "face": "thick brows, brown eyes, wide toothy grin, dimples, jaw stubble stipple",
+   "hair": "dark swept mass, forehead lock, sideburns, strand highlights",
+   "outfit": "open worn leather jacket (lapels, zip teeth, stitching, pockets, sheen), white tee, jeans with stitching/cuffs, belt buckle, laced boots",
+   "palette": {
+    "boots": "#4a3220",
+    "hair": "#2a1e18",
+    "jacket": "#3b2e29",
+    "jacketShadow": "#261c18",
+    "jeans": "#31517d",
+    "skin": "#eab086",
+    "tee": "#f4efe4"
+   },
+   "prop": {
+    "grip": "fingers wrapped over front, palm under",
+    "layers": [
+     "square bread+crust",
+     "meat",
+     "cheese drip",
+     "tomato",
+     "lettuce frill"
+    ],
+    "name": "deli sandwich",
+    "realSizeNote": "normal hand-and-a-half sandwich, NOT oversized/plate/burger dome",
+    "sizePx": [
+     112,
+     106
+    ]
+   },
+   "proportions": {
+    "faceShape": "square-soft jaw, broad chin",
+    "headUnits": 3.8,
+    "shoulderWidth": 212,
+    "waistWidth": 172
+   },
+   "signatureAnimation": {
+    "name": "how-you-doin grin + sandwich raise",
+    "timingMs": {
+     "browRaise": 180,
+     "headTiltDeg": 6,
+     "hold": 900,
+     "loop": 2400,
+     "sandwichRaisePx": 18
+    }
+   },
+   "vibe": "food-proud golden retriever; Joey doesn't share food"
+  }
+ }
 }

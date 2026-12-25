@@ -121,5 +121,62 @@
   "fashion proud"
  ],
  "animation_timing": "hair flip 240ms arc, handbag swing lag 120ms",
- "detail_pass": "deep-2026-12-25"
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/rachel.svg",
+  "show_folder": "friends",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "body": "slim waist, long legs, hip cocked, hair-flip pose",
+   "face": "blue eyes, lashes, eyeshadow, arched brows, glossy pink lips, blush, stud earrings",
+   "hair": "The Rachel layered dirty-blonde cut, crown volume, face-framing strands, collarbone flips, highlight ribbons",
+   "outfit": "white Ralph Lauren button shirt (point collar, placket, 4 buttons, small navy pony logo, cuff buttons), navy pleated skirt, pointed heels",
+   "palette": {
+    "bag": "#8a5a34",
+    "hair": "#a97c46",
+    "hairHighlight": "#e3c188",
+    "hairRoot": "#7d5a30",
+    "heels": "#211712",
+    "shirt": "#faf6ec",
+    "skin": "#f0c09a",
+    "skirt": "#26355c"
+   },
+   "prop": {
+    "carry": "twin straps on forearm",
+    "detail": [
+     "flap",
+     "gold clasp",
+     "gold rings",
+     "stitching",
+     "side gusset shadow"
+    ],
+    "name": "structured handbag",
+    "sizePx": [
+     150,
+     124
+    ]
+   },
+   "proportions": {
+    "faceShape": "oval, soft pointed chin",
+    "headUnits": 3.8,
+    "shoulderWidth": 150,
+    "waistWidth": 128
+   },
+   "signatureAnimation": {
+    "name": "hair flip",
+    "timingMs": {
+     "bagSwayDeg": 5,
+     "flipArcDeg": 24,
+     "hairSettle": 520,
+     "handToHair": 260,
+     "loop": 2800
+    }
+   },
+   "vibe": "fashion-girl confidence, Ralph Lauren polish"
+  }
+ }
 }
