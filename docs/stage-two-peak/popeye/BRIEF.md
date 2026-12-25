@@ -30,3 +30,10 @@ Identity lock (Divy APPROVED PERFECT):
 - Olive waving hand fingers simplified; skirt straighter than approved drape.
 - Mean man beard longer than approved; stomping boot sole simplified; eyes googlier.
 - Instant recognition: yes for all three (squint+anchors+spinach / bun+noodle+red-black / beard+bull chest). Not claimed OG/perfect.
+
+## Depth/detail pass (2026-12-25, NO PUSH)
+- Layered FG/MG/BG: cropped FG bucket/crate/sack, textured MG props, BG hills/town/palm/sun glow.
+- Water sun-glitter + house/hull reflections + foam; dock plank bands/grain/seams/cracks/nails.
+- Characters: cel shadow, warm rim, clothing folds, hair/beard strands, face depth, blurred cast+contact shadow, backlight separation, paper grain (feTurbulence)+warm wash+vignette.
+- Popeye forearms, anchor tattoos, spinach can/label preserved. Rendered popeye/olive/mean-man.png + popeye-proof.png via ffmpeg, visually checked, 4 iterations (halo rings, beard-over-teeth, hair-on-forehead, pants cel gap fixed).
+- Remaining defects: flat vector vs painterly approved; lid grey blob; beard strands slightly rain-like; Olive sleeve ticks scratch-like, FG sack vase-like; contact shadow partly hidden by FG/label.

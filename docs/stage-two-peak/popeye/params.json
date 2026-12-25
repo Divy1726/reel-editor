@@ -1,1 +1,159 @@
-{"background_rule":"dock/ship only per card, no generic plant/picture; varied: tug (popeye), sailboat+anchor sail (olive), mast+anchor sail+rigging (mean-man)","canvas":{"format":"svg","height":900,"render":"ffmpeg -i <name>.svg <name>.png","width":600},"characters":{"mean-man":{"file":"mean-man.svg","palette":{"boots":"#8a4a1c","buckle":"#ffcf3f","hair_beard":"#0d0d10","jeans":"#175a9e","shirt":"#14161a","skin":"#f4b183"},"proportions":{"chest_width_px":392,"fist_width_px":130,"heads_tall":3.0,"neck_vs_head":"neck wider than head (168px vs 144px)","silhouette":"bull: huge chest/arms, short legs"},"signature":["neck wider than head, bull traps","V angry brows, glaring eyes","wide textured black beard, gritted teeth","massive fists","stomping boot sole to viewer, cracked planks"],"signature_animation":{"beats":["raise stomping boot, body coil","slam down, plank crack lines pop","camera/dock shake 6px decay","beard + chest jiggle","steam puffs, brows press lower"],"easing":"anticipation slow, slam fast, shake decay","name":"stomp shake","timing_ms":700}},"olive":{"file":"olive.svg","palette":{"collar":"#fff6df","hair_bun":"#111111","hem":"#c9a227","shoes":"#17181c","skin":"#f8cdb0","skirt":"#17181c","top":"#e01e2b"},"proportions":{"heads_tall":4.2,"limb_width_px":17,"shoe_length_px":150,"silhouette":"tall-thin noodle, narrow waist","skirt_width_px":140},"signature":["black bun + pin","long pointed nose","half-lid swoon eyes + lashes, O mouth","noodle S-curve arms","oversized black heeled shoes"],"signature_animation":{"beats":["whole body sway +-4deg from ankles","waving noodle arm lag/follow-through","bun bounce delayed","skirt hem wave","eyelid flutter, O mouth pulse"],"easing":"sine sway, overlapping action","name":"swoon sway","timing_ms":1600}},"popeye":{"file":"popeye.svg","palette":{"anchor_tattoo":"#14508c","buttons_buckle":"#ffcf3f","cap_shirt":"#15181d","collar":"#c81f2e","pants":"#1673c8","shoes":"#9a551f","skin":"#f6b98a","spinach_can":"#1e9e4a"},"proportions":{"forearm_to_upper_arm":"3:1","forearm_width_px":175,"head_width_px":174,"heads_tall":2.6,"silhouette":"squat wide stance, bowed legs"},"signature":["squint one eye / popped other","cleft chin grin teeth","corncob pipe + smoke curl","anchor tattoos both forearms","open spinach can squeezed, SPINACH label"],"signature_animation":{"beats":["squeeze can, lid pops","spinach mound bounce","forearms scale 1.0->1.18 with overshoot","anchor tattoos stretch","pipe smoke puff + squint tighten","chest pop, grin widen"],"easing":"back-out overshoot, squash-and-stretch","name":"spinach muscle pop","timing_ms":900}}},"group":"popeye","identity_lock":"~/workspace/imagine_media/media-generation-pure-2d-absurd-hand-drawn-cart-0-3d144620-c31e-446c-88f3-027bf5d089b8.webp","proof":"popeye-proof.png (1800x900 strip, ffmpeg-rendered PNGs)","pushed":false,"shared_style":{"cel_shadow":"offset darker tone per form","dock":"#d98e3f","outline":"#1a120b","outline_px":"5-7","sea":"#1d6f8e","sky":["#57b8b2","#f9d976","#f7b267"]}}
+{
+ "background_rule": "dock/ship only per card, no generic plant/picture; varied: tug (popeye), sailboat+anchor sail (olive), mast+anchor sail+rigging (mean-man)",
+ "canvas": {
+  "format": "svg",
+  "height": 900,
+  "render": "ffmpeg -i <name>.svg <name>.png",
+  "width": 600
+ },
+ "characters": {
+  "mean-man": {
+   "file": "mean-man.svg",
+   "palette": {
+    "boots": "#8a4a1c",
+    "buckle": "#ffcf3f",
+    "hair_beard": "#0d0d10",
+    "jeans": "#175a9e",
+    "shirt": "#14161a",
+    "skin": "#f4b183"
+   },
+   "proportions": {
+    "chest_width_px": 392,
+    "fist_width_px": 130,
+    "heads_tall": 3.0,
+    "neck_vs_head": "neck wider than head (168px vs 144px)",
+    "silhouette": "bull: huge chest/arms, short legs"
+   },
+   "signature": [
+    "neck wider than head, bull traps",
+    "V angry brows, glaring eyes",
+    "wide textured black beard, gritted teeth",
+    "massive fists",
+    "stomping boot sole to viewer, cracked planks"
+   ],
+   "signature_animation": {
+    "beats": [
+     "raise stomping boot, body coil",
+     "slam down, plank crack lines pop",
+     "camera/dock shake 6px decay",
+     "beard + chest jiggle",
+     "steam puffs, brows press lower"
+    ],
+    "easing": "anticipation slow, slam fast, shake decay",
+    "name": "stomp shake",
+    "timing_ms": 700
+   }
+  },
+  "olive": {
+   "file": "olive.svg",
+   "palette": {
+    "collar": "#fff6df",
+    "hair_bun": "#111111",
+    "hem": "#c9a227",
+    "shoes": "#17181c",
+    "skin": "#f8cdb0",
+    "skirt": "#17181c",
+    "top": "#e01e2b"
+   },
+   "proportions": {
+    "heads_tall": 4.2,
+    "limb_width_px": 17,
+    "shoe_length_px": 150,
+    "silhouette": "tall-thin noodle, narrow waist",
+    "skirt_width_px": 140
+   },
+   "signature": [
+    "black bun + pin",
+    "long pointed nose",
+    "half-lid swoon eyes + lashes, O mouth",
+    "noodle S-curve arms",
+    "oversized black heeled shoes"
+   ],
+   "signature_animation": {
+    "beats": [
+     "whole body sway +-4deg from ankles",
+     "waving noodle arm lag/follow-through",
+     "bun bounce delayed",
+     "skirt hem wave",
+     "eyelid flutter, O mouth pulse"
+    ],
+    "easing": "sine sway, overlapping action",
+    "name": "swoon sway",
+    "timing_ms": 1600
+   }
+  },
+  "popeye": {
+   "file": "popeye.svg",
+   "palette": {
+    "anchor_tattoo": "#14508c",
+    "buttons_buckle": "#ffcf3f",
+    "cap_shirt": "#15181d",
+    "collar": "#c81f2e",
+    "pants": "#1673c8",
+    "shoes": "#9a551f",
+    "skin": "#f6b98a",
+    "spinach_can": "#1e9e4a"
+   },
+   "proportions": {
+    "forearm_to_upper_arm": "3:1",
+    "forearm_width_px": 175,
+    "head_width_px": 174,
+    "heads_tall": 2.6,
+    "silhouette": "squat wide stance, bowed legs"
+   },
+   "signature": [
+    "squint one eye / popped other",
+    "cleft chin grin teeth",
+    "corncob pipe + smoke curl",
+    "anchor tattoos both forearms",
+    "open spinach can squeezed, SPINACH label"
+   ],
+   "signature_animation": {
+    "beats": [
+     "squeeze can, lid pops",
+     "spinach mound bounce",
+     "forearms scale 1.0->1.18 with overshoot",
+     "anchor tattoos stretch",
+     "pipe smoke puff + squint tighten",
+     "chest pop, grin widen"
+    ],
+    "easing": "back-out overshoot, squash-and-stretch",
+    "name": "spinach muscle pop",
+    "timing_ms": 900
+   }
+  }
+ },
+ "group": "popeye",
+ "identity_lock": "~/workspace/imagine_media/media-generation-pure-2d-absurd-hand-drawn-cart-0-3d144620-c31e-446c-88f3-027bf5d089b8.webp",
+ "proof": "popeye-proof.png (1800x900 strip, ffmpeg-rendered PNGs)",
+ "pushed": false,
+ "shared_style": {
+  "cel_shadow": "offset darker tone per form",
+  "dock": "#d98e3f",
+  "outline": "#1a120b",
+  "outline_px": "5-7",
+  "sea": "#1d6f8e",
+  "sky": [
+   "#57b8b2",
+   "#f9d976",
+   "#f7b267"
+  ]
+ },
+ "depth_detail_pass": {
+  "date": "2026-12-25",
+  "pushed": false,
+  "layers": "BG hills/town chimneys+lit windows/palm, sun glow, cloud cel shade; MG textured barrel/crate/bollard/rope (shadow side, highlight, grain, nails); FG cropped bucket+fish / 3D crate / sack corners",
+  "water": "sun glitter column, harbour-house + hull wavy reflections, foam at dock edge",
+  "dock": "alternating plank tone bands, wood grain strokes, seams/cracks/nails, light pool + edge shade",
+  "characters": "cel shadow + warm rim light, clothing folds/creases/cuff stitch, hair+beard strands, face depth (brow/cheek/nose/chin/neck shadow), knuckle light, shoe shine; Popeye forearms/anchors/spinach can+label preserved untouched",
+  "finish": "feTurbulence paper grain + speckles/fibres, warm wash, vignette, blurred cast+contact shadow, warm backlight halo for separation",
+  "render": "python3 build_popeye.py; ffmpeg -i <name>.svg <name>.png; hstack -> popeye-proof.png (1800x900)",
+  "defects": [
+   "still flat vector forms vs approved painterly rendering (grain/cel added, forms unchanged)",
+   "Popeye peeled spinach lid reads as grey blob on shoulder",
+   "Mean beard strands still slightly rain-like; chest fold lines faintly gridded",
+   "Olive sleeve crease ticks read as small red scratches; FG sack reads vase-like",
+   "contact shadow under Popeye/Mean partly hidden by FG props + label; faint halo arc still visible in sky"
+  ]
+ }
+}

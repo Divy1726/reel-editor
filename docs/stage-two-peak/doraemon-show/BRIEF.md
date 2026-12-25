@@ -70,3 +70,18 @@ Pure 2D, 600x900, thick dark-brown outlines, flat colour, one cel-shadow tone pe
 surface, kid proportions (~3.2 heads), shoulder caps with arms emerging under caps,
 fingers on props, hair strand lines, sock/shoe detail. Each body drawn uniquely:
 upright-confident (Dekisugi), sway-pose (Shizuka), slumped (Nobita).
+
+## Depth/detail pass (2026-12-25)
+Layered FG/MG/BG added in make.py (identity/props/geometry unchanged):
+- BG plane: sky gradient, sun glow + rays, pale distant hills/rooftops, birds, haze
+  (atmospheric perspective) over outdoor scenes; cloud underside shading.
+- MG: cast shadows (pole/gate/tree/bushes/fence/houses), window reflections, roof-tile
+  pattern, wall side shading, grass-blade + speckle texture, pavement slab shading.
+- Room: wallpaper dots, wall/ceiling gradients, window light shaft + tatami sun patch,
+  lamp glow, tatami weave, furniture contact shadows, curtain/futon folds.
+- Character: soft back-halo + drop silhouette (separation), two-layer contact shadows
+  under shoes, rim light (sun/window side), extra cel shadow (chin/cheek/ear/under-cap),
+  clothing folds + stitching, hair strands, prop shadows (book/violin/glasses), sock ribs,
+  shoe highlight/shadow.
+- FG plane: blurred corner leaves, dark cropped foreground bushes + soft petals (outdoor);
+  cropped futon edge + floor book stack (room); vignette + paper grain over whole card.

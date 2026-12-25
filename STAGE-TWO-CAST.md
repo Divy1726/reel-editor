@@ -31,3 +31,10 @@ Params wired: src/stageTwoPeak.js (stageTwoPeakParams/Cards, peakFor),
 stageTwoCast c.peak + c.card, each character JSON `peak` field. Defaults preserved.
 Briefs/sources/generators: docs/stage-two-peak/ (README + per-show BRIEF.md/params.json).
 Honest defects listed in docs/stage-two-peak/README.md. PC npm test + render check pending.
+
+## Depth pass (2026-12-25)
+- Sofa main detailing: Central Perk + Griffin sofas cushions, seams, piping, diamond tufting, buttons, wear, cast shadow.
+- All 6 show backgrounds layered FG/MG/BG: texture, props, lighting, shadows.
+- Characters: cel shadow, rim light, paper grain, clothing folds, hair strands, face depth, contact shadow, depth separation.
+- Proof: public/cast/M2D/stage-two/proofs/ALL-17-DEPTH-MONTAGE.png
+- Honest: still flat vector forms; depth is layered shading/texture, not painterly. Centre cushions partly hidden behind characters.
