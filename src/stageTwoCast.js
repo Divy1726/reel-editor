@@ -1,4 +1,5 @@
 import { peakFor, stageTwoPeakCards } from "./stageTwoPeak.js";
+import { identityFor } from "./pure2d/stageTwoPerformance.js";
 // Stage-two cast (Divy exact list, 17 characters, 6 shows). Pure 2D,
 // universal engine auto-wire (M2D/Toon/Ink), real props normal proportion,
 // signature real-show animation per character. Additive; defaults preserved.
@@ -1923,3 +1924,7 @@ for (const c of stageTwoCast) Object.assign(c, { deepDetail: stageTwoDeepDetail[
 
 // Peak detailing layer (Divy approved): card + researched params per character.
 for (const c of stageTwoCast) Object.assign(c, { peak: peakFor(c.id), card: stageTwoPeakCards[c.id] });
+
+// Universal performance identity (audit fix): same acting channels as core
+// cast, identity-locked rubber/head/mouth/eye ranges + recognition cues.
+for (const c of stageTwoCast) Object.assign(c, { performance: identityFor(c) });
