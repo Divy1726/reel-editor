@@ -1,4 +1,5 @@
 import test from "node:test";
+import { stageTwoForRole } from "../src/stageTwoCast.js";
 import assert from "node:assert/strict";
 import {
   withLibraryRoles,
@@ -34,12 +35,12 @@ test("legacy library preserves saved roles and leaves unlabelled samples unassig
   assert.deepEqual(ids(voicesFor(d, "Boy")), ["default", "A"]);
   assert.deepEqual(ids(voicesFor(d, "Girl")), ["default", "B", "C"]);
   assert.deepEqual(ids(voicesFor(d, "Narrator")), ["default", "A"]);
-  assert.deepEqual(ids(charactersFor(d, "Girl")), ["girl", "nia", "mira"]);
+  assert.deepEqual(ids(charactersFor(d, "Girl")), ["girl", "nia", "mira", ...ids(stageTwoForRole("Girl"))]);
   assert.deepEqual(ids(charactersFor(d, "Boy")), [
     "boy",
     "arlo",
     "kian",
-    "custom",...ids(politicalCast),
+    "custom", ...ids(stageTwoForRole("Boy")), ...ids(politicalCast),
   ]);
   assert.deepEqual(d.voices.at(-1).roles, []);
   assert.deepEqual(d.people.at(-1).roles, []);

@@ -4,6 +4,7 @@ import {rebaseRetakes} from "./retakeCues.js";
 import { refreshPerformance } from "./acting.js";
 import { renderHook, mouth } from "./hookMovie.js";
 import { captureSource } from "./directorSource.js";
+import { stageTwoCast } from "./stageTwoCast.js";
 import { originals, guestCast } from "./characters.js";
 import { expandShots } from "./productionPlan.js";
 import { parseFields, controls } from "./directorCommands.js";
@@ -17,7 +18,7 @@ import { FPS, frameAt, firstFrame } from "./patchFrames.js";
 import { localRequest } from "./director.js";
 
 import {politicalCast} from "./politicalCast.js";
-const people = [...originals, ...guestCast, ...politicalCast];
+const people = [...originals, ...guestCast, ...stageTwoCast, ...politicalCast];
 export const castChoices = people.map(({ id, name }) => ({ id, name }));
 
 async function openSource(p, asset) {

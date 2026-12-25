@@ -1,0 +1,182 @@
+{
+ "schema_version": "1.0",
+ "slug": "monica",
+ "name": "Monica",
+ "id": "monica",
+ "family": "core",
+ "show": "Friends",
+ "kind": "adult",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "adult_cartoon",
+  "head_body_ratio": "1:3.4"
+ },
+ "palette": {
+  "skin": "#f3c6a5",
+  "hair": "#332016",
+  "outline": "#241611",
+  "top": "#c1272d",
+  "bottoms": "#2c3e63",
+  "shoes": "#f4efe4"
+ },
+ "hair": {
+  "style": "long-dark",
+  "color": "#332016"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 102,
+  "belly": 0.12,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#c1272d",
+    "bottoms": "#2c3e63",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#7a2e35",
+    "bottoms": "#2c2c34",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#7a2e35",
+    "bottoms": "#2c2c34",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#7a2e35",
+    "bottoms": "#2c2c34",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#7a2e35",
+    "bottoms": "#2c2c34",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#7a2e35",
+    "bottoms": "#2c2c34",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "spatula",
+ "signature_animation": "spatula point + competitive bounce",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Chef, neat, competitive",
+ "face_geometry": {
+  "eye": "sharp almond, blue iris",
+  "eye_spacing": 0.43,
+  "nose": "straight defined",
+  "mouth": "thin lips, tight competitive smile",
+  "brow": "strong arched",
+  "jaw": "defined angular",
+  "cheek": "lean, high bone"
+ },
+ "body_shaping": {
+  "head_body": "1:3.6",
+  "height_cm": 163,
+  "shoulder": "medium 96px, posture straight",
+  "torso": "slim athletic chef",
+  "limbs": "quick precise arms, spatula wrist flick"
+ },
+ "hair_detail": "dark brown long layered, centre part, sometimes ponytail, strand shine",
+ "outfit_construction": "chef apron over turtleneck/cardigan, jeans, spatula normal size",
+ "expression_sheet": [
+  "competitive glare",
+  "cleaning panic",
+  "proud chef",
+  "annoyed squint",
+  "victory grin"
+ ],
+ "animation_timing": "spatula point snap 90ms, bounce 2 beats",
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/monica.svg",
+  "show_folder": "friends",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "body": "shortest, slim athletic tapered waist, upright boss posture",
+   "face": "Courteney Cox caricature: angular face widest at cheekbones, strong defined jaw, intense BLUE almond eyes, defined dark brows, straight nose, structured red lips, palest skin",
+   "hair": "sleek dark centre-part, flat crown (shortest silhouette), wavy panels to chest, tucked behind one ear",
+   "outfit": "red ribbed turtleneck (rib lines, fold collar) + cream chef apron (neck strap, waist ties, pocket with utensil, stitching), jeans, sneakers",
+   "palette": {
+    "apron": "#f2e8d5",
+    "hair": "#332016",
+    "hairHighlight": "#5d4030",
+    "jeans": "#2c3e63",
+    "skin": "#f3c6a5",
+    "sneakers": "#f4efe4",
+    "turtleneck": "#c1272d",
+    "turtleneckShadow": "#8f1d22"
+   },
+   "prop": {
+    "detail": [
+     "3 slots",
+     "metal neck",
+     "highlight"
+    ],
+    "grip": "fingers wrapped around dark handle, thumb over",
+    "name": "slotted metal spatula",
+    "sizePx": [
+     80,
+     224
+    ]
+   },
+   "proportions": {
+    "faceShape": "defined jaw, sculpted cheekbones",
+    "headUnits": 3.8,
+    "shoulderWidth": 148,
+    "waistWidth": 126
+   },
+   "signatureAnimation": {
+    "name": "spatula wrist-flick conductor point",
+    "timingMs": {
+     "hold": 700,
+     "loop": 2200,
+     "motionArcs": true,
+     "raise": 220,
+     "wristFlickDeg": 28
+    }
+   },
+   "vibe": "competitive perfectionist chef, I KNOW energy"
+  }
+ }
+}

@@ -11,6 +11,7 @@ export function paintArm(
     y,
     depth,
     width,
+    forearmBulge = 0,
     skin,
     sleeve,
     dark,
@@ -48,7 +49,7 @@ export function paintArm(
     samples.push([
       finish[0] + (x - finish[0]) * t,
       finish[1] + (y - finish[1]) * t,
-      round + (wrist - round) * t * t,
+      round + (wrist - round) * t * t + forearmBulge * Math.sin(Math.PI * t),
     ]);
   }
   function ribbon(color, pad, offset) {

@@ -1,0 +1,249 @@
+{
+ "background": {
+  "anchors": {
+   "joey": {
+    "coffeeTable": [
+     414,
+     730
+    ],
+    "counter": [
+     398,
+     300,
+     178
+    ],
+    "sign": [
+     14,
+     30
+    ],
+    "sofa": [
+     24,
+     492,
+     552
+    ],
+    "window": [
+     18,
+     104,
+     218,
+     292
+    ]
+   },
+   "monica": {
+    "coffeeTable": [
+     418,
+     730
+    ],
+    "counter": [
+     404,
+     286,
+     176
+    ],
+    "sign": [
+     14,
+     30
+    ],
+    "sofa": [
+     24,
+     492,
+     552
+    ],
+    "window": [
+     18,
+     104,
+     196,
+     272
+    ]
+   },
+   "rachel": {
+    "coffeeTable": [
+     22,
+     730
+    ],
+    "counter": [
+     20,
+     300,
+     178
+    ],
+    "sign": [
+     374,
+     30
+    ],
+    "sofa": [
+     24,
+     492,
+     552
+    ],
+    "window": [
+     364,
+     104,
+     218,
+     292
+    ]
+   }
+  },
+  "requiredEveryCard": [
+   "orange sofa",
+   "coffee table with steaming mug",
+   "service counter with espresso machine + menu board",
+   "big dark-green window with PERK lettering",
+   "brick wall",
+   "CENTRAL PERK sign",
+   "hanging lamps",
+   "rug",
+   "floor boards"
+  ],
+  "set": "Central Perk"
+ },
+ "canvas": {
+  "celShadowSide": "right",
+  "height": 900,
+  "outline": "#211712",
+  "outlineWidth": 6,
+  "paperGrain": true,
+  "style": "pure-2d",
+  "width": 600
+ },
+ "characters": {
+  "joey": {
+   "body": "stockiest/broadest silhouette, wide jacket+arms+stance, olive-tan skin",
+   "face": "Matt LeBlanc caricature: heavy tapered brows low over droopy-lidded brown almond eyes, broad nose, square jaw + flat chin, asymmetric how-you-doin smirk, jaw stubble, thick neck, forehead lock",
+   "hair": "dark swept mass, forehead lock, sideburns, strand highlights",
+   "outfit": "open worn leather jacket (lapels, zip teeth, stitching, pockets, sheen), white tee, jeans with stitching/cuffs, belt buckle, laced boots",
+   "palette": {
+    "boots": "#4a3220",
+    "hair": "#2a1e18",
+    "jacket": "#3b2e29",
+    "jacketShadow": "#261c18",
+    "jeans": "#31517d",
+    "skin": "#eab086",
+    "tee": "#f4efe4"
+   },
+   "prop": {
+    "grip": "fingers wrapped over front, palm under",
+    "layers": [
+     "square bread+crust",
+     "meat",
+     "cheese drip",
+     "tomato",
+     "lettuce frill"
+    ],
+    "name": "deli sandwich",
+    "realSizeNote": "normal hand-and-a-half sandwich, NOT oversized/plate/burger dome",
+    "sizePx": [
+     112,
+     106
+    ]
+   },
+   "proportions": {
+    "faceShape": "square-soft jaw, broad chin",
+    "headUnits": 3.8,
+    "shoulderWidth": 212,
+    "waistWidth": 172
+   },
+   "signatureAnimation": {
+    "name": "how-you-doin grin + sandwich raise",
+    "timingMs": {
+     "browRaise": 180,
+     "headTiltDeg": 6,
+     "hold": 900,
+     "loop": 2400,
+     "sandwichRaisePx": 18
+    }
+   },
+   "vibe": "food-proud golden retriever; Joey doesn't share food"
+  },
+  "monica": {
+   "body": "shortest, slim athletic tapered waist, upright boss posture",
+   "face": "Courteney Cox caricature: angular face widest at cheekbones, strong defined jaw, intense BLUE almond eyes, defined dark brows, straight nose, structured red lips, palest skin",
+   "hair": "sleek dark centre-part, flat crown (shortest silhouette), wavy panels to chest, tucked behind one ear",
+   "outfit": "red ribbed turtleneck (rib lines, fold collar) + cream chef apron (neck strap, waist ties, pocket with utensil, stitching), jeans, sneakers",
+   "palette": {
+    "apron": "#f2e8d5",
+    "hair": "#332016",
+    "hairHighlight": "#5d4030",
+    "jeans": "#2c3e63",
+    "skin": "#f3c6a5",
+    "sneakers": "#f4efe4",
+    "turtleneck": "#c1272d",
+    "turtleneckShadow": "#8f1d22"
+   },
+   "prop": {
+    "detail": [
+     "3 slots",
+     "metal neck",
+     "highlight"
+    ],
+    "grip": "fingers wrapped around dark handle, thumb over",
+    "name": "slotted metal spatula",
+    "sizePx": [
+     80,
+     224
+    ]
+   },
+   "proportions": {
+    "faceShape": "defined jaw, sculpted cheekbones",
+    "headUnits": 3.8,
+    "shoulderWidth": 148,
+    "waistWidth": 126
+   },
+   "signatureAnimation": {
+    "name": "spatula wrist-flick conductor point",
+    "timingMs": {
+     "hold": 700,
+     "loop": 2200,
+     "motionArcs": true,
+     "raise": 220,
+     "wristFlickDeg": 28
+    }
+   },
+   "vibe": "competitive perfectionist chef, I KNOW energy"
+  },
+  "rachel": {
+   "body": "tallest, slim waist curve, long slim legs, heels, warm tan skin",
+   "face": "Jennifer Aniston caricature: heart-oval face, small chin, GREEN almond eyes, soft arched light-brown brows, small nose, full natural lips",
+   "hair": "The Rachel: side part, crown volume (tallest silhouette), stepped face-framing layers, choppy collarbone flip ends, dark roots + blonde ribbons",
+   "outfit": "white Ralph Lauren button shirt (point collar, placket, 4 buttons, small navy pony logo, cuff buttons), navy pleated skirt, pointed heels",
+   "palette": {
+    "bag": "#8a5a34",
+    "hair": "#a97c46",
+    "hairHighlight": "#e3c188",
+    "hairRoot": "#7d5a30",
+    "heels": "#211712",
+    "shirt": "#faf6ec",
+    "skin": "#f0c09a",
+    "skirt": "#26355c"
+   },
+   "prop": {
+    "carry": "twin straps on forearm",
+    "detail": [
+     "flap",
+     "gold clasp",
+     "gold rings",
+     "stitching",
+     "side gusset shadow"
+    ],
+    "name": "structured handbag",
+    "sizePx": [
+     150,
+     124
+    ]
+   },
+   "proportions": {
+    "faceShape": "oval, soft pointed chin",
+    "headUnits": 3.8,
+    "shoulderWidth": 150,
+    "waistWidth": 128
+   },
+   "signatureAnimation": {
+    "name": "hair flip",
+    "timingMs": {
+     "bagSwayDeg": 5,
+     "flipArcDeg": 24,
+     "hairSettle": 520,
+     "handToHair": 260,
+     "loop": 2800
+    }
+   },
+   "vibe": "fashion-girl confidence, Ralph Lauren polish"
+  }
+ }
+}

@@ -862,3 +862,7 @@
 .cast-tile img {
   object-position: center;
 }
+
+.sr-cast-grid img.stage-card {
+  object-position: 50% 34%;
+}

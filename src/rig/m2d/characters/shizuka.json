@@ -1,0 +1,179 @@
+{
+ "schema_version": "1.0",
+ "slug": "shizuka",
+ "name": "Shizuka",
+ "id": "shizuka",
+ "family": "core",
+ "show": "Doraemon",
+ "kind": "kid",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "absurd_cartoon",
+  "head_body_ratio": "1:2.6"
+ },
+ "palette": {
+  "skin": "#ffd9b0",
+  "hair": "#6b3f24",
+  "outline": "#241611",
+  "top": "#ff8fb2",
+  "bottoms": "#ff8fb2",
+  "shoes": "#ff6f9c"
+ },
+ "hair": {
+  "style": "bob-bow",
+  "color": "#6b3f24"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 92,
+  "belly": 0.06,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#ff8fb2",
+    "bottoms": "#ff8fb2",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#f2a7bb",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#f2a7bb",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#f2a7bb",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#f2a7bb",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#f2a7bb",
+    "bottoms": "#e4657a",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "violin",
+ "signature_animation": "violin bow sway",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Sweet, pink dress",
+ "face_geometry": {
+  "eye": "large round sparkle, lashes",
+  "eye_spacing": 0.42,
+  "nose": "tiny dot",
+  "mouth": "small sweet smile",
+  "brow": "thin soft arc",
+  "jaw": "round soft",
+  "cheek": "pink blush circles"
+ },
+ "body_shaping": {
+  "head_body": "1:2.6",
+  "height_cm": 140,
+  "shoulder": "kid narrow 74px",
+  "torso": "pink dress A-line",
+  "limbs": "graceful arms, violin bow arm long"
+ },
+ "hair_detail": "dark brown twin low pigtails, pink bows, fringe, strand shine",
+ "outfit_construction": "pink dress white bow collar, white socks, pink shoes, violin",
+ "expression_sheet": [
+  "sweet smile",
+  "violin focus",
+  "shy blush",
+  "surprised O mouth"
+ ],
+ "animation_timing": "bow sway 800ms loop, blink soft",
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/shizuka.svg",
+  "show_folder": "doraemon-show",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "proportions": "MID: head top ~150, round face 172w wide low cheeks, SHORT twin bunches flaring at ear level + big pink bows outside silhouette, A-line dress wide hem",
+   "palette": {
+    "hair": "#6b3f24",
+    "skin": "#ffd9b0",
+    "dress": "#ff8fb2",
+    "dress_shadow": "#ef6f97",
+    "bows": "#ff5d8f",
+    "shoes": "#ff6f9c",
+    "violin": "#b45f24"
+   },
+   "face": "big sparkle brown eyes, lashes, blush, open smile",
+   "hair": "brown twin pigtails, pink bows at ties, scalloped bangs, strand lines",
+   "body": "puff shoulder caps, left arm up to violin neck, right arm out with bow",
+   "outfit": "pink dress, white Peter-Pan collar, white chest bow, white hem band, pleats, white socks, pink Mary Janes",
+   "prop": "violin under chin: figure-8 body, f-holes, bridge, 4 strings, neck, scroll, chin rest; bow stick+hair across strings; music notes",
+   "signature_animation": "violin sway: torso/head sway +-3deg, bow saws, pigtails and hem lag, notes pop",
+   "bg": "street: Japanese houses both sides, pole/wires, picket fence, flowering bushes, petals",
+   "bg_anchors": {
+    "house_left": [
+     -66,
+     330,
+     130,
+     546
+    ],
+    "house_right": [
+     368,
+     300,
+     612,
+     546
+    ],
+    "fence": [
+     372,
+     640,
+     582,
+     726
+    ],
+    "pole": [
+     84,
+     104
+    ],
+    "ground_y": 742
+   }
+  }
+ }
+}

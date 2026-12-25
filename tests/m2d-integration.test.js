@@ -1,4 +1,5 @@
 import test from "node:test";
+import { stageTwoCast } from "../src/stageTwoCast.js";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { originals, guestCast } from "../src/characters.js";
@@ -16,12 +17,18 @@ const json = (name) =>
 
 test("Every built-in character has an M2D card and a working engine profile", () => {
   const roster = json("index");
-  assert.equal(roster.length, 23);
-  for (const actor of [...originals, ...guestCast, ...politicalCast]) {
+  assert.equal(roster.length, 40);
+  for (const actor of [...originals, ...guestCast, ...stageTwoCast, ...politicalCast]) {
     const spec = json(roster.find((x) => x.id === actor.id).slug);
     assert.equal(spec.id, actor.id);
     assert.equal(spec.family, actor.portrait ? "political-adult" : "core");
-    assert.ok(existsSync("public/cast/M2D/" + actor.id + ".webp"));
+    assert.ok(existsSync(actor.stageTwo ? "public/" + actor.card : "public/cast/M2D/" + actor.id + ".webp"));
+    if (actor.stageTwo) {
+      assert.equal(spec.show, actor.show);
+      assert.equal(actor.jacket, spec.palette.top);
+      assert.equal(actor.hair, spec.palette.hair);
+      assert.deepEqual(actor.peak.character, spec.peak.params);
+    }
     const engine = new CharacterEngine(spec);
     assert.ok(Number.isFinite(engine.step(1 / 30).eyes.open));
   }

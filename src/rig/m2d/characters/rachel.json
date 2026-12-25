@@ -1,0 +1,184 @@
+{
+ "schema_version": "1.0",
+ "slug": "rachel",
+ "name": "Rachel",
+ "id": "rachel",
+ "family": "core",
+ "show": "Friends",
+ "kind": "adult",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "adult_cartoon",
+  "head_body_ratio": "1:3.4"
+ },
+ "palette": {
+  "skin": "#f0c09a",
+  "hair": "#a97c46",
+  "outline": "#241611",
+  "top": "#faf6ec",
+  "bottoms": "#26355c",
+  "shoes": "#211712"
+ },
+ "hair": {
+  "style": "layered",
+  "color": "#a97c46"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 100,
+  "belly": 0.1,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#faf6ec",
+    "bottoms": "#26355c",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#f2ede4",
+    "bottoms": "#2e2e38",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#f2ede4",
+    "bottoms": "#2e2e38",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#f2ede4",
+    "bottoms": "#2e2e38",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#f2ede4",
+    "bottoms": "#2e2e38",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#f2ede4",
+    "bottoms": "#2e2e38",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "handbag",
+ "signature_animation": "hair flip + handbag swing",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Ralph Lauren shirt, fashion",
+ "face_geometry": {
+  "eye": "large almond, lashes, blue-green iris",
+  "eye_spacing": 0.44,
+  "nose": "small straight",
+  "mouth": "full lips, glossy",
+  "brow": "arched thin",
+  "jaw": "soft oval, pointed chin",
+  "cheek": "high cheekbone blush"
+ },
+ "body_shaping": {
+  "head_body": "1:3.6",
+  "height_cm": 165,
+  "shoulder": "narrow 92px",
+  "torso": "slim hourglass",
+  "limbs": "long slender arms, handbag on forearm"
+ },
+ "hair_detail": "The Rachel layered dirty-blonde, face-framing layers, blowout volume, strand highlights",
+ "outfit_construction": "Ralph Lauren shirt tucked, handbag structured, skirt/jeans, boots",
+ "expression_sheet": [
+  "hair flip smile",
+  "shopping shock",
+  "eye roll",
+  "pout",
+  "fashion proud"
+ ],
+ "animation_timing": "hair flip 240ms arc, handbag swing lag 120ms",
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/rachel.svg",
+  "show_folder": "friends",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "body": "tallest, slim waist curve, long slim legs, heels, warm tan skin",
+   "face": "Jennifer Aniston caricature: heart-oval face, small chin, GREEN almond eyes, soft arched light-brown brows, small nose, full natural lips",
+   "hair": "The Rachel: side part, crown volume (tallest silhouette), stepped face-framing layers, choppy collarbone flip ends, dark roots + blonde ribbons",
+   "outfit": "white Ralph Lauren button shirt (point collar, placket, 4 buttons, small navy pony logo, cuff buttons), navy pleated skirt, pointed heels",
+   "palette": {
+    "bag": "#8a5a34",
+    "hair": "#a97c46",
+    "hairHighlight": "#e3c188",
+    "hairRoot": "#7d5a30",
+    "heels": "#211712",
+    "shirt": "#faf6ec",
+    "skin": "#f0c09a",
+    "skirt": "#26355c"
+   },
+   "prop": {
+    "carry": "twin straps on forearm",
+    "detail": [
+     "flap",
+     "gold clasp",
+     "gold rings",
+     "stitching",
+     "side gusset shadow"
+    ],
+    "name": "structured handbag",
+    "sizePx": [
+     150,
+     124
+    ]
+   },
+   "proportions": {
+    "faceShape": "oval, soft pointed chin",
+    "headUnits": 3.8,
+    "shoulderWidth": 150,
+    "waistWidth": 128
+   },
+   "signatureAnimation": {
+    "name": "hair flip",
+    "timingMs": {
+     "bagSwayDeg": 5,
+     "flipArcDeg": 24,
+     "hairSettle": 520,
+     "handToHair": 260,
+     "loop": 2800
+    }
+   },
+   "vibe": "fashion-girl confidence, Ralph Lauren polish"
+  }
+ }
+}

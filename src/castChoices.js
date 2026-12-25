@@ -11,6 +11,7 @@ export function starred(options, ids = [], chosen) {
 }
 
 export function groupFor(d, x) {
+  if (x.stageTwo) return x.role;
   const override = d.castGroups?.[x.id];
   const name = x.name?.trim() || "";
   if (/^(Brunette( T)?|Avaturn|VRoid|Princess · Blocky)$/i.test(name))

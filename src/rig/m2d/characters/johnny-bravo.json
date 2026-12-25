@@ -1,0 +1,189 @@
+{
+ "schema_version": "1.0",
+ "slug": "johnny-bravo",
+ "name": "Johnny Bravo",
+ "id": "johnny-bravo",
+ "family": "core",
+ "show": "Johnny Bravo",
+ "kind": "adult",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "adult_cartoon",
+  "head_body_ratio": "1:3.4"
+ },
+ "palette": {
+  "skin": "#ffc79a",
+  "hair": "#ffd21f",
+  "outline": "#241611",
+  "top": "#191920",
+  "bottoms": "#3f8fe0",
+  "shoes": "#1c1c22"
+ },
+ "hair": {
+  "style": "pompadour",
+  "color": "#ffd21f"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 128,
+  "belly": 0.1,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#191920",
+    "bottoms": "#3f8fe0",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#1c1c22",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#1c1c22",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#1c1c22",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#1c1c22",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#1c1c22",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "sunglasses",
+ "signature_animation": "flex + karate chop",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Black tee, sunglasses, huge chest",
+ "face_geometry": {
+  "eye": "hidden black sunglasses rectangular",
+  "eye_spacing": 0.46,
+  "nose": "strong straight",
+  "mouth": "smirk / frown chin",
+  "brow": "hidden under shades",
+  "jaw": "massive square jaw",
+  "cheek": "angular"
+ },
+ "body_shaping": {
+  "head_body": "inverted triangle, huge upper tiny legs",
+  "height_cm": 188,
+  "shoulder": "extreme 150px",
+  "torso": "V taper, tiny waist",
+  "limbs": "massive biceps, toothpick legs"
+ },
+ "hair_detail": "towering blonde pompadour flat-top wall, height = head, slick sides, comb lines",
+ "outfit_construction": "tight black tee high bicep sleeves tucked, blue jeans, black boots, pocket comb",
+ "expression_sheet": [
+  "flex smirk",
+  "karate chop",
+  "rejected shock",
+  "comb hair proud"
+ ],
+ "animation_timing": "flex pop 150ms, chop whoosh, hair bounce",
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/johnny-bravo.svg",
+  "show_folder": "johnny-bravo",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "background": "Aron Beach: palm, sun, sea with waves + buoy, Aron Beach sign, cooler, beach ball, starfish, barbell + dumbbell on sand",
+   "file": "johnny-bravo.svg",
+   "id": "johnny-bravo",
+   "identity_lock": [
+    "golden wedge pompadour taller than face, sweep strand lines, sideburns",
+    "black angular sunglasses, eyes never shown, diagonal glare",
+    "square jaw, wide tooth grin, chin line",
+    "tight black tee, rolled shoulder-cap sleeves high on bicep, pec + stretch folds, cel shadow right side",
+    "black belt, gold buckle, comb in pocket",
+    "hip-hugging blue jeans, orange stitch, cuffs, narrow legs",
+    "black boots, toes out",
+    "left bicep flexed up with fingered fist, right karate-chop blade hand"
+   ],
+   "palette": {
+    "boots": "#1c1c22",
+    "hair": "#ffd21f",
+    "hair_shadow": "#e79a06",
+    "jeans": "#3f8fe0/#1d5fae",
+    "outline": "#16120e",
+    "skin": "#ffc79a/#f49b62",
+    "tee": "#191920"
+   },
+   "proportions_px": {
+    "ankle_leg_width": 34,
+    "face_height": 146,
+    "hair_height": 178,
+    "hair_to_face_ratio": 1.22,
+    "hips_jeans": 144,
+    "rule": "Extreme inverted triangle. Shoulders ~3x waist/hips, toothpick legs. Never normalise toward a generic body template.",
+    "shoulder_outer_deltoid_to_deltoid": 424,
+    "shoulder_to_hip_ratio": 2.94,
+    "shoulder_to_waist_ratio": 3.03,
+    "waist": 140
+   },
+   "signature_animation": [
+    {
+     "desc": "Whip-crack snap into flex: chest out, butt out, bicep scales 1.0->1.18 in 4 frames, hold, sparkle. Grunt 'Hyah!'",
+     "name": "flex_pop"
+    },
+    {
+     "desc": "Pose-to-pose chop chain: blade hand chops down-right, motion arcs, torso twists, pompadour stays rigid (hair never flops).",
+     "name": "karate_chop"
+    },
+    {
+     "desc": "Comb from pocket, one slick through pompadour, tooth grin, shades glare sweep.",
+     "name": "comb_slick"
+    },
+    {
+     "desc": "Tiny legs strut under immovable massive torso; shoulders sway, waist stays locked narrow.",
+     "name": "hey_baby_strut"
+    }
+   ]
+  }
+ }
+}

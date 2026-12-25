@@ -1,0 +1,290 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">
+<title>Johnny Bravo</title>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#63c7d6"/><stop offset=".62" stop-color="#a8e0d2"/><stop offset="1" stop-color="#f7df9a"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b8aa5"/><stop offset="1" stop-color="#0d5f7d"/></linearGradient>
+<linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d789"/><stop offset="1" stop-color="#eab95f"/></linearGradient>
+<linearGradient id="hairJ" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe45c"/><stop offset=".55" stop-color="#ffd21f"/><stop offset="1" stop-color="#f0a90c"/></linearGradient>
+<linearGradient id="skinJ" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc79a"/><stop offset="1" stop-color="#f49b62"/></linearGradient>
+<linearGradient id="jeans" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3f8fe0"/><stop offset="1" stop-color="#1d5fae"/></linearGradient>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a7f86"/><stop offset="1" stop-color="#175e68"/></linearGradient>
+<linearGradient id="mirror" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9f0ea"/><stop offset=".5" stop-color="#7fc9c9"/><stop offset="1" stop-color="#f2cf8b"/></linearGradient>
+<linearGradient id="dress" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9b4dca"/><stop offset=".55" stop-color="#6d239e"/><stop offset="1" stop-color="#48106e"/></linearGradient>
+<linearGradient id="hairM" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a44a24"/><stop offset=".55" stop-color="#7c2d16"/><stop offset="1" stop-color="#551c0d"/></linearGradient>
+<linearGradient id="skinM" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d18a52"/><stop offset="1" stop-color="#a85a2e"/></linearGradient>
+<pattern id="grain" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="4" cy="6" r="1.3" fill="#000" opacity=".10"/><circle cx="17" cy="15" r="1" fill="#fff" opacity=".16"/><circle cx="10" cy="22" r=".9" fill="#000" opacity=".08"/></pattern>
+<radialGradient id="sunGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6b0" stop-opacity=".85"/><stop offset=".45" stop-color="#ffe873" stop-opacity=".38"/><stop offset="1" stop-color="#ffe873" stop-opacity="0"/></radialGradient>
+<radialGradient id="lampGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2b0" stop-opacity=".8"/><stop offset="1" stop-color="#fff2b0" stop-opacity="0"/></radialGradient>
+<radialGradient id="vign" cx=".5" cy=".42" r=".78"><stop offset=".58" stop-color="#000" stop-opacity="0"/><stop offset=".86" stop-color="#1a0f05" stop-opacity=".10"/><stop offset="1" stop-color="#1a0f05" stop-opacity=".34"/></radialGradient>
+<linearGradient id="warmWash" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdf7a" stop-opacity=".34"/><stop offset=".5" stop-color="#ffdf7a" stop-opacity=".08"/><stop offset="1" stop-color="#7a3b12" stop-opacity=".14"/></linearGradient>
+<linearGradient id="coolShaft" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9f0ea" stop-opacity=".42"/><stop offset="1" stop-color="#c9f0ea" stop-opacity="0"/></linearGradient>
+<linearGradient id="floorSheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".38"/><stop offset=".35" stop-color="#ffcf8a" stop-opacity=".06"/><stop offset="1" stop-color="#2a1405" stop-opacity=".34"/></linearGradient>
+<linearGradient id="dune" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2c56a"/><stop offset="1" stop-color="#c98a34"/></linearGradient>
+<pattern id="sandTex" width="34" height="26" patternUnits="userSpaceOnUse"><circle cx="5" cy="7" r="1.6" fill="#b97e2e" opacity=".5"/><circle cx="19" cy="16" r="1.2" fill="#fff3cf" opacity=".65"/><path d="M24 5q5 3 10 0M3 21q5 3 10 0" fill="none" stroke="#c98a34" stroke-width="1.6" opacity=".5"/></pattern>
+<pattern id="seaTex" width="46" height="24" patternUnits="userSpaceOnUse"><path d="M4 12q10-7 20 0t20 0" fill="none" stroke="#d8fbf4" stroke-width="2.4" opacity=".38"/><circle cx="36" cy="5" r="1.4" fill="#fff" opacity=".5"/></pattern>
+<pattern id="wallTex" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M0 0h42M0 21h42M21 0v21M0 21v21M42 21v21" fill="none" stroke="#0f454e" stroke-width="2" opacity=".34"/><circle cx="9" cy="32" r="1.3" fill="#fff" opacity=".12"/></pattern>
+<pattern id="woodTex" width="58" height="30" patternUnits="userSpaceOnUse"><path d="M2 9q26-6 54 0M2 21q26 6 54 0" fill="none" stroke="#7a4a21" stroke-width="2" opacity=".38"/></pattern>
+<pattern id="halftone" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.7" fill="#000" opacity=".20"/><circle cx="8.5" cy="8.5" r="1.2" fill="#000" opacity=".14"/></pattern>
+<pattern id="sequin" width="30" height="34" patternUnits="userSpaceOnUse"><circle cx="7" cy="9" r="2.2" fill="#e9c6ff" opacity=".75"/><circle cx="21" cy="24" r="1.6" fill="#fff" opacity=".65"/><path d="M22 4l1.5 4L27 9.5 23.5 11 22 15 20.5 11 17 9.5 20.5 8Z" fill="#fff" opacity=".5"/></pattern>
+<pattern id="grain2" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#2a1a08" opacity=".16"/><circle cx="11" cy="10" r=".8" fill="#fff" opacity=".20"/><path d="M1 13l5-2M9 2l4 3" stroke="#2a1a08" stroke-width=".8" opacity=".12"/></pattern>
+<clipPath id="clipTee"><path d="M206 336L94 368L240 590h120L506 368L394 336q-94 28-188 0Z"/></clipPath>
+<clipPath id="clipHairJ"><path d="M220 218L226 104q2-34 30-48l18-14 112-6q14 0 14 22l-10 142q-2 24-30 16-58-20-116-4-24 8-24 6Z"/></clipPath>
+<clipPath id="clipDress"><path d="M224 336q38-20 76 4 38-24 76-4 12 62-38 112 58 34 60 104 2 96-14 168l-12 72H228l-12-72q-14-72-14-168 2-70 60-104-50-50-38-112Z"/></clipPath>
+<clipPath id="clipHairM"><path d="M300 50c-72 0-116 52-118 132-1 44-14 68-6 104 6 30-8 52 4 84l26-26 10 62 28-34 14 58 30-40 12 44 12-44 30 40 14-58 28 34 10-62 26 26c12-32-2-54 4-84 8-36-5-60-6-104-2-80-46-132-118-132Z"/></clipPath>
+</defs>
+
+<rect width="600" height="900" fill="url(#sky)"/>
+<!-- sun + rays, top right -->
+<g stroke="#f5a623" stroke-width="7" stroke-linecap="round"><path d="M508 28v-14M552 48l12-12M470 52l-13-12M562 92h16M456 96h-16"/></g>
+<circle cx="510" cy="92" r="42" fill="#ffd93b" stroke="#16120e" stroke-width="6"/>
+<circle cx="510" cy="92" r="30" fill="#ffe873"/>
+<!-- clouds -->
+<g fill="#fff8e6" stroke="#16120e" stroke-width="5"><path d="M28 108q28-34 62-16q18-26 48-10q30 4 24 28q-4 18-34 18H48q-28-2-20-20Z"/>
+<path d="M392 168q22-24 48-10q16-18 38-6q22 6 14 24q-6 14-30 14h-52q-24-4-18-22Z"/></g>
+<!-- gulls -->
+<g fill="none" stroke="#16120e" stroke-width="4" stroke-linecap="round"><path d="M150 178q12-12 24 0q12-12 24 0"/><path d="M96 216q9-9 18 0q9-9 18 0"/><path d="M438 238q9-9 18 0q9-9 18 0"/></g>
+<!-- palm, left edge framing -->
+<path d="M38 640C48 500 44 360 70 210" fill="none" stroke="#7a4a21" stroke-width="26" stroke-linecap="round"/>
+<path d="M38 640C48 500 44 360 70 210" fill="none" stroke="#16120e" stroke-width="4" stroke-dasharray="3 34" stroke-linecap="round"/>
+<g fill="none" stroke="#1e8a4c" stroke-width="15" stroke-linecap="round">
+<path d="M72 208C30 160 -6 150 -34 164"/><path d="M72 208C52 146 22 118 -12 108"/><path d="M72 208C92 146 128 118 168 112"/>
+<path d="M72 208C118 176 158 172 190 190"/><path d="M72 208C70 150 86 112 116 88"/></g>
+<g fill="none" stroke="#16120e" stroke-width="3" opacity=".45"><path d="M72 208C30 160 -6 150 -34 164"/><path d="M72 208C92 146 128 118 168 112"/><path d="M72 208C118 176 158 172 190 190"/></g>
+<circle cx="58" cy="222" r="14" fill="#8a5a2b" stroke="#16120e" stroke-width="5"/><circle cx="86" cy="226" r="12" fill="#a06a33" stroke="#16120e" stroke-width="5"/>
+<!-- sea -->
+<path d="M0 452H600V632H0Z" fill="url(#sea)"/>
+<g fill="none" stroke="#bff3ee" stroke-width="6" stroke-linecap="round" opacity=".9">
+<path d="M14 492q26-16 52 0t52 0"/><path d="M430 486q26-16 52 0t52 0"/><path d="M30 548q26-16 52 0t52 0"/>
+<path d="M452 556q26-16 52 0t52 0"/><path d="M120 596q26-16 52 0t52 0"/><path d="M386 606q26-16 52 0t52 0"/></g>
+<g stroke="#16120e" stroke-width="4"><path d="M14 520h34l-6 26H20Z" fill="#d94f3d"/><path d="M20 520l11-22 11 22Z" fill="#fff"/></g>
+<!-- sand -->
+<path d="M0 620Q150 596 300 620T600 620V900H0Z" fill="url(#sand)"/>
+<path d="M0 620Q150 596 300 620T600 620" fill="none" stroke="#fff3cf" stroke-width="10"/>
+<g fill="#d99a3f" opacity=".55"><ellipse cx="90" cy="760" rx="42" ry="8"/><ellipse cx="512" cy="724" rx="48" ry="9"/><ellipse cx="470" cy="812" rx="54" ry="8"/><ellipse cx="120" cy="826" rx="40" ry="7"/></g>
+<!-- ARON BEACH sign, left sand, fully visible -->
+<g stroke="#16120e" stroke-width="5" stroke-linejoin="round"><rect x="58" y="700" width="14" height="92" fill="#8a5a2b"/>
+<path d="M12 656h142l18 22-18 22H12Z" fill="#f4e3b2"/></g>
+<text x="82" y="686" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="bold" fill="#7a3b12">ARON BEACH</text>
+<g stroke="#16120e" stroke-width="4" stroke-linejoin="round"><rect x="118" y="756" width="54" height="44" rx="7" fill="#2a9db8"/><rect x="112" y="744" width="66" height="16" rx="7" fill="#fff"/>
+<path d="M126 778h38" stroke="#fff" stroke-width="6"/></g>
+<g stroke="#16120e" stroke-width="4"><circle cx="492" cy="748" r="26" fill="#fff"/><path d="M471 731a26 26 0 0 1 42 0l-21 17Z" fill="#e84f6f"/><path d="M471 765a26 26 0 0 0 42 0l-21-17Z" fill="#2a9db8"/></g>
+<path d="M452 786l9-16 9 16 17 3-13 12 4 17-16-9-16 9 3-17-13-12Z" fill="#ff9a3d" stroke="#16120e" stroke-width="4" stroke-linejoin="round"/>
+<!-- barbell on sand, foreground left -->
+<g stroke="#16120e" stroke-width="5"><path d="M24 852h132" stroke="#333" stroke-width="10" stroke-linecap="round"/>
+<rect x="28" y="816" width="18" height="66" rx="8" fill="#2b2b33"/><rect x="50" y="826" width="14" height="48" rx="7" fill="#4a4a58"/>
+<rect x="116" y="826" width="14" height="48" rx="7" fill="#4a4a58"/><rect x="134" y="816" width="18" height="66" rx="8" fill="#2b2b33"/></g>
+<!-- dumbbell, foreground right -->
+<g stroke="#16120e" stroke-width="5"><path d="M452 852h104" stroke="#333" stroke-width="11" stroke-linecap="round"/>
+<rect x="446" y="820" width="20" height="60" rx="9" fill="#2b2b33"/><rect x="540" y="820" width="20" height="60" rx="9" fill="#2b2b33"/></g>
+
+<!-- BG depth: distant headland, horizon haze, far sailboats -->
+<path d="M0 452L0 420Q70 392 150 414Q210 430 250 452Z" fill="#2e7d8c" opacity=".72"/>
+<path d="M600 452L600 428Q530 404 462 424Q420 436 396 452Z" fill="#2e7d8c" opacity=".55"/>
+<rect x="0" y="430" width="600" height="26" fill="#eafaf2" opacity=".34"/>
+<g stroke="#16120e" stroke-width="3" opacity=".85"><path d="M486 438l10-26 10 26Z" fill="#fff"/><path d="M478 440h36l-6 10h-24Z" fill="#d94f3d"/>
+<path d="M104 442l7-18 7 18Z" fill="#fff"/><path d="M98 444h26l-4 8h-18Z" fill="#2a5f8a"/></g>
+<rect x="0" y="452" width="600" height="180" fill="url(#seaTex)"/>
+<!-- sun path sparkle on sea, cloud shadows -->
+<g stroke="#fff6b0" stroke-width="5" stroke-linecap="round" opacity=".75"><path d="M468 478h52M452 508h76M474 540h48M444 574h82M480 604h42"/></g>
+<ellipse cx="120" cy="540" rx="104" ry="20" fill="#083f57" opacity=".22"/>
+<ellipse cx="492" cy="596" rx="88" ry="16" fill="#083f57" opacity=".18"/>
+<circle cx="510" cy="92" r="118" fill="url(#sunGlow)"/>
+<!-- MG props: striped umbrella right-mid, lifeguard chair left-mid, surfboard -->
+<g stroke="#16120e" stroke-width="5" stroke-linejoin="round">
+<path d="M16 648L40 540M96 648L76 540M30 600h64M24 624h72" fill="none" stroke="#8a5a2b" stroke-width="9"/>
+<rect x="26" y="506" width="66" height="16" rx="6" fill="#f4e3b2"/><rect x="26" y="470" width="66" height="14" rx="6" fill="#d94f3d"/>
+<path d="M32 522v-38M86 522v-38" stroke="#8a5a2b" stroke-width="8"/>
+<path d="M26 536h66l-8 16H34Z" fill="#2a9db8"/>
+<ellipse cx="58" cy="654" rx="52" ry="9" fill="#b97e2e" opacity=".5" stroke="none"/></g>
+<g stroke="#16120e" stroke-width="5" stroke-linejoin="round">
+<path d="M560 640C546 560 548 486 570 430c16 52 18 132 6 210Z" fill="#ffd93b"/>
+<path d="M568 452c-8 58-8 122 0 182" fill="none" stroke="#e84f6f" stroke-width="10"/>
+<path d="M574 470c6 50 6 108 0 158" fill="none" stroke="#2a9db8" stroke-width="7"/></g>
+<!-- sand texture + towel MG + footprints + cast shadow bed -->
+<path d="M0 620Q150 596 300 620T600 620V900H0Z" fill="url(#sandTex)"/>
+<g fill="#c98a34" opacity=".62"><ellipse cx="196" cy="742" rx="10" ry="17" transform="rotate(-18 196 742)"/><ellipse cx="228" cy="776" rx="10" ry="17" transform="rotate(14 228 776)"/><ellipse cx="200" cy="812" rx="10" ry="17" transform="rotate(-16 200 812)"/><ellipse cx="392" cy="748" rx="10" ry="17" transform="rotate(16 392 748)"/><ellipse cx="366" cy="786" rx="10" ry="17" transform="rotate(-14 366 786)"/></g>
+<!-- separation halo + long cast shadow (sun top-right -> shadow down-left) -->
+<path d="M206 348L82 380l146 222h144L518 380 394 348q-94 26-188 0Z" fill="#083f57" opacity=".16"/>
+<path d="M238 596h128l-96 252H150Z" fill="#9a6420" opacity=".30"/>
+<ellipse cx="292" cy="860" rx="168" ry="24" fill="#8a5718" opacity=".42"/>
+<ellipse cx="300" cy="856" rx="126" ry="17" fill="#6e430e" opacity=".45"/>
+
+<ellipse cx="300" cy="858" rx="150" ry="20" fill="#b97e2e" opacity=".55"/>
+<!-- toothpick legs in jeans -->
+<g stroke="#16120e" stroke-width="7" stroke-linejoin="round">
+<path d="M246 586h40l-4 112-4 110h-24l-6-110Z" fill="url(#jeans)"/>
+<path d="M314 586h40l-2 112-6 110h-24l-6-110Z" fill="url(#jeans)"/>
+<path d="M272 592l2 106 2 106h8l4-100-2-112Z" fill="#174a86" opacity=".55" stroke="none"/>
+<path d="M340 592l0 106-2 106h8l6-100 2-112Z" fill="#174a86" opacity=".55" stroke="none"/>
+<!-- cuffs -->
+<path d="M252 784h28l-2 26h-24Z" fill="#6db3ec"/><path d="M320 784h28l-2 26h-24Z" fill="#6db3ec"/>
+</g>
+<g fill="none" stroke="#ffb347" stroke-width="3" stroke-dasharray="7 6"><path d="M258 620l-2 160M326 620l0 160"/></g>
+<!-- boots, toes out -->
+<g stroke="#16120e" stroke-width="7" stroke-linejoin="round">
+<path d="M254 808h26l2 20q24 2 26 16 1 10-14 10H226q-14 0-9-13 5-12 29-15Z" fill="#1c1c22"/>
+<path d="M322 808h26l6 14q24 4 26 16 1 10-14 10H308q-13 0-8-13 4-11 22-15Z" fill="#1c1c22"/>
+<path d="M218 854h88M300 854h84" stroke="#000" stroke-width="7" stroke-linecap="round"/>
+<path d="M240 828q16-6 30 0M330 828q16-6 30 0" fill="none" stroke="#8f9bb3" stroke-width="5" stroke-linecap="round"/>
+</g>
+<!-- arms behind torso: left flex, right chop -->
+<g stroke="#16120e" stroke-width="7" stroke-linejoin="round">
+<!-- left upper arm, huge bicep mass -->
+<path d="M168 368C104 342 52 386 54 452c2 58 44 88 86 72l42-52c18-42 18-88-14-104Z" fill="url(#skinJ)"/>
+<path d="M78 402c-16 34-10 76 16 98-30-6-42-58-16-98Z" fill="#d97c46" opacity=".7" stroke="none"/>
+<!-- left forearm up -->
+<path d="M58 530C44 458 50 404 76 376l52 12c10 50 6 104-12 144Z" fill="url(#skinJ)"/>
+<path d="M104 404c8 42 6 88-4 122l12 6c16-36 20-86 12-132Z" fill="#d97c46" opacity=".65" stroke="none"/>
+<!-- right upper arm -->
+<path d="M432 368c64-26 116 18 114 84-2 58-44 88-86 72l-42-52c-18-42-18-88 14-104Z" fill="url(#skinJ)"/>
+<path d="M522 402c16 34 10 76-16 98 30-6 42-58 16-98Z" fill="#d97c46" opacity=".7" stroke="none"/>
+<!-- right forearm diagonal to chop -->
+<path d="M468 500c34-8 62 8 76 40l22 58-42 20-48-62c-14-24-20-48-8-56Z" fill="url(#skinJ)"/>
+</g>
+<!-- torso: black tee, inverted triangle 390 wide -> 144 waist -->
+<path d="M206 336L94 368L240 590h120L506 368L394 336q-94 28-188 0Z"
+ fill="#191920" stroke="#16120e" stroke-width="8" stroke-linejoin="round"/>
+<!-- cel shadow + pec shelf + stretch folds (inside triangle) -->
+<path d="M394 336L506 368L360 590h-44q42-128 52-242Z" fill="#33333f"/>
+<path d="M128 388q172 30 344 0" fill="none" stroke="#0a0a0e" stroke-width="5" opacity=".65"/>
+<g fill="none" stroke="#55556a" stroke-width="5" stroke-linecap="round">
+<path d="M146 444q74 36 146 10M308 454q72 26 146-10"/><path d="M214 492q10 40 6 76M386 492q-10 40-6 76"/>
+<path d="M254 500q46 14 92 0"/></g>
+<path d="M244 338q56 30 112 0l-10 24q-46 20-92 0Z" fill="#2c2c38" stroke="#16120e" stroke-width="5"/>
+<!-- pointed delt caps / rolled sleeves at the triangle corners -->
+<g stroke="#16120e" stroke-width="7" stroke-linejoin="round">
+<path d="M94 368l84-30 22 36-66 52Z" fill="#23232c"/>
+<path d="M506 368l-84-30-22 36 66 52Z" fill="#23232c"/>
+<path d="M118 402l66-40M482 402l-66-40" fill="none" stroke="#5a5a70" stroke-width="6"/>
+</g>
+<!-- belt + buckle + comb in pocket -->
+<g stroke="#16120e" stroke-width="6" stroke-linejoin="round">
+<path d="M238 574h124l2 34H236Z" fill="#3a2415"/>
+<rect x="272" y="578" width="56" height="26" rx="6" fill="#ffd21f"/><rect x="288" y="584" width="24" height="14" fill="#3a2415"/>
+<path d="M250 576v30M350 576v30" stroke="#ffd21f" stroke-width="5"/>
+</g>
+<g transform="rotate(18 356 612)" stroke="#16120e" stroke-width="4"><rect x="346" y="584" width="14" height="48" rx="5" fill="#111"/>
+<path d="M360 592h14M360 602h14M360 612h14M360 622h14" stroke="#111" stroke-width="5"/></g>
+<g fill="none" stroke="#16120e" stroke-width="5"><path d="M248 614q20 16 38 6M352 614q-20 16-38 6"/></g>
+<!-- flex fist: knuckle bumps, thumb -->
+<g stroke="#16120e" stroke-width="6" stroke-linejoin="round" fill="url(#skinJ)">
+<path d="M50 396q-8-30 12-44-2-18 16-22 14-3 22 10 8-14 24-10 14 3 16 18 16-4 24 10 7 13-2 26 8 20-6 34-16 16-46 14-44-2-60-36Z"/>
+<path d="M78 340q2 18-4 34M108 338q4 18 0 36M136 348q2 16-4 30" fill="none" stroke-width="4"/>
+<path d="M54 384q20 10 42 8" fill="none" stroke-width="4"/>
+<path d="M84 452q28 22 62 14" fill="none" stroke="#b85c2e" stroke-width="5"/>
+</g>
+<!-- karate chop: blade hand, parallel fingers -->
+<g stroke="#16120e" stroke-width="6" stroke-linejoin="round" fill="url(#skinJ)">
+<path d="M506 592l36-20 24 28-18 26-34 4Z"/>
+<path d="M548 618l30 44q6 12-6 16-11 4-19-8l-24-40Z"/>
+<path d="M528 630l22 48q4 13-9 15-11 2-17-11l-16-42Z"/>
+<path d="M508 636l12 48q2 13-11 13-11 0-15-13l-8-40Z"/>
+<path d="M510 600l-28-16q-11-7-4-17 7-9 20-2l26 16Z"/>
+</g>
+<!-- motion arcs + flex sparkles -->
+<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M40 330q-18 42-6 86M566 560q26 30 24 72"/></g>
+<g fill="#fff" stroke="#16120e" stroke-width="3"><path d="M36 286l6 16 16 6-16 6-6 16-6-16-16-6 16-6Z"/><path d="M556 452l5 13 13 5-13 5-5 13-5-13-13-5 13-5Z"/></g>
+<!-- neck + traps -->
+<path d="M264 298h72l10 44q-46 18-92 0Z" fill="url(#skinJ)" stroke="#16120e" stroke-width="7" stroke-linejoin="round"/>
+<path d="M260 300h80l6 24q-46 16-92 0Z" fill="#d97c46"/>
+<!-- ears + square-jaw head -->
+<circle cx="228" cy="268" r="16" fill="url(#skinJ)" stroke="#16120e" stroke-width="6"/>
+<circle cx="372" cy="268" r="16" fill="url(#skinJ)" stroke="#16120e" stroke-width="6"/>
+<path d="M242 196h116l12 92-24 56h-92l-24-56Z" fill="url(#skinJ)" stroke="#16120e" stroke-width="8" stroke-linejoin="round"/>
+<path d="M330 196h28l12 92-24 56h-24q12-74 8-148Z" fill="#e58a52" opacity=".75"/>
+
+<!-- sideburns -->
+<path d="M228 198h22l-2 66h-18Z" fill="#f5b80c" stroke="#16120e" stroke-width="5"/>
+<path d="M350 198h22l-2 66h-20Z" fill="#f5b80c" stroke="#16120e" stroke-width="5"/>
+<!-- pompadour: angular golden wedge, taller than face -->
+<path d="M220 218L226 104q2-34 30-48l18-14 112-6q14 0 14 22l-10 142q-2 24-30 16-58-20-116-4-24 8-24 6Z"
+ fill="url(#hairJ)" stroke="#16120e" stroke-width="8" stroke-linejoin="round"/>
+<path d="M344 38l42-2q14 0 14 22l-10 142q-2 24-30 16-8-3-18-6 8-86 2-172Z" fill="#e79a06" opacity=".85"/>
+<path d="M238 196q30-84 92-132M282 202q26-78 84-124M330 204q20-66 58-104" fill="none" stroke="#b97a06" stroke-width="5" stroke-linecap="round"/>
+<path d="M252 84q44-30 96-38-50 14-96 38Z" fill="#fff3a0"/>
+
+<!-- shades with glare -->
+<g stroke="#16120e" stroke-width="6" stroke-linejoin="round">
+<path d="M222 230h156l-10 44q-4 14-22 14h-34q-12 0-16-12l-4-10-4 10q-4 12-16 12h-34q-18 0-22-14Z" fill="#101014"/>
+<path d="M252 238l14 0-22 40h-14Z" fill="#fff" opacity=".9" stroke="none"/><path d="M276 238h8l-20 40h-8Z" fill="#fff" opacity=".55" stroke="none"/>
+<path d="M330 238l14 0-22 40h-14Z" fill="#fff" opacity=".9" stroke="none"/><path d="M354 238h8l-20 40h-8Z" fill="#fff" opacity=".55" stroke="none"/>
+<path d="M222 236l-16-8M378 236l16-8" fill="none" stroke-width="7"/>
+</g>
+<!-- nose + tooth grin + chin -->
+<path d="M304 282l10 22q-8 8-20 4" fill="none" stroke="#16120e" stroke-width="5" stroke-linecap="round"/>
+<path d="M246 306q54 32 108 0l-10 28q-44 18-88 0Z" fill="#fff" stroke="#16120e" stroke-width="6" stroke-linejoin="round"/>
+<g stroke="#16120e" stroke-width="3"><path d="M272 318v18M300 322v18M328 318v18"/></g>
+<path d="M278 340h44" stroke="#16120e" stroke-width="5" stroke-linecap="round"/>
+
+<g clip-path="url(#clipTee)"><rect x="90" y="330" width="420" height="270" fill="url(#halftone)" opacity=".55"/>
+<path d="M94 368l112-32h40q-34 84-30 254h-20Z" fill="#fff" opacity=".07"/>
+<path d="M362 342l32-6 112 32L360 590h-30q38-124 32-248Z" fill="#000" opacity=".34"/></g>
+<g clip-path="url(#clipHairJ)"><rect x="212" y="34" width="186" height="190" fill="url(#halftone)" opacity=".4"/>
+<path d="M220 218l6-114q2-34 30-48l20-14q-34 74-38 172Z" fill="#fff" opacity=".20"/></g>
+<!-- hair strands: sweep + slick sides + underside shadow -->
+<g fill="none" stroke-linecap="round">
+<g stroke="#b97a06" stroke-width="3.5" opacity=".4"><path d="M262 198q28-76 84-120M306 202q24-70 76-112"/></g>
+<g stroke="#d98e06" stroke-width="3" opacity=".45"><path d="M234 206q0-54 6-100M378 196q4-66 8-124"/></g>
+<g stroke="#fff3a0" stroke-width="5" opacity=".9"><path d="M258 76q42-26 90-34M248 116q34-30 74-44"/></g>
+<path d="M222 212q70-22 140-2-70-8-140 2Z" fill="#c47f06" opacity=".8" stroke="none"/>
+<!-- rim light: sun side (right) warm, sky side (left) cool -->
+<path d="M398 58l-8 142" stroke="#fff6b0" stroke-width="7"/>
+<path d="M228 104l-6 112" stroke="#bff3ee" stroke-width="5" opacity=".85"/>
+<path d="M488 396L402 528" stroke="#ffe873" stroke-width="6" opacity=".75"/>
+<path d="M114 396l84 132" stroke="#7fd4e8" stroke-width="5" opacity=".55"/>
+<path d="M540 408c4 30-6 60-26 82" stroke="#fff0c0" stroke-width="5" opacity=".8"/>
+<path d="M62 412c-2 28 8 56 26 76" stroke="#bff3ee" stroke-width="4" opacity=".6"/>
+<path d="M348 612l-2 92-4 104" stroke="#9fd8ff" stroke-width="5" opacity=".8"/>
+<path d="M252 612l2 96 2 100" stroke="#bfe6ff" stroke-width="4" opacity=".55"/>
+<!-- face depth: jaw/cheek cel, chin shadow, ear inners, grin shade -->
+<path d="M332 196h26l12 92-24 56h-20q12-74 6-148Z" fill="#c96a34" opacity=".45" stroke="none"/>
+<path d="M250 332q50 20 100 0l-6 14q-44 12-88 0Z" fill="#c96a34" opacity=".55" stroke="none"/>
+<path d="M238 262q8 4 6 14-2 8-10 8M362 262q-8 4-6 14 2 8 10 8" stroke="#a85a2e" stroke-width="4"/>
+<path d="M222 230h156" stroke="#8f9bb3" stroke-width="4" opacity=".8"/>
+<path d="M300 282l12 24" stroke="#c96a34" stroke-width="5" opacity=".7"/>
+<!-- muscle definition: delts, bicep split, forearm tendons -->
+<g stroke="#a85a2e" stroke-width="4" opacity=".8"><path d="M104 392q34-22 66-16M496 392q-34-22-66-16"/>
+<path d="M76 438q30 26 66 24M524 438q-30 26-66 24"/><path d="M84 470q-8 34-2 62M500 500q22 4 40 22"/>
+<path d="M92 520q18-30 20-66M486 540q20 14 34 38"/></g>
+<g stroke="#ffd9b0" stroke-width="5" opacity=".85"><path d="M70 386q34-24 76-18M530 386q-34-24-76-18"/><path d="M62 352q22-16 48-12"/><path d="M84 452q10-44 44-66" /></g>
+<!-- fist / chop shading -->
+<g stroke="#a85a2e" stroke-width="4"><path d="M62 410q34 14 74 6M516 612l26-14M500 640l18 34M526 634l16 36"/></g>
+<path d="M48 420q44 26 96 14l-4 20q-52 8-90-16Z" fill="#c96a34" opacity=".45" stroke="none"/>
+<!-- tee folds: stretch from pecs, armpit creases, waist bunching -->
+<g stroke="#55556a" stroke-width="4" opacity=".9"><path d="M164 424q62 46 122 54M436 424q-62 46-122 54"/>
+<path d="M222 478q8 40 4 78M378 478q-8 40-4 78"/><path d="M246 532q54 16 108 0M248 556q52 12 104 0"/>
+<path d="M150 444q30 8 50 30M450 444q-30 8-50 30"/></g>
+<g stroke="#0a0a0e" stroke-width="5" opacity=".8"><path d="M148 452q72 34 142 8M310 460q70 24 142-8"/><path d="M238 574q62 12 124 0"/></g>
+<!-- jeans: fly, creases, knee folds, pocket stitch, cuff shadow -->
+<g stroke="#174a86" stroke-width="4"><path d="M300 612v52M254 700h28M320 700h28M254 742h28M320 742h28"/>
+<path d="M250 618q18 14 34 6M350 618q-18 14-34 6"/></g>
+<g stroke="#ffb347" stroke-width="3" stroke-dasharray="6 5"><path d="M252 622q16 12 30 6M348 622q-16 12-30 6M254 792h26M322 792h26"/></g>
+<path d="M252 806h28v8h-28ZM320 806h28v8h-28Z" fill="#174a86" opacity=".6" stroke="none"/>
+<g stroke="#dbeafe" stroke-width="4" opacity=".7"><path d="M262 640l-1 70M330 640l0 70"/></g>
+<!-- belt holes + boot shine/sole -->
+<g fill="#141414"><circle cx="258" cy="591" r="4"/><circle cx="342" cy="591" r="4"/></g>
+<g stroke="#aebbd2" stroke-width="5"><path d="M232 838q24-8 48-4M318 838q24-8 48-4"/></g>
+<path d="M240 336q60 34 120 0l-8 28q-52 22-104 0Z" fill="#2c2c38" stroke="#16120e" stroke-width="6" stroke-linejoin="round"/>
+<path d="M254 342L150 372M346 342l104 30" stroke="#0a0a0e" stroke-width="5" opacity=".7"/>
+</g>
+
+<path d="M0 900V856Q56 838 108 862Q64 878 58 900Z" fill="url(#dune)" stroke="#16120e" stroke-width="5"/>
+<path d="M600 900V848Q540 830 492 856Q548 874 556 900Z" fill="url(#dune)" stroke="#16120e" stroke-width="5"/>
+<path d="M0 900V856Q56 838 108 862Q64 878 58 900Z" fill="url(#sandTex)"/>
+<path d="M600 900V848Q540 830 492 856Q548 874 556 900Z" fill="url(#sandTex)"/>
+<g fill="none" stroke="#1e8a4c" stroke-width="6" stroke-linecap="round" opacity=".85"><path d="M18 878q-4-24-16-38M32 880q2-26-6-42M46 882q8-22 2-40"/>
+<path d="M584 872q4-24 16-38M570 876q-2-26 6-42M556 878q-8-22-2-40"/></g>
+<g stroke="#16120e" stroke-width="4" stroke-linejoin="round"><path d="M66 884q16-18 34 0-6 14-17 14t-17-14Z" fill="#fff3cf"/><path d="M74 884q9-10 18 0M83 872v22" fill="none" stroke="#e84f6f"/>
+<circle cx="500" cy="878" r="11" fill="#f2a7bb"/><path d="M492 872q8 6 16 0" fill="none"/></g>
+<!-- foreground palm fronds top corners, darker = nearest layer -->
+<g fill="none" stroke="#145c33" stroke-width="17" stroke-linecap="round"><path d="M-8 26Q70 6 138 40"/><path d="M-8 66Q54 34 116 44"/>
+<path d="M608 18Q536 2 478 34"/></g>
+<g fill="none" stroke="#16120e" stroke-width="3" opacity=".5"><path d="M-8 26Q70 6 138 40M608 18Q536 2 478 34"/></g>
+<rect width="600" height="900" fill="url(#warmWash)"/>
+<rect width="600" height="900" fill="url(#vign)"/>
+<rect width="600" height="900" fill="url(#grain2)"/>
+<g><rect x="128" y="854" width="344" height="38" rx="10" fill="#141414" stroke="#ffd21f" stroke-width="4"/>
+<text x="300" y="881" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="bold" letter-spacing="3" fill="#ffd21f">JOHNNY BRAVO</text></g>
+<rect width="600" height="900" fill="url(#grain)" pointer-events="none"/>
+<rect x="7" y="7" width="586" height="886" fill="none" stroke="#16120e" stroke-width="8"/>
+</svg>

@@ -1,0 +1,173 @@
+{
+ "schema_version": "1.0",
+ "slug": "lois",
+ "name": "Lois",
+ "id": "lois",
+ "family": "core",
+ "show": "Family Guy",
+ "kind": "adult",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "adult_cartoon",
+  "head_body_ratio": "1:3.4"
+ },
+ "palette": {
+  "skin": "#f8cfa8",
+  "hair": "#d94f1e",
+  "outline": "#241611",
+  "top": "#2aa198",
+  "bottoms": "#cbb287",
+  "shoes": "#b03072"
+ },
+ "hair": {
+  "style": "lois",
+  "color": "#d94f1e"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 100,
+  "belly": 0.15,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#2aa198",
+    "bottoms": "#cbb287",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#2f8f83",
+    "bottoms": "#c9b896",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#2f8f83",
+    "bottoms": "#c9b896",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#2f8f83",
+    "bottoms": "#c9b896",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#2f8f83",
+    "bottoms": "#c9b896",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#2f8f83",
+    "bottoms": "#c9b896",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "none",
+ "signature_animation": "hands-on-hips scold",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Red hair, teal shirt",
+ "face_geometry": {
+  "eye": "almond, lashes, half-lid tired",
+  "eye_spacing": 0.44,
+  "nose": "pointed medium",
+  "mouth": "thin lips, scold open",
+  "brow": "arched",
+  "jaw": "long oval, pointed chin",
+  "cheek": "lean"
+ },
+ "body_shaping": {
+  "head_body": "1:3.8",
+  "height_cm": 173,
+  "shoulder": "medium 94px",
+  "torso": "slim, hands on hips",
+  "limbs": "long arms, piano fingers"
+ },
+ "hair_detail": "red-orange bob flip ends, side part, strand shine",
+ "outfit_construction": "teal shirt, beige pants, earrings",
+ "expression_sheet": [
+  "scold",
+  "exhausted eye roll",
+  "sweet fake",
+  "shock"
+ ],
+ "animation_timing": "hip hands snap, head shake",
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/lois.svg",
+  "show_folder": "family-guy",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "palette": {
+    "blouse": "#2aa198",
+    "blouse_shadow": "#1d7a72",
+    "earrings": "#24407a",
+    "flats": "#b03072",
+    "hair": "#d94f1e",
+    "hair_shadow": "#b83e14",
+    "lipstick": "#c2183a",
+    "pants": "#cbb287",
+    "skin": "#f8cfa8"
+   },
+   "pose": "scold: left hand on hip elbow out, right index finger raised, angry brows, open scolding mouth",
+   "proportions": {
+    "hair": "orange-red bell bob y38-300, flip ends out, strand lines",
+    "head_h": 214,
+    "head_w": 148,
+    "leg_len": 292,
+    "waist_w": 112
+   },
+   "signature_animation": {
+    "brow_pulse": true,
+    "finger_wag_deg": [
+     -8,
+     8,
+     -8
+    ],
+    "hair_flip_lag_ms": 80,
+    "head_tilt_deg": [
+     -3,
+     3
+    ],
+    "hip_shift_px": 6,
+    "loop_ms": 900,
+    "name": "scold"
+   },
+   "silhouette": "tall slim hourglass, long oval face pointed chin, bell bob wider than shoulders at flip"
+  }
+ }
+}

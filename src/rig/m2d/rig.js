@@ -5,7 +5,9 @@
 import { matIdentity, matMultiply, matFromTRS, matTranslation, clamp } from './math.js';
 
 export const FAMILIES = ['core', 'political-adult'];
-export const HAIR_STYLES = ['cap', 'bob', 'curls', 'puffs', 'sweep', 'braid', 'spiky',
+export const HAIR_STYLES = ['layered', 'long-dark', 'swept-kid', 'bob-bow', 'messy-kid',
+  'shinchan', 'twin-puffs', 'long-blonde', 'peter', 'lois', 'dog-ears', 'pompadour',
+  'mitzi', 'sailor-cap', 'olive-bun', 'beard', 'cap', 'bob', 'curls', 'puffs', 'sweep', 'braid', 'spiky',
   'receding', 'swept-blond', 'bald', 'white-sweep', 'turban', 'beard-cap', 'side-part', 'side_part', 'cap_spiky', 'receding_grey', 'side_swept', 'undercut', 'swept_back_white', 'ghutra', 'swept_back_grey', 'twin_puffs', 'salt_pepper_short', 'neat_grey', 'pompadour_blond', 'shaved', 'short_crop'];
 export const WARDROBE_TOPS = ['tee', 'shirt', 'hoodie', 'jacket', 'dress', 'kurta',
   'nehru', 'bandhgala', 'suit', 'coat', 'saffron-robe', 'saree-blouse'];

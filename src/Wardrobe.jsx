@@ -10,6 +10,7 @@ import { Shirt } from "lucide-react";
 import { outfits, resolveOutfit, wear } from "./wardrobe.js";
 
 const names = Object.fromEntries(outfits.map(({ id, name }) => [id, name]));
+const stageStyles = ["original", "denim", "club", "lounge", "trail", "formal"];
 const choices = [...outfits].sort((a, b) => a.name.localeCompare(b.name));
 
 export function Wardrobe({
@@ -106,7 +107,16 @@ export function Wardrobe({
                         ))}
                       </optgroup>
                     )}
-                    {choices.map((item) => (
+                    {actorHere?.stageTwo && (
+                      <optgroup label={actorHere.show}>
+                        {actorHere.looks.map((look, i) => (
+                          <option key={look.id} value={stageStyles[i]}>
+                            {actorHere.name} - {look.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {choices.filter((item) => !actorHere?.stageTwo || !stageStyles.includes(item.id)).map((item) => (
                       <option key={item.id} value={item.id}>
                         {item.name}
                       </option>

@@ -31,6 +31,8 @@ const silentBrief =
   "A quiet mystery. Setting: Office. Midnight. A paper crane is a secret visual clue.";
 let shotCount = 0,
   transcriptions = 0;
+const boyId = process.env.STAGE_TWO && !max ? "joey" : "arlo";
+const girlId = process.env.STAGE_TWO && !max ? "rachel" : "nia";
 const script = max
   ? "[hook]\n[boy: Max, nervous] I checked my phone.\n[girl: Maya, suspicious] Where are you?\n[/hook]\n[narrator] The map knows."
   : "[hook]\n[scene: Boy | Reaction | Wide" + (process.env.M2D ? " | Set: tea-stall | Motion: doubleTake" : "") + "]\n[boy, nervous] I checked my phone.\n[/hook]\n[girl] Where are you?\n[narrator] The map knows.";
@@ -147,8 +149,8 @@ try {
       await strength.fill("62");
       assert.equal(await label("Lip lead").inputValue(), "45");
     }
-    await label("Boy character").selectOption("arlo");
-    await label("Girl character").selectOption("nia");
+    await label("Boy character").selectOption(boyId);
+    await label("Girl character").selectOption(girlId);
     await label("Comic reactions").uncheck();
   }
   await click("Settings");
@@ -195,8 +197,8 @@ try {
     await click("Create");
     assert.equal(await label("Creative brief").inputValue(), silentBrief);
     assert.equal(await label("Visual style").inputValue(), process.env.M2D ? "M2D" : process.env.CARTOON ? "Toon" : "Ink");
-    assert.equal(await label("Girl character").inputValue(), "nia");
-    assert.equal(await label("Boy character").inputValue(), "arlo");
+    assert.equal(await label("Girl character").inputValue(), girlId);
+    assert.equal(await label("Boy character").inputValue(), boyId);
     assert(!(await label("Comic reactions").isChecked()));
     await click("Preview scenes");
     await wait();

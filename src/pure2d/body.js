@@ -19,6 +19,14 @@ const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 // silhouette role; political keep their real relative builds (Kim widest,
 // Macron/Putin slim) instead of one identical socket for everyone.
 export const BUILDS = Object.freeze({
+  joey: { px: 112, belly: 0.25 }, rachel: { px: 100, belly: 0.1, waist: 0.8, hip: 1.02 },
+  monica: { px: 102, belly: 0.12, waist: 0.82, hip: 1.0 }, dekisugi: { px: 96, belly: 0.08 },
+  shizuka: { px: 92, belly: 0.06 }, nobita: { px: 94, belly: 0.12 },
+  shinchan: { px: 98, belly: 0.18 }, nene: { px: 92, belly: 0.1 }, "ai-chan": { px: 94, belly: 0.06 },
+  peter: { px: 138, belly: 0.8, waist: 1.09, hip: 1.03, taper: 1.19 }, lois: { px: 100, belly: 0.15, waist: 0.82, hip: 1.02 },
+  brian: { px: 90, belly: 0.2 }, "johnny-bravo": { px: 128, belly: 0.1, waist: .62, hip: .56, taper: .64, arm: .201 },
+  mitzi: { px: 100, belly: 0.1 }, popeye: { px: 118, belly: 0.2, waist: .78, hip: .77 },
+  olive: { px: 86, belly: 0.02, waist: 0.72, hip: 0.86, arm: .115 }, "mean-man": { px: 140, belly: 0.45 },
   boy: { px: 104, belly: 0.2, waist: 0.94, hip: 0.92 },
   girl: { px: 100, belly: 0.12, waist: 0.82, hip: 1.02 },
   arlo: { px: 106, belly: 0.22, waist: 0.95, hip: 0.92 },
@@ -73,7 +81,7 @@ export function bodyFor(c = {}, opts = {}) {
   const waistHalf =
     shoulderHalf * (b?.waist ?? (adult ? 0.88 + belly * 0.22 : 0.9)) *
     (1 + 0.16 * sWaist);
-  const bellyHalf = Math.max(waistHalf, shoulderHalf * (0.82 + belly * 0.3));
+  const bellyHalf = Math.max(waistHalf, shoulderHalf * (b?.taper ?? (0.82 + belly * 0.3)));
   const hipHalf =
     shoulderHalf * (b?.hip ?? (adult ? 0.86 + belly * 0.1 : 0.94)) *
     (1 + 0.14 * sHip);
@@ -94,7 +102,7 @@ export function bodyFor(c = {}, opts = {}) {
     forearm: adult ? 0.34 : 0.32,
     thigh: adult ? 0.46 : 0.4,
     shin: adult ? 0.44 : 0.38,
-    armWidth: adult ? 0.15 : 0.164,
+    armWidth: b?.arm ?? (adult ? 0.15 : 0.164),
     wristWidth: adult ? 0.085 : 0.095, // wrist narrowing before hand
     handScale: adult ? 0.8 : 1,
     elastic: adult ? 0.035 : 0.119,

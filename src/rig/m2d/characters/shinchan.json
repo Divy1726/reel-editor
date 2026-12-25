@@ -1,0 +1,180 @@
+{
+ "schema_version": "1.0",
+ "slug": "shinchan",
+ "name": "Shinchan",
+ "id": "shinchan",
+ "family": "core",
+ "show": "Shinchan",
+ "kind": "kid",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "absurd_cartoon",
+  "head_body_ratio": "1:2.6"
+ },
+ "palette": {
+  "skin": "#FFD2A1",
+  "hair": "#17120F",
+  "outline": "#241611",
+  "top": "#ED1C24",
+  "bottoms": "#FFE135",
+  "shoes": "#F04E23"
+ },
+ "hair": {
+  "style": "shinchan",
+  "color": "#17120F"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 98,
+  "belly": 0.18,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#ED1C24",
+    "bottoms": "#FFE135",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#d9382e",
+    "bottoms": "#f2d13c",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#d9382e",
+    "bottoms": "#f2d13c",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#d9382e",
+    "bottoms": "#f2d13c",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#d9382e",
+    "bottoms": "#f2d13c",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#d9382e",
+    "bottoms": "#f2d13c",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "none",
+ "signature_animation": "butt dance + cheeky grin",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Red shirt yellow shorts",
+ "face_geometry": {
+  "eye": "oval black dot, thick brow above",
+  "eye_spacing": 0.38,
+  "nose": "tiny bump",
+  "mouth": "huge open grin, cheek bulge",
+  "brow": "very thick black arcs",
+  "jaw": "wide round potato head",
+  "cheek": "massive round cheeks"
+ },
+ "body_shaping": {
+  "head_body": "1:2.2",
+  "height_cm": 105,
+  "shoulder": "tiny 70px",
+  "torso": "pot belly kid",
+  "limbs": "short stubby, butt dance hips"
+ },
+ "hair_detail": "black buzz sides, thick brow hairline, few top strands",
+ "outfit_construction": "red tee, yellow shorts, white socks, orange shoes",
+ "expression_sheet": [
+  "cheeky grin",
+  "puppy flirt",
+  "Action Kamen serious",
+  "butt dance joy",
+  "blank stare"
+ ],
+ "animation_timing": "hip wiggle 4 beats 160ms, grin hold",
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/shinchan.svg",
+  "show_folder": "shinchan",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "background": "Kasukabe street: Nohara two-storey house (NOHARA plate, windows, door, AC, laundry), block wall + hedge, utility poles + wires, KASUKABE street sign, road, cone, bucket",
+   "file": "shinchan.svg",
+   "identity": "Shinnosuke Nohara — potato head, massive cheeks, caterpillar brows",
+   "palette": {
+    "hairBrows": "#17120F",
+    "shoes": "#F04E23",
+    "shorts": "#FFE135",
+    "shortsShadow": "#E8B90E",
+    "skin": "#FFD2A1",
+    "skinShadow": "#F0A868",
+    "socks": "#FFFDF4",
+    "tee": "#ED1C24",
+    "teeShadow": "#B80F18"
+   },
+   "pose": "clothed butt-dance-ready: hands gripping hips, elbows out, hips cocked, knees bent opposite, dashed hip-sway motion arcs",
+   "proportions": {
+    "cheekBulge": "widest at y=330-400, flat wide chin",
+    "headHeightPx": 306,
+    "headToBody": "approx 1:1.35, chubby 5yo",
+    "headWidthPx": 348,
+    "neck": "none visible, head sits on tee collar"
+   },
+   "signatureAnimation": [
+    {
+     "loop": true,
+     "motion": "hips translateX -14px..+14px, torso rotate -4deg..+4deg around (300,620), knees counter-bend, head bob 6px lagging 80ms",
+     "name": "buri-buri hip sway",
+     "timingMs": 480
+    },
+    {
+     "loop": true,
+     "motion": "brows translateY alternate -5px/+3px, grin scaleX 1.0..1.04",
+     "name": "brow waggle",
+     "timingMs": 960
+    },
+    {
+     "loop": true,
+     "motion": "cheek ellipses scale 1.0..1.08 synced to hip hit",
+     "name": "cheek squash",
+     "timingMs": 480
+    }
+   ]
+  }
+ }
+}

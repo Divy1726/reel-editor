@@ -720,7 +720,7 @@ export function wear(c, look, role) {
     jacket: look.color || (main ? "#" + main : c.jacket),
     shirt: inner ? "#" + inner : c.shirt,
     trim: look.accent || (trim ? "#" + trim : undefined),
-    pants: pants ? "#" + pants : undefined,
+    pants: pants ? "#" + pants : c.stageTwo ? c.bottoms : undefined,
     cut: item.cut,
     pattern: item.pattern,
     outfit: item.id,

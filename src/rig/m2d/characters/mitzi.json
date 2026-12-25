@@ -1,0 +1,184 @@
+{
+ "schema_version": "1.0",
+ "slug": "mitzi",
+ "name": "Mitzi",
+ "id": "mitzi",
+ "family": "core",
+ "show": "Johnny Bravo",
+ "kind": "adult",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "adult_cartoon",
+  "head_body_ratio": "1:3.4"
+ },
+ "palette": {
+  "skin": "#d18a52",
+  "hair": "#7c2d16",
+  "outline": "#241611",
+  "top": "#6d239e",
+  "bottoms": "#6d239e",
+  "shoes": "#f3ead9"
+ },
+ "hair": {
+  "style": "mitzi",
+  "color": "#7c2d16"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 100,
+  "belly": 0.1,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#6d239e",
+    "bottoms": "#6d239e",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#e4657a",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#e4657a",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#e4657a",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#e4657a",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#e4657a",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "none",
+ "signature_animation": "eye-roll + hair toss",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Sassy",
+ "face_geometry": {
+  "eye": "almond sassy lashes",
+  "eye_spacing": 0.44,
+  "nose": "small",
+  "mouth": "smirk glossy",
+  "brow": "high arc",
+  "jaw": "soft pointed",
+  "cheek": "blush"
+ },
+ "body_shaping": {
+  "head_body": "1:3.6",
+  "height_cm": 165,
+  "shoulder": "narrow 90px",
+  "torso": "curvy slim",
+  "limbs": "hair toss arm"
+ },
+ "hair_detail": "dark long waves, volume",
+ "outfit_construction": "fitted top, jeans/skirt, heels",
+ "expression_sheet": [
+  "eye roll",
+  "sassy smirk",
+  "laugh at Johnny"
+ ],
+ "animation_timing": "eye roll 250ms, hair toss",
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/mitzi.svg",
+  "show_folder": "johnny-bravo",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "background": "Aron City Gym: arched mirror with reflected palm/sea, dumbbell rack, barbell rack, kettlebell, bench + towel, water bottle, FLEX poster, window to sea/palm, hanging lamps, wood floor, purple mat",
+   "canon_note": "Canon spelling Mitzy, 'The Johnny Bravo Affair' cat burglar. Evening look used; alt look = black catsuit + blue gloves + blue utility belt.",
+   "file": "mitzi.svg",
+   "id": "mitzi",
+   "identity_lock": [
+    "bronze skin",
+    "reddish-brown mid-back hair covering her right eye (viewer left), tossed strand to raised hand",
+    "visible eye rolled up, heavy lashes, purple eyeshadow, arched brow",
+    "pink lipstick smirk, beauty mark, gold hoop earring",
+    "long strapless purple dress, sweetheart neckline, waist sash + zirconium gem, slit showing leg",
+    "purple opera gloves, fingered hands: one hair-toss, one hand-on-hip",
+    "purple heels, gem necklace"
+   ],
+   "palette": {
+    "dress": "#6d239e/#9b4dca",
+    "dress_shadow": "#3d0a5c",
+    "hair": "#7c2d16/#a44a24",
+    "lipstick": "#f25c8a",
+    "outline": "#16120e",
+    "skin_bronze": "#d18a52/#a85a2e"
+   },
+   "proportions_px": {
+    "bust": 164,
+    "hair_mass_height": 384,
+    "hips_dress": 208,
+    "rule": "Curvaceous hourglass, narrow cinched waist with sash, hip flare. Never Johnny's triangle, never generic straight column.",
+    "shoulder_dress_top": 164,
+    "waist": 96,
+    "waist_to_hip_ratio": 0.46
+   },
+   "signature_animation": [
+    {
+     "desc": "Visible pupil rolls up-side under heavy lashes, brow arches, head tilts away. 8 frames, hold unimpressed.",
+     "name": "eye_roll"
+    },
+    {
+     "desc": "Gloved hand flicks hair strand in an arc, hair mass waves with follow-through, sparkle, 'hmph'.",
+     "name": "hair_toss"
+    },
+    {
+     "desc": "Hip cocks out, hand plants on hip, weight shift, chin up. The rejection beat after Johnny's flex.",
+     "name": "hand_on_hip_reject"
+    },
+    {
+     "desc": "Slit leg steps out first, dress folds sway, gem glints (alt catsuit variant uses same timing).",
+     "name": "cat_burglar_slink"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,181 @@
+{
+ "schema_version": "1.0",
+ "slug": "peter",
+ "name": "Peter",
+ "id": "peter",
+ "family": "core",
+ "show": "Family Guy",
+ "kind": "adult",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "adult_cartoon",
+  "head_body_ratio": "1:3.4"
+ },
+ "palette": {
+  "skin": "#f6c9a0",
+  "hair": "#6b3f22",
+  "outline": "#241611",
+  "top": "#ffffff",
+  "bottoms": "#3f6b35",
+  "shoes": "#5a3a22"
+ },
+ "hair": {
+  "style": "peter",
+  "color": "#6b3f22"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": "round",
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 138,
+  "belly": 0.8,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#ffffff",
+    "bottoms": "#3f6b35",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#f4f1ea",
+    "bottoms": "#3f6b4f",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#f4f1ea",
+    "bottoms": "#3f6b4f",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#f4f1ea",
+    "bottoms": "#3f6b4f",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#f4f1ea",
+    "bottoms": "#3f6b4f",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#f4f1ea",
+    "bottoms": "#3f6b4f",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "none",
+ "signature_animation": "belly laugh shake",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Glasses, big belly, white shirt",
+ "face_geometry": {
+  "eye": "round glasses same size as eyeballs, dot pupils",
+  "eye_spacing": 0.48,
+  "nose": "round ball",
+  "mouth": "wide, double chin cleft below",
+  "brow": "barely visible",
+  "jaw": "huge cleft chin two lobes, head-neck merge",
+  "cheek": "massive round"
+ },
+ "body_shaping": {
+  "head_body": "1:4 heads tall total, pear teardrop",
+  "height_cm": 183,
+  "shoulder": "wide 130px sloped",
+  "torso": "huge belly, belt under gut",
+  "limbs": "thin tube legs, small stubby 4-finger hands, sleeves above elbow"
+ },
+ "hair_detail": "short red-brown, receding, side tufts",
+ "outfit_construction": "white dress shirt stretched buttons, green pants, black belt gold buckle, brown shoes",
+ "expression_sheet": [
+  "belly laugh",
+  "dumb blank",
+  "gasp",
+  "grin teeth",
+  "pain shin hold"
+ ],
+ "animation_timing": "laugh squash 3 beats, chin wobble lag",
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/peter.svg",
+  "show_folder": "family-guy",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "palette": {
+    "belt": "#1c1c1c",
+    "buckle": "#f2c230",
+    "hair": "#6b3f22",
+    "pants": "#3f6b35",
+    "shirt": "#ffffff",
+    "shirt_shadow": "#dfe6ea",
+    "shoes": "#5a3a22",
+    "skin": "#f6c9a0"
+   },
+   "pose": "belly laugh: mouth wide open teeth+tongue, left hand up fingers splayed, right hand on gut",
+   "proportions": {
+    "chin_lobes": "2 circles r48 at (254,318)/(346,318), cleft line centre",
+    "glasses": "r43 circles = eyeball r40, tiny bridge, temple arms to ears",
+    "gut_w": 364,
+    "gut_y": [
+     300,
+     688
+    ],
+    "head_w": 240,
+    "leg_w": 48
+   },
+   "signature_animation": {
+    "chin_lobe_lag_ms": 60,
+    "gut_scale_x": [
+     1.0,
+     0.98,
+     1.03,
+     1.0
+    ],
+    "gut_scale_y": [
+     1.0,
+     1.04,
+     0.98,
+     1.0
+    ],
+    "head_bob_px": 8,
+    "loop_ms": 600,
+    "mouth_open_hold": true,
+    "name": "belly_laugh_shake",
+    "shoulders_shake_px": 5
+   },
+   "silhouette": "giant pear/teardrop gut on two thin tube legs, head merged into neck, ~4 heads tall"
+  }
+ }
+}

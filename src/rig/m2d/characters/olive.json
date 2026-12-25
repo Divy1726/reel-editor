@@ -1,0 +1,173 @@
+{
+ "schema_version": "1.0",
+ "slug": "olive",
+ "name": "Olive",
+ "id": "olive",
+ "family": "core",
+ "show": "Popeye",
+ "kind": "adult",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "adult_cartoon",
+  "head_body_ratio": "1:3.4"
+ },
+ "palette": {
+  "skin": "#f8cdb0",
+  "hair": "#111111",
+  "outline": "#241611",
+  "top": "#e01e2b",
+  "bottoms": "#17181c",
+  "shoes": "#17181c"
+ },
+ "hair": {
+  "style": "olive-bun",
+  "color": "#111111"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 86,
+  "belly": 0.02,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#e01e2b",
+    "bottoms": "#17181c",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#c1272d",
+    "bottoms": "#1c1c22",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#c1272d",
+    "bottoms": "#1c1c22",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#c1272d",
+    "bottoms": "#1c1c22",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#c1272d",
+    "bottoms": "#1c1c22",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#c1272d",
+    "bottoms": "#1c1c22",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "none",
+ "signature_animation": "noodle arms wave",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Tall thin, red top",
+ "face_geometry": {
+  "eye": "large round lashes, dot pupils",
+  "eye_spacing": 0.42,
+  "nose": "long pointed",
+  "mouth": "small O / dramatic open",
+  "brow": "thin high",
+  "jaw": "long narrow, small chin",
+  "cheek": "hollow thin"
+ },
+ "body_shaping": {
+  "head_body": "1:4.2 tall thin",
+  "height_cm": 175,
+  "shoulder": "very narrow 70px",
+  "torso": "stick thin, red top",
+  "limbs": "noodle arms/legs, huge feet shoes"
+ },
+ "hair_detail": "black bun tight, centre part, strand lines",
+ "outfit_construction": "red long-sleeve top white collar, long black skirt, big brown/black shoes",
+ "expression_sheet": [
+  "swoon",
+  "dramatic shock",
+  "angry point",
+  "love eyes"
+ ],
+ "animation_timing": "noodle sway sine, swoon lean 500ms",
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/olive.svg",
+  "show_folder": "popeye",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "file": "olive.svg",
+   "palette": {
+    "collar": "#fff6df",
+    "hair_bun": "#111111",
+    "hem": "#c9a227",
+    "shoes": "#17181c",
+    "skin": "#f8cdb0",
+    "skirt": "#17181c",
+    "top": "#e01e2b"
+   },
+   "proportions": {
+    "heads_tall": 4.2,
+    "limb_width_px": 17,
+    "shoe_length_px": 150,
+    "silhouette": "tall-thin noodle, narrow waist",
+    "skirt_width_px": 140
+   },
+   "signature": [
+    "black bun + pin",
+    "long pointed nose",
+    "half-lid swoon eyes + lashes, O mouth",
+    "noodle S-curve arms",
+    "oversized black heeled shoes"
+   ],
+   "signature_animation": {
+    "beats": [
+     "whole body sway +-4deg from ankles",
+     "waving noodle arm lag/follow-through",
+     "bun bounce delayed",
+     "skirt hem wave",
+     "eyelid flutter, O mouth pulse"
+    ],
+    "easing": "sine sway, overlapping action",
+    "name": "swoon sway",
+    "timing_ms": 1600
+   }
+  }
+ }
+}

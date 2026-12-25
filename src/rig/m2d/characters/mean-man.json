@@ -1,0 +1,172 @@
+{
+ "schema_version": "1.0",
+ "slug": "mean-man",
+ "name": "Mean man",
+ "id": "mean-man",
+ "family": "core",
+ "show": "Popeye",
+ "kind": "adult",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "adult_cartoon",
+  "head_body_ratio": "1:3.4"
+ },
+ "palette": {
+  "skin": "#f4b183",
+  "hair": "#0d0d10",
+  "outline": "#241611",
+  "top": "#14161a",
+  "bottoms": "#175a9e",
+  "shoes": "#8a4a1c"
+ },
+ "hair": {
+  "style": "beard",
+  "color": "#0d0d10"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": "full"
+ },
+ "build": {
+  "shoulder_half_width": 140,
+  "belly": 0.45,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#14161a",
+    "bottoms": "#175a9e",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#232323",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#232323",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#232323",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#232323",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#232323",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "none",
+ "signature_animation": "angry stomp + beard shake",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Bluto, big beard, mean",
+ "face_geometry": {
+  "eye": "small angry under heavy brow",
+  "eye_spacing": 0.38,
+  "nose": "big bulbous",
+  "mouth": "gritted teeth in beard",
+  "brow": "thick low V",
+  "jaw": "protruding jaw, neck wider than head, thick bull neck",
+  "cheek": "beard mass"
+ },
+ "body_shaping": {
+  "head_body": "1:3.2 bulky, waist halfway shoulders-feet",
+  "height_cm": 190,
+  "shoulder": "huge 145px",
+  "torso": "barrel chest, belly",
+  "limbs": "massive arms, big fists"
+ },
+ "hair_detail": "black thick beard full, short hair, beard texture strokes white gaps",
+ "outfit_construction": "black/blue shirt, blue/brown pants, belt, brown boots",
+ "expression_sheet": [
+  "menace glare",
+  "gritted grin",
+  "stomp rage",
+  "shock spinach"
+ ],
+ "animation_timing": "stomp shake 180ms, beard shake lag",
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/mean-man.svg",
+  "show_folder": "popeye",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "file": "mean-man.svg",
+   "palette": {
+    "boots": "#8a4a1c",
+    "buckle": "#ffcf3f",
+    "hair_beard": "#0d0d10",
+    "jeans": "#175a9e",
+    "shirt": "#14161a",
+    "skin": "#f4b183"
+   },
+   "proportions": {
+    "chest_width_px": 392,
+    "fist_width_px": 130,
+    "heads_tall": 3.0,
+    "neck_vs_head": "neck 204px (198-402, traps to 182-418) vs head 112px (244-356); beard 124px narrower than neck",
+    "silhouette": "bull: huge chest/arms, short legs"
+   },
+   "signature": [
+    "neck wider than head, bull traps",
+    "V angry brows, glaring eyes",
+    "wide textured black beard, gritted teeth",
+    "massive fists",
+    "stomping boot sole to viewer, cracked planks"
+   ],
+   "signature_animation": {
+    "beats": [
+     "raise stomping boot, body coil",
+     "slam down, plank crack lines pop",
+     "camera/dock shake 6px decay",
+     "beard + chest jiggle",
+     "steam puffs, brows press lower"
+    ],
+    "easing": "anticipation slow, slam fast, shake decay",
+    "name": "stomp shake",
+    "timing_ms": 700
+   }
+  }
+ }
+}

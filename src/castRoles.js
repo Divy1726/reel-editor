@@ -1,5 +1,6 @@
 import { originals, guestCast } from "./characters.js";
 
+import { stageTwoForRole } from "./stageTwoCast.js";
 import { politicalCast } from "./politicalCast.js";
 export const castRoles = ["Boy", "Girl"];
 export const speakerRoles = [...castRoles, "Narrator"];
@@ -21,6 +22,7 @@ export const voicesFor = (d, role) => [
 export const charactersFor = (d, role) => [
   ...builtIns.filter((c) => actorRole[c.id] === role),
   ...d.people.filter((c) => c.roles.includes(role)),
+  ...stageTwoForRole(role),
   ...(role === "Boy" ? politicalCast : []),
 ];
 
@@ -56,6 +58,8 @@ export function withLibraryRoles(d) {
 export function chooseCharacter(d, role, value) {
   const linked = d.linked[value];
   return {
+    ...(stageTwoForRole(role).some((x) => x.id === value) &&
+      !["M2D", "Toon"].includes(d.look) ? { look: "M2D" } : {}),
     cast: { ...d.cast, [role]: value },
     ...(linked && voicesFor(d, role).some((v) => v.id === linked)
       ? { map: { ...d.map, [role]: linked } }

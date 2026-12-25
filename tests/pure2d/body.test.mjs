@@ -21,8 +21,8 @@ const poses = [
   [-0.5, -1.01],
   [0.24, -0.12],
 ];
-// All 23 characters: QA clean, socket in cap at torso edge, never ribs.
-assert.equal(Object.keys(BUILDS).length, 23);
+// All 40 characters: QA clean, socket in cap at torso edge, never ribs.
+assert.equal(Object.keys(BUILDS).length, 40);
 for (const slug of Object.keys(BUILDS)) {
   const adult = !["boy", "girl", "arlo", "nia", "kian", "mira"].includes(slug);
   const body = bodyFor({ id: slug, portrait: adult ? slug : null }, { adult });
@@ -100,7 +100,7 @@ for (const view of BODY_CONTACT_SHEET.views) {
   if (view === "back") assert.equal(a.faceVisible, false);
   if (view === "side") assert.ok(a.stations[1][1] < torsoStations(core)[1][1]);
 }
-assert.equal(BODY_CONTACT_SHEET.characters.length, 23);
+assert.equal(BODY_CONTACT_SHEET.characters.length, 40);
 
 // Exercise actual catalog IDs instead of assuming they match the design slugs.
 import { politicalCast } from "../../src/politicalCast.js";

@@ -113,5 +113,90 @@
     "id": "rf-zelenskyy",
     "slug": "zelenskyy",
     "name": "Volodymyr Zelenskyy"
+  },
+  {
+    "id": "ai-chan",
+    "slug": "ai-chan",
+    "name": "Ai-chan"
+  },
+  {
+    "id": "brian",
+    "slug": "brian",
+    "name": "Brian"
+  },
+  {
+    "id": "dekisugi",
+    "slug": "dekisugi",
+    "name": "Dekisugi"
+  },
+  {
+    "id": "joey",
+    "slug": "joey",
+    "name": "Joey"
+  },
+  {
+    "id": "johnny-bravo",
+    "slug": "johnny-bravo",
+    "name": "Johnny Bravo"
+  },
+  {
+    "id": "lois",
+    "slug": "lois",
+    "name": "Lois"
+  },
+  {
+    "id": "mean-man",
+    "slug": "mean-man",
+    "name": "Mean man"
+  },
+  {
+    "id": "mitzi",
+    "slug": "mitzi",
+    "name": "Mitzi"
+  },
+  {
+    "id": "monica",
+    "slug": "monica",
+    "name": "Monica"
+  },
+  {
+    "id": "nene",
+    "slug": "nene",
+    "name": "Nene"
+  },
+  {
+    "id": "nobita",
+    "slug": "nobita",
+    "name": "Nobita"
+  },
+  {
+    "id": "olive",
+    "slug": "olive",
+    "name": "Olive"
+  },
+  {
+    "id": "peter",
+    "slug": "peter",
+    "name": "Peter"
+  },
+  {
+    "id": "popeye",
+    "slug": "popeye",
+    "name": "Popeye"
+  },
+  {
+    "id": "rachel",
+    "slug": "rachel",
+    "name": "Rachel"
+  },
+  {
+    "id": "shinchan",
+    "slug": "shinchan",
+    "name": "Shinchan"
+  },
+  {
+    "id": "shizuka",
+    "slug": "shizuka",
+    "name": "Shizuka"
   }
 ]

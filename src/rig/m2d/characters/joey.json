@@ -1,0 +1,184 @@
+{
+ "schema_version": "1.0",
+ "slug": "joey",
+ "name": "Joey",
+ "id": "joey",
+ "family": "core",
+ "show": "Friends",
+ "kind": "adult",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "adult_cartoon",
+  "head_body_ratio": "1:3.4"
+ },
+ "palette": {
+  "skin": "#eab086",
+  "hair": "#2a1e18",
+  "outline": "#241611",
+  "top": "#3b2e29",
+  "bottoms": "#31517d",
+  "shoes": "#4a3220"
+ },
+ "hair": {
+  "style": "spiky",
+  "color": "#2a1e18"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 112,
+  "belly": 0.25,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#3b2e29",
+    "bottoms": "#31517d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#31556e",
+    "bottoms": "#3a4a63",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#31556e",
+    "bottoms": "#3a4a63",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#31556e",
+    "bottoms": "#3a4a63",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#31556e",
+    "bottoms": "#3a4a63",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#31556e",
+    "bottoms": "#3a4a63",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "normal sandwich",
+ "signature_animation": "sandwich-protect + how-you-doin head tilt",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Cheerful food lover, big grin",
+ "face_geometry": {
+  "eye": "almond, heavy upper lid",
+  "eye_spacing": 0.42,
+  "nose": "straight medium, rounded tip",
+  "mouth": "wide grin, upper teeth row",
+  "brow": "thick straight, low",
+  "jaw": "square-soft, strong chin",
+  "cheek": "full, dimple left"
+ },
+ "body_shaping": {
+  "head_body": "1:3.4",
+  "height_cm": 178,
+  "shoulder": "broad 112px",
+  "torso": "athletic, slight belly 0.25",
+  "limbs": "upper arm thick, forearm normal"
+ },
+ "hair_detail": "dark brown side-part, forehead lock falling, strand layers, volume top",
+ "outfit_construction": "leather jacket option, fitted tee, blue jeans, boots; sandwich normal 18cm two-hand grip",
+ "expression_sheet": [
+  "how-you-doin smirk",
+  "food protect glare",
+  "confused squint",
+  "big grin",
+  "puppy eyes"
+ ],
+ "animation_timing": "tilt 180ms, hold 600ms, sandwich raise on stress",
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/joey.svg",
+  "show_folder": "friends",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "body": "stockiest/broadest silhouette, wide jacket+arms+stance, olive-tan skin",
+   "face": "Matt LeBlanc caricature: heavy tapered brows low over droopy-lidded brown almond eyes, broad nose, square jaw + flat chin, asymmetric how-you-doin smirk, jaw stubble, thick neck, forehead lock",
+   "hair": "dark swept mass, forehead lock, sideburns, strand highlights",
+   "outfit": "open worn leather jacket (lapels, zip teeth, stitching, pockets, sheen), white tee, jeans with stitching/cuffs, belt buckle, laced boots",
+   "palette": {
+    "boots": "#4a3220",
+    "hair": "#2a1e18",
+    "jacket": "#3b2e29",
+    "jacketShadow": "#261c18",
+    "jeans": "#31517d",
+    "skin": "#eab086",
+    "tee": "#f4efe4"
+   },
+   "prop": {
+    "grip": "fingers wrapped over front, palm under",
+    "layers": [
+     "square bread+crust",
+     "meat",
+     "cheese drip",
+     "tomato",
+     "lettuce frill"
+    ],
+    "name": "deli sandwich",
+    "realSizeNote": "normal hand-and-a-half sandwich, NOT oversized/plate/burger dome",
+    "sizePx": [
+     112,
+     106
+    ]
+   },
+   "proportions": {
+    "faceShape": "square-soft jaw, broad chin",
+    "headUnits": 3.8,
+    "shoulderWidth": 212,
+    "waistWidth": 172
+   },
+   "signatureAnimation": {
+    "name": "how-you-doin grin + sandwich raise",
+    "timingMs": {
+     "browRaise": 180,
+     "headTiltDeg": 6,
+     "hold": 900,
+     "loop": 2400,
+     "sandwichRaisePx": 18
+    }
+   },
+   "vibe": "food-proud golden retriever; Joey doesn't share food"
+  }
+ }
+}

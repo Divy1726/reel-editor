@@ -1,3 +1,4 @@
+import { stageHair } from "./stageArt.js";
 const ink = "#19121a",
   ivory = "#fff9e6";
 export function drawToonFace({
@@ -51,7 +52,11 @@ export function drawToonFace({
             0.016,
           );
     }
-    oval(0.022, 0.032, 0.479, 0.476, skin, 0.023);
+    if (c.stageTwo && ["joey", "johnny-bravo", "mean-man", "monica"].includes(c.id))
+      rect(-.443, -.438, .93, .945, c.id === "monica" ? .338 : .267, skin, .023);
+    else if (c.stageTwo && c.id === "shinchan")
+      path("M-.42 .04 Q-.48 -.48 .02 -.44 Q.46 -.45 .49 -.03 Q.69 .04 .48 .31 Q.23 .57 -.19 .45 Q-.47 .31 -.42 .04Z",skin,.023);
+    else oval(0.022, 0.032, 0.479, 0.476, skin, 0.023);
     ctx.save();
     ctx.clip();
     path("M-.5 -.45 Q-.4 .56 .44 .356 L.34 .59 L-.52 .58Z", "#7320174a", 0);
@@ -65,7 +70,8 @@ export function drawToonFace({
     line("#753d2d", 0.013, -0.471, 0.108, -0.448, 0.075, -0.408, 0.104);
     ctx.save();
     ctx.rotate(sway * 0.24);
-    if (style === "cap") {
+    if (c.stageTwo) stageHair(c, path, oval, rect, line);
+    else if (style === "cap") {
       rect(-0.468, -0.55, 0.91, 0.245, 0.095, c.jacket);
       rect(-0.175, -0.349, 0.827, 0.082, 0.039, "#ffc038");
       oval(0.076, -0.451, 0.067, 0.065, ivory);
@@ -101,9 +107,11 @@ export function drawToonFace({
   const skeptical =
     ["Smirk", "Deadpan", "Suspicious", "Angry", "Sarcastic"].includes(mood) ||
     s.expression === "Sarcastic";
-  const eyeRadius = rig.family.eye;
+  const glasses = c.stageTwo && ["nobita","peter"].includes(c.id);
+  const eyeRadius = rig.family.eye * (!c.stageTwo ? 1 : glasses ? .79 : c.id === "shinchan" ? .6 : c.adult ? .84 : 1);
+  const spacing = c.stageTwo ? c.deepDetail.face.eye_spacing * .43 : .179;
   for (const q of [-1, 1]) {
-    const x = 0.071 + q * (adult ? parts.p.spacing * 1.23 : 0.179),
+    const x = 0.071 + q * (adult ? parts.p.spacing * 1.23 : spacing),
       y = adult ? -0.037 : -0.066;
     const blinkScale = Math.max(0.024, 1 - blink - (q > 0 ? acting.wink : 0));
     const r =
@@ -111,7 +119,7 @@ export function drawToonFace({
       (1 +
         Math.max(-0.06, Math.min(0.12, face.wide * 0.23)) +
         beat.eyes * (adult ? 0.043 : 0.115));
-    const h = r * blinkScale * (adult ? parts.p.aperture : 1.0) * (beat.m2d?.open ?? 1);
+    const h = r * blinkScale * (adult ? parts.p.aperture : c.stageTwo && c.id === "popeye" && q < 0 ? .15 : 1.0) * (beat.m2d?.open ?? 1);
     const tilt =
       (mood === "Angry"
         ? -0.071
@@ -200,7 +208,7 @@ export function drawToonFace({
     }
     line(
       adult ? parts.p.brow : ink,
-      adult ? 0.026 : 0.017,
+      adult ? 0.026 : c.stageTwo && c.id === "shinchan" ? .055 : 0.017,
       x - q * r * 0.73,
       by - tilt,
       x,
@@ -208,7 +216,12 @@ export function drawToonFace({
       x + q * r * 0.68,
       by + tilt,
     );
-    if (style === "cap" && !adult) oval(x, y, 0.178, 0.18, null, 0.018);
+    if (c.stageTwo && c.id === "johnny-bravo")
+      oval(x, y, .18, .135, ink, .014, q * -.16);
+    if (glasses) {
+      oval(x, y, .177, .179, null, .027);
+      line(ink, .021, x + q*.17, y, x + q*.26, y-.044);
+    } else if (!c.stageTwo && style === "cap" && !adult) oval(x, y, 0.178, 0.18, null, 0.018);
     if (mood === "Embarrassed" || (mood === "Happy" && !adult))
       oval(x + q * 0.038, 0.147, 0.065, 0.023, "#dc42294f", 0);
     if (s.marks && mood === "Sad")
@@ -241,7 +254,14 @@ export function drawToonFace({
       }
       line("#7d37294d", 0.011, -0.104, -0.237, 0.014, -0.242, 0.206, -0.233);
     }
+  } else if (c.stageTwo && c.id === "brian") {
+    oval(.23, .077, .21, .094, skin, .014);
+    oval(.404, .038, .109, .084, ink, .01);
   } else path("M.078 .108 C.166 .011 .238 .124 .137 .147", skin, 0.015);
+  if (glasses || (c.stageTwo && c.id === "johnny-bravo"))
+    line(ink,.024,.032,-.082,.108,-.082);
+  if (c.stageTwo && ["peter","popeye"].includes(c.id))
+    path("M-.15 .44 Q-.07 .586 .04 .493 Q.18 .585 .27 .434",skin,.017);
   if (s.sunglasses) {
     rect(-0.322, -0.392, 0.765, 0.052, 0.019, ink);
     for (const q of [-1, 1])

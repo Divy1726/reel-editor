@@ -1,0 +1,170 @@
+{
+ "schema_version": "1.0",
+ "slug": "brian",
+ "name": "Brian",
+ "id": "brian",
+ "family": "core",
+ "show": "Family Guy",
+ "kind": "dog",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "absurd_cartoon",
+  "head_body_ratio": "1:3.4"
+ },
+ "palette": {
+  "skin": "#fbf9f2",
+  "hair": "#fbf9f2",
+  "outline": "#241611",
+  "top": "#fbf9f2",
+  "bottoms": "#fbf9f2",
+  "shoes": "#fbf9f2"
+ },
+ "hair": {
+  "style": "dog-ears",
+  "color": "#fbf9f2"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": null,
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 90,
+  "belly": 0.2,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#fbf9f2",
+    "bottoms": "#fbf9f2",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#f4f1ea",
+    "bottoms": "#f4f1ea",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#f4f1ea",
+    "bottoms": "#f4f1ea",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#f4f1ea",
+    "bottoms": "#f4f1ea",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#f4f1ea",
+    "bottoms": "#f4f1ea",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#f4f1ea",
+    "bottoms": "#f4f1ea",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "martini glass",
+ "signature_animation": "martini sip + deadpan blink",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "White dog, red collar",
+ "face_geometry": {
+  "eye": "half-lid deadpan, dot pupils",
+  "eye_spacing": 0.36,
+  "nose": "black dog nose oval",
+  "mouth": "long muzzle, flat line / smirk",
+  "brow": "raised one brow",
+  "jaw": "dog muzzle, chin small",
+  "cheek": "white fur, ear flop"
+ },
+ "body_shaping": {
+  "head_body": "1:2.8 dog upright",
+  "height_cm": 90,
+  "shoulder": "dog narrow 68px",
+  "torso": "white barrel, belly",
+  "limbs": "dog arms, paw fingers, tail wag slow, hind legs"
+ },
+ "hair_detail": "white fur, floppy ears",
+ "outfit_construction": "red collar gold tag, martini glass prop",
+ "expression_sheet": [
+  "deadpan",
+  "martini smug",
+  "writer serious",
+  "eye roll"
+ ],
+ "animation_timing": "sip 400ms, ear lag, tail 600ms",
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/brian.svg",
+  "show_folder": "family-guy",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "palette": {
+    "collar": "#d92323",
+    "fur": "#fbf9f2",
+    "fur_shadow": "#ddd6c4",
+    "glass": "#cfeef7",
+    "martini": "#f2d06b",
+    "nose": "#161616",
+    "olive": "#5d7a2e",
+    "tag": "#f2c230"
+   },
+   "pose": "smug martini hold: right paw up holding stem, olive on toothpick, heavy lids, smirk under muzzle, left paw down",
+   "proportions": {
+    "collar": "red band y368-452 + gold tag r26",
+    "ears_len": 240,
+    "feet": "big ovals rx62 with toe lines",
+    "muzzle": "x285-505 y232-390, black oval nose at tip (478,292)",
+    "torso_w": 265
+   },
+   "signature_animation": {
+    "ear_lag_ms": 120,
+    "ear_swing_deg": 6,
+    "glass_raise_px": 26,
+    "head_tilt_back_deg": 7,
+    "lid_blink_slow": true,
+    "loop_ms": 1600,
+    "name": "martini_sip_ear_lag",
+    "olive_bob_px": 3,
+    "tail_wag_deg": [
+     -5,
+     5
+    ]
+   },
+   "silhouette": "upright white dog, kidney-bean torso no neck, muzzle brick protruding 3/4, floppy ears to shoulders, tail out left"
+  }
+ }
+}

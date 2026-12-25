@@ -28,6 +28,8 @@ const dark = "#221b2d",
 const { PI, sin, cos } = Math;
 import { designFor, hairMotion, expressionAt } from "./rig/design.js";
 import { inkHand, handPlan, handFrame } from "./rig/hands.js";
+import { signatureTrack } from "./stageTwoCast.js";
+import { stageProp } from "./rig/stageArt.js";
 import { paintArm } from "./rig/inkArm.js";
 import { bodyFor, postureFor, applyPosture, projectedArm, traceTorso } from "./pure2d/body.js";
 export function inkActor(k, root, c, s, chairPose) {
@@ -236,6 +238,13 @@ export function inkActor(k, root, c, s, chairPose) {
           squint:acting.squint+motion.frame.squint*.4,lower:acting.lower+(motion.channels.gazeY||0)*.12};
       }
       B.gaze = gaze;
+      ctx.save();
+      if (c.stageTwo) {
+        const ratio = parseFloat(c.deepDetail.body.head_body.split(":")[1]) || 3.4;
+        const size = Math.max(.84, Math.min(1.04, 1 - (ratio - 2.6)*.106));
+        ctx.translate(0, (1-size)*.44);
+        ctx.scale(c.id === "olive" ? size*.88 : size, size);
+      }
       drawToonFace({
         ctx,
         c,
@@ -268,11 +277,16 @@ export function inkActor(k, root, c, s, chairPose) {
         ctx.translate(0.013, 0.107);
         ctx.scale(0.78, 0.56);
       }
+      if (c.stageTwo && (c.adult || c.id === "brian")) {
+        ctx.translate(.018,.068);
+        ctx.scale(.78,.74);
+      }
       if(motion){
         const scale=1+Math.max(-.1,Math.min(.13,(motion.channels.mouthWidth||0)*.17));
         ctx.scale(scale,1);
       }
       toonMouth(ctx,s,speech,smile+(motion?.frame.corner||0),B,oval,line);
+      ctx.restore();
       ctx.restore();
       if (m2d && s.marks !== false && !s.subtle) k.motion.drawM2DOverlays(ctx,s,B.build*B.energy,adult);
       return;
@@ -505,6 +519,9 @@ export function inkActor(k, root, c, s, chairPose) {
         ? track.sample(t, cartoonBeat(s,t),volume)
         : cartoonBeat(s, t)
       : null;
+    const signature = toon && c.stageTwo && ["Talk","Stand","React","Listen","Dance"].includes(a)
+      && !s.drink && !crossed && !handsUp && !call && !s.subtle
+      ? signatureTrack(c, t) : null;
     const seat = seated(s, u),
       g = gait(a, strideTime(s, t), seat, u),
       beat = t + (s.start || 0) + 0.32,
@@ -568,7 +585,7 @@ export function inkActor(k, root, c, s, chairPose) {
       ctx.translate(x, -ankle.y);
       ctx.rotate(angle);
       if (chairPose) ctx.scale(0.86, 1);
-      rect(-0.133, -0.082, 0.364, 0.165, 0.073, dark);
+      rect(-0.133, -0.082, 0.364, 0.165, 0.073, c.stageTwo ? c.shoes : dark);
       rect(-0.136, 0.034, 0.384, 0.056, 0.022, paper);
       line(c.trim || jacket, 0.023, 0.017, -0.055, 0.054, -0.03, 0.106, -0.064);
       ctx.restore();
@@ -578,6 +595,12 @@ export function inkActor(k, root, c, s, chairPose) {
     if (toon) rig.body(ctx, B, beat, m);
     if (adult) ctx.scale(1, rig.family.torso);
     ctx.rotate(0.5 * leanFor(a, t, u));
+    if (signature) {
+      const gain = Math.min(1, B.build * B.energy);
+      ctx.rotate(gain * (.42 * signature.lean + .03 * signature.shake * sin(t * 39)));
+      const flex = gain * (signature.stretch - signature.squash) * .55;
+      ctx.scale(1 - flex * .45, 1 + flex);
+    }
     if (m2d && B?.m2d) {
       const f=B.m2d.frame;
       ctx.translate(f.shift, f.bob);
@@ -710,6 +733,9 @@ export function inkActor(k, root, c, s, chairPose) {
         x += ((raise ? 0.61 : 0.5) - x) * lift;
         y += ((raise ? -0.75 : -0.44) - y) * lift;
       }
+      if (signature && q < 0 && !hands[0].grip && !goal) {
+        y -= (signature.armRaise * .32 + signature.propLift * .19) * B.build;
+      }
       if (toon && !walk && !dance && !driving) {
         if(m2d && !s.drink && !crossed && !handsUp && !phonePose(a) && !call &&
           ["Talk","Stand","Point","Listen","React"].includes(a)){
@@ -791,6 +817,7 @@ export function inkActor(k, root, c, s, chairPose) {
       }
       const tank = c.cut === "tank";
       const armPaint = {sx,sy,ex,ey,x,y,depth,width:body.armWidth,
+        forearmBulge: c.stageTwo && c.id === "popeye" ? .054 : 0,
         skin,sleeve,dark,short,tank,dress:c.cut==="dress",adult};
       paintArm(ctx,armPaint);
       // Bridge the upper seam to the chest, leaving the underarm contour
@@ -823,6 +850,8 @@ export function inkActor(k, root, c, s, chairPose) {
             ctx.restore();
           }
         }
+        if (signature && q < 0 && !hands[0].grip && !goal)
+          stageProp(ctx, c.id, x, y, oval, rect, line);
         if (toon && a === "Read" && q < 0) {
           ctx.save();
           ctx.translate(0, y);
@@ -932,6 +961,22 @@ export function inkActor(k, root, c, s, chairPose) {
       line("#34132545", 0.052, -0.269, -0.52, -0.261, -0.122, -0.204, -0.023);
       line("#27151971", 0.012, -0.263, -0.036, 0.232, -0.036);
       oval(0.012, -0.677, 0.138, 0.069, skin, 0.022);
+      if (c.stageTwo && (!c.outfit || c.outfit === "original")) {
+        if (c.id === "brian") {
+          rect(-.224,-.635,.448,.078,.03,"#da2320",.013);
+          oval(.04,-.535,.049,.054,gold,.012);
+        } else if (c.id === "joey") {
+          rect(-.118,-.595,.236,.52,.022,shirt,.013);
+          for (const q of [-1,1]) line(dark,.018,q*.214,-.56,q*.134,-.45,q*.175,-.39,q*.114,-.21);
+        } else if (c.id === "monica") {
+          rect(-.14,-.482,.28,.42,.02,"#eee2ce",.014);
+          for (const q of [-1,1]) line("#eee2ce",.032,q*.11,-.48,q*.16,-.632);
+        } else if (["peter","popeye","mean-man"].includes(c.id)) {
+          rect(-body.hipHalf,-.099,body.hipHalf*2,.071,.02,dark,.012);
+          rect(-.052,-.108,.104,.086,.015,gold,.015);
+          for (let j=0;j<3;j++) oval(.012,-.46+j*.12,.018,.018,c.id==="peter"?paper:gold,.009);
+        }
+      }
     } else if (top) drawInkTop(ctx, top, c, seat);
     else {
       traceTorso(ctx, body);

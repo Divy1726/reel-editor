@@ -93,6 +93,7 @@ export function RoleLibrary({
 }) {
   const [name, setName] = useState("");
   const card = (item) =>
+    item.stageTwo ? "/" + item.card :
     d.look === "Toon" || d.look === "M2D" || d.look === "Facet"
       ? "/cast/" + d.look + "/" + item.id + ".webp"
       : item.thumbnail || "/cast/" + item.id + ".webp";
@@ -305,10 +306,11 @@ export function RoleLibrary({
                         <UserRound size={32} />
                       </span>
                     ) : (
-                      <img src={card(item)} alt="" />
+                      <img className={item.stageTwo ? "stage-card" : undefined} src={card(item)} alt="" />
                     )}
                     <span className="sr-choice-label">
                       {item.name || "Untitled"}
+                      {item.stageTwo && <small>{item.show}</small>}
                       {voice && (
                         <small>
                           {item === turbo

@@ -1,0 +1,181 @@
+{
+ "schema_version": "1.0",
+ "slug": "nobita",
+ "name": "Nobita",
+ "id": "nobita",
+ "family": "core",
+ "show": "Doraemon",
+ "kind": "kid",
+ "canvas": {
+  "width": 600,
+  "height": 900
+ },
+ "proportions": {
+  "style": "absurd_cartoon",
+  "head_body_ratio": "1:2.6"
+ },
+ "palette": {
+  "skin": "#ffd9b0",
+  "hair": "#26221f",
+  "outline": "#241611",
+  "top": "#ffd21f",
+  "bottoms": "#274b9f",
+  "shoes": "#e23b3b"
+ },
+ "hair": {
+  "style": "messy-kid",
+  "color": "#26221f"
+ },
+ "face": {
+  "eye_style": "huge_round",
+  "mouth_default": "grin",
+  "glasses": "round",
+  "beard": null
+ },
+ "build": {
+  "shoulder_half_width": 94,
+  "belly": 0.12,
+  "arm_style": "noodle"
+ },
+ "wardrobe": {
+  "default_look": "look-1",
+  "looks": [
+   {
+    "id": "look-1",
+    "name": "Signature",
+    "top": "#ffd21f",
+    "bottoms": "#274b9f",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-2",
+    "name": "Casual",
+    "top": "#f2c531",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-3",
+    "name": "Party",
+    "top": "#f2c531",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-4",
+    "name": "Home",
+    "top": "#f2c531",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-5",
+    "name": "Outdoor",
+    "top": "#f2c531",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   },
+   {
+    "id": "look-6",
+    "name": "Formal",
+    "top": "#f2c531",
+    "bottoms": "#315b7d",
+    "accent": "#f3ead9"
+   }
+  ]
+ },
+ "prop": "glasses",
+ "signature_animation": "cry fountain + begging hands",
+ "expressions": [
+  "neutral",
+  "grin",
+  "shock",
+  "angry",
+  "cry",
+  "love",
+  "smug",
+  "sleepy"
+ ],
+ "notes": "Round glasses, yellow shirt",
+ "face_geometry": {
+  "eye": "big round behind glasses, dot pupils",
+  "eye_spacing": 0.46,
+  "nose": "small round",
+  "mouth": "wide cry open / small wobble",
+  "brow": "worried raised inner",
+  "jaw": "round, weak chin",
+  "cheek": "chubby kid"
+ },
+ "body_shaping": {
+  "head_body": "1:2.5",
+  "height_cm": 140,
+  "shoulder": "slumped 80px",
+  "torso": "soft kid, posture droop",
+  "limbs": "thin arms, begging hands clasp"
+ },
+ "hair_detail": "straight black, straight bangs, cowlick strands",
+ "outfit_construction": "yellow polo white collar, navy shorts, white socks, blue shoes, big round glasses black frame",
+ "expression_sheet": [
+  "cry fountain",
+  "begging puppy",
+  "zero-marks shock",
+  "sleepy",
+  "determined rare"
+ ],
+ "animation_timing": "cry shake 120ms, tears arc, beg bounce",
+ "detail_pass": "deep-2026-12-25",
+ "peak": {
+  "approved": "2026-12-25",
+  "card": "cast/M2D/stage-two/nobita.svg",
+  "show_folder": "doraemon-show",
+  "canvas": {
+   "width": 600,
+   "height": 900
+  },
+  "params": {
+   "proportions": "SHORTEST/slumped: head top ~182, huge head 208w, glasses r56 with bridge gap wider than cheeks, straight flat bangs, drooped shoulders, limp arms past shorts, knock-knees, splayed shoes",
+   "palette": {
+    "hair": "#26221f",
+    "skin": "#ffd9b0",
+    "shirt": "#ffd21f",
+    "shorts": "#274b9f",
+    "shoes": "#e23b3b",
+    "tears": "#5ec8f2"
+   },
+   "face": "HUGE round glasses r=60 dominating face, worried raised brows, pupils up, wavy cry mouth, tear streaks + flying tears",
+   "hair": "straight black bangs, top spikes, strand lines",
+   "body": "drooped shoulder caps, limp hanging arms, loose fingers",
+   "outfit": "yellow polo white collar + buttons, blue shorts, white socks, red-white sneakers",
+   "prop": "big round glasses",
+   "signature_animation": "cry fountain: head shakes, tears arc both sides, glasses bounce/fog, shoulders heave, mouth wails",
+   "bg": "Nobita room: window+curtains, study desk green lamp/books/paper, futon+pillow, bookshelf, clock, calendar, tatami",
+   "bg_anchors": {
+    "window": [
+     392,
+     140,
+     568,
+     356
+    ],
+    "desk": [
+     420,
+     506,
+     588,
+     732
+    ],
+    "futon": [
+     4,
+     646,
+     228,
+     762
+    ],
+    "bookshelf": [
+     18,
+     300,
+     136,
+     600
+    ],
+    "ground_y": 742
+   }
+  }
+ }
+}

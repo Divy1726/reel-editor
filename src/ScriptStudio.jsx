@@ -55,6 +55,7 @@ import { activeProfile, original } from "./learning.js";
 import { localRequest } from "./director.js";
 import { parseStory, choices, soundFor, recoverShotAction } from "./story.js";
 import {politicalCast} from "./politicalCast.js";
+import { stageTwoCast } from "./stageTwoCast.js";
 import { originals, guestCast } from "./characters.js";
 import {
   narration,
@@ -455,7 +456,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
       apply(actor);
     });
   }
-  const people = [...originals, ...guestCast, ...politicalCast, ...d.people];
+  const people = [...originals, ...guestCast, ...stageTwoCast, ...politicalCast, ...d.people];
   const cast = Object.fromEntries(
     ["Boy", "Girl"].map((r, i) => [
       r,
@@ -522,7 +523,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
         plan?.staging?.cast?.[r]?.place ||
         (d.world !== "Auto" ? d.world :
           wardrobeRules.find(rule => rule.role === r && rule.places.length && (!rule.range || rule.range[0] === 0))?.places[0] ||
-          (inspect ? "Home" : "Cafe"));
+          cast[r]?.previewPlace || (inspect ? "Home" : "Cafe"));
       return {
         ...demo,
         ...(saved || {}),
@@ -533,7 +534,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
         wardrobe: undefined,
       };
     },
-    [d.shots, shot, changed, d.world, plan, inspect, d.wardrobe, printing, wardrobeRules],
+    [d.shots, shot, changed, d.world, plan, inspect, d.wardrobe, printing, wardrobeRules, cast.Boy, cast.Girl],
   );
   const setup = React.useMemo(() => {
     if (audition) {

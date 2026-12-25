@@ -19,7 +19,7 @@ try {
         ? originals
         : group === "guest"
           ? guestCast
-          : politicalCast;
+          : group === "stage-two" ? (await import("/src/stageTwoCast.js")).stageTwoCast : politicalCast;
     const cv = document.createElement("canvas"),
       out = stage(cv, 360, 640, false, true);
     const sheet = document.createElement("canvas"),
@@ -29,17 +29,17 @@ try {
     sheet.height = Math.ceil(cast.length / cols) * 380;
     const cards = {};
     for (const [i, c] of cast.entries()) {
-      const role = ["girl", "mira", "nia"].includes(c.id) ? "Girl" : "Boy";
+      const role = c.role || (["girl", "mira", "nia"].includes(c.id) ? "Girl" : "Boy");
       const card = document.createElement("canvas");
       card.width = 288;
       card.height = c.portrait ? 360 : 250;
       const base = {
-        place: c.portrait ? "Office" : "Cafe",
+        place: c.previewPlace || (c.portrait ? "Office" : "Cafe"),
         actor: role,
         who: role,
-        action: c.portrait ? "Stand" : role === "Boy" ? "Point" : "Talk",
+        action: c.stageTwo ? "Stand" : c.portrait ? "Stand" : role === "Boy" ? "Point" : "Talk",
         light: "Day",
-        mood: c.portrait ? "Calm" : role === "Boy" ? "Happy" : "Smirk",
+        mood: c.stageTwo ? "Happy" : c.portrait ? "Calm" : role === "Boy" ? "Happy" : "Smirk",
         crowd: "Off",
         lens: "Wide",
         start: 0,
@@ -47,7 +47,7 @@ try {
         focus: "Performance",
         words: [],
         text: "",
-        gesture: role === "Girl" ? "Crossed" : "Auto",
+        gesture: !c.stageTwo && role === "Girl" ? "Crossed" : "Auto",
         mouthCues: [[0, 2, "D"]],
       };
       for (const look of (m2d ? ["M2D"] : toonOnly ? ["Toon"] : ["Toon", "Facet"])) {
@@ -56,7 +56,7 @@ try {
           { Boy: c, Girl: c },
           true,
         );
-        draw(0.51, c.portrait || role === "Girl" ? 0 : 0.92);
+        draw(0.51, c.stageTwo || c.portrait || role === "Girl" ? 0 : 0.92);
         if (m2d || look === "Toon")
           ctx.drawImage(
             cv,
