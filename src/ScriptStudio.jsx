@@ -1,3 +1,4 @@
+import { actingEnabled, actingStrength } from "./performance/strength.js";
 import { createLooks, flatCast } from "./characterLooks.js";
 import { BodyEditor } from "./BodyEditor.jsx";
 import { ShirtEditor } from "./ShirtEditor.jsx";
@@ -616,7 +617,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
         mouthCues: [],
         words: [],
         marks: false,
-        performanceLayer: d.performanceLayer ?? (d.look === "M2D"),
+        performanceLayer: actingEnabled(d),
         ...(inspect
           ? {
               look: d.look,
@@ -657,6 +658,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
     d.look,
     d.lipLeadMs,
     d.performanceLayer,
+    d.actingStrength,
     d.marks,
     chosen,
     audition,
@@ -1407,10 +1409,19 @@ function ScriptEditor({ studio, ratio, close, build }) {
                       (look) => update({ look }),
                     )}
                     <label className="sr-check">
-                      <input type="checkbox" checked={d.performanceLayer ?? (d.look === "M2D")}
+                      <input type="checkbox" checked={actingEnabled(d)}
                         onChange={(e) => update({ performanceLayer: e.target.checked })} />
                       Expressive acting
                     </label>
+                    {actingEnabled(d) && (
+                      <label className="sr-acting-strength">
+                        <span>Acting strength <strong>{actingStrength(d)}</strong></span>
+                        <input type="range" aria-label="Acting strength" min="0" max="200" step="1"
+                          value={actingStrength(d)}
+                          onChange={(e) => update({ actingStrength: Number(e.target.value) })} />
+                        <small><span>0 Subtle</span><span>100 Balanced</span><span>200 Full</span></small>
+                      </label>
+                    )}
                     {(d.look === "Toon" || d.look === "M2D" || d.look === "Ink") && (
                       <label className="sr-check">
                         <input
@@ -1428,6 +1439,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
                         <input type="range" aria-label="Lip lead" min="40" max="60" step="5"
                           value={d.lipLeadMs ?? 45}
                           onChange={(e) => update({ lipLeadMs: Number(e.target.value) })} />
+                        <small>How early the mouth moves before speech.</small>
                       </label>
                     )}
                   </div>

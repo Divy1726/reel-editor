@@ -1,3 +1,4 @@
+import { actingGain } from "./performance/strength.js";
 import { express } from "./performanceCurves.js";
 import { performanceDirection } from "./direction.js";
 import { nuance } from "./rig/nuance.js";
@@ -180,7 +181,7 @@ export function performancePose(s, t, u) {
   const cue = nuance(s, t, listen, trigger);
   const delta=(s.start||0)+t-(s.score?.stress??Infinity);
   const twistFace=s.score?.twist&&!s.edited&&!s.locked ? ease((delta+.12)/.27)*(1-ease((delta-.46)/.64)) : 0;
-  return express(s, performanceDirection(
+  const pose = express(s, performanceDirection(
     s,
     {
       gestureCue: motion,
@@ -243,6 +244,11 @@ export function performancePose(s, t, u) {
     },
     side,
   ), t);
+  const gain = actingGain(s);
+  if (gain === 1) return pose;
+  // Preserve intentional turns, gaze targets, blink and mouth timing.
+  return { ...pose, nod: pose.nod * gain, tilt: pose.tilt * gain,
+    head: s.action === "Turn" ? pose.head : pose.head * gain };
 }
 
 // Small production checks, in shot time. A single manual lock wins over edits.

@@ -1,3 +1,4 @@
+import { actingGain } from "../../performance/strength.js";
 import { actingTrack } from "../../pure2d/actingTrack.js";
 import { CharacterEngine } from "./engine.js";
 import { MouthTimeline } from "./mouth.js";
@@ -100,6 +101,19 @@ export function performanceTrack(c, s, adult) {
       );
     p.gaze = bound(f.glance + p.gazeX * 0.035, 0.03);
     layer?.(t, level, p, f);
+    const gain = actingGain(s);
+    if (gain !== 1) {
+      p.headTilt *= gain;
+      p.lean *= gain;
+      p.squash *= gain;
+      p.puff *= gain;
+      for (const hand of [p.handL, p.handR]) {
+        hand.x *= gain;
+        hand.y *= gain;
+        hand.bend *= gain;
+      }
+      p.frame = { ...p.frame, bob: p.frame.bob * gain };
+    }
     beat.smear = p.smear;
     return beat;
   }

@@ -1,3 +1,4 @@
+import { actingGain } from "../performance/strength.js";
 import { traceTorso } from "../pure2d/body.js";
 import { portraitDesign } from "../portraitDesign.js";
 const ink = "#181420",
@@ -17,15 +18,16 @@ export function cartoonBeat(s, t) {
     smooth((d + 0.11) / 0.11) * (1 - smooth((d - 0.035) / 0.21));
   const pop = (d) =>
     smooth((d + 0.065) / 0.065) * (1 - smooth((d - 0.16) / 0.31));
+  const gain = actingGain(s);
   const motion = (d) =>
     pop(d) - 0.28 * pulse(d + 0.13) - 0.12 * pulse(d - 0.39);
   return {
     delta,
     energy,
-    hand: energy * pulse(delta),
+    hand: energy * gain * pulse(delta),
     eyes: energy * motion(delta + 0.032),
-    head: energy * motion(delta),
-    body: energy * motion(delta - 0.048),
+    head: energy * gain * motion(delta),
+    body: energy * gain * motion(delta - 0.048),
     smear: Math.abs(delta + 0.032) < 1 / 30,
     build: smooth(t / 0.23),
   };

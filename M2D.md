@@ -2,7 +2,7 @@
 
 Select Script to Reel → Characters → M2D, or Create → Visual style → M2D. Both controls use the same project value. Regenerate the opening to update existing footage. Ask AI accepts “switch to M2D” on editable generated shots. The brief recognises “Style: M2D” and reports a mismatch if a different style is selected.
 
-Expressive acting enables additional movement, reaction and camera accents. It defaults on for M2D and off for older styles. An explicit checkbox choice overrides the default. Comic reactions controls drawn marks. Lip lead is adjustable from 40 to 60 ms. Use SFX: None to suppress extra sound accents on a scene.
+Expressive acting enables additional movement, reaction and camera accents. It defaults on for M2D and off for older styles. An explicit checkbox choice overrides the default. Comic reactions controls drawn marks. With Expressive acting on, Acting strength ranges from 0 (subtle, 10% of accent movement) through 100 (balanced, the default) to 200 (the previous full effect). The switch preserves the slider setting. Lip lead is independent. It starts mouth cues 40 to 60 ms before speech in Toon and M2D, with a default of 45 ms. Use SFX: None to suppress extra sound accents on a scene.
 
 ## Example
 

@@ -135,6 +135,18 @@ try {
   if (!live) {
     await label("Creative brief").fill(silentBrief);
     await label("Visual style").selectOption(process.env.M2D ? "M2D" : process.env.CARTOON ? "Toon" : "Ink");
+    if (process.env.M2D) {
+      const strength = label("Acting strength");
+      assert.equal(await strength.inputValue(), "100");
+      await strength.fill("0");
+      await label("Expressive acting").uncheck();
+      assert.equal(await strength.count(), 0);
+      await label("Expressive acting").check();
+      assert.equal(await strength.inputValue(), "0");
+      await strength.fill("200");
+      await strength.fill("62");
+      assert.equal(await label("Lip lead").inputValue(), "45");
+    }
     await label("Boy character").selectOption("arlo");
     await label("Girl character").selectOption("nia");
     await label("Comic reactions").uncheck();

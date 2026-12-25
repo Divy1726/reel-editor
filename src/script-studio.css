@@ -177,6 +177,24 @@
 .sr-shell .sr-print .sr-ink-picker input[type="color"]{width:46px;height:36px;padding:3px;flex:none;cursor:pointer;border:1px solid #48484f;border-radius:7px;background:#18181b}
 .sr-print .sr-ink-picker small{display:block;font-variant-numeric:tabular-nums;margin-top:3px}
 .sr-print small{flex:1;min-width:130px;color:var(--muted)}
+.sr-shell .sr-acting-strength {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+}
+.sr-acting-strength > span, .sr-acting-strength small {
+  display: flex;
+  justify-content: space-between;
+}
+.sr-acting-strength strong { color: var(--red); font-variant-numeric: tabular-nums; }
+.sr-shell .sr-acting-strength input[type="range"] {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  height: 20px;
+  cursor: pointer;
+}
+.sr-fields label small { color: var(--muted); font-size: 11px; font-weight: 400; }
 .sr-fields label {
   margin: 10px 0 2px;
 }

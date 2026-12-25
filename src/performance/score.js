@@ -1,3 +1,4 @@
+import { actingGain } from "./strength.js";
 // Universal Performance Layer — one performance score for every character
 // and every style. Toon 2D, M2D, Clay 3D, Low Poly 3D (Facet), Ink, Facet
 // shading and imported GLB/VRM all sample the SAME channels; style adapters
@@ -219,13 +220,26 @@ export function bodyExtremes(s, t, family = "core") {
 export function universalPerformance(s, t, c) {
   if (s?.performanceLayer === false) return null;
   const family = familyOf(s, c);
+  const gain = actingGain(s);
+  const body = bodyExtremes(s, t, family);
+  const reaction = listenerReaction(s, t, family);
+  const hands = handActing(s, t, family);
+  if (gain !== 1) {
+    // Scale accents, never the distance needed to complete a turn or fall.
+    for (const key of ["lean", "squash", "stretch", "recoil", "tremble"])
+      body[key] *= gain;
+    for (const key of ["flinch", "eyeDart", "nodAlong", "recoil"])
+      reaction[key] *= gain;
+    hands.micro.x *= gain;
+    hands.micro.y *= gain;
+  }
   return {
     family, look: s.look || "Clay",
-    hands: handActing(s, t, family),
+    hands,
     prop: propBusiness(s, t, family),
-    reaction: listenerReaction(s, t, family),
+    reaction,
     face: faceExtremes(s, t, family),
-    body: bodyExtremes(s, t, family),
+    body,
     stressDelta: (s.start || 0) + t - stressAt(s, t),
   };
 }

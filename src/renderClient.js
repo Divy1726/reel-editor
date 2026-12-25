@@ -51,6 +51,7 @@ export async function backgroundHook(shots, cast, pcm, d, signal, stage) {
       lipLeadMs: d.lipLeadMs,
       drawnSet: d.drawnSet,
       performanceLayer: d.performanceLayer,
+      actingStrength: d.actingStrength,
       marks,
       wardrobe,
       script: d.script,
