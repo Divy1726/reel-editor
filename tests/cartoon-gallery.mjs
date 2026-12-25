@@ -10,7 +10,7 @@ page.on("console", (m) => {
 });
 try {
   await page.goto("http://127.0.0.1:5173/");
-  const result = await page.evaluate(async ({group,m2d,toonOnly}) => {
+  const result = await page.evaluate(async ({group,m2d,toonOnly,action}) => {
     const { originals, guestCast } = await import("/src/characters.js");
     const { politicalCast, suitFor } = await import("/src/politicalCast.js");
     const { stage } = await import("/src/clayStage.js");
@@ -36,8 +36,8 @@ try {
       const base = {
         place: c.previewPlace || (c.portrait ? "Office" : "Cafe"),
         actor: role,
-        who: role,
-        action: c.stageTwo ? "Stand" : c.portrait ? "Stand" : role === "Boy" ? "Point" : "Talk",
+        who: c.stageTwo && action === "Stand" ? "Narrator" : role,
+        action: c.stageTwo ? action : c.portrait ? "Stand" : role === "Boy" ? "Point" : "Talk",
         light: "Day",
         mood: c.stageTwo ? "Happy" : c.portrait ? "Calm" : role === "Boy" ? "Happy" : "Smirk",
         crowd: "Off",
@@ -56,7 +56,7 @@ try {
           { Boy: c, Girl: c },
           true,
         );
-        draw(0.51, c.stageTwo || c.portrait || role === "Girl" ? 0 : 0.92);
+        draw(0.51, c.stageTwo ? (action === "Stand" ? 0 : .63) : c.portrait || role === "Girl" ? 0 : 0.92);
         if (m2d || look === "Toon")
           ctx.drawImage(
             cv,
@@ -79,9 +79,9 @@ try {
     }
     out.close();
     return { cards, sheet: sheet.toDataURL().split(",")[1] };
-  }, {group,m2d:!!process.env.M2D,toonOnly:!!process.env.TOON_ONLY});
+  }, {group,action:process.env.ACTION || "Stand",m2d:!!process.env.M2D,toonOnly:!!process.env.TOON_ONLY});
   fs.writeFileSync(
-    ".local/" + (process.env.M2D?"m2d-":"") + group + ".png",
+    ".local/" + (process.env.M2D?"m2d-":"") + group + (process.env.ACTION || "") + ".png",
     Buffer.from(result.sheet, "base64"),
   );
   assert.deepEqual(errors, []);

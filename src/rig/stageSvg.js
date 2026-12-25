@@ -1,0 +1,478 @@
+// Drawing order and pivots in the supplied 600 x 900 SVGs (m2d 9b9a577).
+// Ranges are inclusive element indices, ignoring comments and whitespace.
+// Nested selectors preserve the parent transforms, styles and clip paths.
+const sheets = {
+  // bottom, neck, face width, mouth [x,y,r], eye line, ordered body layers, mouth, eyes
+  joey: [
+    852,
+    293,
+    170,
+    [303, 251, 39],
+    188,
+    "l1838-1852 b1853-1865 a1866-1874 r1875-1892 h1893",
+    "1893.29-30",
+    "1893.11-24",
+  ],
+  rachel: [
+    875,
+    279,
+    161,
+    [298, 244, 23],
+    181,
+    "h1838-1852 l1853-1875 b1876-1886 a1887-1900 r1901-1927 h1928",
+    "1928.35-37",
+    "1928.10-31",
+  ],
+  monica: [
+    853,
+    281,
+    154,
+    [301, 247, 23],
+    183,
+    "h1838-1850 l1851-1865 b1866-1890 a1891-1906 r1907-1926 h1927",
+    "1927.35-37",
+    "1927.10-31",
+  ],
+  dekisugi: [
+    847,
+    312,
+    218,
+    [301, 278, 26],
+    222,
+    "l372-393 b394-396 a397-403 r404-408 h409-410 b411-415 h416 l417 h418-420",
+    "409.20-21 416",
+    "409.12-17",
+  ],
+  nobita: [
+    840,
+    404,
+    225,
+    [300, 393, 39],
+    335,
+    "l151-170 b171-180 a181 r182 b183-189 h190-195",
+    "190.12-13",
+    "",
+  ],
+  shizuka: [
+    852,
+    363,
+    197,
+    [316, 324, 22],
+    271,
+    "l438-454 b455-462 a463-464 r465-466 b467-469 h470 b471-491",
+    "470.24-25",
+    "470.13-20",
+  ],
+  shinchan: [
+    838,
+    441,
+    308,
+    [312, 406, 85],
+    332,
+    "l116-130 b131-142 h143-145 b146-149 l150",
+    "144.15-17",
+    "144.9-12",
+  ],
+  nene: [
+    840,
+    427,
+    240,
+    [307, 424, 34],
+    373,
+    "l91-104 b105-108 h109-116 b117-142 h143-144 b145-150 l151",
+    "116.19-20",
+    "116.11-16",
+  ],
+  "ai-chan": [
+    838,
+    430,
+    225,
+    [310, 393, 28],
+    333,
+    "b93-100 l101-108 b109-121 h122 b123-124 h125-126 b127-130 l131",
+    "122.22-24",
+    "122.11-18",
+  ],
+  peter: [
+    850,
+    344,
+    219,
+    [300, 257, 48],
+    168,
+    "l269 a270 b271-272 h273-274 b276",
+    "274.3.1-3",
+    "274.2.0-5",
+  ],
+  brian: [
+    850,
+    421,
+    255,
+    [383, 349, 57],
+    195,
+    "a262-263 h264 l265-268 b269-271 h272-286 b287-292 a293-296 r297-305",
+    "278",
+    "280-285",
+  ],
+  lois: [
+    850,
+    322,
+    159,
+    [300, 300, 29],
+    212,
+    "l262-272 r273-277 b278-289 a290-293 b294-295 h296-326",
+    "321-324",
+    "312-317",
+  ],
+  "johnny-bravo": [
+    860,
+    339,
+    159,
+    [301, 325, 51],
+    263,
+    "l46-48 b49-59 a60 r61 b62-65 h66-83 b84 h85 b86-87",
+    "81-82",
+    "",
+  ],
+  mitzi: [
+    858,
+    278,
+    143,
+    [305, 251, 23],
+    196,
+    "b52-63 a64-73 h74-94 b95-96 h97 b98-99",
+    "89-91",
+    "82-86",
+  ],
+  popeye: [
+    851,
+    429,
+    204,
+    [300, 383, 53],
+    286,
+    "l226-228 b229-302 h303-319 b320",
+    "313-314 317",
+    "307-309",
+  ],
+  olive: [
+    865,
+    308,
+    132,
+    [306, 276, 15],
+    191,
+    "l226-229 b230 a231-238 h239-242 b243-246 h247-251 b252-253",
+    "250-251",
+    "",
+  ],
+  "mean-man": [
+    855,
+    364,
+    218,
+    [301, 311, 38],
+    239,
+    "l231-237 b238-243 h244-272 b273",
+    "260-263",
+    "266-270",
+  ],
+};
+// Hip and shoulder sockets, separated garment art, and a rear layer for long hair.
+// Use these for re-posed arms without leaving the original hand or prop behind.
+const tailoring = {
+  joey: [552, 98, 332, "1853-1865"],
+  rachel: [491, 66, 332, "1876-1886", "1838-1852"],
+  monica: [554, 70, 328, "1866-1888", "1838-1850"],
+  dekisugi: [508, 71, 349, "394-396 402-403 411-412"],
+  nobita: [559, 91, 456, "171-178"],
+  shizuka: [552, 64, 404, "455-462"],
+  shinchan: [607, 116, 477, "136-140 146-149"],
+  nene: [564, 78, 464, "105-108", "109-115"],
+  "ai-chan": [588, 76, 469, "100 109-115", "93-99"],
+  peter: [698, 138, 427, "271.0-9 272"],
+  brian: [716, 88, 491, "269-271 287-292"],
+  lois: [591, 78, 387, "278-289 294-295"],
+  "johnny-bravo": [585, 170, 382, "52-59 64-65"],
+  mitzi: [548, 62, 341, "54-63 66"],
+  popeye: [635, 88, 474, "229-233"],
+  olive: [488, 38, 365, "230"],
+  "mean-man": [568, 161, 357, "238"],
+};
+const cache = new Map();
+function elements(root, selector) {
+  const out = [];
+  for (const path of selector.split(" ").filter(Boolean)) {
+    const chain = path.split(".");
+    const [start, end = start] = chain.pop().split("-").map(Number);
+    const parent = chain.reduce((e, i) => e.children[i], root);
+    for (let i = start; i <= end; i++) {
+      const node = parent.children[i];
+      if (!node) throw Error("Card artwork changed at layer " + path);
+      out.push(node);
+    }
+  }
+  return out;
+}
+
+async function decode(root, defs, nodes) {
+  const svg = root.cloneNode(false);
+  svg.append(...defs.map((d) => d.cloneNode(true)));
+  for (const el of nodes) {
+    let node = el.cloneNode(true);
+    for (let p = el.parentElement; p && p !== root; p = p.parentElement) {
+      const wrapper = p.cloneNode(false);
+      wrapper.append(node);
+      node = wrapper;
+    }
+    svg.append(node);
+  }
+  const url = URL.createObjectURL(
+    new Blob([new XMLSerializer().serializeToString(svg)], {
+      type: "image/svg+xml",
+    }),
+  );
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    // Rasterize once, never rebuild SVG paths in the frame loop.
+    const canvas = document.createElement("canvas");
+    canvas.width = 600;
+    canvas.height = 900;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(image, 0, 0);
+    const pixels = ctx.getImageData(0, 0, 600, 900).data;
+    let left = 600,
+      right = 0,
+      top = 900,
+      bottom = 0;
+    for (let i = 3; i < pixels.length; i += 4)
+      if (pixels[i]) {
+        const x = (i >> 2) % 600,
+          y = Math.floor(i / 2400);
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+    if (right < left) return null;
+    const bitmap = await createImageBitmap(
+      canvas,
+      left,
+      top,
+      right - left + 1,
+      bottom - top + 1,
+    );
+    return { bitmap, left, top };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function loadSheet(id) {
+  const response = await fetch("/cast/M2D/stage-two/" + id + ".svg");
+  if (!response.ok) throw Error("Missing character drawing for " + id);
+  const root = new DOMParser().parseFromString(
+    await response.text(),
+    "image/svg+xml",
+  ).documentElement;
+  const [floor, neck, width, mouth, eye, parts, lipIds, eyeIds] = sheets[id];
+  const defs = Array.from(root.children).filter((e) =>
+    ["defs", "style"].includes(e.localName),
+  );
+  const layers = parts
+    .split(" ")
+    .map((part) => [part[0], elements(root, part.slice(1))]);
+  const lips = elements(root, lipIds),
+    eyes = elements(root, eyeIds);
+  const [lip, eyesLayer] = await Promise.all([
+    decode(root, defs, lips),
+    eyes.length && decode(root, defs, eyes),
+  ]);
+  for (const node of [...lips, ...eyes]) node.setAttribute("display", "none");
+  const drawings = [];
+  for (const [kind, nodes] of layers) {
+    const layer = await decode(root, defs, nodes);
+    if (layer) drawings.push({ kind, ...layer });
+  }
+  const [hip, shoulder, shoulderY, shirt, back] = tailoring[id];
+  const garment = await decode(
+    root,
+    defs,
+    shirt.split(" ").flatMap((part) => elements(root, part)),
+  );
+  const rear = back && (await decode(root, defs, elements(root, back)));
+  if (!lip || !garment || !drawings.length)
+    throw Error("Incomplete character layers for " + id);
+  return {
+    id,
+    floor,
+    neck,
+    width,
+    mouth,
+    eye,
+    drawings,
+    lip,
+    eyesLayer,
+    hip,
+    shoulder,
+    shoulderY,
+    garment,
+    rear,
+    scale: Math.min(2.77 / floor, 0.00338),
+  };
+}
+export function loadStageSheet(c) {
+  if (!c.stageTwo || !Object.hasOwn(sheets, c.id)) return;
+  if (!cache.has(c.id)) {
+    if (cache.size >= 6) cache.delete(cache.keys().next().value);
+    cache.set(
+      c.id,
+      loadSheet(c.id).catch((e) => {
+        cache.delete(c.id);
+        throw e;
+      }),
+    );
+  }
+  return cache.get(c.id);
+}
+
+function pivot(ctx, x, y, angle, sx = 1, sy = 1) {
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(sx, sy);
+  ctx.translate(-x, -y);
+}
+function paint(ctx, part) {
+  if (part) ctx.drawImage(part.bitmap, part.left, part.top);
+}
+function features(ctx, art, frame) {
+  const { speech, blink, mood } = frame;
+  const [x, y, r] = art.mouth;
+  if (art.eyesLayer) {
+    ctx.save();
+    pivot(ctx, 300, art.eye, 0, 1, 1 - 0.95 * blink);
+    paint(ctx, art.eyesLayer);
+    ctx.restore();
+  }
+  const open =
+    !frame.speaking || speech.shape === "A" || speech.shape === "X"
+      ? 0
+      : Math.min(1, speech.volume || 0);
+  const round = Math.min(1, speech.round || 0);
+  if (
+    !open &&
+    !frame.speaking &&
+    !/Sad|Angry|Nervous|Shocked|Confused/.test(mood)
+  ) {
+    paint(ctx, art.lip);
+    return;
+  }
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(r * (1 - 0.44 * round), r);
+  ctx.lineWidth = Math.max(0.045, 2.7 / r);
+  ctx.strokeStyle = "#251519";
+  ctx.fillStyle = "#591e2b";
+  ctx.beginPath();
+  const smile = /Happy|Smirk|Laugh/.test(mood)
+    ? 0.21
+    : /Sad|Angry|Nervous/.test(mood)
+      ? -0.16
+      : 0;
+  const h = open > 0.03 ? 0.09 + open * 0.52 : 0;
+  ctx.moveTo(-0.9, 0);
+  ctx.quadraticCurveTo(0, smile - h, 0.9, 0);
+  if (h) {
+    ctx.quadraticCurveTo(0, smile + 1.75 * h, -0.9, 0);
+    ctx.fill();
+    ctx.stroke();
+    ctx.clip();
+    ctx.fillStyle = "#ea7479";
+    ctx.beginPath();
+    ctx.ellipse(0, h * 0.86, 0.59, h * 0.41, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (round < 0.65) {
+      ctx.fillStyle = "#fff9ee";
+      ctx.fillRect(-0.84, -1, 1.68, 1 + smile * 0.5 - h * 0.17);
+    }
+  } else ctx.stroke();
+  ctx.restore();
+}
+export function drawTailoring(ctx, art, legs) {
+  ctx.save();
+  ctx.scale(art.scale, art.scale);
+  ctx.translate(-300, legs ? -art.floor : -art.hip);
+  if (legs) {
+    for (const part of art.drawings) if (part.kind === "l") paint(ctx, part);
+  } else {
+    paint(ctx, art.rear);
+    paint(ctx, art.garment);
+  }
+  ctx.restore();
+}
+export function drawSheetHead(ctx, art, frame) {
+  ctx.save();
+  const scale = 0.92 / art.width;
+  ctx.scale(scale, scale);
+  ctx.translate(-300, -art.eye);
+  if (art.id === "brian") {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, 600, 423);
+    ctx.clip();
+    paint(ctx, art.garment);
+    ctx.restore();
+  }
+  for (const part of art.drawings)
+    if (part.kind === "h" && !(art.rear && part === art.drawings[0]))
+      paint(ctx, part);
+  features(ctx, art, frame);
+  ctx.restore();
+}
+export function drawSheetActor(ctx, art, frame) {
+  const { tilt, t, beat, signature } = frame;
+  const scale = art.scale;
+  ctx.save();
+  ctx.scale(scale, scale);
+  ctx.translate(-300, -art.floor);
+  const hip = art.hip;
+  const strength = Math.min(1, beat.energy * beat.build);
+  const breathe = Math.sin(t * 3.3) * 0.006;
+  const lean =
+    (signature?.lean || 0) * 0.21 * strength + 0.009 * Math.sin(t * 2.8);
+  const flex =
+    ((signature?.stretch || 0) - (signature?.squash || 0)) * 0.29 * strength;
+  const head = () =>
+    pivot(
+      ctx,
+      300,
+      art.neck,
+      Math.max(-0.12, Math.min(0.12, tilt)) + 0.012 * Math.sin(t * 2.3),
+    );
+  const spine = () =>
+    pivot(ctx, 300, hip, lean, 1 - flex * 0.3, 1 + breathe + flex);
+  for (const part of art.drawings) {
+    ctx.save();
+    if (part.kind !== "l") spine();
+    if (part.kind === "h") head();
+    if (part.kind === "a" || part.kind === "r") {
+      const side = part.kind === "a" ? -1 : 1;
+      const lift = (signature?.armRaise || 0) + (signature?.propLift || 0);
+      pivot(
+        ctx,
+        300 + side * art.shoulder,
+        art.shoulderY,
+        side *
+          (0.024 * Math.sin(t * 4) +
+            0.09 * strength * lift +
+            0.05 * (beat.hand || 0)),
+      );
+    }
+    paint(ctx, part);
+    ctx.restore();
+  }
+  ctx.save();
+  spine();
+  head();
+  features(ctx, art, frame);
+  ctx.restore();
+  ctx.restore();
+}

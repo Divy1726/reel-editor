@@ -33,3 +33,12 @@ Exact cast only: Shinchan, Nene, Ai-chan. No extras. No git edits, no push.
 - Three different mouths: Shinchan giant open grin + tongue; Nene small wavy frown; Ai-chan small open rich laugh.
 - Three different bodies/poses: chubby hip-sway hands-on-hips; planted angry stance clutching plush; slim crossed-leg hair-flip.
 - Shoulder caps, fingered hands, cel shadow, cloth folds, shoes/socks on every card. Thick outline `#2B1A12`, paper-grain dot pattern overlay.
+
+## Peak redo 2026-12-25 (Peter/Dekisugi standard, render-verified x3, NOT pushed)
+- Deleted `nene_vibe()` overlay (pasted 2nd bunny face + rectangle fingers = main dummy-finger source).
+- New hand system in generator: open_hand / fist_hand / grip_hand / curled_hand — palm mass, 4 tapered fingers integrated or curling over prop edge, thumb near side.
+- Shinchan re-posed: hips cocked, torso counter-lean, head tilt -4deg, left grip on waistband, right open-hand wave, toe-tap leg, shallower buzz hairline, smaller glancing eyes, yellow-orange shoes (canon yellow vs approved-ref orange-red compromise).
+- Nene re-posed: torso twist, stomp foot, skirt swirl, drooping twin tails + red bobbles, open angry shout, smaller rabbit low-left, left fingers wrap rabbit cheek, right fist knuckles into dented cheek + impact star.
+- Ai-chan re-posed: curtsy laugh, curled hand at mouth, other hand grips/lifts skirt hem, crossed toe-point leg, narrower waist waves, smaller bow. Blonde kept per approved ref (canon dark-brown noted).
+- BG peak overlays: Kasukabe lane (vending machine, Action poster, Chocobi box), Futaba (hopscotch, sunflowers, Real House sign), Suotome (spotlight beams, rose arch, gifts, limo/carpet already in base).
+- Remaining defects: Ai hair still curtain-straight at sides (wave rhythm weak); Shinchan wave hand overlaps utility pole wires; Nene ahoge crosses FUTABA sign; backgrounds still busy/sign-led; grip fingers horizontal read at small size.

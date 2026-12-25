@@ -1,10 +1,15 @@
-## ReelForge integration through 766bebc
+## ReelForge integration through m2d 9b9a577
 
 The import notes below describe the source branch. Use Script to Reel > Characters to
 select a cast member by role. Selecting one from 3D switches the project to M2D.
 Pure 2D stays selected when already active. The new cards are SVG illustrations.
-The live performance uses the jointed ReelForge rig, with separate face, hand,
-body, color and accessory parameters. The two renderings differ. The six clothing
+In M2D and Pure 2D the live actor loads layers from the same SVG. Auto with
+no costume direction keeps the illustrated outfit. Ordinary dialogue keeps
+the card pose with moving head, torso, mouth and available eye and arm layers.
+Actions like walking and phone calls use the illustrated head and garment
+with articulated limbs. Custom outfits replace the illustrated garment.
+The scene supplies the background. When re-exporting card art, update the
+element ranges in src/rig/stageSvg.js and run node tests/stage-two.mjs. The six clothing
 choices use the existing outfit library. Explicit scenes override preview locations.
 Existing projects retain their chosen actors and must be regenerated for new frames.
 

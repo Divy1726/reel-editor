@@ -32,9 +32,12 @@ import { signatureTrack } from "./stageTwoCast.js";
 import { stageProp } from "./rig/stageArt.js";
 import { paintArm } from "./rig/inkArm.js";
 import { bodyFor, postureFor, applyPosture, projectedArm, traceTorso } from "./pure2d/body.js";
-export function inkActor(k, root, c, s, chairPose) {
+import { headAnchors, solvePropContact, qaPropContact } from "./pure2d/propContact.js";
+import { loadStageSheet, drawSheetActor, drawSheetHead, drawTailoring } from "./rig/stageSvg.js";
+export async function inkActor(k, root, c, s, chairPose) {
+  const art = c.stageTwo && ["M2D","Toon","Ink"].includes(s.look) ? await loadStageSheet(c) : null;
   const m2d = s.look === "M2D";
-  const toon = s.look === "Toon" || m2d;
+  const toon = s.look === "Toon" || m2d || !!art;
   const adult = toon && !!c.portrait;
   const track = m2d ? k.motion.performanceTrack(c,s,adult) : null;
   if (adult && !c.cut) c = suitFor(c);
@@ -155,7 +158,7 @@ export function inkActor(k, root, c, s, chairPose) {
       ? fabric({ ...c, inkFront: true })
       : null;
   const short =
-    (toon && !adult && !top) ||
+    (toon && !adult && !top && !(art && ["joey","monica","dekisugi"].includes(c.id))) ||
     ["tee", "polo", "tank", "dress"].includes(c.cut);
   const sleeve = c.pattern === "varsity" ? shirt : jacket;
   const girl = s.side === "Girl",
@@ -173,11 +176,22 @@ export function inkActor(k, root, c, s, chairPose) {
       a === "Call" ||
       (s.hidden && !s.context?.callEnded && (a === "Freeze" || a === "Turn")),
     look = phonePose(a) || a === "Read" || a === "Type";
-  const phone = (x, y, theta) => {
+  const phone = (x, y, theta, scale=1) => {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(theta);
+    ctx.scale(scale, scale);
     rect(-0.112, -0.183, 0.224, 0.366, 0.039, "#34384d");
+    // The screen faces the ear during a call. Keep the display for message inserts.
+    if (art && call) {
+      rect(-.087,-.158,.087,.129,.022,"#202435",0);
+      for (const cy of [-.126,-.066]) {
+        oval(-.045,cy,.024,.024,"#090c18",0);
+        oval(-.052,cy-.007,.008,.008,"#93b6d2",0);
+      }
+      ctx.restore();
+      return;
+    }
     rect(-0.082, -0.157, 0.164, 0.282, 0.019, "#86e4ef", 0);
     if (toon) {
       rect(-0.071, -0.136, 0.14, 0.069, 0.012, paper, 0);
@@ -544,7 +558,7 @@ export function inkActor(k, root, c, s, chairPose) {
         ? Math.exp(-(((s.start + t - word.at - 0.08) / 0.114) ** 2))
         : 0;
     const acting = performancePose(s, t, u);
-    const side = walk ? 1 : direction;
+    const side = walk || (art && s.actor !== "Both" && !s.discussion) ? 1 : direction;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.setTransform(320 * side, 0, 0, 320, 352, 1043);
@@ -552,6 +566,26 @@ export function inkActor(k, root, c, s, chairPose) {
     const posture = applyPosture(body,
       postureFor(s, { seat, walk }), { t: beat });
     oval(posture.hipShift, 0, 0.468, 0.044, "#240d363d", 0);
+    const headTilt = acting.head * .26 + acting.tilt + (B?.m2d?.headTilt || 0) + (B?.m2d?.frame.boil || 0);
+    const rawSpeech = speechPose(s,t,volume);
+    let speech = track ? track.speak(t,volume,rawSpeech) : rawSpeech;
+    const drop = B?.m2d?.motion?.jawDrop;
+    if(drop && !speech.volume && !speech.shape) speech={...speech,volume:drop*.55,round:.65};
+    const frame = art && { speech, blink: Math.max(acting.blink || 0, B?.m2d?.frame.blink || 0),
+      speaking: !s.offscreen && !s.passive && (s.who === s.side || s.presenter) &&
+        !!(s.words?.length || s.text?.trim() || s.mouthCues?.length || volume > 0),
+      tilt: headTilt, beat:B, t, signature, mood:m };
+    // Keep the complete illustrated silhouette when the script permits the authored pose.
+    // For articulated actions the same separated head follows the IK skeleton below.
+    if (art && !seat && !walk && !driving && !call && !s.drink && !crossed && !handsUp &&
+      (!c.outfit || c.outfit === "original") && !c.print?.text && !s.sunglasses &&
+      ["Stand","Talk","Listen","React","Laugh","Cry","Argue"].includes(a) &&
+      (!s.gesture || ["Auto","Easy","None"].includes(s.gesture))) {
+      drawSheetActor(ctx,art,frame);
+      s.observeInk?.({t,mood:m,angle:headTilt,hand:B.hand,delta:B.delta,gaze:B.gaze,mouth:speech.volume});
+      tex.needsUpdate=true;
+      return;
+    }
     if (toon && seat > 0.02) {
       ctx.save();
       ctx.globalAlpha = seat;
@@ -562,8 +596,11 @@ export function inkActor(k, root, c, s, chairPose) {
       ctx.restore();
     }
     const dance = a === "Dance" && sampleMotion("Dance", beat % 1);
-    const hip = -g.height;
-    for (const q of [-1, 1]) {
+    const tailored = art && (!c.outfit || c.outfit === "original") && !outline;
+    const fixedLegs = tailored && !walk && !seat && !dance && !driving && !chairPose;
+    const hip = fixedLegs ? (art.hip-art.floor)*art.scale : -g.height;
+    if (fixedLegs) drawTailoring(ctx,art,true);
+    else for (const q of [-1, 1]) {
       const { ankle, knee, angle } = leg(g, q);
       const proj = (p) => (walk ? p.z : p.x + p.z * 0.27);
       // Keep shoes apart and planted throughout a sit/stand transition.
@@ -626,6 +663,41 @@ export function inkActor(k, root, c, s, chairPose) {
       ctx.rotate(posture.torsoLean);
       ctx.scale(1, posture.squashY);
     }
+    // Read the live cutout transform, including spring motion and nod.
+    if (toon) {
+      ctx.save();
+      rig.head(ctx, B, beat, headTilt, acting.nod);
+      ctx.restore();
+    }
+    const h = rig?.nodes.head;
+    if (art) {
+      const size = tailored ? art.scale : Math.min(.88/art.width, .85/(art.neck-art.eye));
+      const neck = tailored ? (art.neck-art.hip)*size : -.69;
+      const offset = (art.eye-art.neck)*size;
+      h.x -= sin(h.rotation)*offset;
+      h.y = neck + offset*cos(h.rotation) + acting.nod*.55 + .01*sin(beat*3);
+      h.scale.set(size*art.width/.92);
+    }
+    const anchors = headAnchors(c, { adult, style: s.look, head: h ? {
+      x:h.x, y:h.y, rot:h.rotation, scaleX:h.scale.x, scaleY:h.scale.y,
+    } : {
+      x:.018 + acting.head*.16, y:-1.168+.017*sin(beat*3)+.037*accent+acting.nod,
+      rot:.032*sin(beat*3)+(look ? .179 : call ? -.116 : 0)+acting.head*.26+acting.tilt,
+    }});
+    if (art) {
+      const toHead = (x,y) => {
+        const dx=(x-300)*.92/art.width*h.scale.x, dy=(y-art.eye)*.92/art.width*h.scale.y;
+        return [h.x+cos(h.rotation)*dx-sin(h.rotation)*dy,h.y+sin(h.rotation)*dx+cos(h.rotation)*dy];
+      };
+      const [x,y,w]=art.mouth;
+      anchors.mouth=toHead(x,y);
+      anchors.mouthCorner=toHead(x-w,y);
+      anchors.ear=toHead(300-art.width*.50,art.eye+art.width*.105);
+    }
+    const propSol = call ? solvePropContact("phone",anchors,art ? {tilt:-.24} : {}) :
+      ["Drink","Toast","Freeze"].includes(a) ? solvePropContact("mug",anchors,{
+        phase:a==="Drink"?react:a==="Toast"?react*.55:.25,
+      }) : null;
     const arm = (q) => {
       const swing = g.foot(q).arm;
       let x = q * 0.422,
@@ -733,7 +805,7 @@ export function inkActor(k, root, c, s, chairPose) {
         x += ((raise ? 0.61 : 0.5) - x) * lift;
         y += ((raise ? -0.75 : -0.44) - y) * lift;
       }
-      if (signature && q < 0 && !hands[0].grip && !goal) {
+      if (signature && (!art || !s.gesture || s.gesture === "Auto") && q < 0 && !hands[0].grip && !goal) {
         y -= (signature.armRaise * .32 + signature.propLift * .19) * B.build;
       }
       if (toon && !walk && !dance && !driving) {
@@ -798,21 +870,22 @@ export function inkActor(k, root, c, s, chairPose) {
       }
       // The drawn adult head is narrower than the core head. Keep the receiver
       // at the ear, and keep a hands-on-head pose near the temples.
-      if (adult && q < 0 && call) {
-        x = -0.265; y = -0.818;
-        ex = -0.523; ey = -0.53;
+      if (q < 0 && propSol) {
+        [x, y] = propSol.handTarget;
+        [ex, ey] = propSol.elbowHint;
       } else if (adult && handsUp && !call && !phonePose(a)) {
         x = q * 0.215; y = -1.066;
         ex = q * 0.55; ey = -0.71;
       }
       // Single body table: socket inside shoulder cap at torso edge,
       // cap+seam+clavicle drawn over the joint (reference construction).
-      const [sx, sy] = (q < 0 ? posture.left : posture.right).socket;
+      const [sx, sy] = tailored ? [q*art.shoulder*art.scale,(art.shoulderY-art.hip)*art.scale]
+        : (q < 0 ? posture.left : posture.right).socket;
       let depth = 0;
       if (!driving) {
         const solved = projectedArm(body,[sx,sy],[x,y],[ex,ey]);
         [ex, ey] = solved.elbow;
-        [x, y] = solved.hand;
+        if (!(q < 0 && propSol)) [x, y] = solved.hand;
         depth = solved.depth;
       }
       const tank = c.cut === "tank";
@@ -822,7 +895,7 @@ export function inkActor(k, root, c, s, chairPose) {
       paintArm(ctx,armPaint);
       // Bridge the upper seam to the chest, leaving the underarm contour
       // visible. A raised sleeve should not look like a separate disk.
-      if (!tank && !walk && !top && !adult) {
+      if (!tailored && !tank && !walk && !top && !adult) {
         ctx.beginPath();
         ctx.moveTo(sx - q * .098, sy - .035);
         ctx.quadraticCurveTo(sx, sy - .081, sx + q * .038, sy - .036);
@@ -850,7 +923,7 @@ export function inkActor(k, root, c, s, chairPose) {
             ctx.restore();
           }
         }
-        if (signature && q < 0 && !hands[0].grip && !goal)
+        if (signature && (!art || !s.gesture || s.gesture === "Auto") && q < 0 && !hands[0].grip && !goal)
           stageProp(ctx, c.id, x, y, oval, rect, line);
         if (toon && a === "Read" && q < 0) {
           ctx.save();
@@ -868,24 +941,27 @@ export function inkActor(k, root, c, s, chairPose) {
           }
           ctx.restore();
         }
-        if (q < 0 && (call || phonePose(a)))
-          phone(x, y - 0.126, call ? 0.18 : -0.12);
-        if (q < 0 && !call && ["Drink", "Toast", "Freeze"].includes(a)) {
-          if (toon) oval(x - 0.021, y - 0.069, 0.07, 0.075, null, 0.031);
-          rect(x - 0.012, y - 0.17, 0.193, 0.203, 0.041, gold);
+        if (q < 0 && call && propSol)
+          phone(propSol.center[0], propSol.center[1], propSol.rotation,
+            propSol.propScale);
+        else if (q < 0 && phonePose(a)) phone(x, y - 0.126, -0.12);
+        if (q < 0 && !call && ["Drink", "Toast", "Freeze"].includes(a) &&
+            propSol) {
+          // Mug drawn in solved space: rim point on the mouth, sip
+          // tilt in propSol.rotation, handle under the grip hand.
+          ctx.save();
+          ctx.translate(propSol.center[0], propSol.center[1]);
+          ctx.rotate(propSol.rotation);
+          ctx.scale(propSol.propScale, propSol.propScale);
+          if (toon) oval(propSol.gripLocal[0], propSol.gripLocal[1], 0.07, 0.075, null, 0.031);
+          rect(-0.097, -0.102, 0.193, 0.203, 0.041, gold);
           if (toon) {
-            oval(x + 0.084, y - 0.163, 0.091, 0.022, "#61392d", 0.011);
-            line(
-              "#fff7d595",
-              0.012,
-              x + 0.066,
-              y - 0.208,
-              x + 0.052 + 0.021 * sin(beat * 6),
-              y - 0.265,
-              x + 0.074,
-              y - 0.309,
-            );
+            oval(0, -0.098, 0.091, 0.022, "#61392d", 0.011);
+            if (propSol.phase < 0.7)
+              line("#fff7d595", 0.012, -0.02, -0.14,
+                -0.034 + 0.021 * sin(beat * 6), -0.2, -0.012, -0.244);
           }
+          ctx.restore();
         }
         if (q < 0 && a === "Pick up" && u >= 0.51) {
           oval(x, y + 0.109, 0.062, 0.062, gold);
@@ -945,62 +1021,66 @@ export function inkActor(k, root, c, s, chairPose) {
       ctx.fillRect(-0.46, -0.77, 0.92, 0.87);
       ctx.scale(1.29, 1.1);
     }
-    // Neck trapezoid: head sits on body, width per character.
-    ctx.beginPath();
-    ctx.moveTo(posture.neck[0] - body.neckHalf, body.torsoTop + 0.06);
-    ctx.lineTo(posture.neck[0] - body.neckHalf * 0.82, body.torsoTop - 0.13);
-    ctx.lineTo(posture.neck[0] + body.neckHalf * 0.82, body.torsoTop - 0.13);
-    ctx.lineTo(posture.neck[0] + body.neckHalf, body.torsoTop + 0.06);
-    ctx.closePath(); stroke(skin, 0.018);
-    if (adult) parts.coat(body);
-    else if (toon && !top) {
-      // Shaped torso silhouette: cap/chest/waist/belly/hip stations,
-      // clothing follows body shape (no rectangle torso).
-      traceTorso(ctx, body);
-      stroke(jacket, 0.024);
-      line("#34132545", 0.052, -0.269, -0.52, -0.261, -0.122, -0.204, -0.023);
-      line("#27151971", 0.012, -0.263, -0.036, 0.232, -0.036);
-      oval(0.012, -0.677, 0.138, 0.069, skin, 0.022);
-      if (c.stageTwo && (!c.outfit || c.outfit === "original")) {
-        if (c.id === "brian") {
-          rect(-.224,-.635,.448,.078,.03,"#da2320",.013);
-          oval(.04,-.535,.049,.054,gold,.012);
-        } else if (c.id === "joey") {
-          rect(-.118,-.595,.236,.52,.022,shirt,.013);
-          for (const q of [-1,1]) line(dark,.018,q*.214,-.56,q*.134,-.45,q*.175,-.39,q*.114,-.21);
-        } else if (c.id === "monica") {
-          rect(-.14,-.482,.28,.42,.02,"#eee2ce",.014);
-          for (const q of [-1,1]) line("#eee2ce",.032,q*.11,-.48,q*.16,-.632);
-        } else if (["peter","popeye","mean-man"].includes(c.id)) {
-          rect(-body.hipHalf,-.099,body.hipHalf*2,.071,.02,dark,.012);
-          rect(-.052,-.108,.104,.086,.015,gold,.015);
-          for (let j=0;j<3;j++) oval(.012,-.46+j*.12,.018,.018,c.id==="peter"?paper:gold,.009);
-        }
-      }
-    } else if (top) drawInkTop(ctx, top, c, seat);
-    else {
-      traceTorso(ctx, body);
-      stroke(jacket, 0.026);
-      rect(-0.137, -0.708, 0.293, 0.702, 0.048, shirt);
-      line(paper, 0.026, -0.161, -0.624, -0.151, -0.421);
-      line(paper, 0.026, 0.179, -0.611, 0.172, -0.419);
-      if (s.vacation)
-        for (const q of [-1, 1])
-          for (let i = 0; i < 3; i++) {
-            const x = 0.213 * q,
-              y = -0.453 + i * 0.159;
-            oval(x, y, 0.03, 0.054, "#85ddc7", 0, q * 0.74);
-            oval(
-              x + 0.029 * q,
-              y + 0.023,
-              0.019,
-              0.029,
-              "#ffe087",
-              0,
-              -q * 0.86,
-            );
+    if (tailored) {
+      drawTailoring(ctx,art,false);
+    } else {
+      // Neck trapezoid: head sits on body, width per character.
+      ctx.beginPath();
+      ctx.moveTo(posture.neck[0] - body.neckHalf, body.torsoTop + 0.06);
+      ctx.lineTo(posture.neck[0] - body.neckHalf * 0.82, body.torsoTop - 0.13);
+      ctx.lineTo(posture.neck[0] + body.neckHalf * 0.82, body.torsoTop - 0.13);
+      ctx.lineTo(posture.neck[0] + body.neckHalf, body.torsoTop + 0.06);
+      ctx.closePath(); stroke(skin, 0.018);
+      if (adult) parts.coat(body);
+      else if (toon && !top) {
+        // Shaped torso silhouette: cap/chest/waist/belly/hip stations,
+        // clothing follows body shape (no rectangle torso).
+        traceTorso(ctx, body);
+        stroke(jacket, 0.024);
+        line("#34132545", 0.052, -0.269, -0.52, -0.261, -0.122, -0.204, -0.023);
+        line("#27151971", 0.012, -0.263, -0.036, 0.232, -0.036);
+        oval(0.012, -0.677, 0.138, 0.069, skin, 0.022);
+        if (c.stageTwo && (!c.outfit || c.outfit === "original")) {
+          if (c.id === "brian") {
+            rect(-.224,-.635,.448,.078,.03,"#da2320",.013);
+            oval(.04,-.535,.049,.054,gold,.012);
+          } else if (c.id === "joey") {
+            rect(-.118,-.595,.236,.52,.022,shirt,.013);
+            for (const q of [-1,1]) line(dark,.018,q*.214,-.56,q*.134,-.45,q*.175,-.39,q*.114,-.21);
+          } else if (c.id === "monica") {
+            rect(-.14,-.482,.28,.42,.02,"#eee2ce",.014);
+            for (const q of [-1,1]) line("#eee2ce",.032,q*.11,-.48,q*.16,-.632);
+          } else if (["peter","popeye","mean-man"].includes(c.id)) {
+            rect(-body.hipHalf,-.099,body.hipHalf*2,.071,.02,dark,.012);
+            rect(-.052,-.108,.104,.086,.015,gold,.015);
+            for (let j=0;j<3;j++) oval(.012,-.46+j*.12,.018,.018,c.id==="peter"?paper:gold,.009);
           }
-      if (bob) rect(-0.307, -0.771, 0.601, 0.162, 0.071, gold);
+        }
+      } else if (top) drawInkTop(ctx, top, c, seat);
+      else {
+        traceTorso(ctx, body);
+        stroke(jacket, 0.026);
+        rect(-0.137, -0.708, 0.293, 0.702, 0.048, shirt);
+        line(paper, 0.026, -0.161, -0.624, -0.151, -0.421);
+        line(paper, 0.026, 0.179, -0.611, 0.172, -0.419);
+        if (s.vacation)
+          for (const q of [-1, 1])
+            for (let i = 0; i < 3; i++) {
+              const x = 0.213 * q,
+                y = -0.453 + i * 0.159;
+              oval(x, y, 0.03, 0.054, "#85ddc7", 0, q * 0.74);
+              oval(
+                x + 0.029 * q,
+                y + 0.023,
+                0.019,
+                0.029,
+                "#ffe087",
+                0,
+                -q * 0.86,
+              );
+            }
+        if (bob) rect(-0.307, -0.771, 0.601, 0.162, 0.071, gold);
+      }
     }
     ctx.restore();
     if (outline) {
@@ -1021,8 +1101,11 @@ export function inkActor(k, root, c, s, chairPose) {
     const folded = !call && !phonePose(a) && (crossed || ["Arms crossed","Fold arms"].includes(a));
     if (folded) leftGrip?.();
     const rightGrip = arm(1);
-    if (toon)
-      rig.head(ctx, B, beat, acting.head * 0.26 + acting.tilt + (B.m2d?.headTilt||0)+(B.m2d?.frame.boil||0), acting.nod);
+    if (art) {
+      ctx.translate(h.x,h.y);
+      ctx.rotate(h.rotation);
+      ctx.scale(h.scale.x,h.scale.y);
+    } else if (toon) rig.head(ctx, B, beat, headTilt, acting.nod);
     else {
       ctx.translate(0.018, -1.168 + 0.017 * sin(beat * 3) + 0.037 * accent);
       ctx.rotate(
@@ -1036,11 +1119,8 @@ export function inkActor(k, root, c, s, chairPose) {
       );
       ctx.rotate(acting.head * 0.26 + acting.tilt);
     }
-    const rawSpeech=speechPose(s,t,volume);
-    let speech=track?track.speak(t,volume,rawSpeech):rawSpeech;
-    const drop=B?.m2d?.motion?.jawDrop;
-    if(drop && !speech.volume && !speech.shape) speech={...speech,volume:drop*.55,round:.65};
-    head(t, u, speech.volume, beat, accent, acting, speech.round, B, speech);
+    if (art) drawSheetHead(ctx,art,frame);
+    else head(t, u, speech.volume, beat, accent, acting, speech.round, B, speech);
     ctx.restore();
     if (driving) {
       ctx.save();
@@ -1066,6 +1146,7 @@ export function inkActor(k, root, c, s, chairPose) {
         t,
         mood: m,
         angle: rig.nodes.head.rotation,
+        propContact: propSol ? qaPropContact(propSol, anchors) : null,
         hand: B.lift,
         delta: B.delta,
         gaze: B.gaze,

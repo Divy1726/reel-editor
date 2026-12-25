@@ -142,13 +142,14 @@
     "olive": "#5d7a2e",
     "tag": "#f2c230"
    },
-   "pose": "smug martini hold: right paw up holding stem, olive on toothpick, heavy lids, smirk under muzzle, left paw down",
+   "pose": "smug martini hold: elbow down, forearm up, paw mitt cradles stem (fingertip bumps wrap front, thumb opposite, stem visible above/below), heavy lids, smirk",
    "proportions": {
-    "collar": "red band y368-452 + gold tag r26",
-    "ears_len": 240,
-    "feet": "big ovals rx62 with toe lines",
-    "muzzle": "x285-505 y232-390, black oval nose at tip (478,292)",
-    "torso_w": 265
+    "collar": "thin curved red band y388-420 + gold tag r25",
+    "ears_len": 300,
+    "feet": "ovals rx66",
+    "muzzle": "x278-476 y238-350 soft brick, nose (450,274)",
+    "torso_w": 216,
+    "martini_grip": "stem x502 visible 424-446 + 514-518, paw mitt cx500 cy470"
    },
    "signature_animation": {
     "ear_lag_ms": 120,
@@ -164,7 +165,8 @@
      5
     ]
    },
-   "silhouette": "upright white dog, kidney-bean torso no neck, muzzle brick protruding 3/4, floppy ears to shoulders, tail out left"
+   "silhouette": "upright white dog, kidney-bean torso no neck, muzzle brick protruding 3/4, floppy ears to shoulders, tail out left",
+   "generator": "build_family_guy.py brian()"
   }
  }
 }

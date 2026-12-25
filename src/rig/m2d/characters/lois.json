@@ -143,13 +143,12 @@
     "pants": "#cbb287",
     "skin": "#f8cfa8"
    },
-   "pose": "scold: left hand on hip elbow out, right index finger raised, angry brows, open scolding mouth",
+   "pose": "scold re-pose: hip cocked, left elbow out + palm planted on hip fingers down, right arm raised index wag curled fingers, angry brows, open scolding mouth",
    "proportions": {
-    "hair": "orange-red bell bob y38-300, flip ends out, strand lines",
-    "head_h": 214,
-    "head_w": 148,
-    "leg_len": 292,
-    "waist_w": 112
+    "hair": "orange bell bob dome y50, bell sides, flip-out tips x146/454 y316, centre-dip fringe y142",
+    "head_h": 276,
+    "waist_w": 114,
+    "leg_len": 230
    },
    "signature_animation": {
     "brow_pulse": true,
@@ -167,7 +166,8 @@
     "loop_ms": 900,
     "name": "scold"
    },
-   "silhouette": "tall slim hourglass, long oval face pointed chin, bell bob wider than shoulders at flip"
+   "silhouette": "tall slim hourglass, long oval face pointed chin, bell bob wider than shoulders at flip",
+   "generator": "build_family_guy.py lois()"
   }
  }
 }

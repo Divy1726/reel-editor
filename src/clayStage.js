@@ -679,7 +679,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
     scene = new T.Scene();
     const k = workshop(s.look);
     if (s.look === "M2D") k.motion = await import("./rig/m2d/performance.js");
-    if (s.look === "Toon" || s.look === "M2D") k.makeCutout = (await import("./rig/cutout.js")).makeCutout;
+    if (s.look === "Toon" || s.look === "M2D" || s.look === "Ink") k.makeCutout = (await import("./rig/cutout.js")).makeCutout;
     const room = await setDress(
         k,
         scene,
@@ -825,7 +825,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
             root.scale.y += design.height * 0.0006;
         }
         const pose = ink
-          ? inkActor(
+          ? await inkActor(
               k,
               root,
               costume,
@@ -886,7 +886,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
       supporting = { root, q };
       family.push(
         flatCast(s.look, person)
-          ? inkActor(k, root, person, support, false)
+          ? await inkActor(k, root, person, support, false)
           : await puppet(k, root, person, support),
       );
       if (disposed) {
@@ -934,7 +934,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         };
         family.push(
           flatCast(s.look, relative)
-            ? inkActor(k, root, relative, shot, true)
+            ? await inkActor(k, root, relative, shot, true)
             : await puppet(k, root, relative, shot),
         );
       }

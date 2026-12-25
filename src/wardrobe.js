@@ -1,3 +1,5 @@
+import { stageTwoCast } from "./stageTwoCast.js";
+const stageTwoIds = new Set(stageTwoCast.map(c => c.id));
 import { locationsIn } from "./worldCatalog.js";
 import { sections } from "./shotSchedule.js";
 
@@ -633,7 +635,9 @@ export function resolveOutfit(s, role, d = {}, rules = wardrobePlan(d)) {
     directed(s.note, role),
   );
   const manual = Object.hasOwn(byId, local?.style) || (role==="Girl" && !!eveningFor(local?.style));
-  const style = manual ? local.style : hints.style || automatic(s, role);
+  const selected = s.roleCast?.[role] || d.cast?.[role];
+  const signature = selected?.stageTwo || stageTwoIds.has(selected?.id || selected);
+  const style = manual ? local.style : hints.style || (signature ? "original" : automatic(s, role));
   const glasses =
     local?.glasses && local.glasses !== "Auto" ? local.glasses : hints.glasses;
   return {

@@ -1,0 +1,507 @@
+character,show,kind,scenario,status,reason,anatomy
+joey,Friends,adult,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40",broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine",broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split | native card fingers under sandwich; bite-to-mouth path unsolved,broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)",broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",broad shoulders; stubble jaw; sandwich native
+joey,Friends,adult,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",broad shoulders; stubble jaw; sandwich native
+rachel,Friends,adult,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40 | hair mass over ear",long hair over ears; handbag native
+rachel,Friends,adult,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine",long hair over ears; handbag native
+rachel,Friends,adult,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",long hair over ears; handbag native
+rachel,Friends,adult,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",long hair over ears; handbag native
+rachel,Friends,adult,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,long hair over ears; handbag native
+rachel,Friends,adult,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",long hair over ears; handbag native
+rachel,Friends,adult,handbag-shoulder,UNSUPPORTED,"no handbag prop; strap-on-shoulder anchor does not exist (props parent handR) | native card: bag hangs at hip, hand not on handle/strap",long hair over ears; handbag native
+rachel,Friends,adult,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,long hair over ears; handbag native
+rachel,Friends,adult,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,long hair over ears; handbag native
+rachel,Friends,adult,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,long hair over ears; handbag native
+rachel,Friends,adult,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,long hair over ears; handbag native
+rachel,Friends,adult,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",long hair over ears; handbag native
+rachel,Friends,adult,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",long hair over ears; handbag native
+rachel,Friends,adult,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",long hair over ears; handbag native
+rachel,Friends,adult,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)",long hair over ears; handbag native
+rachel,Friends,adult,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",long hair over ears; handbag native
+rachel,Friends,adult,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",long hair over ears; handbag native
+rachel,Friends,adult,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",long hair over ears; handbag native
+rachel,Friends,adult,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",long hair over ears; handbag native
+rachel,Friends,adult,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,long hair over ears; handbag native
+rachel,Friends,adult,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",long hair over ears; handbag native
+rachel,Friends,adult,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",long hair over ears; handbag native
+monica,Friends,adult,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40 | hair over ear",long centre-part hair over ears; spatula native
+monica,Friends,adult,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine",long centre-part hair over ears; spatula native
+monica,Friends,adult,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",long centre-part hair over ears; spatula native
+monica,Friends,adult,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",long centre-part hair over ears; spatula native
+monica,Friends,adult,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,long centre-part hair over ears; spatula native
+monica,Friends,adult,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only | native card grip ok; engine no spatula",long centre-part hair over ears; spatula native
+monica,Friends,adult,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),long centre-part hair over ears; spatula native
+monica,Friends,adult,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,long centre-part hair over ears; spatula native
+monica,Friends,adult,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,long centre-part hair over ears; spatula native
+monica,Friends,adult,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,long centre-part hair over ears; spatula native
+monica,Friends,adult,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,long centre-part hair over ears; spatula native
+monica,Friends,adult,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",long centre-part hair over ears; spatula native
+monica,Friends,adult,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",long centre-part hair over ears; spatula native
+monica,Friends,adult,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",long centre-part hair over ears; spatula native
+monica,Friends,adult,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)",long centre-part hair over ears; spatula native
+monica,Friends,adult,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",long centre-part hair over ears; spatula native
+monica,Friends,adult,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",long centre-part hair over ears; spatula native
+monica,Friends,adult,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",long centre-part hair over ears; spatula native
+monica,Friends,adult,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",long centre-part hair over ears; spatula native
+monica,Friends,adult,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,long centre-part hair over ears; spatula native
+monica,Friends,adult,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",long centre-part hair over ears; spatula native
+monica,Friends,adult,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",long centre-part hair over ears; spatula native
+dekisugi,Doraemon,kid,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40","book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine","book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose | native card: book against hip, gripping hand hidden/behind book","book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts","book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,"book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only","book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),"book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,"book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,"book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,"book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,"book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors","book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)","book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked","book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)","book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting","book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air","book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position","book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved","book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,"book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props","book native; neat side-part, ears visible"
+dekisugi,Doraemon,kid,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)","book native; neat side-part, ears visible"
+shizuka,Doraemon,kid,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40 | twin puffs cover ears",twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine",twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts | native card: violin body at chest, NOT chin contact; bow crosses hair",twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)",twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",twin puffs over ears; violin native (chin+bow)
+shizuka,Doraemon,kid,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",twin puffs over ears; violin native (chin+bow)
+nobita,Doraemon,kid,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40",huge round glasses; cry native
+nobita,Doraemon,kid,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine",huge round glasses; cry native
+nobita,Doraemon,kid,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",huge round glasses; cry native
+nobita,Doraemon,kid,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",huge round glasses; cry native
+nobita,Doraemon,kid,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,huge round glasses; cry native
+nobita,Doraemon,kid,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",huge round glasses; cry native
+nobita,Doraemon,kid,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),huge round glasses; cry native
+nobita,Doraemon,kid,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,huge round glasses; cry native
+nobita,Doraemon,kid,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,huge round glasses; cry native
+nobita,Doraemon,kid,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,huge round glasses; cry native
+nobita,Doraemon,kid,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,huge round glasses; cry native
+nobita,Doraemon,kid,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors | native cry good; engine tears overlay only",huge round glasses; cry native
+nobita,Doraemon,kid,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",huge round glasses; cry native
+nobita,Doraemon,kid,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",huge round glasses; cry native
+nobita,Doraemon,kid,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)",huge round glasses; cry native
+nobita,Doraemon,kid,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",huge round glasses; cry native
+nobita,Doraemon,kid,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",huge round glasses; cry native
+nobita,Doraemon,kid,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",huge round glasses; cry native
+nobita,Doraemon,kid,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved | glasses push signature absent",huge round glasses; cry native
+nobita,Doraemon,kid,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,huge round glasses; cry native
+nobita,Doraemon,kid,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",huge round glasses; cry native
+nobita,Doraemon,kid,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",huge round glasses; cry native
+shinchan,Shinchan,kid,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40","potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine | huge mouth/cheeks: mug vs cheek clip","potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose","potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts","potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,"potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only","potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),"potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,"potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,"potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,"potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,flex,UNSUPPORTED,"no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library | kid flex = comedy, needs belly/chest puff","potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors","potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)","potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked","potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)","potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting","potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air","potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position","potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved","potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,"potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props","potato head, tiny ears, huge mouth"
+shinchan,Shinchan,kid,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)","potato head, tiny ears, huge mouth"
+nene,Shinchan,kid,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40 | pigtails cover ears",pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine",pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,rabbit-hug,UNSUPPORTED,"no rabbit/plush prop; 2-hand squeeze + chest contact not modelled | native card ok 2-hand, engine cannot reproduce",pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)",pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",pigtails over ears; rabbit native (2-hand)
+nene,Shinchan,kid,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",pigtails over ears; rabbit native (2-hand)
+ai-chan,Shinchan,kid,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40",long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine",long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)",long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",long blonde hair + huge bow over ears
+ai-chan,Shinchan,kid,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",long blonde hair + huge bow over ears
+peter,FamilyGuy,adult,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40 | arm reach vs head+belly: hand target inside cheek silhouette",pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine",pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,flex,UNSUPPORTED,"no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library | no bicep definition, stub arm",pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise) | belly width > hand x .25*255=64px from centre: hands inside belly",pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting | belly vs sofa arm/coffee table collision; stub arms cannot reach lap",pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",pear belly wider than arm reach x; cleft chin; glasses; stub arms
+peter,FamilyGuy,adult,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",pear belly wider than arm reach x; cleft chin; glasses; stub arms
+lois,FamilyGuy,adult,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40",bob hair over ears; scold native
+lois,FamilyGuy,adult,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine",bob hair over ears; scold native
+lois,FamilyGuy,adult,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",bob hair over ears; scold native
+lois,FamilyGuy,adult,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",bob hair over ears; scold native
+lois,FamilyGuy,adult,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,bob hair over ears; scold native
+lois,FamilyGuy,adult,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",bob hair over ears; scold native
+lois,FamilyGuy,adult,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),bob hair over ears; scold native
+lois,FamilyGuy,adult,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,bob hair over ears; scold native
+lois,FamilyGuy,adult,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,bob hair over ears; scold native
+lois,FamilyGuy,adult,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,bob hair over ears; scold native
+lois,FamilyGuy,adult,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,bob hair over ears; scold native
+lois,FamilyGuy,adult,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",bob hair over ears; scold native
+lois,FamilyGuy,adult,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",bob hair over ears; scold native
+lois,FamilyGuy,adult,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked | native scold finger-up; engine angry-point is forward point, different read",bob hair over ears; scold native
+lois,FamilyGuy,adult,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)",bob hair over ears; scold native
+lois,FamilyGuy,adult,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",bob hair over ears; scold native
+lois,FamilyGuy,adult,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",bob hair over ears; scold native
+lois,FamilyGuy,adult,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",bob hair over ears; scold native
+lois,FamilyGuy,adult,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",bob hair over ears; scold native
+lois,FamilyGuy,adult,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,bob hair over ears; scold native
+lois,FamilyGuy,adult,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",bob hair over ears; scold native
+lois,FamilyGuy,adult,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",bob hair over ears; scold native
+brian,FamilyGuy,dog,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40 | floppy ear at side of skull, phone would cover ear+eye; paw cannot phone-grip",muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine | muzzle mouth ~90px forward of rig mouth anchor",muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,martini-sip,UNSUPPORTED,"no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt | native card: glass at snout, paw under stem, no stem grip",muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library | dog foreleg flex anatomy absent,muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise) | biped walk on dog body, tail absent from rig",muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air | height vs human partner unsolved",muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",muzzle mouth far forward; floppy ear; PAW not hand; martini native
+brian,FamilyGuy,dog,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",muzzle mouth far forward; floppy ear; PAW not hand; martini native
+johnny-bravo,JohnnyBravo,adult,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40 | pompadour+shades: phone over hair mass, ear hidden",shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine | tiny waist/huge chest: mug path clips pec",shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library | native flex is signature; engine has no flex pose = signature missing,shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise) | shoulder width 424px (card) vs rig shoulder +-117: arms inside torso",shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",shoulders ~3x waist; pompadour; sunglasses; flex native
+johnny-bravo,JohnnyBravo,adult,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",shoulders ~3x waist; pompadour; sunglasses; flex native
+mitzi,JohnnyBravo,adult,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40 | hair covers one eye+ear; glove hand",hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine",hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)",hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved | hair-toss is signature; no pose",hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",hair covers one eye+ear; opera gloves; hourglass
+mitzi,JohnnyBravo,adult,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",hair covers one eye+ear; opera gloves; hourglass
+popeye,Popeye,adult,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40 | forearm occludes ear/face at phone target",huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine | forearm wider than mug; pipe already in mouth corner collides",huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,spinach-pour,UNSUPPORTED,"no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native | native card: can floats between forearms, fingers not on can",huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)",huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+popeye,Popeye,adult,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",huge forearms >> hand; cleft chin; pipe in mouth corner; spinach native
+olive,Popeye,adult,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40 | bun+long neck: ear higher than rig ear","long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine | long nose crosses mug path; tiny chin, mouth anchor too low/wide","long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose","long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts","long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,"long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only","long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),"long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,"long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,"long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,"long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,"long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors","long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)","long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked","long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)","long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting | long legs vs fixed hipsY150: knees up/feet float","long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air","long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position","long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved","long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,"long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props","long neck, long nose, tiny chin, bun; thin arms"
+olive,Popeye,adult,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)","long neck, long nose, tiny chin, bun; thin arms"
+mean-man,Popeye,adult,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40","barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine | beard over mouth edge: mug clips beard","barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose","barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts","barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,"barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only","barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),"barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,"barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,"barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,"barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,"barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors","barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)","barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked","barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise) | barrel chest wider than hand x offset","barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting","barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air","barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position","barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved","barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,"barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props","barrel chest, beard over chin/mouth edge, huge fists"
+mean-man,Popeye,adult,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)","barrel chest, beard over chin/mouth edge, huge fists"
+clay-boy,Core,core,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40",big head rx152; identity-locked
+clay-boy,Core,core,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine",big head rx152; identity-locked
+clay-boy,Core,core,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",big head rx152; identity-locked
+clay-boy,Core,core,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",big head rx152; identity-locked
+clay-boy,Core,core,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,big head rx152; identity-locked
+clay-boy,Core,core,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",big head rx152; identity-locked
+clay-boy,Core,core,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),big head rx152; identity-locked
+clay-boy,Core,core,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,big head rx152; identity-locked
+clay-boy,Core,core,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,big head rx152; identity-locked
+clay-boy,Core,core,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,big head rx152; identity-locked
+clay-boy,Core,core,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,big head rx152; identity-locked
+clay-boy,Core,core,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",big head rx152; identity-locked
+clay-boy,Core,core,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",big head rx152; identity-locked
+clay-boy,Core,core,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",big head rx152; identity-locked
+clay-boy,Core,core,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)",big head rx152; identity-locked
+clay-boy,Core,core,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",big head rx152; identity-locked
+clay-boy,Core,core,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",big head rx152; identity-locked
+clay-boy,Core,core,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",big head rx152; identity-locked
+clay-boy,Core,core,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",big head rx152; identity-locked
+clay-boy,Core,core,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,big head rx152; identity-locked
+clay-boy,Core,core,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",big head rx152; identity-locked
+clay-boy,Core,core,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",big head rx152; identity-locked
+clay-girl,Core,core,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40",big head; long hair over ears
+clay-girl,Core,core,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine",big head; long hair over ears
+clay-girl,Core,core,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",big head; long hair over ears
+clay-girl,Core,core,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",big head; long hair over ears
+clay-girl,Core,core,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,big head; long hair over ears
+clay-girl,Core,core,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",big head; long hair over ears
+clay-girl,Core,core,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),big head; long hair over ears
+clay-girl,Core,core,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,big head; long hair over ears
+clay-girl,Core,core,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,big head; long hair over ears
+clay-girl,Core,core,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,big head; long hair over ears
+clay-girl,Core,core,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,big head; long hair over ears
+clay-girl,Core,core,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",big head; long hair over ears
+clay-girl,Core,core,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",big head; long hair over ears
+clay-girl,Core,core,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",big head; long hair over ears
+clay-girl,Core,core,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)",big head; long hair over ears
+clay-girl,Core,core,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",big head; long hair over ears
+clay-girl,Core,core,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",big head; long hair over ears
+clay-girl,Core,core,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",big head; long hair over ears
+clay-girl,Core,core,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",big head; long hair over ears
+clay-girl,Core,core,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,big head; long hair over ears
+clay-girl,Core,core,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",big head; long hair over ears
+clay-girl,Core,core,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",big head; long hair over ears
+arlo,Core,core,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40",big head; freckles
+arlo,Core,core,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine",big head; freckles
+arlo,Core,core,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",big head; freckles
+arlo,Core,core,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",big head; freckles
+arlo,Core,core,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,big head; freckles
+arlo,Core,core,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",big head; freckles
+arlo,Core,core,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),big head; freckles
+arlo,Core,core,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,big head; freckles
+arlo,Core,core,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,big head; freckles
+arlo,Core,core,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,big head; freckles
+arlo,Core,core,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,big head; freckles
+arlo,Core,core,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",big head; freckles
+arlo,Core,core,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",big head; freckles
+arlo,Core,core,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",big head; freckles
+arlo,Core,core,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)",big head; freckles
+arlo,Core,core,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",big head; freckles
+arlo,Core,core,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",big head; freckles
+arlo,Core,core,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",big head; freckles
+arlo,Core,core,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",big head; freckles
+arlo,Core,core,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,big head; freckles
+arlo,Core,core,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",big head; freckles
+arlo,Core,core,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",big head; freckles
+nia,Core,core,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40",big head; lashes
+nia,Core,core,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine",big head; lashes
+nia,Core,core,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",big head; lashes
+nia,Core,core,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",big head; lashes
+nia,Core,core,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,big head; lashes
+nia,Core,core,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",big head; lashes
+nia,Core,core,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),big head; lashes
+nia,Core,core,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,big head; lashes
+nia,Core,core,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,big head; lashes
+nia,Core,core,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,big head; lashes
+nia,Core,core,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,big head; lashes
+nia,Core,core,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",big head; lashes
+nia,Core,core,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",big head; lashes
+nia,Core,core,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",big head; lashes
+nia,Core,core,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)",big head; lashes
+nia,Core,core,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",big head; lashes
+nia,Core,core,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",big head; lashes
+nia,Core,core,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",big head; lashes
+nia,Core,core,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",big head; lashes
+nia,Core,core,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,big head; lashes
+nia,Core,core,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",big head; lashes
+nia,Core,core,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",big head; lashes
+kian,Core,core,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40",big head
+kian,Core,core,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine",big head
+kian,Core,core,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",big head
+kian,Core,core,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",big head
+kian,Core,core,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,big head
+kian,Core,core,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",big head
+kian,Core,core,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),big head
+kian,Core,core,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,big head
+kian,Core,core,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,big head
+kian,Core,core,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,big head
+kian,Core,core,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,big head
+kian,Core,core,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",big head
+kian,Core,core,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",big head
+kian,Core,core,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",big head
+kian,Core,core,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)",big head
+kian,Core,core,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",big head
+kian,Core,core,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",big head
+kian,Core,core,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",big head
+kian,Core,core,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",big head
+kian,Core,core,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,big head
+kian,Core,core,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",big head
+kian,Core,core,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",big head
+mira,Core,core,phone-ear,FAIL,"fixed hand target, not ear-solved; phone edge 58px from ear, centre 106px; prop z70 over hair z60, ear z38 behind head z40",big head; side-eye; phone default pose
+mira,Core,core,coffee-sip,FAIL,"fixed hand target, not mouth-solved; mug centre 195px from mouth (beside cheek in air); PROPS offset ignored by engine",big head; side-eye; phone default pose
+mira,Core,core,book-2hand,UNSUPPORTED,"no book prop, no propL, single prop part parented handR only; no 2-hand pose",big head; side-eye; phone default pose
+mira,Core,core,violin-chin-bow,UNSUPPORTED,"no violin/bow props; needs chin-rest contact + left hand on neck + bow hand, 3 contacts",big head; side-eye; phone default pose
+mira,Core,core,sandwich-bite,UNSUPPORTED,no sandwich prop in PROPS (phone/coffee/laptop/map only); bite needs mouth contact + fingers-over-front z-split,big head; side-eye; phone default pose
+mira,Core,core,spatula-flip,UNSUPPORTED,"no spatula prop / handle-grip hand shape; flip needs wrist rotation, prop spring only",big head; side-eye; phone default pose
+mira,Core,core,handbag-shoulder,UNSUPPORTED,no handbag prop; strap-on-shoulder anchor does not exist (props parent handR),big head; side-eye; phone default pose
+mira,Core,core,rabbit-hug,UNSUPPORTED,no rabbit/plush prop; 2-hand squeeze + chest contact not modelled,big head; side-eye; phone default pose
+mira,Core,core,martini-sip,UNSUPPORTED,no martini prop; stem grip != cup-grip; sip needs rim-to-mouth tilt,big head; side-eye; phone default pose
+mira,Core,core,spinach-pour,UNSUPPORTED,no spinach can prop; pour needs can-over-mouth + tilt + stream; 2-hand can squeeze native,big head; side-eye; phone default pose
+mira,Core,core,flex,UNSUPPORTED,no flex pose in POSES; bicep scale/pose-to-pose pop not in pose library,big head; side-eye; phone default pose
+mira,Core,core,cry,WARN,"cry expression exists (stage-two) / tears overlay minIntensity .6, but no cry pose (hands-to-face/rub-eyes); tears origin = overlayFx part, not eye anchors",big head; side-eye; phone default pose
+mira,Core,core,laugh,WARN,"react-laugh pose exists; head tilt -0.14 only, no head-back/chin-up, mouth scale may clip chin (mouth h .72*headR)",big head; side-eye; phone default pose
+mira,Core,core,scold-point,WARN,"angry-point exists; point hand at full reach x1.0 + lean .16, no wag/shake, partner gaze not locked",big head; side-eye; phone default pose
+mira,Core,core,walk-carry,WARN,"walkCycle exists; hand x fixed +-0.25 inside wide bodies; no foot-plant/ground contact, no prop-carry variant (prop swings with hand, no stabilise)",big head; side-eye; phone default pose
+mira,Core,core,sit-sofa,FAIL,"sit hipsY=150 fixed for all leg lengths; no sofa seat-height anchor, feet float/penetrate; legSwing both -1.25, shin rule max(0,-swing)*.7 bends wrong way for sitting",big head; side-eye; phone default pose
+mira,Core,core,hug-partner,FAIL,"hug = arms out sideways (open), no partner chest/shoulder contact anchor, no height-mismatch solve, hands open in air",big head; side-eye; phone default pose
+mira,Core,core,phone-look-selfie,WARN,"phone-look pose exists, 2-hand grip shapes but single prop part; gaze phone target {x:.15,y:.85} not tied to prop position",big head; side-eye; phone default pose
+mira,Core,core,glasses-hair-touch,UNSUPPORTED,"no glasses-push / hair-toss / comb pose; facepalm hand target fixed, not face-solved",big head; side-eye; phone default pose
+mira,Core,core,eat-drink-tilt,FAIL,no head-back tilt coupled to prop; coffee/martini/spinach tilt + liquid level not modelled,big head; side-eye; phone default pose
+mira,Core,core,place-swap-bg,WARN,"8 bg sets x3 variants exist (cafe/home/beach/bedroom/club/library/office/street) but no show sets (Central Perk/dock/gym/school/Kasukabe) in engine; floor_line per set, character scale not re-solved per place; foreground occlusion may cover feet/props",big head; side-eye; phone default pose
+mira,Core,core,two-char-contact,FAIL,"no inter-character contact solver at all (hand-on-shoulder, handshake, cheek kiss, push, carry)",big head; side-eye; phone default pose
