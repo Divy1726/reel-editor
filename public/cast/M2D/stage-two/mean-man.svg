@@ -38,6 +38,10 @@
     <g stroke="#1a120b" stroke-width="3"><path d="M430 300 v-20 M430 280 h14 M534 310 v-18 M534 292 h12" fill="none"/><rect x="424" y="282" width="12" height="16" fill="#8a5a4a"/><rect x="528" y="294" width="11" height="15" fill="#8a5a4a"/></g>
     <g fill="#ffdf8a" opacity=".9"><rect x="436" y="322" width="9" height="12"/><rect x="478" y="332" width="8" height="11"/><rect x="540" y="328" width="9" height="12"/></g>
     <path d="M408 356 L452 356 L452 300 L436 300 L436 356 M508 356 L532 356 L532 310 L508 310Z" fill="#c98a5a" opacity=".35"/>
+    <g stroke="#1a120b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M566 356 L566 322 L600 322 L600 356" fill="#e8c9a0"/><path d="M560 324 L586 302 L606 324" fill="#a83a28"/>
+    </g>
+    <path d="M435 276 q-8-12 2-20" fill="none" stroke="#fff" stroke-width="5" opacity=".65" stroke-linecap="round"/>
     <path d="M330 356 q4-34-6-52 M324 304 q-22-16-36-6 M324 304 q2-24 20-30 M324 304 q24-12 34 4" fill="none" stroke="#2e6b3e" stroke-width="7" stroke-linecap="round"/>
     <rect x="0" y="352" width="600" height="218" fill="url(#sea)"/>
     <rect x="0" y="352" width="600" height="26" fill="#ffe9a8" opacity=".28"/>
@@ -160,7 +164,7 @@
     <path d="M-34 -6 Q-16 24 -22 48 M6 -30 Q2 12 10 50 M-44 26 Q0 42 48 24" fill="none" stroke="#8a6c3e" stroke-width="4" opacity=".7"/>
     <path d="M-24 -34 Q0 -22 20 -38 L14 -52 Q-4 -42 -18 -50Z" fill="#b89a68" stroke="#1a120b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M-40 8 q18 10 36 4" fill="none" stroke="#fff0d0" stroke-width="6" opacity=".7" stroke-linecap="round"/>
-    </g><text x="300" y="892" font-family="Arial Black,Arial" font-size="28" font-weight="900" text-anchor="middle" fill="#fff" stroke="#1a120b" stroke-width="6" paint-order="stroke">MEAN MAN</text><defs>
+    </g><g transform="translate(516,812)" fill="none" stroke="#d8c49a" stroke-width="3" opacity=".85"><path d="M-52 -34 Q0 -16 52 -34 L44 30 Q0 44 -44 30Z" fill="#8a6c3e" opacity=".35"/><path d="M-40 -30 L-30 34 M-14 -24 L-10 40 M14 -24 L10 40 M40 -30 L30 34 M-50 -8 Q0 6 50 -8 M-47 14 Q0 28 47 14"/></g><text x="300" y="892" font-family="Arial Black,Arial" font-size="28" font-weight="900" text-anchor="middle" fill="#fff" stroke="#1a120b" stroke-width="6" paint-order="stroke">MEAN MAN</text><defs>
     <filter id="papergrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" seed="7" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.16 0 0 0 0 0.08 0 0 0 0 0.02 0 0 0 0.55 0"/></filter>
     <radialGradient id="vig" cx=".5" cy=".46" r=".78"><stop offset=".58" stop-color="#331a06" stop-opacity="0"/><stop offset=".86" stop-color="#331a06" stop-opacity=".14"/><stop offset="1" stop-color="#241003" stop-opacity=".34"/></radialGradient>
     <linearGradient id="warmwash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".10"/><stop offset=".55" stop-color="#ffb86b" stop-opacity=".05"/><stop offset="1" stop-color="#8a3d08" stop-opacity=".16"/></linearGradient>

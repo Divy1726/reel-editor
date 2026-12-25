@@ -45,3 +45,21 @@
 - https://htdraw.com/how-to-draw-peter-griffin-step-by-step-easy/
 - https://easydrawingguides.com/how-to-draw-peter-griffin-from-family-guy/
 - https://www.drawingforall.net/how-to-draw-peter-griffin/
+
+## Lois + Brian peak redo (2026-12-25, Peter approved/kept untouched)
+- Lois: bell bob = dome top, sides bell out, ends flip OUT at jaw; centre-dip
+  fringe (not straight helmet edge); round close eyes + lashes; long pointed
+  nose; small red scolding mouth; blue pearls at jaw. Scold re-pose: hip
+  cocked, elbow-out hand planted ON hip, raised wagging index, curled fingers.
+  Sources: helloartsy.com/draw-lois-griffin, htdraw Lois tutorial, Villains/
+  Protagonists wiki appearance (bell bob, teal blouse, tan slacks, magenta flats).
+- Brian: head flows into kidney-bean torso; long floppy ears; round touching
+  eyes under heavy lids; shorter soft-brick muzzle; thin curved red collar +
+  gold tag; martini stem cradled in paw mitt (fingertips wrap front, thumb
+  opposite, stem visible above/below). Sources: papai.org.br/draw-brian-griffin,
+  helloartsy Brian, drawingforall Brian.
+- Background peak: wide green 3-seat sofa + cushions/rolled arms/pillows/remote
+  behind character, solid staircase (handrail, spindles, carpet) one side,
+  TV+stand opposite, Mount Quahog picture, window/red curtains, lamp, oval rug.
+  Sources: tangyhouse / ScreenRant / zenthiron Griffin house layout.
+- Generator: build_family_guy.py (lois+brian only; proof reuses approved peter.png).

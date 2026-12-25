@@ -73,6 +73,10 @@ def bg(variant):
     <g stroke="#1a120b" stroke-width="3"><path d="M430 300 v-20 M430 280 h14 M534 310 v-18 M534 292 h12" fill="none"/><rect x="424" y="282" width="12" height="16" fill="#8a5a4a"/><rect x="528" y="294" width="11" height="15" fill="#8a5a4a"/></g>
     <g fill="#ffdf8a" opacity=".9"><rect x="436" y="322" width="9" height="12"/><rect x="478" y="332" width="8" height="11"/><rect x="540" y="328" width="9" height="12"/></g>
     <path d="M408 356 L452 356 L452 300 L436 300 L436 356 M508 356 L532 356 L532 310 L508 310Z" fill="#c98a5a" opacity=".35"/>
+    <g {S(3.2)}>
+      <path d="M566 356 L566 322 L600 322 L600 356" fill="#e8c9a0"/><path d="M560 324 L586 302 L606 324" fill="#a83a28"/>
+    </g>
+    <path d="M435 276 q-8-12 2-20" fill="none" stroke="#fff" stroke-width="5" opacity=".65" stroke-linecap="round"/>
     <path d="M330 356 q4-34-6-52 M324 304 q-22-16-36-6 M324 304 q2-24 20-30 M324 304 q24-12 34 4" fill="none" stroke="#2e6b3e" stroke-width="7" stroke-linecap="round"/>
     <rect x="0" y="352" width="600" height="218" fill="url(#sea)"/>
     <rect x="0" y="352" width="600" height="26" fill="#ffe9a8" opacity=".28"/>
@@ -215,13 +219,34 @@ def fg_crate(x,y,sc=1,flip=1):
     <path d="M-64 -12 H42" stroke="#e8b06a" stroke-width="6" opacity=".7"/>
     <g fill="#3a2412"><circle cx="-60" cy="-8" r="3.6"/><circle cx="38" cy="-8" r="3.6"/><circle cx="-60" cy="48" r="3.6"/><circle cx="38" cy="48" r="3.6"/></g>
     </g>'''
+def gull_standing(x,y,sc=1,flip=1):
+    return f"""<g transform="translate({x},{y}) scale({flip*sc},{sc})">
+    <path d="M-8 0 L-8 22 M8 0 L10 22" stroke="#e08a2e" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M-34 -16 Q-6 -34 26 -26 Q44 -20 40 -6 Q30 8 -4 6 Q-32 4 -34 -16Z" fill="#fff" {S(4.5)}/>
+    <path d="M-30 -18 Q2 -30 30 -22 Q10 -8 -16 -8 Q-28 -10 -30 -18Z" fill="#9aa7b0"/>
+    <circle cx="34" cy="-30" r="13" fill="#fff" {S(4.5)}/>
+    <path d="M45 -32 L66 -26 L45 -20Z" fill="#f2a52e" {S(3.5)}/><circle cx="37" cy="-33" r="3" fill="{INK}"/>
+    <path d="M-34 -16 L-54 -24 L-38 -4Z" fill="#d8e2e8" {S(4)}/></g>"""
+def lantern_post(x,y,sc=1):
+    return f"""<g transform="translate({x},{y}) scale({sc})">
+    <path d="M-13 0 L-9 -300 L11 -300 L15 0Z" fill="#7a4a1c" {S(6)}/>
+    <path d="M-4 -290 Q-2 -150 0 -12" stroke="#5e3714" stroke-width="5" fill="none"/>
+    <path d="M-30 -286 Q0 -306 30 -286 M-26 -262 Q0 -280 26 -262" fill="none" stroke="#c9974f" stroke-width="10"/>
+    <path d="M-30 -286 Q0 -306 30 -286" fill="none" stroke="{INK}" stroke-width="2" stroke-dasharray="7 6"/>
+    <g transform="translate(-44,-238)"><path d="M0 -34 L26 -34 L32 22 L-6 22Z" fill="#2e343c" {S(5)}/>
+    <rect x="1" y="-24" width="24" height="38" fill="#ffdf8a"/><path d="M13 -24 V14 M1 -6 H25" stroke="#8a5a00" stroke-width="3.5"/>
+    <circle cx="13" cy="-6" r="26" fill="#ffe9a8" opacity=".28"/><path d="M-4 -34 L13 -52 L30 -34Z" fill="#17181c" {S(4)}/></g>
+    <path d="M-20 -196 q-24 8-30 30 M24 -180 q22 10 26 32" fill="none" stroke="#2e6b3e" stroke-width="9" stroke-linecap="round"/>
+    </g>"""
 def fg_props(variant):
     # cropped foreground layer = depth; corners only, never over label/face
     if variant==0:
-        return bucket(54,862,1.02)+fg_crate(552,876,.92,-1)
+        return bucket(54,862,1.02)+fg_crate(552,876,.92,-1)+gull_standing(74,366,.8,1)
     if variant==1:
-        return bucket(48,868,.82)+sack(550,856,.94)
-    return fg_crate(50,878,.88,1)+sack(554,860,.98)
+        bottle=f'<g transform="translate(472,726)"><path d="M-11 0 L-11 -44 Q-11 -56 -4 -62 L-4 -78 L6 -78 L6 -62 Q13 -56 13 -44 L13 0Z" fill="#1e7a4a" {S(4.5)}/><rect x="-8" y="-34" width="18" height="20" fill="#fff3b0"/><path d="M-6 -70 V-8" stroke="#bfe8cc" stroke-width="4" opacity=".8"/></g>' 
+        return bucket(48,868,.82)+sack(550,856,.94)+bottle
+    net=f'<g transform="translate(516,812)" fill="none" stroke="#d8c49a" stroke-width="3" opacity=".85"><path d="M-52 -34 Q0 -16 52 -34 L44 30 Q0 44 -44 30Z" fill="#8a6c3e" opacity=".35"/><path d="M-40 -30 L-30 34 M-14 -24 L-10 40 M14 -24 L10 40 M40 -30 L30 34 M-50 -8 Q0 6 50 -8 M-47 14 Q0 28 47 14"/></g>'
+    return fg_crate(50,878,.88,1)+sack(554,860,.98)+net
 
 def grain_finish():
     rnd=random.Random(1234); sp=""
@@ -266,9 +291,9 @@ def detail_popeye():
     <path d="M172 806 Q212 822 252 808 M352 808 Q394 822 434 806" stroke="#bfe0f8" stroke-width="3" stroke-dasharray="8 6" opacity=".8"/>
     
     <!-- forearms: top rim, bottom cel, muscle crease, skin hatch (anchors untouched) -->
-    <path d="M92 586 Q112 546 176 540 M424 540 Q488 546 510 588" stroke="{RIM}" stroke-width="8" opacity=".9"/>
-    <path d="M84 648 Q130 694 214 688 Q150 706 96 676Z M516 648 Q470 694 386 688 Q450 706 504 676Z" fill="{CEL}" stroke="none" opacity=".38"/>
-    <path d="M110 612 q18 30 14 58 M490 612 q-18 30-14 58" stroke="#b96f3e" stroke-width="5" opacity=".7"/>
+    <path d="M86 570 Q130 540 206 550 M394 550 Q470 540 514 570" stroke="{RIM}" stroke-width="8" opacity=".9"/>
+    <path d="M78 636 Q140 682 232 656 Q160 700 92 668Z M522 636 Q460 682 368 656 Q440 700 508 668Z" fill="{CEL}" stroke="none" opacity=".32"/>
+    <path d="M104 588 q14 26 8 52 M496 588 q-14 26-8 52" stroke="#b96f3e" stroke-width="5" opacity=".7"/>
     
     <!-- spinach can sheen/shade + lid rings + leaf veins (label untouched) -->
     
@@ -386,18 +411,21 @@ def popeye():
     <path d="M238 452 Q214 478 198 508 M362 452 Q386 478 402 508" stroke="#15181d" stroke-width="35"/>
     
     </g>"""
-    # huge tapered forearms, elbow out / wrist in at can sides; anchor tattoo on outer forearm
+    # forearms = horizontal tapered LOAF (approved ref): wide elbow end, sagging belly,
+    # narrow wrist into hand. ~185 wide x ~122 tall, NOT discs. Anchor on outer third.
     s+=f"""<g {S(7)}>
-    <path d="M176 536 Q112 514 80 566 Q50 622 88 678 Q134 722 204 704 Q250 690 252 632 Q254 574 216 550 Q196 538 176 536Z" fill="#f6b98a"/>
-    <path d="M424 536 Q488 514 520 566 Q550 622 512 678 Q466 722 396 704 Q350 690 348 632 Q346 574 384 550 Q404 538 424 536Z" fill="#f6b98a"/>
-    <path d="M84 648 Q132 700 214 692 Q146 724 92 682Z M516 648 Q468 700 386 692 Q454 724 508 682Z" fill="#d98a5a" stroke="none" opacity=".7"/>
-    <path d="M96 580 q30-36 82-40 M422 540 q52 4 82 40" fill="none" stroke="#b96f3e" stroke-width="5"/>
-    <path d="M196 556 q22 30 20 66 M404 556 q-22 30-20 66" fill="none" stroke="#b96f3e" stroke-width="5"/>
-    </g>{anchor(138,620,.62)}{anchor(462,620,.62)}"""
+    <path d="M244 576 C202 550 138 542 100 558 C64 574 50 614 74 644 C106 682 194 686 244 648 C256 624 256 600 244 576Z" fill="#f6b98a"/>
+    <path d="M356 576 C398 550 462 542 500 558 C536 574 550 614 526 644 C494 682 406 686 356 648 C344 624 344 600 356 576Z" fill="#f6b98a"/>
+    <path d="M84 640 C130 680 200 680 240 650 C190 696 112 688 84 640Z M516 640 C470 680 400 680 360 650 C410 696 488 688 516 640Z" fill="#d98a5a" stroke="none" opacity=".65"/>
+    <path d="M96 578 C140 556 196 554 234 572 M504 578 C460 556 404 554 366 572" fill="none" stroke="#e8a878" stroke-width="5" opacity=".8"/>
+    <path d="M84 590 q16 22 12 48 M516 590 q-16 22-12 48" fill="none" stroke="#b96f3e" stroke-width="5"/>
+    <path d="M150 652 Q196 640 232 622 M450 652 Q404 640 368 622" fill="none" stroke="#b96f3e" stroke-width="4.5" opacity=".8"/>
+    <path d="M226 572 q12 34 2 74 M374 572 q-12 34-2 74" fill="none" stroke="#b96f3e" stroke-width="4.5" opacity=".75"/>
+    </g><g transform="rotate(-7 142 608)">{anchor(142,608,.5)}</g><g transform="rotate(7 458 608)">{anchor(458,608,.5)}</g>"""
     # palm heels BEHIND can, bridging wrist->can edge (contact, no floating fists)
     s+=f"""<g {S(6)} fill="#f2ac7c">
-    <path d="M214 536 Q248 528 254 572 L254 638 Q248 678 214 670 Q190 644 192 602 Q194 560 214 536Z"/>
-    <path d="M386 536 Q352 528 346 572 L346 638 Q352 678 386 670 Q410 644 408 602 Q406 560 386 536Z"/>
+    <path d="M222 552 Q250 544 254 584 L254 632 Q250 666 224 660 Q202 640 204 604 Q206 570 222 552Z"/>
+    <path d="M378 552 Q350 544 346 584 L346 632 Q350 666 376 660 Q398 640 396 604 Q394 570 378 552Z"/>
     </g>"""
     # spinach can squeezed between both hands, waist dented at grip, peeled lid hinged at rim
     s+=f"""<g {S(6)}>
@@ -405,27 +433,35 @@ def popeye():
     <path d="M244 514 L356 514 L352 552 Q300 564 248 552Z" fill="#157a36"/>
     <ellipse cx="300" cy="510" rx="58" ry="16" fill="#d7dee2"/>
     <ellipse cx="300" cy="510" rx="46" ry="11" fill="#145c2a"/>
-    <path d="M252 500 L240 482" stroke="#8a959c" stroke-width="7"/>
-    <g transform="rotate(-52 230 474)"><ellipse cx="230" cy="474" rx="24" ry="10" fill="#c7d2d8"/><ellipse cx="230" cy="474" rx="15" ry="5.5" fill="none" stroke="#8a959c" stroke-width="3.5"/><path d="M212 474 q18-5 36 0" fill="none" stroke="#8a959c" stroke-width="3"/></g>
+    <path d="M250 502 L224 480" stroke="#8a959c" stroke-width="8"/>
+    <g transform="rotate(-38 208 458)"><ellipse cx="208" cy="458" rx="36" ry="27" fill="#d7dee2"/><ellipse cx="208" cy="458" rx="26" ry="18" fill="none" stroke="#8a959c" stroke-width="4"/><ellipse cx="208" cy="458" rx="14" ry="9" fill="none" stroke="#aab6bc" stroke-width="3.5"/><path d="M182 444 q26-10 52 0" fill="none" stroke="#fff" stroke-width="5" opacity=".8"/></g>
+    <path d="M254 512 Q262 488 286 492 Q296 478 314 488 Q338 484 346 512 Q300 526 254 512Z" fill="#145c2a"/>
     </g>"""
-    for x,y,r,a in [(266,500,16,-30),(288,490,19,-10),(312,490,19,12),(334,500,15,32),(278,508,14,-18),(300,504,15,2),(322,508,13,20)]:
-        s+=f'<g transform="translate({x},{y}) rotate({a})"><path d="M0 {-r} Q{r} {-r*.3} 0 {r} Q{-r} {-r*.3} 0 {-r}Z" fill="#2fbf5a" stroke="#0e4d22" stroke-width="3"/><path d="M0 {-r+3} V{r-3}" stroke="#0e4d22" stroke-width="2.4"/></g>'
-    s+=f"""<g fill="#57d977" stroke="#0e4d22" stroke-width="2.4"><circle cx="246" cy="478" r="5"/><circle cx="356" cy="472" r="6"/><circle cx="368" cy="496" r="4"/><circle cx="234" cy="500" r="4"/></g>
+    for x,y,r in [(272,500,7),(292,494,8),(314,495,8),(332,502,6),(282,508,6),(304,506,7),(324,510,5)]:
+        s+=f'<path d="M{x-r} {y} q{r} {-r-3} {2*r} 0 q{-r} {r} {-2*r} 0Z" fill="#35b558" stroke="#0e4d22" stroke-width="2.2"/>'
+    s+=f"""<g fill="#2f9e4f"><circle cx="278" cy="496" r="3"/><circle cx="322" cy="497" r="3"/></g>
     <g font-family="Arial Black,Arial" font-weight="900" text-anchor="middle">
-    <rect x="266" y="562" width="68" height="62" rx="8" fill="#fff3b0" {S(4)}/>
-    <text x="300" y="590" font-size="11" fill="#145c2a">SPINACH</text>
-    <text x="300" y="612" font-size="11" fill="#c81f2e">★ POWER ★</text></g>"""
-    # GRIP: thumbs press top front, 4 fingers per hand wrap can front from each side
+    <rect x="266" y="574" width="68" height="54" rx="8" fill="#fff3b0" {S(4)}/>
+    <text x="300" y="598" font-size="9.5" fill="#145c2a">SPINACH</text>
+    <text x="300" y="618" font-size="10.5" fill="#c81f2e">★ POWER ★</text></g>"""
+    # GRIP (natural): two hands interleave, fingers taper + arc with can curvature,
+    # lengths stagger (index longest, pinky shortest), knuckle creases, nails, thumbs on top front.
     grip=""
+    fingers=[(-1,546,280,20),(-1,576,286,21),(-1,606,278,20),(-1,634,264,17),
+             ( 1,560,320,20),( 1,590,314,21),( 1,618,324,20),( 1,644,336,17)]
+    for side,yc,tip,th in fingers:
+        base=300+side*80; h=th/2
+        grip+=f'<path d="M{base} {yc+h+3} Q{(base+tip)/2} {yc+h+9} {tip+side*6} {yc+h-2}" fill="none" stroke="#0a3d1c" stroke-width="6" opacity=".35" stroke-linecap="round"/>'
+        grip+=f'<path d="M{base} {yc-h} Q{(base+tip)/2} {yc-h-6} {tip} {yc-h+4} Q{tip-side*11} {yc} {tip} {yc+h-4} Q{(base+tip)/2} {yc+h+4} {base} {yc+h} Q{base+side*9} {yc} {base} {yc-h}Z" fill="#f6b98a" {S(5)}/>'
+        for fx in (0.42,0.72):
+            kx=base+(tip-base)*fx
+            grip+=f'<path d="M{kx:.0f} {yc-h+3} q{side*4} {h-3} 0 {th-6}" fill="none" stroke="#b96f3e" stroke-width="3.2"/>'
+        grip+=f'<ellipse cx="{tip+side*6}" cy="{yc}" rx="5.5" ry="6.5" fill="#ffe3c2" stroke="#b96f3e" stroke-width="2.4"/>'
+        grip+=f'<path d="M{base-side*8} {yc-h+4} Q{(base+tip)/2} {yc-h-2} {tip+side*10} {yc-h+5}" fill="none" stroke="#fff0d0" stroke-width="3.4" opacity=".8" stroke-linecap="round"/>'
     for side in (-1,1):
-        for yc in [550,580,610,638]:
-            tip=300+side*30; base=300+side*78
-            grip+=f'<path d="M{base} {yc+9} Q{300+side*44} {yc+17} {tip+side*4} {yc+8}" fill="none" stroke="#0a3d1c" stroke-width="7" opacity=".38" stroke-linecap="round"/>'
-            grip+=f'<path d="M{base} {yc-13} Q{300+side*46} {yc-19} {tip} {yc-9} Q{tip-side*9} {yc} {tip} {yc+9} Q{300+side*46} {yc+17} {base} {yc+12} Q{base+side*10} {yc} {base} {yc-13}Z" fill="#f6b98a" {S(5.5)}/>'
-            grip+=f'<path d="M{300+side*52} {yc-12} q{side*5} 12 0 24 M{300+side*34} {yc-11} q{side*5} 11 0 22" fill="none" stroke="#b96f3e" stroke-width="3.6"/>'
-            grip+=f'<ellipse cx="{tip+side*7}" cy="{yc}" rx="6" ry="7.5" fill="#ffe3c2" stroke="#b96f3e" stroke-width="2.6"/>'
-        grip+=f'<path d="M{300+side*70} 540 Q{300+side*44} 516 {300+side*20} 520 Q{300+side*12} 532 {300+side*24} 540 Q{300+side*48} 550 {300+side*66} 554Z" fill="#f8c49b" {S(5.5)}/>'
-        grip+=f'<ellipse cx="{300+side*24}" cy="530" rx="6" ry="7" fill="#ffe3c2" stroke="#b96f3e" stroke-width="2.6"/>'
+        grip+=f'<path d="M{300+side*72} 548 Q{300+side*46} 520 {300+side*24} 522 Q{300+side*14} 532 {300+side*24} 542 Q{300+side*48} 556 {300+side*68} 560Z" fill="#f8c49b" {S(5)}/>'
+        grip+=f'<ellipse cx="{300+side*26}" cy="531" rx="5.5" ry="6.5" fill="#ffe3c2" stroke="#b96f3e" stroke-width="2.4"/>'
+        grip+=f'<path d="M{300+side*52} 530 q{side*5} 10 {side*2} 22" fill="none" stroke="#b96f3e" stroke-width="3.2"/>'
     s+=grip
     # neck + ONE integrated head/jaw: chin lobes + cleft notch part of head silhouette
     s+=f"""<g {S(7)}>
@@ -474,27 +510,12 @@ def popeye():
 # ---------------- OLIVE ----------------
 
 def vibe_olive():
-    """Vibe pass: smaller pointed nose, hearts, waving 4-finger hand, skirt sway."""
+    """Swoon accents only. (Old vibe pass layered a SECOND huge hand + nose + mouth
+    over the real ones -- that was the 'Olive hand large' defect. Removed.)"""
     return f"""<g stroke-linecap="round" stroke-linejoin="round">
-    <path d="M232 196 Q300 182 312 210 Q314 252 288 262 Q250 266 236 240 Q230 216 232 196Z" fill="#f8cdb0"/>
-    <path d="M302 202 Q274 214 258 236 Q264 250 284 246 Q302 238 304 218" fill="#f8cdb0" stroke="{INK}" stroke-width="6"/>
-    <circle cx="268" cy="240" r="3" fill="#b96f3e"/>
-    <path d="M274 198 q14 10 28 0 M320 196 q12 8 24 0" fill="none" stroke="{INK}" stroke-width="5"/>
-    <ellipse cx="306" cy="276" rx="13" ry="16" fill="#7a1f2b" stroke="{INK}" stroke-width="5"/>
-    <ellipse cx="306" cy="282" rx="7" ry="6" fill="#e56b7f"/>
-    <path d="M392 150 q14 -18 28 0 q14 -18 28 0 q2 22 -28 38 q-30 -16 -28 -38Z" fill="#ff6b9a" stroke="{INK}" stroke-width="4"/>
-    <path d="M150 220 q10 -13 20 0 q10 -13 20 0 q1 16 -20 27 q-21 -11 -20 -27Z" fill="#ff8fb3" stroke="{INK}" stroke-width="4"/>
-    <g fill="#ffd9b8" stroke="{INK}" stroke-width="5">
-    <ellipse cx="206" cy="168" rx="30" ry="34"/>
-    <rect x="168" y="104" width="16" height="52" rx="8" transform="rotate(-20 176 130)"/>
-    <rect x="190" y="94" width="16" height="58" rx="8" transform="rotate(-6 198 123)"/>
-    <rect x="212" y="96" width="16" height="56" rx="8" transform="rotate(10 220 124)"/>
-    <rect x="232" y="108" width="15" height="46" rx="7.5" transform="rotate(26 239 131)"/>
-    <ellipse cx="240" cy="176" rx="12" ry="22" transform="rotate(38 240 176)"/>
-    </g>
-    <path d="M146 120 Q128 170 146 220 M262 104 Q282 150 268 198" fill="none" stroke="{INK}" stroke-width="4" opacity=".5"/>
-    <path d="M252 688 Q286 664 318 688 Q348 664 380 688 L384 726 Q348 704 316 726 Q284 704 248 726Z" fill="#23232b" stroke="{INK}" stroke-width="5"/>
-    <path d="M252 714 Q316 692 380 714" fill="none" stroke="#d9a45b" stroke-width="4"/>
+    <path d="M428 168 q9 -12 18 0 q9 -12 18 0 q1 15 -18 25 q-19 -10 -18 -25Z" fill="#ff6b9a" stroke="{INK}" stroke-width="3.6"/>
+    <path d="M112 262 q7 -9 14 0 q7 -9 14 0 q1 12 -14 19 q-15 -7 -14 -19Z" fill="#ff8fb3" stroke="{INK}" stroke-width="3.4"/>
+    <path d="M448 238 q6 -8 12 0 q6 -8 12 0 q1 10 -12 16 q-13 -6 -12 -16Z" fill="#ffb3c9" stroke="{INK}" stroke-width="3.2"/>
     </g>"""
 
 def olive():
@@ -542,12 +563,15 @@ def olive():
     <path d="M176 168 L198 150" stroke="#fff6df" stroke-width="12" stroke-linecap="round"/>
     <path d="M392 340 L376 316" stroke="{INK}" stroke-width="20" stroke-linecap="round"/>
     <path d="M392 340 L376 316" stroke="#fff6df" stroke-width="11" stroke-linecap="round"/>"""
-    # waving hand: varied slender fingers + thumb, palm joined to cuff
-    s+=f"""<g fill="none" stroke-linecap="round">
-    <path d="M194 158 L172 116 M202 154 L194 98 M213 152 L218 94 M223 156 L242 108 M230 166 L258 146" stroke="{INK}" stroke-width="16"/>
-    <path d="M194 158 L172 116 M202 154 L194 98 M213 152 L218 94 M223 156 L242 108 M230 166 L258 146" stroke="#f8cdb0" stroke-width="8.5"/>
-    </g><path d="M184 144 Q210 130 232 148 Q240 176 212 184 Q186 180 184 144Z" fill="#f8cdb0" {S(5)}/>
-    <path d="M150 120 q-22-18-8-40 M286 96 q24-14 18-38" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/>"""
+    # SWOON limp wrist: small hand flops over, slender fingers dangle down (hand ~38px, was ~90)
+    s+=f"""<path d="M182 162 Q196 138 216 142 Q230 152 224 170 Q210 182 194 176 Q182 176 182 162Z" fill="#f8cdb0" {S(5)}/>
+    <g fill="none" stroke-linecap="round">
+    <path d="M196 172 Q192 192 184 204 M208 176 Q208 198 202 212 M219 172 Q224 192 220 206 M227 164 Q236 180 236 194" stroke="{INK}" stroke-width="12"/>
+    <path d="M196 172 Q192 192 184 204 M208 176 Q208 198 202 212 M219 172 Q224 192 220 206 M227 164 Q236 180 236 194" stroke="#f8cdb0" stroke-width="6"/>
+    <path d="M188 160 Q176 168 172 182" stroke="{INK}" stroke-width="11"/>
+    <path d="M188 160 Q176 168 172 182" stroke="#f8cdb0" stroke-width="5.5"/>
+    </g>
+    <path d="M150 120 q-22-18-8-40" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/>"""
     # long thin neck; tight bun BEHIND head at back (drawn first, head occludes front of it)
     s+=f"""<g {S(6)}>
     <path d="M288 282 L286 336 Q302 348 318 336 L314 282Z" fill="#f2b98f"/>
@@ -562,15 +586,15 @@ def olive():
     <path d="M250 190 Q246 106 308 102 Q362 106 360 182 Q348 138 316 130 Q282 124 264 146 Q254 162 250 190Z" fill="#111"/>
     <path d="M262 150 Q292 122 332 132 Q352 140 358 166 M270 136 Q306 114 340 128 M258 170 Q276 140 306 132" fill="none" stroke="#3d3d46" stroke-width="3.4"/>
     <path d="M348 150 Q362 162 366 178" fill="none" stroke="#3d3d46" stroke-width="3.6"/>
-    <path d="M298 200 Q262 212 238 240 Q242 254 264 252 Q294 246 305 226 Q309 210 298 200Z" fill="#f8cdb0"/><circle cx="252" cy="246" r="3" fill="#b96f3e"/>
+    <path d="M300 200 Q266 210 246 236 Q250 250 270 248 Q296 242 305 224 Q309 208 300 200Z" fill="#f8cdb0"/><circle cx="258" cy="242" r="2.8" fill="#b96f3e"/>
     </g>"""
     # swoon hand pressed to cheek/jaw: palm contact shadow, fingers up cheek, thumb at jaw
     s+=f"""<ellipse cx="352" cy="272" rx="17" ry="30" fill="#d98a5a" opacity=".45"/>
     <g fill="none" stroke-linecap="round">
-    <path d="M352 282 Q340 260 330 246 M362 280 Q356 256 346 240 M372 282 Q370 258 360 244 M380 288 Q384 270 376 256" stroke="{INK}" stroke-width="15"/>
-    <path d="M352 282 Q340 260 330 246 M362 280 Q356 256 346 240 M372 282 Q370 258 360 244 M380 288 Q384 270 376 256" stroke="#f8cdb0" stroke-width="8"/>
+    <path d="M354 284 Q346 266 338 254 M363 282 Q359 262 352 248 M372 284 Q372 264 366 252 M379 290 Q382 274 376 262" stroke="{INK}" stroke-width="12"/>
+    <path d="M354 284 Q346 266 338 254 M363 282 Q359 262 352 248 M372 284 Q372 264 366 252 M379 290 Q382 274 376 262" stroke="#f8cdb0" stroke-width="6"/>
     </g>
-    <path d="M342 272 Q366 258 384 276 Q392 306 370 320 Q346 318 340 296Z" fill="#f8cdb0" {S(5)}/>
+    <path d="M346 276 Q366 264 380 278 Q386 302 368 314 Q350 312 345 294Z" fill="#f8cdb0" {S(5)}/>
     <path d="M348 306 Q332 300 326 286" fill="none" stroke="{INK}" stroke-width="14" stroke-linecap="round"/>
     <path d="M348 306 Q332 300 326 286" fill="none" stroke="#f8cdb0" stroke-width="7.5" stroke-linecap="round"/>
     <path d="M352 292 q12 8 24 2" fill="none" stroke="#d98a5a" stroke-width="3.6"/>
@@ -578,13 +602,13 @@ def olive():
     # face swoon: half-lid eyes lashes, small o mouth, cheek, brow
     s+=f'''<g fill="none" {S(5)}>
     <path d="M272 176 q14-12 30-4 M318 172 q14-10 28-2" stroke-width="6"/>
-    <path d="M274 198 q14 10 28 0 M320 196 q12 8 24 0"/>
+    <path d="M274 196 q14 14 28 2 M320 194 q12 12 24 2"/>
     <path d="M276 192 l-10-8 M322 190 l-8-10 M344 190 l10-8" stroke-width="3.5"/>
     </g>
-    <circle cx="290" cy="206" r="5" fill="{INK}"/><circle cx="334" cy="204" r="5" fill="{INK}"/>
+    <path d="M280 204 l-5 7 M290 208 v8 M300 204 l5 7 M326 202 l-4 7 M334 205 v8 M342 201 l5 6" fill="none" stroke="{INK}" stroke-width="3.4" stroke-linecap="round"/>
     <ellipse cx="286" cy="262" rx="13" ry="8" fill="#f49ac1" opacity=".75"/>
     <ellipse cx="306" cy="276" rx="13" ry="16" fill="#7a1f2b" {S(5)}/><ellipse cx="306" cy="282" rx="7" ry="6" fill="#e56b7f"/>
-    <path d="M410 250 q10 14 0 28 q-10-14 0-28 M438 300 q8 12 0 24 q-8-12 0-24" fill="#e01e2b" {S(3.5)}/>
+
     <text x="300" y="892" font-family="Arial Black,Arial" font-size="30" font-weight="900" text-anchor="middle" fill="#fff" stroke="{INK}" stroke-width="6" paint-order="stroke">OLIVE</text>'''
     return inject(s,detail_olive()+vibe_olive()+fg_props(1))+grain_finish()
 

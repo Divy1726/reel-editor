@@ -28,7 +28,7 @@
 <pattern id="sequin" width="30" height="34" patternUnits="userSpaceOnUse"><circle cx="7" cy="9" r="2.2" fill="#e9c6ff" opacity=".75"/><circle cx="21" cy="24" r="1.6" fill="#fff" opacity=".65"/><path d="M22 4l1.5 4L27 9.5 23.5 11 22 15 20.5 11 17 9.5 20.5 8Z" fill="#fff" opacity=".5"/></pattern>
 <pattern id="grain2" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#2a1a08" opacity=".16"/><circle cx="11" cy="10" r=".8" fill="#fff" opacity=".20"/><path d="M1 13l5-2M9 2l4 3" stroke="#2a1a08" stroke-width=".8" opacity=".12"/></pattern>
 <clipPath id="clipTee"><path d="M215 330L118 352C96 358 92 380 104 402C132 448 196 528 232 578Q300 592 368 578C404 528 468 448 496 402C508 380 504 358 482 352L385 330Q300 356 215 330Z"/></clipPath>
-<clipPath id="clipHairJ"><path d="M228 222L234 118Q236 78 272 62L352 48Q382 46 384 78L376 214Q374 234 352 228Q300 210 250 226Q230 232 228 222Z"/></clipPath>
+<clipPath id="clipHairJ"><path d="M238 234C230 186 232 132 246 92C254 64 276 44 308 38C338 33 366 42 380 60C390 74 390 98 386 130C382 168 378 204 372 234C354 218 336 224 320 214C304 206 290 217 274 212C258 207 246 220 238 234Z"/></clipPath>
 <clipPath id="clipDress"><path d="M232 332Q266 314 300 336Q334 314 368 332C376 378 358 420 334 450C378 474 398 516 394 584L382 792L218 792L206 584C202 516 222 474 266 450C242 420 224 378 232 332Z"/></clipPath>
 <clipPath id="clipHairM"><path d="M300 52C238 52 202 96 200 160C198 220 188 300 196 380L214 350L228 410L246 366L262 420L282 378L300 426L318 378L338 420L354 366L372 410L386 350L404 380C412 300 402 220 400 160C398 96 362 52 300 52Z"/></clipPath>
 </defs>
@@ -121,6 +121,19 @@
 <path d="M430 724h104l12 26H418Z" fill="#2a9db8"/><path d="M418 750h128v14H418Z" fill="#175e68"/>
 <path d="M28 470h58l-8 52H36Z" fill="#b5763a"/><path d="M28 470h58" stroke-width="7"/><rect x="14" y="522" width="86" height="10" rx="4" fill="#7a4a21"/><path d="M26 532l-6 20M88 532l6 20" fill="none" stroke="#7a4a21" stroke-width="6"/></g>
 <g fill="none" stroke="#1e8a4c" stroke-width="10" stroke-linecap="round"><path d="M57 470q-30-44-52-52M57 470q-4-54 14-78M57 470q28-40 54-44M57 470q-24-30-46-30"/></g>
+<!-- BG PEAK gym house: trophy shelf + framed champ photos left wall, ceiling fan, sauna door right, chalk bowl -->
+<g stroke="#16120e" stroke-width="4" stroke-linejoin="round">
+<rect x="18" y="318" width="92" height="10" fill="#7a4a21"/>
+<path d="M34 318v-22h20v22M44 296v-8" fill="#ffd21f"/><path d="M34 300q-12-2-10-14M54 300q12-2 10-14" fill="none" stroke="#ffd21f" stroke-width="5"/>
+<circle cx="82" cy="304" r="13" fill="#f2cf8b"/><path d="M76 304h12M82 298v12" fill="none"/>
+<rect x="22" y="344" width="38" height="48" fill="#fff8e6"/><circle cx="41" cy="362" r="9" fill="#f49b62"/><path d="M28 388q13-16 26 0Z" fill="#191920"/>
+<rect x="68" y="344" width="38" height="48" fill="#fff8e6"/><path d="M74 380l13-24 13 24Z" fill="#2a9db8"/>
+<rect x="496" y="470" width="86" height="126" rx="8" fill="#8a5a2b"/>
+<path d="M508 482v102M528 482v102M548 482v102M566 482v102" stroke="#6e430e" stroke-width="4" fill="none"/>
+<rect x="512" y="442" width="54" height="24" rx="6" fill="#141414"/>
+
+</g>
+<text x="539" y="459" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="bold" fill="#ffd21f">SAUNA</text>
 <!-- separation halo + cast shadow on mat/floor (lamps above -> pool shadow) -->
 <path d="M300 58c-72 0-116 52-118 132-1 44-14 68-6 104 6 30-8 52 4 84l26-26 10 62 28-34 14 58 30-40 12 44 12-44 30 40 14-58 28 34 10-62 26 26c12-32-2-54 4-84 8-36-5-60-6-104-2-80-46-132-118-132Z" fill="#0b2e35" opacity=".20" transform="translate(14 12)"/>
 <path d="M224 336q38-20 76 4 38-24 76-4 12 62-38 112 58 34 60 104 2 96-14 168l-12 72H228l-12-72q-14-72-14-168 2-70 60-104-50-50-38-112Z" fill="#0b2e35" opacity=".18" transform="translate(14 10)"/>
@@ -210,7 +223,7 @@
 <g fill="none" stroke-linecap="round">
 <path d="M238 238q-6-64 28-104M262 246q-2-56 30-92" stroke="#3d1408" stroke-width="5"/>
 <path d="M232 138q42-44 102-48" stroke="#e08a4c" stroke-width="6"/>
-<path d="M248 112q40-30 86-32" stroke="#f2b07a" stroke-width="4" opacity=".7"/></g>
+<path d="M248 112q40-30 86-32" stroke="#f2b07a" stroke-width="4" opacity=".7"/><path d="M252 196q14-58 62-92M282 214q10-52 48-82" stroke="#3d1408" stroke-width="4"/></g>
 <!-- lash tips peeking below sweep edge = covered eye underneath -->
 <g stroke="#16120e" stroke-width="5" stroke-linecap="round"><path d="M252 216l-13 9M264 228l-9 13"/></g>
 <!-- VISIBLE EYE: rolled UP under heavy lid, iris clipped by lid, white below -->
@@ -246,29 +259,11 @@
 </g>
 
 <g stroke-linecap="round" stroke-linejoin="round">
-<path d="M0 0 H600 V900 H0Z" fill="#0a1420" opacity=".14"/>
-<path d="M180 0 H420 L520 900 H80Z" fill="#ffe9b8" opacity=".10"/>
-<!-- stolen diamond in raised glove: 3 glove fingers gripping gem -->
-<polygon points="146,78 176,108 146,146 116,108" fill="#bfefff" stroke="#16120e" stroke-width="5"/>
-<path d="M116 108 H176 M146 78 L132 108 L146 146 L160 108" fill="none" stroke="#5aa7c9" stroke-width="3"/>
-<path d="M96 66 l6 14 M196 60 l-4 14 M146 38 v16" stroke="#fff" stroke-width="5"/>
-<g fill="#7b2fbf" stroke="#16120e" stroke-width="4.5">
-<rect x="112" y="128" width="16" height="40" rx="8" transform="rotate(18 120 148)"/>
-<rect x="132" y="136" width="16" height="42" rx="8" transform="rotate(4 140 157)"/>
-<rect x="152" y="132" width="16" height="38" rx="8" transform="rotate(-14 160 151)"/>
-<ellipse cx="108" cy="150" rx="11" ry="20" transform="rotate(34 108 150)"/>
-</g>
-<!-- hip curve + slit leg shading + waist sash -->
-<path d="M392 470 Q420 580 398 760 L366 760 Q386 600 364 500Z" fill="#5b1e96" opacity=".75"/>
-<path d="M330 620 Q356 700 348 800" fill="none" stroke="#e9c6ff" stroke-width="6" opacity=".8"/>
-<path d="M238 452 Q300 472 364 452 L364 482 Q300 502 238 482Z" fill="#3d1470" stroke="#16120e" stroke-width="4"/>
-<!-- hip glove fingers: 4 curled on hip -->
-<g fill="#7b2fbf" stroke="#16120e" stroke-width="4.5">
-<rect x="356" y="516" width="15" height="44" rx="7.5" transform="rotate(24 363 538)"/>
-<rect x="374" y="524" width="15" height="46" rx="7.5" transform="rotate(14 381 547)"/>
-<rect x="391" y="534" width="15" height="42" rx="7.5" transform="rotate(4 398 555)"/>
-<rect x="406" y="546" width="14" height="36" rx="7" transform="rotate(-8 413 564)"/>
-</g>
+<path d="M180 0H420L520 900H80Z" fill="#ffe9b8" opacity=".08"/>
+<g stroke="#fff" stroke-width="5"><path d="M300 286v-14M282 300h-14M318 300h14"/></g>
+<g fill="none" stroke="#2e0747" stroke-width="4">
+<path d="M356 552q-8 14-18 24M378 556q-5 16-12 28M400 552q-1 16-6 28"/>
+<path d="M146 150q4 16 2 30M170 146q6 14 6 28"/></g>
 </g>
 <!-- foreground cropped dumbbell bottom-left + plate bottom-right = nearest layer -->
 <g stroke="#16120e" stroke-width="6" stroke-linejoin="round">

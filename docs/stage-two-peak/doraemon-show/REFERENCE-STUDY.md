@@ -94,3 +94,35 @@
 - Final outfit choice: mint long-sleeve shirt + blue pointed collar (full-body canon),
   teal shorts, white knee socks, dark-blue shoes with mint toe — instant Dekisugi read,
   distinct from Nobita (yellow polo) and Shizuka (pink dress).
+
+## Shizuka + Nobita peak redo (2026-12-25, Dekisugi approved/kept untouched)
+- Shizuka canon: slim, dark hair in short twin pigtails (brown 1979), pink dress
+  with white hem stripe, white socks, red buckle shoes; loves violin (famously
+  badly), kind/smart. Sources: https://doraemon.fandom.com/wiki/Shizuka_Minamoto
+  https://hero.fandom.com/wiki/Shizuka_Minamoto
+- Violin posture: instrument on left collarbone, jaw settles on chinrest, scroll
+  out to player's left near level, left elbow under violin, neck between thumb
+  and index base, fingers curved pressing strings from above; bow hair crosses
+  strings between bridge and fingerboard, thumb bent at frog, middle/ring drape
+  over stick, pinky curved on top. Sources:
+  https://en.wikipedia.org/wiki/Violin_technique
+  https://mrscandrett.github.io/lessons/music/instruments/violin-fingerboard.html
+- Drawn: big violin beside face in front of hair bunch, tailpiece/chinrest under
+  left jaw, head tilted to it, 4 graduated fingers curling over fingerboard,
+  bow tip up-left / frog at chest, fingers wrapping stick diagonally, Fujiko
+  black-oval eyes (same family as Dekisugi), pink bows, A-line dress, red buckle
+  shoes. Background peak street: houses, tiled roofs, nameplate, red mailbox,
+  pole/wires, picket fence, stone wall, school-crossing sign, crosswalk, hydrangea.
+- Nobita canon: straight black hair/bangs, big round glasses, yellow polo white
+  collar, navy shorts, blue shoes; lazy, crybaby, toes turned inward, dejected
+  default. Sources: https://doraemon.fandom.com/wiki/Nobita_Nobi
+  https://hero.fandom.com/wiki/Nobita_Nobi https://simulacra.ink/worlds/doraemon/characters/nobita
+- Drawn: shortest, huge head bowed/tilted, glasses slipping down nose, squeezed
+  cry eyes, raised worry brows, wide wail mouth, tear fountain arcs + streaks,
+  hunched torso, drooped sleeve caps, limp integrated hands, knock knees, toes-in
+  blue shoes. Background peak room/house: window to street (neighbour roof, pole
+  wires, hills), desk with green lamp + red-0 test paper, randoseru, futon,
+  bookshelf/manga, alarm clock, wall clock, calendar, tatami, crumpled papers.
+- Dekisugi school background + character unchanged (svg md5 verified identical).
+- Iterated v1-v4 from renders: violin unhidden from hair, hands de-blobbed,
+  sleeves shrunk, tear streams arced, notes drawn as shapes not font glyphs.
