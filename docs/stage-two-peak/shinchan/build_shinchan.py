@@ -345,8 +345,11 @@ def shinchan():
 <path d="M196,624 Q214,652 206,684 M404,630 Q392,660 400,690 M282,720 Q292,686 306,662 M330,716 Q320,688 306,662" fill="none" stroke="{INK}" stroke-width="3.5" opacity=".55"/>
 <path d="M188,612 Q222,640 252,636 M420,618 Q392,644 362,640" fill="none" stroke="{INK}" stroke-width="3.5" opacity=".6"/>
 <!-- arms behind torso sides: elbows out, hands to hips -->
-<path d="M176,500 Q112,524 104,586 Q100,632 146,646 L196,640 L188,596 Q150,596 148,566 Q150,534 190,522Z" fill="{skin}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
-<path d="M428,496 Q494,516 504,578 Q510,626 462,642 L412,636 L420,592 Q460,594 460,562 Q456,530 416,518Z" fill="{skin}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
+<path d="M196,502 Q126,536 116,590 Q124,630 178,638" fill="none" stroke="{INK}" stroke-width="56" stroke-linecap="round"/>
+<path d="M196,502 Q126,536 116,590 Q124,630 178,638" fill="none" stroke="{skin}" stroke-width="44" stroke-linecap="round"/>
+<path d="M410,502 Q480,532 490,586 Q482,628 428,636" fill="none" stroke="{INK}" stroke-width="56" stroke-linecap="round"/>
+<path d="M410,502 Q480,532 490,586 Q482,628 428,636" fill="none" stroke="{skin}" stroke-width="44" stroke-linecap="round"/>
+<path d="M132,566 Q128,600 156,622 M474,562 Q480,598 450,620" fill="none" stroke="{skin_sh}" stroke-width="10" stroke-linecap="round" opacity=".55"/>
 <!-- red tee, wide chubby torso, shoulder caps -->
 <path d="M188,452 Q300,426 414,452 L464,532 Q428,556 396,542 L408,626 Q300,652 196,624 L208,542 Q176,556 140,528Z" fill="#ED1C24" stroke="{INK}" stroke-width="5.5" stroke-linejoin="round"/>
 <path d="M356,442 Q408,452 408,452 L452,530 Q420,552 392,540 L402,624 Q366,634 330,636 Q372,540 356,442Z" fill="#B80F18" opacity=".8"/>
@@ -354,28 +357,45 @@ def shinchan():
 <path d="M238,560 Q252,596 244,624 M340,556 Q330,592 340,626 M262,492 Q300,506 338,490" fill="none" stroke="#8E0B12" stroke-width="3.5" opacity=".65"/>
 <path d="M258,446 Q300,474 344,446 Q336,482 300,486 Q264,482 258,446Z" fill="#C8101A" stroke="{INK}" stroke-width="4"/>
 <!-- fingered hands gripping hips over shorts -->
-<g fill="{skin}" stroke="{INK}" stroke-width="4" stroke-linejoin="round">
-<path d="M168,612 Q146,614 142,634 Q140,656 164,660 L206,656 Q222,652 218,634 Q214,616 192,612Z"/>
-<path d="M436,608 Q458,608 464,628 Q468,650 444,656 L402,652 Q386,648 390,630 Q394,612 416,608Z"/></g>
-<path d="M162,620 q4,16 0,34 M184,618 q4,16 2,36 M206,620 q2,14 -2,32 M444,616 q-4,16 0,34 M422,614 q-4,16 -2,36 M402,616 q-2,14 2,32" fill="none" stroke="{INK}" stroke-width="3"/>
+<!-- contact shadow where palms press the shorts -->
+<path d="M146,606 Q196,592 232,610 Q226,664 184,672 Q146,664 146,606Z" fill="#B8860B" opacity=".38"/>
+<path d="M458,602 Q408,590 372,608 Q378,660 420,668 Q458,660 458,602Z" fill="#B8860B" opacity=".38"/>
+<g fill="{skin}" stroke="{INK}" stroke-width="4.5" stroke-linejoin="round">
+<!-- left palm base wrapping hip side + 4 fingers curling medially over shorts front -->
+<path d="M150,604 Q132,630 148,654 Q164,672 192,666 L196,606 Q172,592 150,604Z"/>
+<rect x="176" y="600" width="54" height="17" rx="8.5" transform="rotate(4 176 608)"/>
+<rect x="178" y="619" width="58" height="17" rx="8.5" transform="rotate(2 178 627)"/>
+<rect x="176" y="638" width="52" height="16" rx="8"/>
+<rect x="170" y="655" width="42" height="15" rx="7.5" transform="rotate(-4 170 662)"/>
+<!-- left thumb hooked over waistband -->
+<path d="M158,608 Q180,590 202,592 Q212,596 206,608 Q196,618 174,618 Q160,618 158,608Z"/>
+<!-- right palm base + fingers -->
+<path d="M454,600 Q472,626 456,650 Q440,668 412,662 L408,602 Q432,588 454,600Z"/>
+<rect x="374" y="596" width="54" height="17" rx="8.5" transform="rotate(-4 428 604)"/>
+<rect x="368" y="615" width="58" height="17" rx="8.5" transform="rotate(-2 426 623)"/>
+<rect x="376" y="634" width="52" height="16" rx="8"/>
+<rect x="392" y="651" width="42" height="15" rx="7.5" transform="rotate(4 434 658)"/>
+<path d="M446,604 Q424,586 402,588 Q392,592 398,604 Q408,614 430,614 Q444,614 446,604Z"/></g>
+<path d="M218,604 q8,4 6,10 M224,623 q8,4 6,10 M216,642 q8,3 6,9 M386,600 q-8,4 -6,10 M380,619 q-8,4 -6,10 M388,638 q-8,3 -6,9" fill="none" stroke="#B96A30" stroke-width="3"/>
+<circle cx="168" cy="618" r="6" fill="#FFE3C2" opacity=".85"/><circle cx="436" cy="614" r="6" fill="#FFE3C2" opacity=".85"/>
 <!-- HEAD: POTATO — wider than tall, flat top, low massive cheek bulge, flat chin -->
-<ellipse cx="130" cy="348" rx="26" ry="38" fill="{skin}" stroke="{INK}" stroke-width="5"/>
-<ellipse cx="472" cy="344" rx="27" ry="40" fill="{skin}" stroke="{INK}" stroke-width="5"/>
+<ellipse cx="124" cy="350" rx="32" ry="40" fill="{skin}" stroke="{INK}" stroke-width="5"/>
+<ellipse cx="478" cy="346" rx="33" ry="41" fill="{skin}" stroke="{INK}" stroke-width="5"/>
 <path d="M462,330 q16,13 2,32 M140,334 q-15,13 -2,30" fill="none" stroke="{INK}" stroke-width="3.5"/>
 <path d="M150,296 C144,212 206,158 300,156 C394,158 456,212 450,296 C484,352 464,430 382,448 Q300,460 218,448 C136,430 116,352 150,296Z" fill="{skin}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>
 <path d="M398,176 C442,212 456,252 450,296 C484,352 464,430 382,448 Q410,344 398,176Z" fill="{skin_sh}" opacity=".5"/>
 <!-- BUZZ hair: thin cap only, high smooth hairline, tiny sideburn points, stipple texture -->
-<path d="M150,300 C144,210 208,152 302,150 C398,152 458,212 452,302 L432,262 Q424,230 394,218 Q302,194 210,218 Q180,232 170,266Z" fill="#17120F" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
+<path d="M148,292 C142,206 208,150 302,148 C398,150 460,208 454,292 L442,258 L420,274 L400,246 L374,268 L346,242 L318,264 L290,240 L262,262 L234,242 L208,266 L186,246 L168,272Z" fill="#17120F" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
 <g stroke="#57493C" stroke-width="3" stroke-linecap="round" opacity=".9"><path d="M196,214 l10,-12 M232,196 l10,-12 M272,186 l9,-13 M314,184 l8,-13 M354,190 l9,-12 M390,204 l11,-10 M168,248 l13,-7 M432,246 l-13,-8 M214,226 l11,-10 M386,224 l-11,-10"/></g>
 <g fill="#3A2F26"><circle cx="252" cy="176" r="3"/><circle cx="302" cy="168" r="3"/><circle cx="350" cy="176" r="3"/><circle cx="216" cy="196" r="2.6"/><circle cx="388" cy="196" r="2.6"/></g>
 <!-- CATERPILLAR BROWS: two thick near-horizontal black bars dominating the forehead -->
-<path d="M184,266 Q232,244 290,258 Q300,262 296,278 Q242,296 194,288 Q180,282 184,266Z" fill="#17120F"/>
-<path d="M312,258 Q370,244 418,266 Q422,282 408,288 Q360,296 306,278 Q302,262 312,258Z" fill="#17120F"/>
+<path d="M190,292 Q218,260 262,258 Q290,260 292,274 Q292,288 268,290 Q228,292 202,300 Q188,302 190,292Z" fill="#17120F"/>
+<path d="M414,292 Q386,260 342,258 Q314,260 312,274 Q312,288 336,290 Q376,292 402,300 Q416,302 414,292Z" fill="#17120F"/>
 <!-- eyes: small wide-apart black ovals under the brow bars -->
-<ellipse cx="240" cy="330" rx="21" ry="29" fill="#17120F"/><ellipse cx="362" cy="330" rx="21" ry="29" fill="#17120F"/>
-<circle cx="247" cy="319" r="6.5" fill="#fff"/><circle cx="369" cy="319" r="6.5" fill="#fff"/>
-<circle cx="233" cy="342" r="3" fill="#fff" opacity=".85"/><circle cx="355" cy="342" r="3" fill="#fff" opacity=".85"/>
-<path d="M214,308 Q240,294 266,308 M336,308 Q362,294 388,308" fill="none" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="248" cy="332" rx="24" ry="27" fill="#17120F"/><ellipse cx="356" cy="332" rx="24" ry="27" fill="#17120F"/>
+<circle cx="255" cy="322" r="7" fill="#fff"/><circle cx="363" cy="322" r="7" fill="#fff"/>
+<circle cx="241" cy="344" r="3" fill="#fff" opacity=".85"/><circle cx="349" cy="344" r="3" fill="#fff" opacity=".85"/>
+<path d="M222,310 Q248,296 274,310 M330,310 Q356,296 382,310" fill="none" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>
 <!-- tiny nose + wide low grin set into the cheek mass -->
 <path d="M301,352 q9,7 0,14 q-7,5 -13,-2" fill="none" stroke="{INK}" stroke-width="3.5" stroke-linecap="round"/>
 <path d="M212,386 Q298,362 396,380 Q390,436 312,448 Q230,450 212,386Z" fill="#7A1F1F" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
@@ -412,45 +432,47 @@ def nene():
 <g fill="#E91E63" stroke="{INK}" stroke-width="3.5" stroke-linejoin="round"><path d="M300,478 L272,462 Q262,480 274,494Z"/><path d="M300,478 L330,462 Q340,480 328,494Z"/><circle cx="300" cy="478" r="8"/></g>
 <circle cx="300" cy="500" r="7" fill="#E91E63" stroke="{INK}" stroke-width="3"/><circle cx="300" cy="532" r="7" fill="#E91E63" stroke="{INK}" stroke-width="3"/>
 <path d="M198,502 Q224,526 250,512 M402,506 Q376,526 352,512" fill="none" stroke="{INK}" stroke-width="4"/>
-<!-- twin AUBURN PUFFS: low teardrop pigtails, left drooping, right flying up in anger -->
-<path d="M198,292 Q128,262 104,318 Q76,342 104,376 Q82,418 128,428 Q134,472 174,446 Q202,466 210,416 L216,326Z" fill="{hair}" stroke="{INK}" stroke-width="5.5" stroke-linejoin="round"/>
-<path d="M406,282 Q468,208 516,244 Q554,244 542,296 Q578,326 538,358 Q558,402 510,408 Q502,450 462,422 Q432,442 416,398 L400,316Z" fill="{hair}" stroke="{INK}" stroke-width="5.5" stroke-linejoin="round"/>
-<path d="M124,330 Q152,366 142,418 M496,272 Q474,324 490,386 M156,304 Q180,346 176,402 M456,290 Q440,338 452,392" fill="none" stroke="{hair_sh}" stroke-width="5" stroke-linecap="round"/>
-<path d="M118,356 q22,16 44,8 M482,330 q24,10 42,-6" fill="none" stroke="#E88A4A" stroke-width="5" stroke-linecap="round"/>
-<circle cx="204" cy="306" r="16" fill="#E91E63" stroke="{INK}" stroke-width="4"/><circle cx="406" cy="294" r="16" fill="#E91E63" stroke="{INK}" stroke-width="4"/>
-<circle cx="198" cy="300" r="5" fill="#FFD1E8"/><circle cx="400" cy="288" r="5" fill="#FFD1E8"/>
+<!-- REAL hair set: small triangular side pigtails at ear level, mint ties visible -->
+<path d="M186,338 Q128,322 96,348 Q68,340 70,368 Q50,388 80,402 Q74,430 106,424 Q124,446 146,420 Q172,428 184,398 L190,356Z" fill="{hair}" stroke="{INK}" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="M418,330 Q474,310 506,338 Q534,328 534,358 Q556,380 524,392 Q532,420 500,414 Q480,438 458,412 Q432,422 420,392 L414,348Z" fill="{hair}" stroke="{INK}" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="M172,356 Q126,352 94,372 M170,384 Q128,390 98,406 M432,348 Q478,340 510,362 M434,376 Q476,380 506,398" fill="none" stroke="{hair_sh}" stroke-width="4.5" stroke-linecap="round"/>
+<circle cx="156" cy="366" r="18" fill="#8FE3C0" stroke="{INK}" stroke-width="4"/><circle cx="448" cy="358" r="18" fill="#8FE3C0" stroke="{INK}" stroke-width="4"/>
+<circle cx="150" cy="360" r="5.5" fill="#E6FFF2"/><circle cx="442" cy="352" r="5.5" fill="#E6FFF2"/>
 <!-- HEAD squarer jaw -->
 <ellipse cx="182" cy="348" rx="24" ry="36" fill="{skin}" stroke="{INK}" stroke-width="5"/>
 <ellipse cx="420" cy="348" rx="24" ry="36" fill="{skin}" stroke="{INK}" stroke-width="5"/>
-<path d="M192,300 C190,214 240,168 302,168 C366,168 414,216 412,302 C424,366 398,428 340,442 Q300,450 262,442 C206,428 182,366 192,300Z" fill="{skin}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>
+<path d="M192,300 C190,214 240,168 302,168 C366,168 414,216 412,300 C432,352 424,414 368,438 Q302,452 236,438 C182,414 174,352 192,300Z" fill="{skin}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>
 <path d="M366,190 C402,224 414,262 412,302 C424,366 398,428 340,442 Q372,330 366,190Z" fill="#F0A868" opacity=".45"/>
 <!-- auburn bob + soft scallop bangs (not a crown) -->
-<path d="M188,334 C180,224 232,160 302,158 C374,160 422,226 416,338 L400,300 Q380,266 358,302 Q338,268 316,300 Q296,266 274,300 Q252,268 232,302 Q214,272 200,306Z" fill="{hair}" stroke="{INK}" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="M188,340 C178,226 232,158 304,156 C376,158 424,228 418,342 L404,314 L384,332 L362,308 L340,330 L316,306 L292,328 L268,306 L244,328 L224,308 L206,332Z" fill="{hair}" stroke="{INK}" stroke-width="5.5" stroke-linejoin="round"/>
+<!-- signature swept fringe mass, low and integrated (not a bun) -->
+<path d="M232,196 Q292,162 364,176 M252,220 Q306,192 366,202" fill="none" stroke="{hair_sh}" stroke-width="5" stroke-linecap="round"/>
+<path d="M318,162 q14,-26 40,-32" fill="none" stroke="{INK}" stroke-width="3.5" stroke-linecap="round"/>
 <path d="M226,206 Q286,176 356,198 M238,232 Q292,208 348,226" fill="none" stroke="#E88A4A" stroke-width="6" stroke-linecap="round" opacity=".85"/>
 <!-- angry brows + half-lid eyes -->
 <path d="M216,322 L282,342 L278,358 L214,340Z" fill="#5C2E0E"/>
 <path d="M388,322 L322,342 L326,358 L390,340Z" fill="#5C2E0E"/>
 <path d="M222,366 Q250,348 282,364 Q278,392 250,394 Q226,392 222,366Z" fill="#FFFDF4" stroke="{INK}" stroke-width="4.5"/>
 <path d="M322,364 Q354,348 382,366 Q378,392 350,394 Q326,392 322,364Z" fill="#FFFDF4" stroke="{INK}" stroke-width="4.5"/>
-<circle cx="262" cy="382" r="11" fill="#17120F"/><circle cx="342" cy="382" r="11" fill="#17120F"/>
-<circle cx="266" cy="378" r="3.5" fill="#fff"/><circle cx="346" cy="378" r="3.5" fill="#fff"/>
+<circle cx="260" cy="380" r="15" fill="#17120F"/><circle cx="344" cy="380" r="15" fill="#17120F"/>
+<circle cx="265" cy="375" r="4.5" fill="#fff"/><circle cx="349" cy="375" r="4.5" fill="#fff"/>
 <path d="M218,362 Q252,346 286,362 M318,362 Q352,346 386,362" fill="none" stroke="{INK}" stroke-width="7" stroke-linecap="round"/>
 <path d="M302,384 q8,8 -2,14" fill="none" stroke="{INK}" stroke-width="3.5" stroke-linecap="round"/>
 <!-- wavy frown -->
 <path d="M268,428 Q284,416 300,428 Q316,440 334,426" fill="none" stroke="{INK}" stroke-width="5.5" stroke-linecap="round"/>
 <ellipse cx="222" cy="406" rx="26" ry="14" fill="#FF8A8A" opacity=".75"/><ellipse cx="384" cy="406" rx="26" ry="14" fill="#FF8A8A" opacity=".75"/>
 <!-- RABBIT PLUSH squeezed front-centre -->
-<path d="M244,542 Q188,462 202,410 Q222,380 252,418 Q282,472 284,544Z" fill="#FFFDF7" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
-<path d="M252,524 Q218,464 226,426 Q250,454 268,522Z" fill="#FFB7D5"/>
-<path d="M332,540 Q390,472 438,490 Q470,510 432,546 Q390,576 340,564Z" fill="#FFFDF7" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
-<path d="M352,544 Q394,500 426,508 Q400,548 360,554Z" fill="#FFB7D5"/>
+<path d="M262,548 Q196,520 158,470 Q140,438 176,428 Q226,438 264,492 Q282,522 262,548Z" fill="#FFFDF7" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
+<path d="M252,528 Q204,504 178,466 Q214,472 250,510Z" fill="#FFB7D5"/>
+<path d="M340,546 Q392,478 448,462 Q484,462 474,498 Q448,544 384,562 Q352,566 340,546Z" fill="#FFFDF7" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
+<path d="M360,540 Q402,496 442,484 Q424,528 376,548Z" fill="#FFB7D5"/>
 <ellipse cx="302" cy="664" rx="80" ry="68" fill="#FFFDF7" stroke="{INK}" stroke-width="5.5"/>
 <path d="M352,592 Q392,646 372,706 Q340,722 306,722 Q366,680 352,592Z" fill="#E7DDD2" opacity=".9"/>
 <ellipse cx="302" cy="592" rx="94" ry="72" fill="#FFFDF7" stroke="{INK}" stroke-width="5.5"/>
 <path d="M362,512 Q398,566 376,624 Q344,642 308,642 Q372,590 362,512Z" fill="#E7DDD2" opacity=".85"/>
 <!-- rabbit squeezed face: >< eyes, stitched mouth -->
-<path d="M240,574 L268,588 L240,604 M364,574 L336,588 L364,604" fill="none" stroke="{INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M296,606 q8,-6 14,0 q-6,8 -14,0 M303,614 v12 M292,634 q11,-8 22,0" fill="none" stroke="{INK}" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M244,556 L270,569 L244,584 M360,556 L334,569 L360,584" fill="none" stroke="{INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M296,592 q8,-6 14,0 q-6,8 -14,0 M303,600 v10 M292,618 q11,-8 22,0" fill="none" stroke="{INK}" stroke-width="3.5" stroke-linecap="round"/>
 <ellipse cx="240" cy="622" rx="20" ry="11" fill="#FFB7D5" opacity=".8"/><ellipse cx="364" cy="622" rx="20" ry="11" fill="#FFB7D5" opacity=".8"/>
 <path d="M302,498 q0,20 0,34 M238,646 q64,26 128,0" fill="none" stroke="{INK}" stroke-width="3" stroke-dasharray="7 7" opacity=".55"/>
 <!-- rabbit limbs dangling -->
@@ -459,15 +481,33 @@ def nene():
 <ellipse cx="256" cy="726" rx="26" ry="36" fill="#FFFDF7" stroke="{INK}" stroke-width="4.5" transform="rotate(12 256 726)"/>
 <ellipse cx="350" cy="726" rx="26" ry="36" fill="#FFFDF7" stroke="{INK}" stroke-width="4.5" transform="rotate(-12 350 726)"/>
 <ellipse cx="256" cy="738" rx="12" ry="18" fill="#FFB7D5"/><ellipse cx="350" cy="738" rx="12" ry="18" fill="#FFB7D5"/>
-<!-- arms: left gripping ear/body, right fist punching rabbit cheek -->
-<path d="M214,492 Q164,532 176,590 Q186,632 236,630 L252,584 Q214,578 216,542 Q220,514 248,500Z" fill="{skin}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
-<path d="M392,492 Q446,516 448,562 Q448,598 402,606 L372,574 Q404,560 396,532 Q390,510 364,502Z" fill="{skin}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
-<!-- impact star at punch -->
-<path d="M398,548 l10,-30 l12,24 l30,-12 l-16,26 l28,14 l-32,8 l12,28 l-26,-18 l-16,26 l-4,-32 l-30,8 l18,-26 l-28,-14 l32,-6 l-10,-30 l22,22Z" fill="#FFE45C" stroke="{INK}" stroke-width="3.5" stroke-linejoin="round"/>
-<g fill="{skin}" stroke="{INK}" stroke-width="4" stroke-linejoin="round">
-<path d="M214,592 Q196,606 206,628 Q218,646 246,638 L268,620 Q276,600 254,590 Q232,582 214,592Z"/>
-<path d="M368,566 Q350,584 362,606 Q378,622 402,608 L416,586 Q418,562 394,556 Q378,554 368,566Z"/></g>
-<path d="M222,600 q10,14 8,30 M244,594 q8,14 6,32 M378,572 q12,12 12,30 M398,568 q8,14 4,30" fill="none" stroke="{INK}" stroke-width="3"/>'''
+<!-- impact star BEHIND punch fist, centred on contact point -->
+<path d="M360,592 l6,-26 l11,20 l25,-10 l-12,23 l23,9 l-26,8 l11,23 l-22,-14 l-12,21 l-5,-26 l-24,8 l14,-21 l-23,-11 l26,-6 l-9,-24 l18,18Z" fill="#FFE45C" stroke="{INK}" stroke-width="3.5" stroke-linejoin="round"/>
+<!-- arms: stroked shoulder-elbow-wrist; left grips, right drives punch -->
+<path d="M228,498 Q172,532 178,584 Q188,624 232,622" fill="none" stroke="{INK}" stroke-width="52" stroke-linecap="round"/>
+<path d="M228,498 Q172,532 178,584 Q188,624 232,622" fill="none" stroke="{skin}" stroke-width="41" stroke-linecap="round"/>
+<path d="M380,498 Q452,516 464,556 Q452,598 402,596" fill="none" stroke="{INK}" stroke-width="52" stroke-linecap="round"/>
+<path d="M380,498 Q452,516 464,556 Q452,598 402,596" fill="none" stroke="{skin}" stroke-width="41" stroke-linecap="round"/>
+<!-- puff sleeve caps over shoulder origins -->
+<path d="M204,476 Q234,458 254,482 Q248,510 220,514 Q198,502 204,476Z" fill="#FFD93B" stroke="{INK}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M352,482 Q378,458 404,478 Q410,506 384,514 Q356,506 352,482Z" fill="#FFD93B" stroke="{INK}" stroke-width="4.5" stroke-linejoin="round"/>
+<!-- cheek squeeze dents + stress creases on rabbit -->
+<path d="M214,578 Q238,600 232,640 M392,556 Q372,588 386,624" fill="none" stroke="#CBBFAE" stroke-width="5" stroke-linecap="round"/>
+<path d="M252,566 l22,14 M254,646 l24,-12 M356,548 l-16,22" stroke="#CBBFAE" stroke-width="3.5" stroke-linecap="round"/>
+<g fill="{skin}" stroke="{INK}" stroke-width="4.5" stroke-linejoin="round">
+<!-- LEFT GRIP: palm on rabbit cheek, 4 fingers pressing medially, thumb under jaw -->
+<path d="M206,588 Q192,622 214,646 Q238,662 262,646 L264,592 Q236,574 206,588Z"/>
+<rect x="236" y="588" width="42" height="16" rx="8" transform="rotate(10 236 596)"/>
+<rect x="240" y="608" width="44" height="16" rx="8" transform="rotate(4 240 616)"/>
+<rect x="238" y="628" width="40" height="15" rx="7.5" transform="rotate(-4 238 635)"/>
+<path d="M222,646 Q246,668 276,660 Q286,654 278,642 Q262,630 236,634 Q220,636 222,646Z"/>
+<!-- RIGHT PUNCH FIST: knuckle row on contact (left) edge, thumb tucked across front -->
+<path d="M368,562 Q402,548 424,572 Q436,600 418,624 Q392,642 366,626 Q348,606 354,582 Q358,568 368,562Z"/>
+<circle cx="362" cy="574" r="12"/><circle cx="356" cy="594" r="12"/><circle cx="362" cy="614" r="11"/>
+<path d="M378,622 Q402,634 422,618 Q428,604 412,600 Q390,600 376,610 Q370,618 378,622Z"/></g>
+<path d="M282,592 q8,5 5,11 M290,610 q8,4 5,10 M282,628 q7,3 5,9 M384,566 q10,16 8,38 M404,570 q8,16 4,36" fill="none" stroke="#B96A30" stroke-width="3"/>
+<circle cx="224" cy="604" r="6" fill="#FFE3C2" opacity=".85"/><circle cx="396" cy="576" r="6" fill="#FFE3C2" opacity=".85"/>
+'''
 
 def ai_chan():
     skin="#FFE3C2"; hair="#FFD93B"; hair_sh="#E8A90E"
@@ -482,8 +522,9 @@ def ai_chan():
 <path d="M216,250 Q198,340 222,430 Q204,520 230,610 Q220,660 246,692 M396,250 Q414,340 390,430 Q408,520 382,610 Q392,660 368,692 M252,196 Q234,300 248,420" fill="none" stroke="{hair_sh}" stroke-width="5" stroke-linecap="round" opacity=".8"/>
 <path d="M196,430 q26,20 52,6 M364,436 q26,14 50,-6 M206,580 q24,18 48,6 M360,586 q24,12 46,-6" fill="none" stroke="{hair_sh}" stroke-width="4.5" stroke-linecap="round" opacity=".75"/>
 <!-- hair-flip arc strand flying right -->
-<path d="M402,296 Q492,232 552,286 Q584,316 556,352 Q574,396 524,408 Q540,368 500,356 Q528,330 486,318 Q440,306 414,338 Q398,322 402,296Z" fill="{hair}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
-<path d="M428,314 Q492,272 540,306 M446,344 Q500,330 532,362 M500,384 q22,2 24,-16" fill="none" stroke="{hair_sh}" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M396,306 Q470,252 538,282 Q576,300 564,338 Q586,376 540,398 Q548,362 508,356 Q528,330 484,326 Q438,322 410,346 Q392,330 396,306Z" fill="{hair}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
+<path d="M420,314 Q486,276 540,302 M438,340 Q498,330 536,356 M512,382 q20,0 24,-18" fill="none" stroke="{hair_sh}" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M404,322 Q470,282 528,300" fill="none" stroke="#FFF3A0" stroke-width="5" stroke-linecap="round" opacity=".9"/>
 <path d="M452,262 Q520,236 562,282 M446,428 Q516,446 552,404" fill="none" stroke="#E91E63" stroke-width="5" stroke-linecap="round" stroke-dasharray="13 10"/>
 <!-- legs crossed elegant -->
 <path d="M266,656 Q258,736 250,796 L286,800 Q296,732 306,678Z" fill="{skin}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
@@ -507,15 +548,20 @@ def ai_chan():
 <path d="M300,496 L252,468 Q232,496 252,524Z"/><path d="M300,496 L350,468 Q370,496 350,524Z"/><circle cx="300" cy="496" r="14"/></g>
 <path d="M288,508 l-12,34 l22,-8 M312,508 l12,34 l-22,-8" fill="#E7263A" stroke="{INK}" stroke-width="3.5" stroke-linejoin="round"/>
 <!-- left arm bent, hand near mouth; right arm flipping hair -->
-<path d="M232,486 Q182,520 196,574 Q206,612 252,606 L268,562 Q234,556 232,526 Q234,502 260,492Z" fill="{skin}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
-<path d="M366,482 Q430,462 462,408 Q480,376 450,356 L416,384 Q434,404 410,432 Q388,456 350,458Z" fill="{skin}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
+<path d="M244,498 Q196,534 204,584 Q228,542 258,456" fill="none" stroke="{INK}" stroke-width="48" stroke-linecap="round"/>
+<path d="M244,498 Q196,534 204,584 Q228,542 258,456" fill="none" stroke="{skin}" stroke-width="37" stroke-linecap="round"/>
+<path d="M362,492 Q430,494 450,446 Q460,414 452,386" fill="none" stroke="{INK}" stroke-width="48" stroke-linecap="round"/>
+<path d="M362,492 Q430,494 450,446 Q460,414 452,386" fill="none" stroke="{skin}" stroke-width="37" stroke-linecap="round"/>
+<!-- puff sleeve caps over shoulder origins -->
+<path d="M212,472 Q246,452 270,480 Q264,514 230,518 Q204,504 212,472Z" fill="#FF9EC7" stroke="{INK}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M336,480 Q362,452 394,474 Q402,508 370,518 Q340,510 336,480Z" fill="#FF9EC7" stroke="{INK}" stroke-width="4.5" stroke-linejoin="round"/>
 <!-- HEAD narrow oval, soft pointed chin — slimmest of the trio -->
 <ellipse cx="210" cy="322" rx="18" ry="30" fill="{skin}" stroke="{INK}" stroke-width="4.5"/>
 <ellipse cx="394" cy="322" rx="18" ry="30" fill="{skin}" stroke="{INK}" stroke-width="4.5"/>
-<path d="M218,286 C216,206 254,162 302,162 C352,162 388,208 386,288 C390,350 362,408 324,428 Q302,438 282,428 C242,408 214,348 218,286Z" fill="{skin}" stroke="{INK}" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="M218,286 C216,206 254,162 302,162 C352,162 388,208 386,288 C398,344 386,408 340,430 Q302,442 264,430 C220,408 208,344 218,286Z" fill="{skin}" stroke="{INK}" stroke-width="5.5" stroke-linejoin="round"/>
 <path d="M352,198 C380,232 388,262 386,288 C390,350 362,408 324,428 Q348,322 352,198Z" fill="#F0A868" opacity=".4"/>
 <!-- swept scallop bangs + WAVY side locks curling at the tips -->
-<path d="M212,322 C204,218 246,152 302,150 C360,152 400,220 392,326 L376,254 Q354,294 330,248 Q306,290 282,244 Q256,290 236,250 Q220,288 212,322Z" fill="{hair}" stroke="{INK}" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="M212,326 C202,216 246,150 302,148 C360,150 402,220 394,330 L378,268 Q356,302 332,262 Q308,300 284,260 Q258,300 238,264 Q222,296 212,326Z" fill="{hair}" stroke="{INK}" stroke-width="5.5" stroke-linejoin="round"/>
 <path d="M226,300 Q212,380 232,440 Q214,496 240,544 Q256,500 248,442 Q258,380 240,322Z" fill="{hair}" stroke="{INK}" stroke-width="4.5" stroke-linejoin="round"/>
 <path d="M380,300 Q394,380 374,442 Q392,498 366,546 Q350,500 358,442 Q348,380 366,322Z" fill="{hair}" stroke="{INK}" stroke-width="4.5" stroke-linejoin="round"/>
 <path d="M234,400 q14,16 8,40 M372,402 q-14,16 -8,40" fill="none" stroke="{hair_sh}" stroke-width="4" stroke-linecap="round"/>
@@ -542,16 +588,26 @@ def ai_chan():
 <path d="M290,407 Q304,399 318,407 Q311,416 304,416 Q296,416 290,407Z" fill="#FF7E93"/>
 <path d="M332,386 q10,-4 14,3" fill="none" stroke="{INK}" stroke-width="3.5" stroke-linecap="round"/>
 <ellipse cx="240" cy="378" rx="24" ry="13" fill="#FF9EC7" opacity=".8"/><ellipse cx="368" cy="378" rx="24" ry="13" fill="#FF9EC7" opacity=".8"/>
-<!-- fingered hand near mouth (over cheek edge) -->
-<g fill="{skin}" stroke="{INK}" stroke-width="4" stroke-linejoin="round">
-<path d="M238,402 Q222,428 238,448 Q256,462 276,446 L288,420 Q290,398 268,392 Q250,388 238,402Z"/></g>
-<path d="M248,400 q-2,20 4,38 M266,396 q0,20 4,36 M282,404 q-2,16 -6,30" fill="none" stroke="{INK}" stroke-width="3"/>
-<g fill="{skin}" stroke="{INK}" stroke-width="3.5"><ellipse cx="246" cy="396" rx="9" ry="15" transform="rotate(-18 246 396)"/><ellipse cx="266" cy="390" rx="9" ry="16"/><ellipse cx="285" cy="396" rx="9" ry="15" transform="rotate(16 285 396)"/></g>
-<!-- fingered hand gripping flipped hair -->
-<g fill="{skin}" stroke="{INK}" stroke-width="4" stroke-linejoin="round">
-<path d="M428,352 Q412,330 432,316 Q454,304 470,324 L476,350 Q472,372 448,372 Q434,370 428,352Z"/></g>
-<path d="M438,322 q10,14 10,34 M456,320 q8,14 6,34" fill="none" stroke="{INK}" stroke-width="3"/>
-<g fill="{skin}" stroke="{INK}" stroke-width="3.5"><ellipse cx="434" cy="314" rx="9" ry="15" transform="rotate(-20 434 314)"/><ellipse cx="454" cy="308" rx="9" ry="16"/><ellipse cx="472" cy="316" rx="9" ry="14" transform="rotate(20 472 316)"/></g>'''
+<!-- LEFT HAND at mouth: back of hand, fingertips curled DOWN over mouth corner, thumb at jaw -->
+<g fill="{skin}" stroke="{INK}" stroke-width="4.5" stroke-linejoin="round">
+<path d="M236,458 Q226,424 244,404 Q266,388 288,402 Q302,420 294,448 Q282,470 258,468 Q242,468 236,458Z"/>
+<path d="M242,404 Q238,428 248,444 Q258,448 260,434 Q260,414 254,402Z"/>
+<path d="M260,398 Q258,424 268,440 Q278,442 279,428 Q278,408 270,396Z"/>
+<path d="M278,404 Q278,426 286,438 Q295,438 294,424 Q292,408 286,400Z"/>
+<path d="M290,438 Q308,434 312,446 Q308,460 292,458 Q282,452 290,438Z"/></g>
+<path d="M256,412 q2,14 6,24 M274,412 q2,12 6,20" fill="none" stroke="#D9823F" stroke-width="3"/>
+<!-- RIGHT HAND gripping flip lock: palm UNDER ribbon, fingertips curl DOWN over its top edge -->
+<g fill="{skin}" stroke="{INK}" stroke-width="4.5" stroke-linejoin="round">
+<path d="M420,394 Q410,360 434,346 Q464,336 484,356 Q494,384 470,400 Q442,408 420,394Z"/>
+<path d="M428,348 Q424,372 434,386 Q444,388 445,374 Q444,354 437,344Z"/>
+<path d="M448,342 Q446,368 456,382 Q466,382 466,368 Q464,348 457,340Z"/>
+<path d="M467,348 Q467,370 475,380 Q484,378 482,364 Q479,350 474,344Z"/>
+<path d="M422,380 Q402,372 396,386 Q402,402 424,400 Q434,392 422,380Z"/></g>
+<path d="M443,356 q2,14 6,22 M462,356 q2,12 5,18" fill="none" stroke="#D9823F" stroke-width="3"/>
+<!-- lock strand re-emerging over fingertips: proves grip contact -->
+<path d="M482,346 Q518,338 542,358" fill="none" stroke="{hair}" stroke-width="14" stroke-linecap="round"/>
+<path d="M482,346 Q518,338 542,358" fill="none" stroke="{hair_sh}" stroke-width="3.5" stroke-linecap="round"/>
+'''
 
 # ---------------- DEPTH PASS: under-character light/shadow ----------------
 def shinchan_under():
@@ -608,10 +664,10 @@ def nene_detail():
 <g stroke="#E07B6A" stroke-width="2.6" opacity=".65"><path d="M204,398 l34,10 M202,410 l36,8 M368,398 l34,10 M366,410 l36,8"/></g>
 <path d="M176,330 q14,14 6,32 M428,330 q-14,14 -6,32" fill="none" stroke="#B96A30" stroke-width="4" opacity=".7"/>
 <!-- hair strands: bob, bangs, both puffs + rim (sun left) -->
-{strands(["M222,214 Q272,182 336,192","M238,244 Q292,218 352,232","M206,282 Q214,240 244,212","M396,282 Q390,238 360,210","M118,300 Q104,348 126,396","M150,282 Q136,336 152,392","M500,262 Q522,306 506,362","M466,250 Q484,304 470,366","M252,292 l8,22 M308,288 l6,24 M362,294 l4,22"],"#7A3408",3.2,.7)}
-{strands(["M230,202 Q282,174 340,186","M112,320 Q104,356 120,388"],"#FFB37A",3.4,.85)}
+{strands(["M222,214 Q272,182 336,192","M238,244 Q292,218 352,232","M206,282 Q214,240 244,212","M396,282 Q390,238 360,210","M252,292 l8,22 M308,288 l6,24 M362,294 l4,22"],"#7A3408",3.2,.7)}
+{strands(["M230,202 Q282,174 340,186"],"#FFB37A",3.4,.85)}
 {rim("M196,300 Q188,224 240,182","#FFC98A",6,.95)}
-{rim("M96,318 Q82,362 112,400","#FFC98A",5,.8)}
+{rim("M78,352 Q66,384 92,408","#FFC98A",5,.8)}
 <circle cx="196" cy="296" r="5" fill="#FFD1E8"/><circle cx="402" cy="282" r="5" fill="#FFD1E8"/>
 <!-- top folds/stitch, collar AO, buttons gloss -->
 <path d="M356,452 Q374,496 366,536 Q348,542 334,540 Q348,494 340,446Z" fill="#B8860B" opacity=".42" filter="url(#soft3)"/>
@@ -645,11 +701,11 @@ def ai_detail():
 {ao("M234,322 Q260,308 288,320 Q260,330 234,322Z M318,320 Q346,308 376,322 Q346,330 318,320Z",.16)}
 <g stroke="#E07B9A" stroke-width="2.6" opacity=".65"><path d="M222,370 l32,9 M220,382 l34,7 M352,370 l32,9 M350,382 l34,7"/></g>
 <!-- hair strands: bangs, side locks, waist waves, flip curl + rim -->
-{strands(["M236,212 Q292,182 354,204","M248,240 Q300,216 350,236","M228,330 Q220,430 238,510","M376,330 Q386,430 368,512","M206,360 Q196,480 214,600","M404,360 Q416,480 396,600","M238,580 Q230,640 252,688","M372,580 Q382,640 360,688","M440,316 Q500,282 542,310","M456,346 Q506,336 534,366"],"#B8860B",3.2,.72)}
+{strands(["M236,212 Q292,182 354,204","M248,240 Q300,216 350,236","M222,340 Q214,430 226,500","M384,340 Q392,430 380,502","M200,380 Q192,490 206,596","M410,380 Q420,490 404,596","M224,600 Q220,648 240,688","M386,600 Q392,648 372,688"],"#B8860B",3.2,.72)}
 {strands(["M242,198 Q300,172 356,194","M214,380 Q206,500 224,606"],"#FFF6C8",3.6,.9)}
 <!-- visible WAVE rhythm across the hair mass + end curls -->
-{strands(["M190,392 q24,22 50,8 q-26,16 -50,4","M188,492 q24,22 50,8 q-26,16 -50,4","M192,592 q22,20 46,8 q-24,14 -46,4","M362,400 q26,14 50,-8 q-24,18 -50,6","M362,500 q26,14 50,-8 q-24,18 -50,6","M364,600 q24,12 46,-8 q-22,16 -46,6","M216,676 q20,22 44,10 q-22,12 -38,-2","M344,686 q24,12 44,-10 q-16,16 -38,4"],"#C47F0A",4,.85)}
-{strands(["M196,442 q22,18 44,6","M364,450 q22,12 44,-6","M200,542 q20,16 40,6","M366,550 q20,10 40,-6"],"#FFF0A6",3.4,.8)}
+{strands(["M188,400 q20,18 40,8","M186,500 q20,18 40,8","M190,600 q18,16 38,8","M380,408 q20,10 38,-6","M380,508 q20,10 38,-6","M378,608 q18,10 36,-6","M208,682 q18,18 38,10","M362,690 q20,10 38,-8"],"#C47F0A",4,.85)}
+{strands(["M194,448 q18,14 36,6","M380,456 q18,10 36,-6","M198,548 q16,12 34,6","M380,556 q16,8 34,-6"],"#FFF0A6",3.4,.8)}
 {rim("M214,300 Q206,214 258,172","#FFF0A6",6,.95)}
 {rim("M184,330 Q162,440 184,540","#FFF0A6",5,.75)}
 <!-- head bow folds + gloss -->

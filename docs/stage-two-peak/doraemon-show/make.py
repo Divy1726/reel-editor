@@ -87,6 +87,23 @@ def sock(x,y,w=34,h=44):
 def fingers(x,y,ang=0,n=4,skin=SKIN):
     f="".join(f'<path d="M{i*13} 0 q3 20 -2 30" fill="none" stroke="{O}" stroke-width="4"/>' for i in range(n))
     return f'<g transform="translate({x},{y}) rotate({ang})"><path d="M-8 -6 q26 -12 46 0 l-2 34 q-22 10 -42 0 Z" fill="{skin}" {S(4.5)}/>{f}</g>'
+def finger(x1,y1,xm,ym,x2,y2,w=19,skin=SKIN,nail=True):
+    # one outlined, tapered-feel finger: dark under-stroke, skin core, knuckle crease, nail at tip
+    import math
+    ang=math.degrees(math.atan2(y2-ym,x2-xm))
+    nx,ny=x2-math.cos(math.radians(ang))*w*0.34,y2-math.sin(math.radians(ang))*w*0.34
+    s=f'<path d="M{x1} {y1} Q{xm} {ym} {x2} {y2}" fill="none" stroke="{O}" stroke-width="{w+7}" stroke-linecap="round"/>'
+    s+=f'<path d="M{x1} {y1} Q{xm} {ym} {x2} {y2}" fill="none" stroke="{skin}" stroke-width="{w}" stroke-linecap="round"/>'
+    s+=f'<path d="M{xm-4} {ym-5} q5 6 11 7" fill="none" stroke="{SKIN_SH}" stroke-width="3"/>'
+    if nail:
+        s+=f'<ellipse cx="{nx:.0f}" cy="{ny:.0f}" rx="{w*0.24:.0f}" ry="{w*0.16:.0f}" transform="rotate({ang:.0f} {nx:.0f} {ny:.0f})" fill="#ffe3d3" stroke="{SKIN_SH}" stroke-width="1.2"/>'
+    return s
+def limb(points,w=34,skin=SKIN):
+    # outlined arm segment through points (shoulder->elbow->wrist), round joints
+    d="M"+" L".join(f"{x} {y}" for x,y in points)
+    return (f'<path d="{d}" fill="none" stroke="{O}" stroke-width="{w+8}" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<path d="{d}" fill="none" stroke="{skin}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<path d="{d}" fill="none" stroke="{SKIN_SH}" stroke-width="{w*0.34:.0f}" stroke-linecap="round" stroke-linejoin="round" opacity=".45" transform="translate(3,5)"/>')
 def nameplate(t,c):
     return f'<g><rect x="202" y="26" width="208" height="46" rx="23" fill="#2b190a" opacity=".25" filter="url(#blur2)"/><rect x="196" y="18" width="208" height="46" rx="23" fill="#ffffff" {S(4.5)}/><circle cx="228" cy="41" r="11" fill="{c}" {S(3.5)}/><text x="312" y="52" font-family="Verdana,sans-serif" font-size="25" font-weight="bold" text-anchor="middle" fill="{O}">{t}</text></g>'
 
@@ -269,12 +286,12 @@ def nob_detail():
 
 def dek_detail():
     hair=folds(["M246 132 q58 -26 112 6","M252 152 q52 -20 100 4","M262 118 q46 -18 88 -2"],"#5a5348",3.5,.8)
-    shirt=folds(["M256 340 q-6 60 0 118","M344 340 q6 60 0 118","M252 462 q48 12 96 0"],"#4a9ec4",4,.7)
+    shirt=folds(["M256 340 q-6 60 0 118","M252 462 q48 12 96 0"],"#4a9ec4",4,.7)
     shorts=folds(["M262 512 q-4 40 0 76","M338 512 q4 40 0 76","M300 540 v36"],"#22354f",4,.8)
     return f'''{hair}{shirt}{shorts}
     <path d="M272 262 q28 14 56 0 l-3 18 q-25 10 -50 0Z" fill="{SKIN_SH}" opacity=".6"/>
     <path d="M262 648 q-2 62 0 118 M338 648 q4 62 10 118" fill="none" stroke="{SKIN_SH}" stroke-width="6" opacity=".45"/>
-    {rim(["M366 140 q14 34 8 74","M368 330 q8 60 2 120"])}
+    {rim(["M366 140 q14 34 8 74"])}
     {sparkle(196,120,.8)}{sparkle(424,168,.65)}'''
 
 def shi_detail():
@@ -331,23 +348,48 @@ def dekisugi():
     <!-- left arm raised, index up (smart explaining pose) -->
     <path d="M244 300 q-40 2 -52 34 q16 22 46 14 l10 -30Z" fill="#8fd8f2" {S(5.5)}/>
     <path d="M200 332 q-26 -34 -18 -78 l32 -6 q0 40 22 66Z" fill="{SKIN}" {S(5)}/>
-    <g transform="translate(196,238)">
-      <path d="M-14 34 q-12 -30 2 -44 l6 -34 q3 -14 14 -12 q10 2 8 18 l-4 26 q22 -6 26 10 q3 14 -10 20 l-6 22 q-20 10 -36 -6Z" fill="{SKIN}" {S(4.5)}/>
-      <path d="M14 -8 q14 -2 22 4 M12 6 q14 0 22 6" fill="none" stroke="{O}" stroke-width="3.5"/>
+    <!-- left hand: index up, middle/ring/pinky curled into palm, thumb across them -->
+    <path d="M176 282 q-6 -34 16 -44 l34 4 q16 14 10 40 q-28 16 -60 0Z" fill="{SKIN}" {S(4.5)}/>
+    {finger(206,246,204,214,208,182,19)}
+    {finger(226,250,238,258,228,272,17)}
+    {finger(214,262,228,272,216,284,16)}
+    {finger(198,272,210,284,198,292,15)}
+    {finger(182,258,196,246,214,248,17)}
+    <!-- right upper arm OUTSIDE the book: shoulder -> elbow out at his side -->
+    {limb([(386,332),(452,420),(492,512)],33)}
+    <path d="M356 300 q42 0 56 34 q-18 24 -50 14 l-12 -32Z" fill="#8fd8f2" {S(5.5)}/>
+    <path d="M366 344 q22 10 44 2" fill="none" stroke="{O}" stroke-width="4"/>
+    <!-- BOOK pressed to chest/side: spine to body, cream fore-edge/pages out -->
+    <g transform="rotate(-4 396 432)">
+      <path d="M346 360 h104 l16 14 v150 h-104Z" fill="#12325e"/>
+      <path d="M332 348 h108 l16 14 v152 h-108Z" fill="#1d4e9e" {S(6)}/>
+      <path d="M440 348 l16 14 v152 l-16 -14Z" fill="#fff3d0" {S(4.5)}/>
+      <path d="M444 372 l9 8 M444 402 l9 8 M444 432 l9 8 M444 462 l9 8 M444 492 l9 8" stroke="#d9c9a0" stroke-width="3.5"/>
+      <path d="M332 348 h17 v166 h-17Z" fill="#163a75"/>
+      <path d="M353 352 v158" stroke="#0f2c56" stroke-width="4"/>
+      <path d="M332 348 h108 v15 h-108Z" fill="#2e6fd6"/>
+      <rect x="362" y="380" width="66" height="54" rx="7" fill="#ffffff" {S(4)}/>
+      <text x="395" y="419" font-family="Verdana" font-size="30" font-weight="bold" text-anchor="middle" fill="#e23b3b">100</text>
+      <path d="M364 456 h58 M364 474 h42" stroke="#bcd9ea" stroke-width="6"/>
+      <path d="M338 500 l96 8" stroke="#0f2c56" stroke-width="5" opacity=".6"/>
     </g>
-    <!-- right shoulder + arm down over tucked book -->
-    <path d="M356 300 q40 2 52 34 q-16 22 -46 14 l-10 -30Z" fill="#8fd8f2" {S(5.5)}/>
-    <path d="M398 330 q30 46 16 100 l-10 54 l-36 -10 l16 -56 q10 -46 -6 -80Z" fill="{SKIN}" {S(5)}/>
-    <!-- BOOK tucked under right arm, cover + 100 fully visible -->
-    <g transform="rotate(6 410 452)">
-      <path d="M362 358 h96 l14 12 v160 h-96Z" fill="#1d4e9e" {S(6)}/>
-      <path d="M458 358 l14 12 v160 l-14 -12Z" fill="#fff3d0" {S(4.5)}/>
-      <rect x="376" y="382" width="68" height="56" rx="7" fill="#ffffff" {S(4)}/>
-      <text x="410" y="423" font-family="Verdana" font-size="31" font-weight="bold" text-anchor="middle" fill="#e23b3b">100</text>
-      <path d="M378 460 h64 M378 478 h46 M378 496 h56" stroke="#bcd9ea" stroke-width="6"/>
-      <path d="M362 358 h96 v16 h-96Z" fill="#2e6fd6"/>
-    </g>
-    {fingers(360,470,-80,4)}
+    <!-- forearm bends up from elbow, wrist right of the fore-edge (side-clamp) -->
+    {limb([(492,512),(472,468)],28)}
+    <path d="M468 492 q14 6 28 0" fill="none" stroke="{SKIN_SH}" stroke-width="4"/>
+    <!-- knuckle column at the fore-edge: back of hand seen side-on, joins wrist to fingers -->
+    <path d="M446 410 q30 -8 34 20 l-4 66 q-2 20 -24 18 l-12 -6 q6 -50 6 -98Z" fill="{SKIN}" {S(4.5)}/>
+    <path d="M452 434 q12 4 24 0 M452 456 q12 4 24 0 M452 477 q11 4 22 0" fill="none" stroke="{SKIN_SH}" stroke-width="3.5"/>
+    <!-- fingers BEHIND book wrapping around fore-edge: fingertips on front margin,
+         graduated curl index->pinky, each with contact shadow on the cover -->
+    <path d="M430 402 q26 -6 34 4 q-14 10 -34 6Z M428 428 q28 -6 36 4 q-14 11 -36 7Z M428 454 q27 -6 35 4 q-14 11 -35 7Z M430 479 q24 -5 31 4 q-13 10 -31 6Z" fill="#0f2c56" opacity=".45"/>
+    {finger(464,424,450,419,438,425,14,SKIN,False)}
+    {finger(466,446,451,441,437,447,15,SKIN,False)}
+    {finger(465,467,451,462,438,468,14,SKIN,False)}
+    {finger(462,487,450,483,440,488,13,SKIN,False)}
+    <!-- thumb ON the front cover, opposing the fingers (pinch), nail + thenar pad -->
+    <path d="M452 500 q-26 16 -52 4 q22 -22 44 -18Z" fill="#0f2c56" opacity=".4"/>
+    {finger(456,504,438,490,420,468,18)}
+    <path d="M448 506 q-16 10 -32 6 q10 -16 28 -18Z" fill="{SKIN}" {S(4)}/>
     '''
     head=f'''
     <g transform="rotate(2 300 190)">
@@ -380,21 +422,57 @@ def shizuka():
     bg=sky("#6fd0f5")+distant()+cloud(96,112,.95)+cloud(462,140,.85)+house(368,300,244,246,"#b5652f","#fff0dc")+house(-66,330,196,216,"#4a7fb5","#ffe9c4")+pole(84,104,486)
     bg+=tree(520,452,.8)+fence(372,640,7)+bush(96,700,1)+bush(500,724,.75)+petals(8)
     bg+=f'<g><rect x="36" y="560" width="52" height="44" rx="6" fill="#c96f4a" {S(4)}/><circle cx="52" cy="548" r="13" fill="#ff7fae" {S(3)}/><circle cx="74" cy="540" r="11" fill="#ffb84d" {S(3)}/></g>'
-    violin=f'''
-    <g transform="rotate(-34 212 430)">
-      <path d="M207 356 q32 -6 36 24 q24 11 17 37 q21 24 2 52 q-15 28 -55 28 q-40 0 -55 -28 q-19 -28 2 -52 q-7 -26 17 -37 q4 -30 36 -24Z" fill="#b45f24" {S(5.5)}/>
-      <path d="M207 370 q24 -4 28 18 q19 11 11 31 q17 21 0 41 q-13 21 -39 21 q-26 0 -39 -21 q-17 -21 0 -41 q-8 -20 11 -31 q4 -22 28 -18Z" fill="#d9822e"/>
-      <path d="M172 426 q-8 21 4 36 M242 426 q8 21 -4 36" fill="none" stroke="{O}" stroke-width="5"/>
-      <rect x="189" y="448" width="36" height="10" rx="3" fill="#7a3d14" {S(3)}/>
-      <path d="M198 356 v112 M205 356 v112 M212 356 v112 M219 356 v112" stroke="#f7e7c3" stroke-width="2.2"/>
-      <ellipse cx="207" cy="486" rx="23" ry="10" fill="#3a2417" {S(3.5)}/>
+    # PERFORMANCE LAYER (drawn after head): violin under left jaw, bow across strings
+    perf=f"""
+    {limb([(226,380),(170,468),(140,332)],30)}
+    {limb([(372,380),(455,458),(406,406)],30)}
+    <path d="M196 430 q-14 10 -30 6 M438 424 q14 12 30 10" fill="none" stroke="{SKIN_SH}" stroke-width="4"/>
+    <!-- VIOLIN: chinrest under left jaw, scroll up-left, axis level-ish -->
+    <g transform="translate(205,316) rotate(-68) scale(0.88)">
+      <path d="M-11 -116 h22 v64 h-22Z" fill="#7a3d14" {S(4)}/>
+      <path d="M-34 -52 q34 -16 68 0 q22 10 14 34 q-6 16 -18 24 q20 14 22 38 q2 34 -52 40 q-54 -6 -52 -40 q2 -24 22 -38 q-12 -8 -18 -24 q-8 -24 14 -34Z" fill="#b45f24" {S(6)}/>
+      <path d="M-26 -44 q26 -12 52 0 q16 8 10 26 q-5 13 -14 20 q16 12 17 31 q1 27 -39 32 q-40 -5 -39 -32 q1 -19 17 -31 q-9 -7 -14 -20 q-6 -18 10 -26Z" fill="#d9822e"/>
+      <path d="M30 -46 q18 12 12 34 q-5 14 -16 22 q18 14 20 36 q0 24 -30 34 q26 -62 14 -126Z" fill="#8a4514" opacity=".55"/>
+      <path d="M-40 8 q-8 20 2 38 M40 8 q8 20 -2 38" fill="none" stroke="#5a2c0c" stroke-width="5"/>
+      <path d="M-34 2 q-10 16 -2 34 M34 2 q10 16 2 34" fill="none" stroke="{O}" stroke-width="6"/>
+      <circle cx="-35" cy="0" r="4" fill="{O}"/><circle cx="35" cy="0" r="4" fill="{O}"/>
+      <path d="M-11 -118 h22 l9 142 h-40Z" fill="#2b2118" {S(4)}/>
+      <rect x="-21" y="24" width="42" height="10" rx="3" fill="#e8c898" {S(3.5)}/>
+      <path d="M-17 34 l-6 12 M17 34 l6 12" stroke="#7a3d14" stroke-width="6"/>
+      <path d="M-16 44 h32 l-8 36 h-16Z" fill="#3a2417" {S(4)}/>
+      <circle cx="-8" cy="56" r="3.5" fill="#c9c9c9"/><circle cx="0" cy="58" r="3.5" fill="#c9c9c9"/><circle cx="8" cy="56" r="3.5" fill="#c9c9c9"/>
+      <ellipse cx="-31" cy="68" rx="25" ry="14" fill="#3a2417" {S(4)}/>
+      <ellipse cx="-31" cy="65" rx="17" ry="8" fill="#5a3a22"/>
+      <circle cx="0" cy="88" r="7" fill="#3a2417" {S(3.5)}/>
+      <path d="M-9 -112 L-7 48 M-3 -112 L-2 50 M3 -112 L2 50 M9 -112 L7 48" stroke="#f7e7c3" stroke-width="2.4"/>
+      <rect x="-12" y="-120" width="24" height="7" fill="#e8c898" {S(3)}/>
+      <path d="M-12 -118 h24 l-3 -36 h-18Z" fill="#7a3d14" {S(4)}/>
+      <path d="M-20 -128 h9 M11 -128 h9 M-20 -142 h9 M11 -142 h9" stroke="{O}" stroke-width="7"/>
+      <circle cx="0" cy="-166" r="16" fill="#b45f24" {S(4.5)}/>
+      <path d="M0 -166 m-9 0 a9 9 0 1 1 9 9 a5 5 0 1 0 -5 -5" fill="none" stroke="{O}" stroke-width="3.5"/>
     </g>
-    <path d="M198 382 L118 316 l13 -17 l88 56Z" fill="#7a3d14" {S(4.5)}/>
-    <path d="M190 374 L122 318 M198 384 L132 330" stroke="#f7e7c3" stroke-width="2.2"/>
-    <circle cx="110" cy="302" r="16" fill="#b45f24" {S(4.5)}/>
-    <path d="M110 302 m-8 0 a8 8 0 1 1 8 8 a4.5 4.5 0 1 0 -4.5 -4.5" fill="none" stroke="{O}" stroke-width="3.5"/>
-    <path d="M126 312 l15 -13 M136 322 l15 -11" stroke="{O}" stroke-width="6"/>
-    '''
+    <ellipse cx="250" cy="356" rx="21" ry="7" transform="rotate(-18 250 362)" fill="#000000" opacity=".20"/>
+    <!-- BOW: hair crosses strings between bridge and fingerboard end -->
+    <path d="M97 290 L382 394" stroke="#fff6e0" stroke-width="4.5"/>
+    <path d="M101 280 L386 384" stroke="#4a2a0e" stroke-width="8" stroke-linecap="round"/>
+    <path d="M101 280 l-9 11 l15 3Z" fill="#e8c898" {S(3)}/>
+    <rect x="356" y="368" width="34" height="15" rx="5" transform="rotate(20 373 376)" fill="#2b2118" {S(3.5)}/>
+    <circle cx="398" cy="392" r="8" fill="#2b2118" {S(3.5)}/>
+    <!-- LEFT hand on neck: thumb under, four fingers curled over fingerboard -->
+    <ellipse cx="126" cy="312" rx="21" ry="28" transform="rotate(28 126 318)" fill="{SKIN}" {S(4.5)}/>
+    {finger(166,324,156,314,148,304,12)}
+    {finger(112,262,120,276,138,284,13)}
+    {finger(106,276,115,289,134,295,14)}
+    {finger(104,291,113,302,130,306,13)}
+    {finger(106,305,114,314,128,316,12)}
+    <!-- RIGHT hand bow grip at frog: thumb under, fingers draped over stick, pinky on top -->
+    {finger(376,414,366,400,372,384,16)}
+    <ellipse cx="394" cy="394" rx="25" ry="21" transform="rotate(20 394 394)" fill="{SKIN}" {S(4.5)}/>
+    {finger(368,364,376,378,374,396,14)}
+    {finger(382,368,390,383,388,402,15)}
+    {finger(396,373,403,387,399,405,14)}
+    {finger(404,396,414,385,407,371,13)}
+    """
     body=f'''
     <path d="M260 632 h34 l-2 152 h-30Z" fill="{SKIN}" {S(5)}/>
     <path d="M308 632 h34 l10 152 h-32Z" fill="{SKIN}" {S(5)}/>
@@ -410,16 +488,6 @@ def shizuka():
     <circle cx="236" cy="362" r="31" fill="#ffa9c2" {S(5.5)}/>
     <circle cx="364" cy="362" r="31" fill="#ffa9c2" {S(5.5)}/>
     <path d="M214 384 q22 11 44 0 M342 384 q22 11 44 0" fill="none" stroke="{O}" stroke-width="4"/>
-    <!-- left arm up to violin neck -->
-    <path d="M228 382 q-48 -22 -66 -72 l30 -12 q16 42 52 58Z" fill="{SKIN}" {S(5)}/>
-    <!-- right arm out holding bow -->
-    <path d="M372 382 q54 2 82 -36 l26 20 q-32 54 -92 52Z" fill="{SKIN}" {S(5)}/>
-    {violin}
-    <path d="M150 540 L462 348" stroke="#4a2a0e" stroke-width="8"/>
-    <path d="M162 552 L466 364" stroke="#fff6e0" stroke-width="4"/>
-    <rect x="438" y="368" width="30" height="14" rx="5" transform="rotate(-19 453 375)" fill="{O}"/>
-    {fingers(152,320,38,4)}
-    {fingers(446,382,-30,4)}
     <!-- collar + chest bow -->
     <path d="M260 324 q40 28 80 0 l9 28 q-49 32 -98 0Z" fill="#ffffff" {S(4.5)}/>
     <g><path d="M300 366 l-36 -19 q-13 21 0 38Z M300 366 l36 -19 q13 21 0 38Z" fill="#ffffff" {S(4.5)}/>
@@ -428,8 +496,8 @@ def shizuka():
     '''
     notes=f'''<g fill="{O}" font-family="Verdana" font-weight="bold">
     <text x="452" y="270" font-size="52">♪</text><text x="500" y="340" font-size="40" fill="#e55d8c">♫</text>
-    <text x="96" y="196" font-size="42" fill="#e55d8c">♪</text></g>{sparkle(470,210,.9,"#ff8fb2")}'''
-    head=f'''
+    <text x="52" y="168" font-size="42" fill="#e55d8c">♪</text></g>{sparkle(470,210,.9,"#ff8fb2")}'''
+    head=f'''<g transform="rotate(-5 300 325)">
     <!-- SHORT twin bunches flaring out at ear level, curled tips -->
     <path d="M226 208 q-52 -6 -62 42 q-8 40 20 60 q-14 26 10 44 q28 18 46 -16 q14 -28 8 -78 q-4 -42 -22 -52Z" fill="#6b3f24" {S(5.5)}/>
     <path d="M374 208 q52 -6 62 42 q8 40 -20 60 q14 26 -10 44 q-28 18 -46 -16 q-14 -28 -8 -78 q4 -42 22 -52Z" fill="#6b3f24" {S(5.5)}/>
@@ -460,8 +528,8 @@ def shizuka():
     <path d="M289 318 q11 7 22 0 q-4 8 -11 8 q-7 0 -11 -8Z" fill="#ff8fa3"/>
     <ellipse cx="234" cy="294" rx="17" ry="9" fill="#f49a8a" opacity=".9"/>
     <ellipse cx="366" cy="294" rx="17" ry="9" fill="#f49a8a" opacity=".9"/>
-    '''
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">{DEFS}{bg}{ground("#f6e3c2")}{shi_bg_depth()}{haze()}{back_separation()}{contact([(266,844,56),(342,848,56)])}{body}{head}{shi_detail()}{notes}{fg_outdoor()}{finish()}{nameplate("SHIZUKA","#ff5d8f")}</svg>'
+    </g>'''
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">{DEFS}{bg}{ground("#f6e3c2")}{shi_bg_depth()}{haze()}{back_separation()}{contact([(266,844,56),(342,848,56)])}{body}{head}{shi_detail()}{perf}{notes}{fg_outdoor()}{finish()}{nameplate("SHIZUKA","#ff5d8f")}</svg>'
 
 # ---------------- NOBITA (shortest, huge head/glasses, slump) ----------------
 def nobita():
@@ -523,8 +591,19 @@ def nobita():
     <!-- limp arms hanging past shorts -->
     <path d="M188 480 q-14 78 8 140 l34 -6 q-18 -66 -10 -128Z" fill="{SKIN}" {S(5)}/>
     <path d="M412 480 q14 78 -8 140 l-34 -6 q18 -66 10 -128Z" fill="{SKIN}" {S(5)}/>
-    {fingers(196,612,12,4)}
-    {fingers(368,612,-12,4)}
+    <!-- limp open hands: palm, graduated fingers hanging/curling, thumb inner -->
+    <path d="M186 606 q26 -12 46 2 l-4 34 q-22 12 -42 -2Z" fill="{SKIN}" {S(4.5)}/>
+    {finger(194,632,192,652,196,668,15)}
+    {finger(208,636,207,658,211,676,16)}
+    {finger(222,634,223,654,226,670,15)}
+    {finger(234,628,237,644,239,658,13)}
+    {finger(230,612,242,622,240,638,16)}
+    <path d="M368 608 q20 -14 46 -2 l0 34 q-20 14 -42 2Z" fill="{SKIN}" {S(4.5)}/>
+    {finger(406,632,408,652,404,668,15)}
+    {finger(392,636,393,658,389,676,16)}
+    {finger(378,634,377,654,374,670,15)}
+    {finger(366,628,363,644,361,658,13)}
+    {finger(370,612,358,622,360,638,16)}
     '''
     tears=f'''<g fill="#5ec8f2" {S(3.5)}>
     <path d="M150 296 q-30 24 -20 46 q18 12 32 -6 q8 -22 -12 -40Z"/>

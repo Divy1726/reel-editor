@@ -38,10 +38,13 @@ export const POSES = Object.freeze({
   'react-shock': P({ handL: { x: -0.95, y: -0.35 }, handR: { x: 0.95, y: -0.35 }, handShapeL: 'open', handShapeR: 'open', headY: -14, torsoLean: -0.12, hipsY: -10 }),
   'react-laugh': P({ handL: { x: -0.3, y: 0.5 }, handR: { x: 0.3, y: 0.45 }, handShapeL: 'open', handShapeR: 'open', headTilt: -0.14, headY: 8, torsoLean: 0.1, hipsY: 12 }),
   'angry-point': P({ handL: { x: -0.35, y: 0.7 }, handR: { x: 1.0, y: -0.05 }, handShapeL: 'fist', handShapeR: 'point', torsoLean: 0.16, torsoTwist: -0.1, headTilt: 0.05 }),
-  'phone-call':  P({ handL: { x: -0.2, y: 0.85 }, handR: { x: 0.52, y: -0.62 }, handShapeR: 'phone-grip', headTilt: 0.1, prop: 'phone' }),
+  // phone-call/coffee-sip hand targets are FALLBACKS only: the renderer
+  // solves the real target from pure2d/propContact.js (speaker on ear
+  // anchor, mug rim on mouth anchor) so contact is exact per character.
+  'phone-call':  P({ handL: { x: -0.2, y: 0.85 }, handR: { x: 0.52, y: -0.62 }, handShapeR: 'phone-grip', headTilt: 0.1, prop: 'phone', propAnchor: 'ear' }),
   'phone-look':  P({ handL: { x: -0.12, y: 0.28 }, handR: { x: 0.12, y: 0.28 }, handShapeL: 'phone-grip-2', handShapeR: 'phone-grip-2', headTilt: 0.02, headY: 16, torsoLean: 0.09, prop: 'phone' }),
   'coffee-hold': P({ handL: { x: -0.25, y: 0.8 }, handR: { x: 0.42, y: 0.42 }, handShapeR: 'cup-grip', prop: 'coffee' }),
-  'coffee-sip':  P({ handL: { x: -0.25, y: 0.8 }, handR: { x: 0.3, y: -0.35 }, handShapeR: 'cup-grip', headTilt: -0.12, prop: 'coffee' }),
+  'coffee-sip':  P({ handL: { x: -0.25, y: 0.8 }, handR: { x: 0.3, y: -0.35 }, handShapeR: 'cup-grip', headTilt: -0.12, prop: 'coffee', propAnchor: 'mouth' }),
   hug:           P({ handL: { x: -0.95, y: 0.05 }, handR: { x: 0.95, y: 0.05 }, handShapeL: 'open', handShapeR: 'open', torsoLean: 0.08 }),
   sit:           P({ hipsY: 150, legSwingL: -1.25, legSwingR: -1.25, handL: { x: -0.4, y: 0.55 }, handR: { x: 0.4, y: 0.55 } }),
   lean:          P({ torsoLean: -0.14, torsoTwist: 0.12, handL: { x: -0.5, y: 0.6 }, handR: { x: 0.28, y: 0.75 }, headTilt: -0.08 }),
@@ -85,8 +88,10 @@ export function walkCycle(phase, { run = false } = {}) {
 
 /** Prop grip definitions: anchor offset in hand space + grip hand shape. */
 export const PROPS = Object.freeze({
-  phone: { handShape: 'phone-grip', offset: { x: 0, y: -40 }, rotation: -0.12, screen: true },
-  coffee: { handShape: 'cup-grip', offset: { x: 6, y: -26 }, rotation: 0.05, screen: false },
+  // offset = hand->prop-centre fallback; anchored props (phone/coffee)
+  // are placed by propContact solver, offset must not override contact.
+  phone: { handShape: 'phone-grip', offset: { x: 0, y: -40 }, rotation: -0.12, screen: true, anchor: 'ear' },
+  coffee: { handShape: 'cup-grip', offset: { x: 6, y: -26 }, rotation: 0.05, screen: false, anchor: 'mouth' },
   laptop: { handShape: 'open', offset: { x: 0, y: 10 }, rotation: 0, screen: true },
   map: { handShape: 'phone-grip-2', offset: { x: 0, y: -10 }, rotation: 0.08, screen: true },
 });

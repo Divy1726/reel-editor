@@ -612,9 +612,13 @@ def joey_head(skin,hair):
     s.append(f'<path d="M224 178 Q212 66 300 60 Q388 66 376 178 L358 166 Q364 112 328 100 Q300 126 262 110 Q238 120 242 166Z" fill="{hair}" {O}/>'
              f'<path d="M244 118 Q286 80 356 98 Q324 106 302 128 Q282 152 258 148 Q240 138 244 118Z" fill="{hair}" {o4}/>'
              f'<path d="M258 146 Q272 128 300 118" fill="none" stroke="#6b4f3d" stroke-width="5" stroke-linecap="round"/>'
-             f'<rect x="230" y="158" width="15" height="52" rx="6" fill="{hair}" {o3}/>'
-             f'<rect x="355" y="158" width="15" height="52" rx="6" fill="{hair}" {o3}/>'
-             f'<path d="M244 96 Q292 74 346 94 M254 114 Q300 94 340 108" fill="none" stroke="#6b4f3d" stroke-width="5" stroke-linecap="round"/>')
+             f'<path d="M231 156 h14 l-3 44 q-6 8 -11 0Z" fill="{hair}" {o3}/>'
+             f'<path d="M369 156 h-14 l3 44 q6 8 11 0Z" fill="{hair}" {o3}/>'
+             f'<path d="M244 96 Q292 74 346 94 M254 114 Q300 94 340 108" fill="none" stroke="#6b4f3d" stroke-width="5" stroke-linecap="round"/>'
+             # signature falling lock: sweeps from crown, pointed tip over right brow
+             f'<path d="M282 84 Q336 84 354 118 Q362 144 344 164 Q340 132 316 114 Q292 98 268 104 Q268 88 282 84Z" fill="{hair}" {o4}/>'
+             f'<path d="M292 96 Q330 100 344 128 M300 108 Q328 114 338 136" fill="none" stroke="#6b4f3d" stroke-width="4" stroke-linecap="round"/>'
+             f'<path d="M252 104 Q244 128 250 150" fill="none" stroke="#6b4f3d" stroke-width="4" stroke-linecap="round"/>')
     return ''.join(s)
 
 def rachel_head(skin,hair,hairL,hairD):
@@ -649,10 +653,16 @@ def rachel_head(skin,hair,hairL,hairD):
              f'<path d="M324 84 Q306 106 282 110 Q306 92 324 84Z" fill="{hairD}"/>'  # root shadow at part
              # left layered lock: 3 steps in at cheek/jaw, flip-out tip
              f'<path d="M230 136 Q206 212 222 278 L242 258 L230 316 L264 292 Q246 224 248 150Z" fill="#c49a5e" {o5}/>'
-             f'<path d="M230 316 q-28 12 -38 -12 q32 -14 50 2Z" fill="#c49a5e" {o4}/>'
+             f'<path d="M234 316 Q210 324 198 306 Q220 296 242 304 Q244 312 234 316Z" fill="#c49a5e" {o4}/>'
              # right layered lock
              f'<path d="M370 136 Q394 212 378 278 L358 258 L370 316 L336 292 Q354 224 352 150Z" fill="#b98a52" {o5}/>'
-             f'<path d="M370 316 q28 12 38 -12 q-32 -14 -50 2Z" fill="#b98a52" {o4}/>')
+             f'<path d="M366 316 Q390 324 402 306 Q380 296 358 304 Q356 312 366 316Z" fill="#b98a52" {o4}/>'
+             # cheekbone + jaw layer steps flicking outward (The Rachel)
+             f'<path d="M240 198 Q216 204 208 224 Q228 234 248 226 Q244 210 240 198Z" fill="#c49a5e" {o4}/>'
+             f'<path d="M360 192 Q386 196 394 218 Q374 230 354 222 Q356 206 360 192Z" fill="#b98a52" {o4}/>'
+             f'<path d="M236 254 Q216 260 210 278 Q230 286 246 276 Q242 264 236 254Z" fill="#d9b478" {o4}/>'
+             f'<path d="M364 248 Q384 252 392 272 Q372 282 356 272 Q358 260 364 248Z" fill="#c49a5e" {o4}/>'
+             f'<path d="M244 214 Q258 224 262 244 M356 214 Q342 224 338 244" fill="none" stroke="{hairD}" stroke-width="4" stroke-linecap="round"/>')
     for d in ["M250 96 Q288 70 334 88","M242 150 Q234 226 248 292","M358 150 Q366 226 352 292",
               "M262 78 Q302 62 342 80","M252 190 Q246 250 258 300","M348 190 Q354 250 342 300"]:
         s.append(f'<path d="{d}" fill="none" stroke="{hairL}" stroke-width="7" stroke-linecap="round"/>')
@@ -697,6 +707,12 @@ def monica_head(skin,hair,hairL):
     s.append(f'<path d="M230 164 Q224 76 300 70 Q376 76 370 164 L348 138 Q350 96 307 88 L300 98 L293 88 Q250 96 252 138Z" fill="{hair}" {O}/>'
                           f'<path d="M232 142 Q218 240 232 330 Q226 366 244 384 Q260 392 270 364 Q252 266 250 154Z" fill="{hair}" {o5}/>'
              f'<path d="M368 142 Q382 240 368 322 Q374 348 358 352 Q342 354 334 332 Q348 256 350 154Z" fill="#241610" {o5}/>')  # tucked side, shorter
+    s.append(f'<path d="M300 68 L293 96 Q300 102 307 96Z" fill="#f6cdb0"/>'  # scalp at centre part
+             f'<path d="M300 66 V100" stroke="#170d08" stroke-width="5" stroke-linecap="round"/>'
+             f'<path d="M296 84 Q268 88 254 116 M304 84 Q332 88 346 116" fill="none" stroke="{hairL}" stroke-width="5" stroke-linecap="round"/>'
+             f'<path d="M252 150 Q246 240 256 330 M348 150 Q354 240 344 320" fill="none" stroke="#170d08" stroke-width="4" opacity=".55"/>'
+             f'<path d="M300 92 Q262 92 248 122 Q244 140 252 152 Q258 116 300 104Z" fill="{hair}"/>'
+             f'<path d="M300 92 Q338 92 352 122 Q356 140 348 152 Q342 116 300 104Z" fill="{hair}"/>')
     for d in ["M252 98 Q280 74 297 90","M348 98 Q320 74 303 90","M246 180 Q240 286 254 368","M354 180 Q360 268 350 338"]:
         s.append(f'<path d="{d}" fill="none" stroke="{hairL}" stroke-width="6" stroke-linecap="round"/>')
     return ''.join(s)
@@ -746,6 +762,11 @@ def joey():
     # forearm from elbow (440,500) to hand under sandwich (438,428)
     s.append(f'<path d="M402 486 Q420 430 432 402 L472 420 Q462 486 448 522Z" fill="{jacket}" {O}/>'
       f'<path d="M424 470 q18 8 34 2" {thin}/>')
+    # palm cupped under sandwich + wrist into forearm (drawn behind sandwich)
+    s.append(f'<path d="M428 438 L424 478 Q446 492 468 476 L466 436 Q448 448 428 438Z" fill="{skin}" {o5}/>'  # wrist into sleeve
+      f'<path d="M412 394 Q410 424 432 438 Q450 448 470 438 Q490 428 488 400 Q468 412 448 410 Q428 408 412 394Z" fill="{skin}" {o5}/>'
+      f'<path d="M426 428 q22 10 44 0" fill="none" stroke="#a8663e" stroke-width="4" stroke-linecap="round"/>'
+      f'<ellipse cx="450" cy="404" rx="42" ry="10" fill="#8a5a34" opacity=".45"/>')  # contact shadow
     # sandwich normal size at (392..510, 318..400) rotated
     s.append('<g transform="rotate(-7 450 360)">'
       # bottom bread
@@ -760,10 +781,16 @@ def joey():
       f'<path d="M420 288 L486 322" stroke="#c98d45" stroke-width="4"/>'
       '<circle cx="428" cy="300" r="3" fill="#fff3d6"/><circle cx="458" cy="294" r="3" fill="#fff3d6"/><circle cx="480" cy="304" r="3" fill="#fff3d6"/>'
       '</g>')
-    # hand gripping under sandwich, fingers over front
-    s.append(f'<ellipse cx="448" cy="410" rx="34" ry="24" fill="{skin}" {o5}/>')
-    for i,dx in enumerate([-24,-9,7,22]):
-        s.append(f'<rect x="{448+dx-7}" y="372" width="14" height="38" rx="7" fill="{skin}" {o3}/>')
+    # fingers WRAP over front bottom edge: tapered, bent, nails, creases;
+    # thumb presses near (left) side of sandwich
+    for (fx,tip,tilt) in [(424,366,-7),(442,358,-3),(460,360,2),(477,370,7)]:
+        s.append(f'<g transform="rotate({tilt} {fx} 404)">'
+          f'<path d="M{fx-7} 406 L{fx-7} {tip+10} Q{fx-7} {tip} {fx} {tip} Q{fx+7} {tip} {fx+7} {tip+10} L{fx+7} 406 Q{fx} 414 {fx-7} 406Z" fill="{skin}" {o3}/>'
+          f'<ellipse cx="{fx}" cy="{tip+9}" rx="4.2" ry="5.5" fill="#f6d7c4" stroke="#a8663e" stroke-width="2"/>'
+          f'<path d="M{fx-6} {tip+22} h12 M{fx-6} 392 h12" stroke="#a8663e" stroke-width="2.6" stroke-linecap="round"/></g>')
+    s.append(f'<path d="M424 434 Q400 426 394 402 Q390 382 402 376 Q414 372 420 390 L430 418 Q434 434 424 434Z" fill="{skin}" {o4}/>'
+      f'<ellipse cx="405" cy="385" rx="4.5" ry="6" transform="rotate(-18 405 385)" fill="#f6d7c4" stroke="#a8663e" stroke-width="2"/>'
+      f'<path d="M398 404 q11 5 21 1" fill="none" stroke="#a8663e" stroke-width="3" stroke-linecap="round"/>')
     s.append(joey_head(skin,hair))
     s.append(depth_overlay('joey')); s.append(fg_overlay()); s.append(grain(11))
     return wrap(''.join(s),'Joey Tribbiani — Central Perk')
@@ -811,16 +838,26 @@ def rachel():
     # right arm down bent, handbag on forearm
     s.append(f'<path d="M358 310 Q424 340 432 428 L386 446 Q376 384 344 344Z" fill="#efe7d6" {O}/>'
       f'<rect x="384" y="418" width="52" height="34" rx="8" transform="rotate(-16 410 435)" fill="#fffdf6" {o4}/>'
-      f'<path d="M398 438 Q430 486 424 540 L382 532 Q386 484 372 452Z" fill="{skin}" {O}/>'
-      f'<ellipse cx="404" cy="552" rx="24" ry="27" fill="{skin}" {o5}/>'+fingers(404,570,skin,-6))
-    # handbag hanging from forearm (~410,470) body 372..512, 540..662
-    s.append(f'<path d="M392 462 Q404 540 396 556 M438 466 Q448 538 466 556" fill="none" stroke="#5d3a20" stroke-width="10"/>'
+      f'<path d="M398 438 Q428 472 430 502 L388 498 Q388 470 372 452Z" fill="{skin}" {O}/>'
+      f'<path d="M396 462 q16 14 34 16" fill="none" stroke="#c98a5e" stroke-width="4" stroke-linecap="round"/>')
+    # twin straps converge INTO fist at (424,512): back strap, bag, then fist over
+    s.append(f'<path d="M414 506 Q402 534 396 558 M436 506 Q452 532 466 558" fill="none" stroke="#3d2817" stroke-width="15" stroke-linecap="round"/>'
+      f'<path d="M414 506 Q402 534 396 558 M436 506 Q452 532 466 558" fill="none" stroke="#7a4a2b" stroke-width="9" stroke-linecap="round"/>'
+      f'<path d="M410 512 Q400 536 397 554 M440 512 Q454 534 464 554" fill="none" stroke="#f0d9a0" stroke-width="2.5" stroke-dasharray="6 5"/>'
       f'<path d="M372 552 H500 L512 656 Q512 676 490 676 H384 Q362 676 362 654Z" fill="#8a5a34" {O}/>'
       f'<path d="M470 552 H500 L512 656 Q512 676 490 676 H462Z" fill="#6e4525"/>'
       f'<path d="M372 552 H500 L496 606 Q436 630 376 606Z" fill="#9c683c" {o5}/>'  # flap
       f'<rect x="420" y="598" width="34" height="24" rx="5" fill="#d9a45b" {o4}/><circle cx="437" cy="610" r="5" fill="#8a5a34"/>'
       f'<circle cx="396" cy="556" r="10" fill="none" stroke="#d9a45b" stroke-width="6"/><circle cx="466" cy="556" r="10" fill="none" stroke="#d9a45b" stroke-width="6"/>'
       f'<path d="M376 640 H500 M380 566 Q436 588 492 566" stroke="#f0d9a0" stroke-width="3" stroke-dasharray="7 6" fill="none"/>')
+    # gripping fist over strap bundle: curled fingers + thumb over front
+    s.append(f'<ellipse cx="425" cy="516" rx="27" ry="24" fill="#000" opacity=".18"/>'
+      f'<path d="M402 498 Q402 480 424 478 Q448 480 448 500 L446 526 Q446 544 424 544 Q402 542 402 524Z" fill="{skin}" {o5}/>')
+    for i,fy in enumerate([492,506,520,533]):
+        s.append(f'<path d="M404 {fy} Q425 {fy-8} 446 {fy-2} Q448 {fy+8} 438 {fy+10} Q418 {fy+12} 406 {fy+8} Q401 {fy+3} 404 {fy}Z" fill="{skin}" {o3}/>'
+                 f'<ellipse cx="441" cy="{fy+3}" rx="3.6" ry="4.6" fill="#fbe3d2" stroke="#c98a5e" stroke-width="1.8"/>')
+    s.append(f'<path d="M406 486 Q428 474 444 488 Q450 498 440 504 Q420 500 406 496Z" fill="{skin}" {o4}/>'
+      f'<ellipse cx="438" cy="492" rx="4.4" ry="3.4" transform="rotate(24 438 492)" fill="#fbe3d2" stroke="#c98a5e" stroke-width="1.8"/>')
     s.append(rachel_head(skin,hair,hairL,hairD))
     s.append(depth_overlay('rachel')); s.append(fg_overlay()); s.append(grain(23))
     return wrap(''.join(s),'Rachel Green — Central Perk')
@@ -875,6 +912,8 @@ def monica():
         s.append(f'<path d="{d}" stroke="{redD}" stroke-width="3" fill="none" opacity=".7"/>')
     # motion arcs
     s.append('<path d="M430 250 q44 -34 88 -18 M442 222 q40 -28 76 -14" fill="none" stroke="#fff" stroke-width="5" opacity=".8" stroke-linecap="round"/>')
+    # palm behind handle (wrist from forearm into grip)
+    s.append(f'<path d="M462 330 Q452 292 470 268 Q492 252 510 270 Q522 296 512 330 Q488 348 462 330Z" fill="{skin}" {o5}/>')
     # spatula: handle gripped at ~(486,300), blade up to y150
     s.append('<g transform="rotate(14 486 300)">'
       f'<rect x="474" y="212" width="24" height="104" rx="10" fill="#4a3220" {o5}/>'
@@ -882,11 +921,17 @@ def monica():
       f'<path d="M452 92 h68 l6 78 h-80Z" fill="#c9d1d6" {o5}/>'
       f'<path d="M466 106 v48 M486 106 v48 M506 106 v48" stroke="#5d686e" stroke-width="8" stroke-linecap="round"/>'
       f'<path d="M458 100 h56" stroke="#fff" stroke-width="5" opacity=".7"/></g>')
-    # gripping hand over handle
-    s.append(f'<ellipse cx="488" cy="306" rx="28" ry="30" fill="{skin}" {o5}/>')
-    for i,dy in enumerate([-18,-6,6,18]):
-        s.append(f'<rect x="462" y="{306+dy-7}" width="40" height="14" rx="7" transform="rotate(-12 482 {306+dy})" fill="{skin}" {o3}/>')
-    s.append(f'<rect x="500" y="278" width="13" height="34" rx="6" transform="rotate(28 506 295)" fill="{skin}" {o3}/>')
+    # fingers wrap handle front, fingertips curl round far edge; thumb OVER top
+    for i,(fy,fx2) in enumerate([(282,514),(298,518),(314,516),(329,508)]):
+        s.append(f'<path d="M464 {fy} Q488 {fy-9} {fx2-8} {fy-4} Q{fx2+4} {fy+2} {fx2-6} {fy+11} Q486 {fy+15} 466 {fy+10} Q459 {fy+4} 464 {fy}Z" fill="{skin}" {o3}/>'
+                 f'<ellipse cx="{fx2-9}" cy="{fy+3}" rx="4" ry="5" fill="#fbe3d2" stroke="#c98a5e" stroke-width="1.8"/>'
+                 f'<path d="M478 {fy-4} q3 8 0 15" fill="none" stroke="#c98a5e" stroke-width="2.6"/>')
+    # thumb over handle+fingers, pointing up handle axis (chef grip), nail on top
+    s.append(f'<path d="M468 324 Q458 292 472 266 Q482 250 496 254 Q508 258 504 276 Q496 302 494 326 Q480 336 468 324Z" fill="{skin}" {o4}/>'
+      f'<ellipse cx="488" cy="265" rx="5.5" ry="7" transform="rotate(18 488 265)" fill="#fbe3d2" stroke="#c98a5e" stroke-width="2"/>'
+      f'<path d="M474 292 q10 6 20 2" fill="none" stroke="#c98a5e" stroke-width="3" stroke-linecap="round"/>'
+      # handle end cap + rivet below fist
+      f'<circle cx="478" cy="344" r="10" fill="#4a3220" {o4}/><circle cx="478" cy="344" r="3.4" fill="#d9a45b"/>')
     s.append(monica_head(skin,hair,hairL))
     s.append(depth_overlay('monica')); s.append(fg_overlay()); s.append(grain(37))
     return wrap(''.join(s),'Monica Geller — Central Perk')

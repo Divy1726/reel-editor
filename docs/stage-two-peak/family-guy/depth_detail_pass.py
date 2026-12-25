@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Depth/detail pass ONLY (Family Guy Peter/Lois/Brian).
+"""Perfection fix + depth/detail pass (Family Guy Peter/Lois/Brian).
+FIX pass: Peter flat side-part hair + compact two-lobe cleft chin, Lois bell bob/
+side-swept fringe/flip + scold & hip grips, Brian floppy ears/muzzle/martini stem grip.
 No generator existed in folder, so this edits the SVGs directly, idempotently:
 strips prior <!--DEPTH--> blocks, injects layered BG/MG/CHAR/FG detail
 (sofa seams/tufting/wear, stairs/TV/lamp/window texture+light+shadow,
@@ -158,14 +160,14 @@ CHAR = {
 <path d="M240 164 q16-10 34-8 M328 158 q16-3 30 7" stroke="#fff" stroke-width="5" opacity=".7"/>
 </g><!--/DEPTH-->""",
 "lois": """<!--DEPTH:char--><g fill="none" stroke-linecap="round">
-<path d="M248 380 Q238 470 250 552" stroke="#7fe0d2" stroke-width="7" opacity=".5"/>
+<path d="M248 380 Q240 450 246 505" stroke="#7fe0d2" stroke-width="7" opacity=".5"/>
 <path d="M352 380 Q362 470 350 552" stroke="#0b5f55" stroke-width="8" opacity=".45"/>
 <path d="M232 120 Q220 210 230 296" stroke="#ff9a55" stroke-width="5" opacity=".55"/>
 </g><!--/DEPTH-->""",
 "brian": """<!--DEPTH:char--><g fill="none" stroke-linecap="round">
 <path d="M214 470 Q208 610 262 712" stroke="#fff" stroke-width="8" opacity=".5"/>
 <path d="M388 470 Q396 610 344 712" stroke="#ddd6c4" stroke-width="9" opacity=".7"/>
-<ellipse cx="452" cy="286" rx="10" ry="5" fill="#fff" stroke="none" opacity=".8" transform="rotate(16 452 286)"/>
+<ellipse cx="439" cy="258" rx="9" ry="4.5" fill="#fff" stroke="none" opacity=".8" transform="rotate(14 439 258)"/>
 </g><!--/DEPTH-->""",
 }
 
@@ -182,11 +184,223 @@ def fg(mirror):
     s.append('<rect width="600" height="900" fill="url(#dp-grain)" opacity=".1"/>')
     s.append('<!--/DEPTH-->'); return "".join(s)
 
+# --- PERFECTION FIX PASS (Divy: hair set / Peter chin lobes / grips) ---
+# Real reference: Peter short flat side-parted brown hair + compact two-lobe
+# cleft chin under mouth; Lois bell bob, side-swept fringe, flipped-out ends;
+# Brian floppy ears, soft-brick muzzle, paw fingers wrapped round martini stem.
+# Idempotent: strips prior FIX blocks, removes original geometry if present,
+# re-inserts FIX geometry at the original section anchor (layering preserved).
+def _caps(pts, skin, w=14):
+    """Finger/thumb capsules: dark outline underlay + skin core."""
+    out = []
+    for d in pts:
+        out.append(f'<path d="{d}" fill="none" stroke="#161616" stroke-width="{w+6}" stroke-linecap="round"/>')
+    for d in pts:
+        out.append(f'<path d="{d}" fill="none" stroke="{skin}" stroke-width="{w}" stroke-linecap="round"/>')
+    return "".join(out)
+
+FIXES = {
+"peter": [
+  # left hand: separated fingers + thumb, not a lined blob
+  (['<ellipse cx="124" cy="552" rx="31" ry="35"/>',
+    '<path d="M106 532 v34 M126 526 v38 M146 534 v30" fill="none" stroke="#b97a4a" stroke-width="4"/>'],
+   "<!-- left hand waving, small vs gut -->",
+   '<!--FIX:peter-lhand--><g>' + _caps(
+       ["M104 556 L100 588", "M122 560 L120 594", "M140 556 L144 586", "M150 540 L164 558"],
+       "#f6c79b", 14) +
+   '<ellipse cx="124" cy="544" rx="30" ry="30" fill="#f6c79b" stroke="#161616" stroke-width="5.5"/>'
+   '<path d="M104 556 L100 588 M122 560 L120 594 M140 556 L144 586" fill="none" stroke="#161616" stroke-width="3.5" stroke-linecap="round"/>'
+   '</g><!--/FIX-->'),
+  # right hand ON gut: fingers spread over belly, thumb up
+  (['<ellipse cx="408" cy="574" rx="34" ry="28" transform="rotate(-18 408 574)"/>',
+    '<path d="M382 556 q-18 8-12 22 M396 548 q-16 12-8 26 M414 546 q-10 16 0 28" fill="none" stroke="#161616" stroke-width="3.5"/>'],
+   "<!-- right hand resting ON gut -->",
+   '<!--FIX:peter-rhand--><g>' + _caps(
+       ["M388 552 L358 562", "M384 570 L352 582", "M390 588 L364 602", "M424 550 L440 530"],
+       "#f6c79b", 14) +
+   '<ellipse cx="410" cy="570" rx="32" ry="27" fill="#f6c79b" stroke="#161616" stroke-width="5.5" transform="rotate(-18 410 570)"/>'
+   '<path d="M388 552 L358 562 M384 570 L352 582 M390 588 L364 602" fill="none" stroke="#161616" stroke-width="3.5" stroke-linecap="round"/>'
+   '</g><!--/FIX-->'),
+  # HAIR: flat top, side part, swept hairline, short sideburns (no scallop helmet)
+  (['<path d="M216 132 C214 76 258 52 300 52 C342 52 386 76 384 132 C368 104 348 92 326 98 C312 86 288 86 274 98 C252 92 232 104 216 132Z" fill="#6e3b1e"/>',
+    '<path d="M216 132 L228 176 L210 178 Q204 150 216 132Z M384 132 L372 176 L390 178 Q396 150 384 132Z" fill="#6e3b1e"/>',
+    '<path d="M246 82 Q300 62 354 82" fill="none" stroke="#96603a" stroke-width="5"/>'],
+   "<!-- short brown hair cap, receding, NOT helmet -->",
+   '<!--FIX:peter-hair--><g stroke="#161616" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">'
+   '<path d="M212 152 C208 106 224 74 258 61 C292 50 340 52 364 66 C386 79 394 108 390 152 L375 139 C370 119 354 107 328 105 C298 103 266 109 243 119 C227 126 217 137 212 152Z" fill="#6e3b1e"/>'
+   '<path d="M212 152 L227 145 L225 184 Q211 184 209 164Z" fill="#6e3b1e"/>'
+   '<path d="M390 152 L375 145 L377 184 Q391 184 393 164Z" fill="#6e3b1e"/>'
+   '<path d="M255 69 Q248 91 246 116" fill="none" stroke="#d99a68" stroke-width="3.5"/>'
+   '<path d="M261 69 Q312 59 357 78 M258 87 Q310 77 363 98 M256 103 Q302 95 342 107" fill="none" stroke="#96603a" stroke-width="4"/>'
+   '<path d="M246 72 Q229 87 223 113 M268 63 Q316 55 351 69" fill="none" stroke="#a06a3c" stroke-width="5" opacity=".85"/>'
+   '<path d="M243 125 Q300 109 361 114" fill="none" stroke="#d99a68" stroke-width="4" opacity=".55"/>'
+   '</g><!--/FIX-->'),
+  # CHIN: two compact rounded lobes under mouth, centre notch + deep cleft crease
+  (['<path d="M210 278 Q206 356 254 368 Q292 374 300 330 Q308 374 346 368 Q394 356 390 278 Q346 314 300 312 Q254 314 210 278Z" fill="#f6c79b"/>',
+    '<path d="M300 312 Q295 342 300 368" fill="none" stroke-width="6.5"/>',
+    '<path d="M228 338 Q256 358 284 348 M372 338 Q344 358 316 348" fill="none" stroke="#e8a878" stroke-width="4"/>'],
+   "<!-- CHIN: two big hanging lobes, deep cleft -->",
+   '<!--FIX:peter-chin--><g stroke="#161616" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">'
+   '<path d="M234 280 C221 305 224 334 245 350 C263 364 289 361 300 341 C311 363 339 366 358 350 C379 334 381 305 367 280 C341 299 260 299 234 280Z" fill="#f6c79b"/>'
+   '<path d="M300 310 Q296 327 300 341" fill="none" stroke-width="6.5"/>'
+   '<path d="M243 329 Q262 350 287 347 M357 329 Q338 351 313 348" fill="none" stroke="#e8a878" stroke-width="4"/>'
+   '</g><!--/FIX-->'),
+],
+"lois": [
+  # scold hand: tapered index + curled fingers + thumb across fist (not rude gesture)
+  (['<ellipse cx="438" cy="162" rx="24" ry="26"/>',
+    '<path d="M438 140 L438 92" fill="none" stroke="#f6c79b" stroke-width="17"/>',
+    '<path d="M429 138 L429 94 M447 138 L447 94" fill="none" stroke="#161616" stroke-width="3.5"/>',
+    '<path d="M418 150 q-16 4-12 18 M458 148 q16 6 10 20" fill="none" stroke="#161616" stroke-width="3.5"/>'],
+   "<!-- scolding hand index up -->",
+   '<!--FIX:lois-scold--><g>' + _caps(["M434 146 L429 96"], "#f6c79b", 14) +
+   '<ellipse cx="429" cy="103" rx="4" ry="6" fill="#f3cf9f" stroke="#c98a58" stroke-width="2.5" transform="rotate(-6 429 102)"/>'
+   '<path d="M423 120 q7 4 14 1" fill="none" stroke="#c98a58" stroke-width="3" stroke-linecap="round"/>'
+   '<ellipse cx="441" cy="166" rx="26" ry="27" fill="#f6c79b" stroke="#161616" stroke-width="5.5"/>'
+   '<ellipse cx="452" cy="148" rx="10" ry="11" fill="#f6c79b" stroke="#161616" stroke-width="4"/>'
+   '<ellipse cx="464" cy="160" rx="9" ry="10" fill="#f6c79b" stroke="#161616" stroke-width="4"/>'
+   '<path d="M424 156 q10 8 24 6 M422 170 q12 8 26 5" fill="none" stroke="#161616" stroke-width="3.5" stroke-linecap="round"/>' +
+   _caps(["M421 182 L449 161"], "#f6c79b", 13) +
+   '</g><!--/FIX-->'),
+  # hand on hip: fingers spread over waist/hem, thumb back
+  (['<ellipse cx="262" cy="548" rx="30" ry="24" transform="rotate(16 262 548)"/>',
+    '<path d="M240 536 q20 16 44 14" fill="none" stroke="#161616" stroke-width="3.5"/>'],
+   "BEFORE:<!-- neck + HAIR bell bob behind face, flip at jaw -->",
+   '<!--FIX:lois-hip--><g>' + _caps(
+       ["M254 538 L284 546", "M256 554 L286 560", "M252 568 L278 574", "M232 536 L220 560"],
+       "#f6c79b", 13) +
+   '<ellipse cx="248" cy="550" rx="27" ry="23" fill="#f6c79b" stroke="#161616" stroke-width="5.5" transform="rotate(-18 248 550)"/>'
+   '<path d="M254 538 L284 546 M256 554 L286 560 M252 568 L278 574" fill="none" stroke="#161616" stroke-width="3.5" stroke-linecap="round"/>'
+   '</g><!--/FIX-->'),
+  # HAIR bell bob: volume, tuck above flip, flared flip tips + underside shadow, strand flow
+  (['<path d="M300 44 C214 44 192 116 200 200 C204 246 192 282 168 304 Q210 322 240 296 L240 150 Q300 118 360 150 L360 296 Q390 322 432 304 C408 282 396 246 400 200 C408 116 386 44 300 44Z" fill="#e85d1f"/>',
+    '<path d="M400 200 C396 246 408 282 432 304 Q390 322 360 296 L360 150 Q386 178 390 232Z" fill="#c44a12" stroke="none"/>',
+    '<path d="M226 96 Q210 186 224 278 M374 96 Q390 186 376 278 M252 66 Q300 50 348 66" fill="none" stroke="#b8420f" stroke-width="4"/>',
+    '<path d="M220 110 Q208 196 220 272" fill="none" stroke="#ff9a55" stroke-width="6"/>'],
+   '<path d="M282 286 h36 v52 q-18 14-36 0Z" fill="#f6c79b"/>',
+   '<!--FIX:lois-bob--><g stroke="#161616" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">'
+   '<path d="M300 38 C232 38 198 84 194 152 C192 204 198 244 188 272 C182 290 172 300 160 308 Q196 326 232 306 L238 160 Q300 126 362 160 L368 306 Q404 326 440 308 C428 300 418 290 412 272 C402 244 408 204 406 152 C402 84 368 38 300 38Z" fill="#e85d1f"/>'
+   '<path d="M160 308 Q196 326 232 306 Q198 315 172 299Z" fill="#b8420f" stroke="none"/>'
+   '<path d="M440 308 Q404 326 368 306 Q402 315 428 299Z" fill="#b8420f" stroke="none"/>'
+   '<path d="M406 152 C408 204 402 244 412 272 C418 290 428 300 440 308 Q420 318 398 312 C390 250 390 190 398 140Z" fill="#c44a12" stroke="none" opacity=".65"/>'
+   '<path d="M222 92 Q206 180 214 268 Q216 292 198 304 M246 70 Q224 160 230 286 M378 92 Q394 180 386 268 Q384 292 402 304 M354 70 Q376 160 370 286" fill="none" stroke="#b8420f" stroke-width="4"/>'
+   '<path d="M214 110 Q204 190 212 260 M238 62 Q300 44 362 62" fill="none" stroke="#ff9a55" stroke-width="6" opacity=".8"/>'
+   '<path d="M176 295 Q204 310 230 300 M424 295 Q396 310 370 300" fill="none" stroke="#8f3408" stroke-width="4"/>'
+   '</g><!--/FIX-->'),
+  # FRINGE: side-swept, covers forehead, temple side-locks, no seam arch
+  (['<path d="M240 128 C244 76 356 70 362 126 C330 98 286 96 240 128Z" fill="#f06a28"/>',
+    '<path d="M258 102 Q306 84 346 104" fill="none" stroke="#b8420f" stroke-width="4"/>'],
+   "<!-- fringe sweep -->",
+   '<!--FIX:lois-fringe--><g stroke-linecap="round" stroke-linejoin="round">'
+   '<path d="M238 168 C236 96 268 64 306 62 C344 64 364 100 362 168 C346 143 322 134 294 136 C270 138 250 149 238 168Z" fill="#e85d1f" stroke="none"/>'
+   '<path d="M238 168 C250 149 270 138 294 136 C322 134 346 143 362 168" fill="none" stroke="#161616" stroke-width="5.5"/>'
+   '<path d="M256 146 Q304 120 350 140 M268 126 Q310 104 346 120" fill="none" stroke="#b8420f" stroke-width="4"/>'
+   '<path d="M259 76 Q251 104 253 132" fill="none" stroke="#8f3408" stroke-width="4"/>'
+   '<path d="M246 146 Q252 200 248 252 M354 146 Q348 200 352 252" fill="none" stroke="#b8420f" stroke-width="3.5" opacity=".7"/>'
+   '</g><!--/FIX-->'),
+],
+"brian": [
+  # EARS: floppy both sides, fold at top, inner-ear line, rounded tips
+  (['<path d="M238 128 Q168 150 166 280 Q164 408 202 446 Q238 470 252 400 L258 180Z" fill="#f4efe0"/>',
+    '<path d="M206 190 Q192 300 208 410" fill="none" stroke="#cfc4a8" stroke-width="5"/>',
+    '<path d="M362 128 Q428 150 432 262 Q434 356 404 398 Q374 420 356 360 L350 180Z" fill="#e9e1cd"/>'],
+   "<!-- floppy ears beside head (behind body/head) -->",
+   '<!--FIX:brian-ears--><g stroke="#161616" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">'
+   '<path d="M244 116 C196 124 172 176 174 268 C176 356 188 424 214 448 C236 466 258 448 260 400 L262 176 C262 140 258 122 244 116Z" fill="#f4efe0"/>'
+   '<path d="M214 170 C196 230 198 340 218 416" fill="none" stroke="#cfc4a8" stroke-width="5"/>'
+   '<path d="M244 118 Q224 140 216 170" fill="none" stroke="#cfc4a8" stroke-width="4.5"/>'
+   '<path d="M356 116 C404 124 428 176 426 262 C424 332 414 388 392 406 C372 420 354 402 352 360 L350 176 C350 140 352 122 356 116Z" fill="#e9e1cd"/>'
+   '<path d="M388 170 C402 228 400 320 386 380" fill="none" stroke="#bfb294" stroke-width="5"/>'
+   '<path d="M356 118 Q376 140 384 170" fill="none" stroke="#bfb294" stroke-width="4.5"/>'
+   '</g><!--/FIX-->'),
+  # left paw: toe separations curved, not straight ruled lines
+  (['<ellipse cx="190" cy="632" rx="30" ry="34" fill="#fbf8ef"/>',
+    '<path d="M172 618 v26 M192 614 v30 M210 620 v24" fill="none" stroke="#a99f86" stroke-width="4"/>'],
+   '<path d="M232 452 Q178 520 186 610" fill="none" stroke="#fbf8ef" stroke-width="31"/>',
+   '<!--FIX:brian-lpaw--><g stroke="#161616" stroke-width="5.5" stroke-linecap="round">'
+   '<ellipse cx="190" cy="632" rx="30" ry="34" fill="#fbf8ef"/>'
+   '<path d="M172 614 q-4 20 2 38 M192 610 q-2 22 2 42 M212 616 q4 18-2 34" fill="none" stroke="#a99f86" stroke-width="4"/>'
+   '</g><!--/FIX-->'),
+  # MUZZLE: shorter soft brick, rounded tip, nose at tip, smirk under
+  (['<path d="M286 232 L424 232 Q486 232 488 282 Q486 334 424 338 L306 338 Q272 338 272 284 Q272 232 286 232Z" fill="#fdfbf4"/>',
+    '<path d="M488 282 Q486 334 424 338 L390 338 Q440 322 448 282 Q440 244 398 232 L424 232 Q486 232 488 282Z" fill="#e9e1cd" stroke="none"/>',
+    '<ellipse cx="464" cy="264" rx="27" ry="20" fill="#161616" transform="rotate(14 464 264)"/>',
+    '<ellipse cx="455" cy="256" rx="8" ry="5" fill="#fff" stroke="none" opacity=".85" transform="rotate(14 455 256)"/>',
+    '<path d="M330 338 Q398 356 452 330" fill="none" stroke-width="5"/>',
+    '<path d="M452 330 q14-4 18-16" fill="none" stroke-width="4.5"/>'],
+   "<!-- MUZZLE soft brick protruding right, clear of martini -->",
+   '<!--FIX:brian-muzzle--><g stroke="#161616" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">'
+   '<path d="M292 236 L408 236 C448 236 472 254 472 284 C472 314 448 334 408 334 L312 334 C288 334 276 314 276 284 C276 254 282 236 292 236Z" fill="#fdfbf4"/>'
+   '<path d="M472 284 C472 314 448 334 408 334 L380 334 C424 326 446 308 446 282 C446 258 428 242 396 236 L408 236 C448 236 472 254 472 284Z" fill="#e9e1cd" stroke="none"/>'
+   '<ellipse cx="448" cy="266" rx="26" ry="19" fill="#161616" transform="rotate(14 448 266)"/>'
+   '<ellipse cx="439" cy="258" rx="8" ry="5" fill="#fff" stroke="none" opacity=".85" transform="rotate(14 439 258)"/>'
+   '<path d="M448 287 Q446 307 438 322" fill="none" stroke="#cfc4a8" stroke-width="4"/>'
+   '<path d="M322 334 Q384 352 436 328" fill="none" stroke-width="5"/>'
+   '<path d="M436 328 q14-3 18-15" fill="none" stroke-width="4.5"/>'
+   '</g><!--/FIX-->'),
+  # arm endpoint meets paw grip
+  (['<path d="M382 470 Q462 472 492 420" fill="none" stroke="#161616" stroke-width="42"/>',
+    '<path d="M382 470 Q462 472 492 420" fill="none" stroke="#fbf8ef" stroke-width="31"/>'],
+   "<!-- right arm to martini, paw below glass, nose stays clear -->",
+   '<!--FIX:brian-arm--><g fill="none" stroke-linecap="round">'
+   '<path d="M382 470 Q448 486 484 452" stroke="#161616" stroke-width="42"/>'
+   '<path d="M382 470 Q448 486 484 452" stroke="#fbf8ef" stroke-width="31"/>'
+   '</g><!--/FIX-->'),
+  # MARTINI GRIP: stem visible above/below paw, fingers wrapped round stem,
+  # fingertip bumps past stem, thumb on near side, olive clear of nose
+  (['<path d="M428 318 L566 318 L497 398Z" fill="#cfeef7" opacity=".94"/>',
+    '<path d="M450 340 L544 340 L497 392Z" fill="#f2d06b" stroke="none"/>',
+    '<ellipse cx="497" cy="318" rx="69" ry="10" fill="#e8f7fb"/>',
+    '<path d="M497 398 V458 M464 464 H530" fill="none" stroke="#7fb6c9" stroke-width="8"/>',
+    '<path d="M452 292 L516 356" fill="none" stroke="#8a5f33" stroke-width="5"/>',
+    '<circle cx="474" cy="316" r="15" fill="#5d7a2e"/>',
+    '<circle cx="474" cy="316" r="6" fill="#a34a3a"/>',
+    '<circle cx="468" cy="310" r="3.5" fill="#cfe39a" stroke="none"/>',
+    '<path d="M452 330 l16 32" fill="none" stroke="#fff" stroke-width="6" opacity=".85"/>',
+    '<ellipse cx="497" cy="432" rx="28" ry="30" fill="#fbf8ef"/>',
+    '<path d="M478 418 v26 M497 414 v30 M516 418 v26" fill="none" stroke="#a99f86" stroke-width="4"/>'],
+   "<!-- martini glass in paw -->",
+   '<!--FIX:brian-martini--><g stroke="#161616" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">'
+   '<path d="M502 406 V490" fill="none" stroke="#161616" stroke-width="12"/>'
+   '<path d="M502 406 V490" fill="none" stroke="#7fb6c9" stroke-width="6.5"/>'
+   '<ellipse cx="502" cy="494" rx="34" ry="8" fill="#cfeef7"/>'
+   '<path d="M438 326 L566 326 L502 408Z" fill="#cfeef7" opacity=".94"/>'
+   '<path d="M458 346 L546 346 L502 400Z" fill="#f2d06b" stroke="none"/>'
+   '<ellipse cx="502" cy="326" rx="64" ry="10" fill="#e8f7fb"/>'
+   '<path d="M474 310 L528 362" fill="none" stroke="#8a5f33" stroke-width="5"/>'
+   '<circle cx="486" cy="330" r="15" fill="#5d7a2e"/>'
+   '<circle cx="486" cy="330" r="6" fill="#a34a3a"/>'
+   '<circle cx="480" cy="324" r="3.5" fill="#cfe39a" stroke="none"/>'
+   '<path d="M456 338 l14 28" fill="none" stroke="#fff" stroke-width="6" opacity=".85"/>'
+   '<ellipse cx="502" cy="448" rx="30" ry="27" fill="#fbf8ef"/>'
+   '<path d="M478 434 Q502 443 526 434 M476 448 Q502 457 528 448 M480 462 Q502 469 524 462" fill="none" stroke="#161616" stroke-width="4"/>'
+   '<ellipse cx="526" cy="434" rx="9" ry="8" fill="#fbf8ef" stroke-width="4"/>'
+   '<ellipse cx="528" cy="448" rx="9" ry="8" fill="#fbf8ef" stroke-width="4"/>'
+   '<ellipse cx="524" cy="462" rx="9" ry="8" fill="#fbf8ef" stroke-width="4"/>' +
+   _caps(["M478 428 Q468 448 478 468"], "#fbf8ef", 12) +
+   '</g><!--/FIX-->'),
+],
+}
+
+def apply_fixes(s, name):
+    s = re.sub(r"<!--FIX:.*?<!--/FIX-->", "", s, flags=re.S)
+    for removes, anchor, block in FIXES[name]:
+        before = anchor.startswith("BEFORE:")
+        anchor = anchor[7:] if before else anchor
+        assert anchor in s, (name, anchor)
+        for r in removes:
+            if r in s:
+                s = s.replace(r, "", 1)
+        s = s.replace(anchor, (block + anchor) if before else (anchor + block), 1)
+    return s
+
+
 JOBS = [("peter", False, 0, "<!-- thin legs"), ("lois", True, 0, "<!-- long tan"),
         ("brian", False, 6, "<!-- tail behind")]
 for name, mirror, dy, marker in JOBS:
     p = D / f"{name}.svg"; s = p.read_text()
     s = re.sub(r"<!--DEPTH:.*?<!--/DEPTH-->", "", s, flags=re.S)
+    s = apply_fixes(s, name)
     s = s.replace('viewBox="0 0 600 900">', 'viewBox="0 0 600 900">' + DEFS, 1)
     anchor = '<ellipse cx="300" cy="815" rx="130" ry="30" fill="none" stroke="#a34a3a" stroke-width="4"/>'
     assert anchor in s and marker in s, name

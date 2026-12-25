@@ -37,9 +37,9 @@
 <g stroke="#161616" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M176 402 Q112 430 104 500 Q100 548 132 560 Q160 568 172 536 L196 452Z" fill="#f6c79b"/>
 <path d="M430 402 Q492 438 488 512 Q484 556 452 560 Q426 560 418 526 L406 448Z" fill="#f6c79b"/>
-<!-- left hand waving, small vs gut -->
-<g fill="#f6c79b"><ellipse cx="124" cy="552" rx="31" ry="35"/>
-<path d="M106 532 v34 M126 526 v38 M146 534 v30" fill="none" stroke="#b97a4a" stroke-width="4"/></g>
+<!-- left hand waving, small vs gut --><!--FIX:peter-lhand--><g><path d="M104 556 L100 588" fill="none" stroke="#161616" stroke-width="20" stroke-linecap="round"/><path d="M122 560 L120 594" fill="none" stroke="#161616" stroke-width="20" stroke-linecap="round"/><path d="M140 556 L144 586" fill="none" stroke="#161616" stroke-width="20" stroke-linecap="round"/><path d="M150 540 L164 558" fill="none" stroke="#161616" stroke-width="20" stroke-linecap="round"/><path d="M104 556 L100 588" fill="none" stroke="#f6c79b" stroke-width="14" stroke-linecap="round"/><path d="M122 560 L120 594" fill="none" stroke="#f6c79b" stroke-width="14" stroke-linecap="round"/><path d="M140 556 L144 586" fill="none" stroke="#f6c79b" stroke-width="14" stroke-linecap="round"/><path d="M150 540 L164 558" fill="none" stroke="#f6c79b" stroke-width="14" stroke-linecap="round"/><ellipse cx="124" cy="544" rx="30" ry="30" fill="#f6c79b" stroke="#161616" stroke-width="5.5"/><path d="M104 556 L100 588 M122 560 L120 594 M140 556 L144 586" fill="none" stroke="#161616" stroke-width="3.5" stroke-linecap="round"/></g><!--/FIX-->
+<g fill="#f6c79b">
+</g>
 </g>
 <!-- PEAR GUT torso: narrow shoulders, huge belly, bottom overhang -->
 <g stroke="#161616" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
@@ -57,9 +57,9 @@
 <!-- collar -->
 <path d="M258 326 L300 366 L342 326 L360 342 L300 390 L240 342Z" fill="#eef3f4"/>
 <path d="M462 500 Q452 556 414 578 L398 546 Q432 532 438 492Z" fill="#f6c79b"/>
-<!-- right hand resting ON gut -->
-<g fill="#f6c79b"><ellipse cx="408" cy="574" rx="34" ry="28" transform="rotate(-18 408 574)"/>
-<path d="M382 556 q-18 8-12 22 M396 548 q-16 12-8 26 M414 546 q-10 16 0 28" fill="none" stroke="#161616" stroke-width="3.5"/></g>
+<!-- right hand resting ON gut --><!--FIX:peter-rhand--><g><path d="M388 552 L358 562" fill="none" stroke="#161616" stroke-width="20" stroke-linecap="round"/><path d="M384 570 L352 582" fill="none" stroke="#161616" stroke-width="20" stroke-linecap="round"/><path d="M390 588 L364 602" fill="none" stroke="#161616" stroke-width="20" stroke-linecap="round"/><path d="M424 550 L440 530" fill="none" stroke="#161616" stroke-width="20" stroke-linecap="round"/><path d="M388 552 L358 562" fill="none" stroke="#f6c79b" stroke-width="14" stroke-linecap="round"/><path d="M384 570 L352 582" fill="none" stroke="#f6c79b" stroke-width="14" stroke-linecap="round"/><path d="M390 588 L364 602" fill="none" stroke="#f6c79b" stroke-width="14" stroke-linecap="round"/><path d="M424 550 L440 530" fill="none" stroke="#f6c79b" stroke-width="14" stroke-linecap="round"/><ellipse cx="410" cy="570" rx="32" ry="27" fill="#f6c79b" stroke="#161616" stroke-width="5.5" transform="rotate(-18 410 570)"/><path d="M388 552 L358 562 M384 570 L352 582 M390 588 L364 602" fill="none" stroke="#161616" stroke-width="3.5" stroke-linecap="round"/></g><!--/FIX-->
+<g fill="#f6c79b">
+</g>
 </g>
 <!-- belt UNDER gut: only peeking below overhang -->
 <g stroke="#161616" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
@@ -71,14 +71,14 @@
 <ellipse cx="196" cy="212" rx="20" ry="30" fill="#f6c79b"/><ellipse cx="404" cy="212" rx="20" ry="30" fill="#f6c79b"/>
 <path d="M224 104 C244 66 356 66 376 104 C402 146 410 214 396 262 C384 302 348 326 300 326 C252 326 216 302 204 262 C190 214 198 146 224 104Z" fill="#f6c79b"/>
 <path d="M396 262 C384 302 348 326 300 326 C352 316 382 282 386 220 C388 168 378 124 360 92 C368 96 372 100 376 104 C402 146 410 214 396 262Z" fill="#e8a878" stroke="none" opacity=".55"/>
-<!-- short brown hair cap, receding, NOT helmet -->
-<path d="M216 132 C214 76 258 52 300 52 C342 52 386 76 384 132 C368 104 348 92 326 98 C312 86 288 86 274 98 C252 92 232 104 216 132Z" fill="#6e3b1e"/>
-<path d="M216 132 L228 176 L210 178 Q204 150 216 132Z M384 132 L372 176 L390 178 Q396 150 384 132Z" fill="#6e3b1e"/>
-<path d="M246 82 Q300 62 354 82" fill="none" stroke="#96603a" stroke-width="5"/>
-<!-- CHIN: two big hanging lobes, deep cleft -->
-<path d="M210 278 Q206 356 254 368 Q292 374 300 330 Q308 374 346 368 Q394 356 390 278 Q346 314 300 312 Q254 314 210 278Z" fill="#f6c79b"/>
-<path d="M300 312 Q295 342 300 368" fill="none" stroke-width="6.5"/>
-<path d="M228 338 Q256 358 284 348 M372 338 Q344 358 316 348" fill="none" stroke="#e8a878" stroke-width="4"/>
+<!-- short brown hair cap, receding, NOT helmet --><!--FIX:peter-hair--><g stroke="#161616" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M212 152 C208 106 224 74 258 61 C292 50 340 52 364 66 C386 79 394 108 390 152 L375 139 C370 119 354 107 328 105 C298 103 266 109 243 119 C227 126 217 137 212 152Z" fill="#6e3b1e"/><path d="M212 152 L227 145 L225 184 Q211 184 209 164Z" fill="#6e3b1e"/><path d="M390 152 L375 145 L377 184 Q391 184 393 164Z" fill="#6e3b1e"/><path d="M255 69 Q248 91 246 116" fill="none" stroke="#d99a68" stroke-width="3.5"/><path d="M261 69 Q312 59 357 78 M258 87 Q310 77 363 98 M256 103 Q302 95 342 107" fill="none" stroke="#96603a" stroke-width="4"/><path d="M246 72 Q229 87 223 113 M268 63 Q316 55 351 69" fill="none" stroke="#a06a3c" stroke-width="5" opacity=".85"/><path d="M243 125 Q300 109 361 114" fill="none" stroke="#d99a68" stroke-width="4" opacity=".55"/></g><!--/FIX-->
+
+
+
+<!-- CHIN: two big hanging lobes, deep cleft --><!--FIX:peter-chin--><g stroke="#161616" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M234 280 C221 305 224 334 245 350 C263 364 289 361 300 341 C311 363 339 366 358 350 C379 334 381 305 367 280 C341 299 260 299 234 280Z" fill="#f6c79b"/><path d="M300 310 Q296 327 300 341" fill="none" stroke-width="6.5"/><path d="M243 329 Q262 350 287 347 M357 329 Q338 351 313 348" fill="none" stroke="#e8a878" stroke-width="4"/></g><!--/FIX-->
+
+
+
 <!-- eyes = glasses: identical circles -->
 <circle cx="258" cy="182" r="37" fill="#fff"/><circle cx="342" cy="182" r="37" fill="#fff"/>
 <path d="M221 168 Q258 140 295 168 L295 150 Q258 128 221 150Z" fill="#f6c79b" stroke="none"/>

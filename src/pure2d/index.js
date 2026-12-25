@@ -7,6 +7,7 @@
 export * from "./body.js";
 export * from "./locomotion.js";
 export * from "./contact.js";
+export * from "./propContact.js";
 export * from "./turnaround.js";
 export * from "./clothHair.js";
 export * from "./faceDepth.js";
@@ -32,6 +33,7 @@ import { voiceDrive } from "./voiceDrive.js";
 import { emotionArc } from "./emotionArcs.js";
 import { crowd } from "./crowd.js";
 import { evidenceInsert, evidenceKind } from "./evidence.js";
+import { headAnchors, solvePropContact, qaPropContact } from "./propContact.js";
 
 /**
  * Everything a pure-2D renderer needs for one frame. Contact/crowd/
@@ -58,5 +60,18 @@ export function pure2dFrame(s, t, ctx = {}) {
     evidence: ctx.evidence || s.evidence
       ? evidenceInsert(s, t, ctx.evidence === true ? {} : ctx.evidence || {}) : null,
     evidenceKind: evidenceKind(s, ctx.evidence || {}),
+    // Prop contact: Call -> phone speaker on ear, Drink -> mug rim on
+    // mouth, or ctx.prop for book/violin/sandwich/spatula/martini/
+    // spinach. Solved from head anchors, QA-gated in px.
+    propContact: (() => {
+      const prop = ctx.prop || (s.action === "Call" ? "phone"
+        : s.action === "Drink" ? "mug" : null);
+      if (!prop) return null;
+      const anchors = headAnchors(ctx.character || ctx.c || {},
+        { style: s.look, adult: ctx.adult, head: ctx.head });
+      const sol = solvePropContact(prop, anchors,
+        { phase: ctx.propPhase ?? 1, handSide: ctx.handSide });
+      return { anchors, solution: sol, qa: qaPropContact(sol, anchors) };
+    })(),
   };
 }
