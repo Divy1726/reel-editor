@@ -316,3 +316,18 @@ test("older shot records with labels, obsolete picks or a missing action recover
     assert.deepEqual(recoverShotAction(saved), { ...saved, action });
   }
 });
+
+test("a delayed first word on shot 3 keeps the silent lead and spoken onset separate", () => {
+  const story = parseStory(
+    "[hook]\n[narrator]\nFourteen months of silence.\nThen his ex texted.\nBeing wanted like that.\n[/hook]\n[narrator]\nOutro.",
+  );
+  const shots = shotsFor(story, {
+    starts: [0, 1.565, 3.5, 5.7],
+    ends: [1.4, 3.3, 5.55, 6.4],
+    wordTimes: [[0, .3, .8, 1], [1.565, 1.8, 2.2, 2.6], [3.69, 4, 4.6, 4.9]],
+  }, 5.7);
+  checkSequence(shots);
+  assert.equal(shots[2].start, 3.5);
+  assert.equal(shots[2].words[0].at, 3.69);
+  assert.equal(shots.at(-1).end, 5.7);
+});

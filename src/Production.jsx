@@ -505,6 +505,7 @@ export default function Production({
     [shotFlags, flagShot] = useState({});
   const task = useRef(),
     result = useRef(),
+    pendingAnimation = useRef(),
     project = useRef(),
     encoded = useRef(new Map()),
     inspect = useRef(false),
@@ -665,6 +666,7 @@ export default function Production({
     progress(0);
     reset((x) => x + 1);
     result.current = null;
+    pendingAnimation.current = null;
     nextEdits.current.clear();
     mark((m) => ({ ...m, Voice: false, Animation: false }));
     checkpoint(approved);
@@ -688,60 +690,75 @@ export default function Production({
       setPhase(2);
       const project = { ...approved, voiceChecks: r.speechReview };
       checkpoint(project, r);
-      if (!inspect.current) setTab(2);
-      const { duration, shots: base } = await storyboard(
-        { ...project, mouthReady: status.mouth },
-        res,
-        settings,
-        signal,
-        stage,
-        (ready, count) => {
-          if (signal.aborted) return;
-          setShots(
-            ready.map((s, i) => ({
-              ...s,
-              regions: nextEdits.current.get(i) || s.regions,
-            })),
-          );
-          setTotal(count);
-        },
-      );
-      signal.throwIfAborted();
-      let shots = base.map((s, i) => ({
-        ...s,
-        regions: nextEdits.current.get(i) || s.regions,
-      }));
-      let maxReport = project.maxReport;
-      if (d.maxThink && redo == null) {
-        const { cameraReview, maxSummary } = await import("./maxThink.js");
-        const review = shots.length
-          ? await cameraReview(
-              { ...project, shots, reviewPCM: r.pcm },
-              cast,
-              signal,
-              stage,
-            )
-          : null;
-        signal.throwIfAborted();
-        if (review)
-          shots = review.shots.map((s, i) =>
-            nextEdits.current.has(i)
-              ? { ...base[i], regions: nextEdits.current.get(i) }
-              : s,
-          );
-        maxReport = maxSummary(r.takeAudit, review?.stats);
-      }
-      result.current = { ...res, duration };
-      setShots(shots);
-      setTotal(shots.length);
-      const ready = {
-        ...project,
-        maxReport,
-        shots: d.mode === "Upload" ? approved.shots : shots,
-      };
-      checkpoint(ready, r);
-      await compose(ready, result.current, signal, stage);
+      pendingAnimation.current = { project, res, redo };
+      await animate(pendingAnimation.current, signal, stage);
     });
+  }
+  async function animate({ project, res, redo }, signal, stage) {
+    const r = res.recording;
+    progress(0);
+    stage("Preparing opening shots");
+    if (!inspect.current) setTab(2);
+    const { duration, shots: base } = await storyboard(
+      { ...project, mouthReady: status.mouth },
+      res,
+      settings,
+      signal,
+      stage,
+      (ready, count) => {
+        if (signal.aborted) return;
+        setShots(
+          ready.map((s, i) => ({
+            ...s,
+            regions: nextEdits.current.get(i) || s.regions,
+          })),
+        );
+        setTotal(count);
+      },
+    );
+    signal.throwIfAborted();
+    let shots = base.map((s, i) => ({
+      ...s,
+      regions: nextEdits.current.get(i) || s.regions,
+    }));
+    let maxReport = project.maxReport;
+    if (project.maxThink && redo == null) {
+      const { cameraReview, maxSummary } = await import("./maxThink.js");
+      const review = shots.length
+        ? await cameraReview(
+            { ...project, shots, reviewPCM: r.pcm },
+            cast,
+            signal,
+            stage,
+          )
+        : null;
+      signal.throwIfAborted();
+      if (review)
+        shots = review.shots.map((s, i) =>
+          nextEdits.current.has(i)
+            ? { ...base[i], regions: nextEdits.current.get(i) }
+            : s,
+        );
+      maxReport = maxSummary(r.takeAudit, review?.stats);
+    }
+    pendingAnimation.current = null;
+    result.current = { ...res, duration };
+    setShots(shots);
+    setTotal(shots.length);
+    const ready = {
+      ...project,
+      maxReport,
+      shots: project.mode === "Upload" ? project.shots : shots,
+    };
+    checkpoint(ready, r);
+    await compose(ready, result.current, signal, stage);
+  }
+  function retry() {
+    if (result.current)
+      return run((signal, stage) => compose(draft, result.current, signal, stage));
+    const pending = pendingAnimation.current;
+    if (pending) return run((signal, stage) => animate(pending, signal, stage));
+    generate(draft);
   }
   function retake(first, reading) {
     inspect.current = true;
@@ -948,17 +965,7 @@ export default function Production({
               {error && (
                 <div role="alert">
                   {error}{" "}
-                  <button
-                    onClick={() =>
-                      result.current
-                        ? run((signal, stage) =>
-                            compose(draft, result.current, signal, stage),
-                          )
-                        : generate(draft)
-                    }
-                  >
-                    Retry
-                  </button>
+                  <button onClick={retry}>Retry</button>
                 </div>
               )}
             </div>

@@ -100,6 +100,7 @@ try {
         assert.ok(data.brief.includes("paper crane"));
         assert.equal(data.plan.location, "Office");
         shotCount++;
+        if (shotCount === 1) return send({ shots: [] });
         await new Promise((resolve) => setTimeout(resolve, 800));
         return send({
           shots: data.lines.map(() => ({
@@ -188,6 +189,13 @@ try {
   assert.equal(batches.length, 0);
   assert.equal(transcriptions, 0);
   await approve.click();
+  await btn("Retry").waitFor();
+  assert.match(await review.getByRole("alert").innerText(), /Incomplete shots/);
+  const timed = transcriptions;
+  await click("Retry");
+  await btn("Select shot 1").waitFor();
+  assert.equal(transcriptions, timed);
+  assert.equal(batches.length, 1);
   const voice = review.locator(".pr-steps button").nth(1);
   const animation = review.locator(".pr-steps button").nth(2);
   await voice.click();

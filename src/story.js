@@ -662,7 +662,8 @@ export function shotsFor(story, recording, end, plan) {
     }
     let lo = 0;
     for (const hi of [...ends, points.length]) {
-      const start = shots.length ? points[lo].at : 0,
+      // The camera covers the silent lead-in. Keep aligned word cues on the audio clock.
+      const start = shots.at(-1)?.end ?? 0,
         stop = hi === points.length ? b : points[hi].at;
       if (start >= stop) break;
       const part = tokens.slice(lo, hi).join(" ");
