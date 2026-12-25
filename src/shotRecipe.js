@@ -86,7 +86,7 @@ export function renderKey(first, last, levels, scene, cast, config) {
       : cast[scene.actor];
   return JSON.stringify(
     [
-      ["M2D", "Ink", "Toon"].includes(scene.look) ? "stage-v25" : scene.performanceLayer ? "stage-v18" : "stage-v16",
+      ["M2D", "Ink", "Toon"].includes(scene.look) ? "stage-v26" : scene.performanceLayer ? "stage-v18" : "stage-v16",
       first,
       last,
       config,

@@ -20,7 +20,7 @@ try {
     ctx.fillRect(0, 0, sheet.width, sheet.height);
     ctx.fillStyle = "#fff";
     ctx.font = "bold 16px Arial";
-    ["m2d - 089b479", "Character preview", "Phone call", "Walk"].forEach(
+    ["m2d - 88152d3", "Character preview", "Phone call", "Walk"].forEach(
       (label, i) => ctx.fillText(label, i * 210 + 12, 24),
     );
     ctx.translate(0, 36);
