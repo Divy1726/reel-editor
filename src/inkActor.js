@@ -33,6 +33,7 @@ import { bodyFor, postureFor, applyPosture, projectedArm, traceTorso } from "./p
 import { headAnchors, solvePropContact, qaPropContact } from "./pure2d/propContact.js";
 import { evaluateActor, certifyRig } from "./pure2d/stageTwoEvaluator.js";
 import { plateImage, stageTwoPlates } from "./pure2d/stageTwoPlates.js";
+import { drawRigActor, stageTwoRigs } from "./pure2d/stageTwoRig.js";
 export function inkActor(k, root, c, s, chairPose) {
   const m2d = s.look === "M2D";
   const toon = s.look === "Toon" || m2d;
@@ -566,7 +567,21 @@ export function inkActor(k, root, c, s, chairPose) {
       ctx.save();
       ctx.translate(0, bob);
       ctx.rotate((acting.tilt || 0) * 0.5);
-      ctx.drawImage(plate, -W / 2, -H, W, H);
+      // Rig7: Joey/Rachel/Monica/Johnny/Peter are articulated characters,
+      // not a flat plate — semantic parts + IK limbs + expression/viseme.
+      // Opt out per shot with stageTwoRig:false (falls back to plate).
+      const rig7 = stageTwoRigs[c.id] && s.stageTwoRig !== false;
+      const rigClip = walk ? (run ? "run" : "walk") : seat > .5 ? "sit"
+        : call ? "phone" : a === "Drink" ? "drink" : a === "Wave" ? "wave"
+        : a === "Hug" ? "hug" : a === "Point" ? "point" : shock ? "shock"
+        : m === "Laughing" ? "laugh" : m === "Angry" ? "angry"
+        : volume > .04 ? "talk" : "idle";
+      const rigH = H; // same display height as plate; width by rig aspect
+      if (!rig7 || !drawRigActor(ctx, c.id, rigClip, beat,
+            rigH * (stageTwoRigs[c.id].canvas[0] / stageTwoRigs[c.id].canvas[1]), rigH,
+            { talking: volume > .04,
+              viseme: volume > .12 ? "D" : volume > .04 ? "C" : "X" }))
+        ctx.drawImage(plate, -W / 2, -H, W, H);
       ctx.restore();
       if (toon) {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
