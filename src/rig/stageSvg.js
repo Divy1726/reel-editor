@@ -1,6 +1,6 @@
 import { fabricKey, fitCardOutfit } from "./stageClothes.js";
 import { printText } from "../shirtPrint.js";
-// Drawing order and pivots in the supplied 600 x 900 SVGs (m2d 9b9a577).
+// Drawing order and pivots in the supplied 600 x 900 SVGs (m2d be4391a).
 // Ranges are inclusive element indices, ignoring comments and whitespace.
 // Nested selectors preserve the parent transforms, styles and clip paths.
 const sheets = {
@@ -101,7 +101,7 @@ const sheets = {
     219,
     [300, 257, 48],
     168,
-    "l269 a270 b271-272 h273-274 b276",
+    "l269 a270.0 r270.1 b270.2 b271.0-9 a271.10 r271.11 b271.12 b272 h273-274 b276",
     "274.3.1-3",
     "274.2.0-5",
   ],
@@ -276,22 +276,62 @@ async function loadSheet(c) {
     await response.text(),
     "image/svg+xml",
   ).documentElement;
-  const [floor, neck, width, mouth, eye, parts, lipIds, eyeIds] = sheets[id];
+  if (root.localName !== "svg") throw Error("Invalid SVG drawing for " + id);
+  const [floor, neck, width, oldMouth, oldEye, parts, lipIds, eyeIds] =
+    sheets[id];
+  const overlay = root.querySelector("#replica-face-pass");
+  const mouth =
+    {
+      joey: [300, 241, 37],
+      rachel: [300, 254, 29],
+      monica: [300, 254, 28],
+      lois: [300, 288, 27],
+      mitzi: [302, 256, 20],
+      brian: [379, 332, 50],
+      "johnny-bravo": [300, 329, 47],
+      shinchan: [308, 402, 63],
+      olive: [300, 282, 13],
+    }[id] || oldMouth;
+  const eye =
+    {
+      joey: 178,
+      rachel: 186,
+      monica: 186,
+      mitzi: 192,
+      brian: 214,
+      nene: 372,
+      "ai-chan": 328,
+    }[id] || oldEye;
 
   const layers = parts
     .split(" ")
     .map((part) => [part[0], elements(root, part.slice(1))]);
+  if (overlay) layers.push(["h", [overlay]]);
   fitCardOutfit(root, layers, c, neck, tailoring[id][0], tailoring[id][1]);
   const defs = Array.from(root.children).filter((e) =>
     ["defs", "style"].includes(e.localName),
   );
-  const lips = elements(root, lipIds),
-    eyes = elements(root, eyeIds);
-  const [lip, eyesLayer] = await Promise.all([
+  // The new face must travel with the head, without a second mouth or
+  // painted-on pupils showing through the active speech and blink tracks.
+  const feature = (key, fallback) => {
+    const nodes = Array.from(
+      root.querySelectorAll('[data-part="' + key + '"]'),
+    );
+    const old = elements(root, fallback);
+    if (!nodes.length) return old;
+    for (const n of old) n.setAttribute("display", "none");
+    return nodes;
+  };
+  const lips = feature("lip", lipIds),
+    eyes = feature("eyes", eyeIds),
+    brows = feature("brows", "");
+  const [lip, eyesLayer, browLayer] = await Promise.all([
     decode(root, defs, lips),
     eyes.length && decode(root, defs, eyes),
+    brows.length && decode(root, defs, brows),
   ]);
-  for (const node of [...lips, ...eyes]) node.setAttribute("display", "none");
+  for (const node of [...lips, ...eyes, ...brows])
+    node.setAttribute("display", "none");
   const drawings = [];
   for (const [kind, nodes] of layers) {
     const layer = await decode(root, defs, nodes);
@@ -316,6 +356,7 @@ async function loadSheet(c) {
     drawings,
     lip,
     eyesLayer,
+    browLayer,
     hip,
     shoulder,
     shoulderY,
@@ -352,9 +393,17 @@ function paint(ctx, part) {
 function features(ctx, art, frame) {
   const { speech, blink, mood } = frame;
   const [x, y, r] = art.mouth;
+  const face = frame.performance?.face;
+  if (art.browLayer) {
+    ctx.save();
+    ctx.translate(0, -(face?.brow || 0) * 5);
+    paint(ctx, art.browLayer);
+    ctx.restore();
+  }
   if (art.eyesLayer) {
     ctx.save();
-    pivot(ctx, 300, art.eye, 0, 1, 1 - 0.95 * blink);
+    const pop = face ? 1 + face.eyePop - frame.performance.identity.eyes : 1;
+    pivot(ctx, 300, art.eye, 0, 1 + (pop - 1) * 0.28, pop * (1 - 0.95 * blink));
     paint(ctx, art.eyesLayer);
     ctx.restore();
   }
@@ -392,7 +441,11 @@ function features(ctx, art, frame) {
   }
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(r * (1 - 0.44 * round), r);
+  const mouthGain = face && open ? Math.min(1.32, face.mouthScale) : 1;
+  ctx.scale(
+    r * (1 - 0.44 * round) * (1 + (mouthGain - 1) * 0.42),
+    r * mouthGain,
+  );
   ctx.lineWidth = Math.max(0.045, 2.7 / r);
   ctx.strokeStyle = "#251519";
   ctx.fillStyle = "#591e2b";
@@ -454,23 +507,43 @@ export function drawSheetHead(ctx, art, frame) {
 }
 export function drawSheetActor(ctx, art, frame) {
   const { tilt, t, beat, signature } = frame;
+  const motion = frame.performance;
   const scale = art.scale;
   ctx.save();
   ctx.scale(scale, scale);
   ctx.translate(-300, -art.floor);
   const hip = art.hip;
+  if (motion) {
+    const { scaleX, scaleY, translateY } = motion.sheet;
+    // Feet stay planted. Absorb the beat displacement above the ground.
+    pivot(
+      ctx,
+      300,
+      art.floor,
+      0,
+      scaleX,
+      Math.min(1.095, scaleY - translateY / art.floor),
+    );
+  }
   const strength = Math.min(1, beat.energy * beat.build);
   const breathe = Math.sin(t * 3.3) * 0.006;
   const lean =
-    (signature?.lean || 0) * 0.21 * strength + 0.009 * Math.sin(t * 2.8);
+    (motion?.sheet.lean || 0) +
+    (signature?.shake || 0) * 0.018 * strength * Math.sin(t * 31) +
+    (signature?.lean || 0) * 0.21 * strength +
+    0.009 * Math.sin(t * 2.8);
   const flex =
     ((signature?.stretch || 0) - (signature?.squash || 0)) * 0.29 * strength;
+  const headScale = motion ? 1 + motion.head.scale - motion.identity.head : 1;
   const head = () =>
     pivot(
       ctx,
       300,
       art.neck,
-      Math.max(-0.12, Math.min(0.12, tilt)) + 0.012 * Math.sin(t * 2.3),
+      Math.max(-0.18, Math.min(0.18, tilt + (motion?.head.tilt || 0))) +
+        0.012 * Math.sin(t * 2.3),
+      headScale,
+      headScale,
     );
   const spine = () =>
     pivot(ctx, 300, hip, lean, 1 - flex * 0.3, 1 + breathe + flex);
@@ -487,6 +560,9 @@ export function drawSheetActor(ctx, art, frame) {
         art.shoulderY,
         side *
           (0.024 * Math.sin(t * 4) +
+            (motion
+              ? 0.5 * motion.arms.swing - 0.46 * motion.arms.followThrough
+              : 0) +
             0.09 * strength * lift +
             0.05 * (beat.hand || 0)),
       );

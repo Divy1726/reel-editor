@@ -86,6 +86,8 @@ try {
   await page.evaluate(async (ids) => {
     const { loadStageSheet, drawSheetActor } =
       await import("/src/rig/stageSvg.js");
+    const { stageTwoFrame } =
+      await import("/src/pure2d/stageTwoPerformance.js");
     const canvas = document.createElement("canvas");
     canvas.width = 300;
     canvas.height = 450;
@@ -93,9 +95,10 @@ try {
     ctx.setTransform(150, 0, 0, 150, 150, 440);
     for (const id of ids) {
       const art = await loadStageSheet({ id, stageTwo: true });
-      function render(volume, tilt = 0, speaking = true) {
+      function render(volume, tilt = 0, speaking = true, performance = null) {
         ctx.clearRect(-1, -3, 2, 4);
         drawSheetActor(ctx, art, {
+          performance,
           t: 0,
           beat: { energy: 1, build: 1 },
           speech: { volume },
@@ -108,6 +111,9 @@ try {
       }
       const rest = render(0, 0, false),
         open = render(0.9);
+      const peak = stageTwoFrame({ id }, { mood: "Shocked" }, 0.35);
+      if (render(0.9, 0, true, peak) === open || open !== render(0.9))
+        throw Error("Stage performance missing or not repeatable for " + id);
       if (
         !art.drawings.some((p) => p.kind === "h") ||
         open === render(0) ||

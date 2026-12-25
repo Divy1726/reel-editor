@@ -28,6 +28,8 @@ const dark = "#221b2d",
 const { PI, sin, cos } = Math;
 import { designFor, hairMotion, expressionAt } from "./rig/design.js";
 import { inkHand, handPlan, handFrame } from "./rig/hands.js";
+import { stageTwoFrame } from "./pure2d/stageTwoPerformance.js";
+import { actingGain } from "./performance/strength.js";
 import { signatureTrack } from "./stageTwoCast.js";
 import { stageProp } from "./rig/stageArt.js";
 import { paintArm } from "./rig/inkArm.js";
@@ -571,7 +573,10 @@ export async function inkActor(k, root, c, s, chairPose) {
     let speech = track ? track.speak(t,volume,rawSpeech) : rawSpeech;
     const drop = B?.m2d?.motion?.jawDrop;
     if(drop && !speech.volume && !speech.shape) speech={...speech,volume:drop*.55,round:.65};
-    const frame = art && { speech, print:c.print, side, sunglasses:s.sunglasses, blink: Math.max(acting.blink || 0, B?.m2d?.frame.blink || 0),
+    const performance = art && !s.cardPreview && s.performanceLayer !== false
+      ? stageTwoFrame(c,s,t,{intensity:actingGain(s)*(s.intensity ?? 1)*(s.subtle ? .42:1)*(s.passive ? .6:1),leanDir:direction})
+      : null;
+    const frame = art && { performance, speech, print:c.print, side, sunglasses:s.sunglasses, blink: Math.max(acting.blink || 0, B?.m2d?.frame.blink || 0),
       speaking: !s.cardPreview && !s.offscreen && !s.passive && (s.who === s.side || s.presenter) &&
         !!(s.words?.length || s.text?.trim() || s.mouthCues?.length || volume > 0),
       tilt: headTilt, beat:B, t, signature, mood:m };
@@ -583,7 +588,7 @@ export async function inkActor(k, root, c, s, chairPose) {
       (!s.gesture || ["Auto","Easy","None"].includes(s.gesture)));
     if (art && cardPose) {
       drawSheetActor(ctx,art,frame);
-      s.observeInk?.({t,mood:m,angle:headTilt,hand:B.hand,delta:B.delta,gaze:B.gaze,mouth:speech.volume});
+      s.observeInk?.({t,mood:m,angle:headTilt+(performance?.head.tilt||0),hand:B.hand,delta:B.delta,gaze:B.gaze,mouth:frame.speaking ? speech.volume : 0,stageTwo:performance});
       tex.needsUpdate=true;
       return;
     }

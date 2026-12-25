@@ -8,7 +8,7 @@ const swatches = {
   shizuka: ["ff8fb2 ffa9c2", "ef6f97"],
   nobita: ["ffd21f", "f0b90b", "274b9f", "1d3a7d"],
   shinchan: ["ed1c24", "b80f18 c8101a", "ffe135", "e8b90e"],
-  nene: ["ffd93b ffe45c", "e8a90e", "ff6fa5", "d94f83"],
+  nene: ["ff8fb2 ffd93b ffe45c", "e8a90e", "ff6fa5", "d94f83"],
   "ai-chan": ["ff9ec7 ff7eb6", "e56aa0"],
   peter: ["fdfdf8 f2f5f5", "dfe8ec", "66713c", "5d6836"],
   brian: [],

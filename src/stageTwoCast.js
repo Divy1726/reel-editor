@@ -1,3 +1,4 @@
+import { identityFor } from "./pure2d/stageTwoPerformance.js";
 import { peakFor, stageTwoPeakCards } from "./stageTwoPeak.js";
 // Stage-two cast (Divy exact list, 17 characters, 6 shows). Pure 2D,
 // universal engine auto-wire (M2D/Toon/Ink), real props normal proportion,
@@ -1930,7 +1931,7 @@ export const stageTwoDeepDetail = {
 for (const c of stageTwoCast) Object.assign(c, { deepDetail: stageTwoDeepDetail[c.id] });
 
 // Peak detailing layer (Divy approved): card + researched params per character.
-for (const c of stageTwoCast) Object.assign(c, { peak: peakFor(c.id), card: stageTwoPeakCards[c.id] });
+for (const c of stageTwoCast) Object.assign(c, { peak: peakFor(c.id), card: stageTwoPeakCards[c.id], performance: identityFor(c) });
 
 // Adapter for the editor, wardrobe and shared character renderer.
 const styles = {

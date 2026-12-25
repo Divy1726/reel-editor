@@ -1,4 +1,4 @@
-## ReelForge integration through m2d 9b9a577
+## ReelForge integration through m2d be4391a
 
 The import notes below describe the source branch. Use Script to Reel > Characters to
 select a cast member by role. Selecting one from 3D switches the project to M2D.
@@ -16,6 +16,13 @@ auditions the actor independently of the current scene and brief.
 The scene supplies the background. When re-exporting card art, update the
 element ranges in src/rig/stageSvg.js and fabric masks in src/rig/stageClothes.js.
 Run node tests/stage-two.mjs and node tests/stage-clothes.mjs. Explicit scenes override preview locations.
+The performance layer follows the shared stress timestamp and overlapping word
+beats. Expressive acting controls the extra motion. The neutral card audition
+keeps the original pose. The 15 updated SVGs use a replica-face-pass group
+with data-part keys for animated features. Peter and Dekisugi retain their
+existing card faces. The upstream study generator is reference code. Its raw
+overlays lack these bindings and should not overwrite the integrated cards.
+
 Existing projects retain their chosen actors and must be regenerated for new frames.
 
 The source mentions a PNG proof that is not present in the Git tree. Generate

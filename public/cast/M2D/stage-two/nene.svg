@@ -130,7 +130,7 @@
 <path d="M248,560 L228,688 M296,556 L292,700 M344,558 L366,694 M384,568 L424,668" fill="none" stroke="#2B1A12" stroke-width="3.5" opacity=".5"/>
 <path d="M184,664 Q252,694 322,688 Q396,692 452,652" fill="none" stroke="#FFD1E8" stroke-width="8"/>
 <!-- TOP twisted: collar/bow shifted left with torso turn -->
-<path d="M236,438 Q312,420 382,444 L408,508 Q382,528 358,514 L366,570 Q304,588 244,568 L254,510 Q228,524 204,498Z" fill="#FFD93B" stroke="#2B1A12" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="M236,438 Q312,420 382,444 L408,508 Q382,528 358,514 L366,570 Q304,588 244,568 L254,510 Q228,524 204,498Z" fill="#FF8FB2" stroke="#2B1A12" stroke-width="5.5" stroke-linejoin="round"/>
 <path d="M338,430 Q382,444 382,444 L408,508 Q382,528 358,514 L366,570 Q336,580 308,582 Q344,506 338,430Z" fill="#E8A90E" opacity=".75"/>
 <path d="M262,434 Q302,464 342,436 Q336,470 302,476 Q268,470 262,434Z" fill="#FFFDF4" stroke="#2B1A12" stroke-width="4" stroke-linejoin="round"/>
 <g fill="#E91E63" stroke="#2B1A12" stroke-width="3.5" stroke-linejoin="round"><path d="M300,474 L274,458 Q264,476 276,490Z"/><path d="M300,474 L328,458 Q338,476 326,490Z"/><circle cx="300" cy="474" r="8"/></g>
@@ -155,11 +155,11 @@
 <!-- V brows + half-lid glare -->
 <path d="M218,318 L286,342 L282,360 L216,338Z" fill="#5C2E0E"/>
 <path d="M392,314 L324,342 L328,360 L394,334Z" fill="#5C2E0E"/>
-<path d="M224,364 Q252,346 284,362 Q280,392 252,394 Q228,392 224,364Z" fill="#FFFDF4" stroke="#2B1A12" stroke-width="4.5"/>
-<path d="M326,362 Q356,346 384,364 Q380,392 352,394 Q328,392 326,362Z" fill="#FFFDF4" stroke="#2B1A12" stroke-width="4.5"/>
-<circle cx="262" cy="378" r="14" fill="#17120F"/><circle cx="344" cy="378" r="14" fill="#17120F"/>
-<circle cx="267" cy="373" r="4.5" fill="#fff"/><circle cx="349" cy="373" r="4.5" fill="#fff"/>
-<path d="M220,360 Q254,344 288,360 M322,360 Q356,344 388,360" fill="none" stroke="#2B1A12" stroke-width="7" stroke-linecap="round"/>
+<path display="none" d="M224,364 Q252,346 284,362 Q280,392 252,394 Q228,392 224,364Z" fill="#FFFDF4" stroke="#2B1A12" stroke-width="4.5"/>
+<path display="none" d="M326,362 Q356,346 384,364 Q380,392 352,394 Q328,392 326,362Z" fill="#FFFDF4" stroke="#2B1A12" stroke-width="4.5"/>
+<circle display="none" cx="262" cy="378" r="14" fill="#17120F"/><circle display="none" cx="344" cy="378" r="14" fill="#17120F"/>
+<circle display="none" cx="267" cy="373" r="4.5" fill="#fff"/><circle display="none" cx="349" cy="373" r="4.5" fill="#fff"/>
+<path display="none" d="M220,360 Q254,344 288,360 M322,360 Q356,344 388,360" fill="none" stroke="#2B1A12" stroke-width="7" stroke-linecap="round"/>
 <path d="M304,384 q8,8 -2,14" fill="none" stroke="#2B1A12" stroke-width="3.5" stroke-linecap="round"/>
 <!-- open angry shout -->
 <path d="M272,412 Q304,402 338,412 Q334,440 306,444 Q278,440 272,412Z" fill="#7A1F1F" stroke="#2B1A12" stroke-width="4.5" stroke-linejoin="round"/>
@@ -190,8 +190,8 @@
 <path d="M232,494 Q168,520 162,574 Q170,616 214,620" fill="none" stroke="#FFD9B3" stroke-width="39" stroke-linecap="round"/>
 <path d="M386,500 Q452,528 448,574 Q428,618 372,612" fill="none" stroke="#2B1A12" stroke-width="50" stroke-linecap="round"/>
 <path d="M386,500 Q452,528 448,574 Q428,618 372,612" fill="none" stroke="#FFD9B3" stroke-width="39" stroke-linecap="round"/>
-<path d="M208,472 Q238,454 258,478 Q252,506 224,510 Q202,498 208,472Z" fill="#FFD93B" stroke="#2B1A12" stroke-width="4.5" stroke-linejoin="round"/>
-<path d="M356,480 Q382,456 408,476 Q414,504 388,512 Q360,504 356,480Z" fill="#FFD93B" stroke="#2B1A12" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M208,472 Q238,454 258,478 Q252,506 224,510 Q202,498 208,472Z" fill="#FF8FB2" stroke="#2B1A12" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M356,480 Q382,456 408,476 Q414,504 388,512 Q360,504 356,480Z" fill="#FF8FB2" stroke="#2B1A12" stroke-width="4.5" stroke-linejoin="round"/>
 <!-- HANDS: left fingers wrap rabbit cheek edge, right fist knuckles into dent -->
 <g transform="translate(178,604) rotate(4) scale(0.92,0.92)">
 <path d="M-36,-30 Q-10,-44 8,-28 L10,34 Q-12,48 -34,34 Q-46,0 -36,-30Z" fill="#FFD9B3" stroke="#2B1A12" stroke-width="4.5" stroke-linejoin="round"/>
@@ -225,4 +225,4 @@
 <rect width="600" height="900" fill="url(#shadeDown)" pointer-events="none"/>
 <rect width="600" height="900" fill="url(#vignette)" pointer-events="none"/>
 <rect x="5" y="5" width="590" height="890" fill="none" stroke="#2B1A12" stroke-width="7"/>
-</svg>
+<g id="replica-face-pass"><path d="M196 300 Q300 252 404 300 L398 238 Q300 196 202 238 Z" fill="#a85a32" /><path d="M222 330 L282 312 M378 330 L318 312" stroke="#191410" stroke-width="12" stroke-linecap="round" transform="translate(4 16)" data-part="brows" /><ellipse cx="256" cy="356" rx="22" ry="26" fill="#fff" stroke="#191410" stroke-width="4" transform="translate(4 16)" data-part="eyes" /><ellipse cx="344" cy="356" rx="22" ry="26" fill="#fff" stroke="#191410" stroke-width="4" transform="translate(4 16)" data-part="eyes" /><ellipse cx="256" cy="360" rx="11" ry="16" fill="#191410" transform="translate(4 16)" data-part="eyes" /><ellipse cx="344" cy="360" rx="11" ry="16" fill="#191410" transform="translate(4 16)" data-part="eyes" /></g></svg>

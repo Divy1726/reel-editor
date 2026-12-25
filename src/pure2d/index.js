@@ -8,6 +8,7 @@ export * from "./body.js";
 export * from "./locomotion.js";
 export * from "./contact.js";
 export * from "./propContact.js";
+export * from "./stageTwoPerformance.js";
 export * from "./turnaround.js";
 export * from "./clothHair.js";
 export * from "./faceDepth.js";
@@ -34,6 +35,7 @@ import { emotionArc } from "./emotionArcs.js";
 import { crowd } from "./crowd.js";
 import { evidenceInsert, evidenceKind } from "./evidence.js";
 import { headAnchors, solvePropContact, qaPropContact } from "./propContact.js";
+import { stageTwoFrame } from "./stageTwoPerformance.js";
 
 /**
  * Everything a pure-2D renderer needs for one frame. Contact/crowd/
@@ -60,6 +62,9 @@ export function pure2dFrame(s, t, ctx = {}) {
     evidence: ctx.evidence || s.evidence
       ? evidenceInsert(s, t, ctx.evidence === true ? {} : ctx.evidence || {}) : null,
     evidenceKind: evidenceKind(s, ctx.evidence || {}),
+    // Stage-two 17: same universal acting channels as core cast, as
+    // sheet-deformation deltas (fixes frozen authored pose in dialogue).
+    stageTwo: stageTwoFrame(ctx.character || ctx.c || {}, s, t, ctx),
     // Prop contact: Call -> phone speaker on ear, Drink -> mug rim on
     // mouth, or ctx.prop for book/violin/sandwich/spatula/martini/
     // spinach. Solved from head anchors, QA-gated in px.
