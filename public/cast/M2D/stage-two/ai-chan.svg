@@ -114,7 +114,7 @@
 <g fill="#FF7EB6" stroke="#2B1A12" stroke-width="2.5"><path d="M92,320 q22,-16 34,4 q-18,18 -34,-4Z"/><path d="M482,372 q24,-12 32,10 q-20,14 -32,-10Z"/><path d="M112,540 q22,-14 32,6 q-18,16 -32,-6Z"/><path d="M484,574 q22,-14 32,6 q-18,16 -32,-6Z"/><path d="M150,240 q20,-14 30,4 q-16,16 -30,-4Z"/></g>
 <path transform="translate(88,440) scale(0.8)" d="M0,-26 L6,-7 L26,0 L6,7 L0,26 L-6,7 L-26,0 L-6,-7Z" fill="#FFC93C" stroke="#2B1A12" stroke-width="3" stroke-linejoin="round"/><path transform="translate(518,468) scale(0.9)" d="M0,-26 L6,-7 L26,0 L6,7 L0,26 L-6,7 L-26,0 L-6,-7Z" fill="#FFC93C" stroke="#2B1A12" stroke-width="3" stroke-linejoin="round"/><path transform="translate(500,252) scale(0.65)" d="M0,-26 L6,-7 L26,0 L6,7 L0,26 L-6,7 L-26,0 L-6,-7Z" fill="#FFC93C" stroke="#2B1A12" stroke-width="3" stroke-linejoin="round"/>
 <!-- WAVES narrower than body at waist, scalloped curl ends -->
-<path d="M302,140 C224,140 192,204 200,286 Q174,332 198,378 Q172,426 198,472 Q174,522 204,566 Q186,600 228,620 Q222,656 264,646 L340,646 Q382,658 376,618 Q418,596 400,564 Q430,518 404,470 Q432,424 404,376 Q430,330 402,284 C412,202 378,140 302,140Z" fill="#FFD93B" stroke="#2B1A12" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="M302,140 C224,140 192,204 200,286 Q174,332 198,378 Q172,426 198,472 Q174,522 204,566 Q186,600 228,620 Q222,656 264,646 L340,646 Q382,658 376,618 Q418,596 400,564 Q430,518 404,470 Q432,424 404,376 Q430,330 402,284 C412,202 378,140 302,140Z" fill="#4A2C1A" stroke="#2B1A12" stroke-width="5.5" stroke-linejoin="round"/>
 <path d="M366,168 C406,208 414,248 402,284 Q430,330 404,376 Q432,424 404,470 Q430,518 400,564 Q422,614 380,642 Q400,452 366,168Z" fill="#E8A90E" opacity=".6"/>
 <path d="M228,252 Q214,340 234,428 Q218,516 242,600 M378,252 Q392,340 372,428 Q388,516 364,600" fill="none" stroke="#E8A90E" stroke-width="5" stroke-linecap="round" opacity=".8"/>
 <path d="M208,430 q24,18 48,6 M352,436 q24,12 46,-6 M218,574 q22,16 44,6 M346,580 q22,10 42,-6" fill="none" stroke="#E8A90E" stroke-width="4.5" stroke-linecap="round" opacity=".75"/>
@@ -148,9 +148,9 @@
 <ellipse cx="396" cy="318" rx="17" ry="29" fill="#FFE3C2" stroke="#2B1A12" stroke-width="4.5"/>
 <path d="M222,284 C220,204 258,160 304,160 C354,160 390,206 388,286 C400,342 388,404 342,426 Q304,438 266,426 C224,404 212,342 222,284Z" fill="#FFE3C2" stroke="#2B1A12" stroke-width="5.5" stroke-linejoin="round"/>
 <path d="M354,196 C382,230 390,260 388,286 C392,348 364,404 326,424 Q350,320 354,196Z" fill="#F0A868" opacity=".4"/>
-<path d="M216,322 C206,214 250,148 304,146 C362,148 404,218 396,326 L380,264 Q358,298 334,258 Q310,296 286,256 Q260,296 240,260 Q226,292 216,322Z" fill="#FFD93B" stroke="#2B1A12" stroke-width="5.5" stroke-linejoin="round"/>
-<path d="M230,296 Q218,374 236,434 Q220,488 244,534 Q258,492 250,436 Q260,376 244,318Z" fill="#FFD93B" stroke="#2B1A12" stroke-width="4.5" stroke-linejoin="round"/>
-<path d="M382,296 Q396,374 376,436 Q394,490 368,536 Q352,492 360,436 Q350,376 368,318Z" fill="#FFD93B" stroke="#2B1A12" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M216,322 C206,214 250,148 304,146 C362,148 404,218 396,326 L380,264 Q358,298 334,258 Q310,296 286,256 Q260,296 240,260 Q226,292 216,322Z" fill="#4A2C1A" stroke="#2B1A12" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="M230,296 Q218,374 236,434 Q220,488 244,534 Q258,492 250,436 Q260,376 244,318Z" fill="#4A2C1A" stroke="#2B1A12" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M382,296 Q396,374 376,436 Q394,490 368,536 Q352,492 360,436 Q350,376 368,318Z" fill="#4A2C1A" stroke="#2B1A12" stroke-width="4.5" stroke-linejoin="round"/>
 <path d="M244,204 Q304,174 364,202" fill="none" stroke="#FFF3A0" stroke-width="7" stroke-linecap="round"/>
 <!-- bow smaller, sits on crown -->
 <g fill="#E7263A" stroke="#2B1A12" stroke-width="5" stroke-linejoin="round">
@@ -162,7 +162,7 @@
 <path d="M238,292 Q262,276 288,288 M322,288 Q348,274 374,290" fill="none" stroke="#8A5A12" stroke-width="5" stroke-linecap="round"/>
 <path d="M240,326 Q262,308 286,324 Q283,352 261,354 Q243,352 240,326Z" fill="#FFFDF4" stroke="#2B1A12" stroke-width="4.5"/>
 <path d="M324,324 Q348,308 370,326 Q367,352 347,354 Q327,352 324,324Z" fill="#FFFDF4" stroke="#2B1A12" stroke-width="4.5"/>
-<ellipse cx="257" cy="333" rx="11" ry="14" fill="#2E7FC2"/><ellipse cx="341" cy="333" rx="11" ry="14" fill="#2E7FC2"/>
+<ellipse cx="257" cy="333" rx="11" ry="14" fill="#191410"/><ellipse cx="341" cy="333" rx="11" ry="14" fill="#191410"/>
 <circle cx="257" cy="335" r="5.5" fill="#17120F"/><circle cx="341" cy="335" r="5.5" fill="#17120F"/>
 <circle cx="261" cy="327" r="3.8" fill="#fff"/><circle cx="345" cy="327" r="3.8" fill="#fff"/>
 <path d="M236,320 Q262,304 290,318 M320,318 Q348,304 374,320" fill="none" stroke="#2B1A12" stroke-width="6" stroke-linecap="round"/>
@@ -208,4 +208,4 @@
 <rect width="600" height="900" fill="url(#shadeDown)" pointer-events="none"/>
 <rect width="600" height="900" fill="url(#vignette)" pointer-events="none"/>
 <rect x="5" y="5" width="590" height="890" fill="none" stroke="#2B1A12" stroke-width="7"/>
-</svg>
+<g id="replica-face-pass"><path d="M238 150 Q300 118 362 150 L356 196 Q300 172 244 196 Z" fill="#4a2c1a" stroke="#191410" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="262" cy="292" rx="15" ry="20" fill="#191410"/><ellipse cx="338" cy="292" rx="15" ry="20" fill="#191410"/><circle cx="267" cy="284" r="4" fill="#fff"/><circle cx="343" cy="284" r="4" fill="#fff"/></g></svg>

@@ -136,8 +136,8 @@
 <path d="M348,696 Q404,724 424,774 L378,800 Q348,756 326,720Z" fill="#FFD2A1" stroke="#2B1A12" stroke-width="5" stroke-linejoin="round"/>
 <path d="M212,792 L266,798 L264,826 L210,820Z" fill="#FFFDF4" stroke="#2B1A12" stroke-width="4.5" stroke-linejoin="round"/>
 <path d="M374,784 L422,762 L438,788 L392,812Z" fill="#FFFDF4" stroke="#2B1A12" stroke-width="4.5" stroke-linejoin="round"/>
-<path d="M194,820 Q186,852 224,854 L282,852 Q298,850 290,830 Q280,812 254,816 L226,808 Q202,804 194,820Z" fill="#F5A623" stroke="#2B1A12" stroke-width="5" stroke-linejoin="round"/>
-<path d="M388,806 Q414,832 452,820 L478,802 Q488,784 464,776 Q436,770 414,788 L390,786 Q376,794 388,806Z" fill="#F5A623" stroke="#2B1A12" stroke-width="5" stroke-linejoin="round"/>
+<path d="M194,820 Q186,852 224,854 L282,852 Q298,850 290,830 Q280,812 254,816 L226,808 Q202,804 194,820Z" fill="#FFD21F" stroke="#2B1A12" stroke-width="5" stroke-linejoin="round"/>
+<path d="M388,806 Q414,832 452,820 L478,802 Q488,784 464,776 Q436,770 414,788 L390,786 Q376,794 388,806Z" fill="#FFD21F" stroke="#2B1A12" stroke-width="5" stroke-linejoin="round"/>
 <path d="M196,842 L288,840 M402,818 L472,796" stroke="#FFFDF4" stroke-width="7"/>
 <!-- SHORTS baggy, waistband slanted with cocked hips -->
 <path d="M196,596 Q318,566 442,600 L466,706 Q398,736 338,716 L316,652 L292,722 Q222,734 168,700Z" fill="#FFE135" stroke="#2B1A12" stroke-width="5.5" stroke-linejoin="round"/>
@@ -213,4 +213,4 @@
 <rect width="600" height="900" fill="url(#shadeDown)" pointer-events="none"/>
 <rect width="600" height="900" fill="url(#vignette)" pointer-events="none"/>
 <rect x="5" y="5" width="590" height="890" fill="none" stroke="#2B1A12" stroke-width="7"/>
-</svg>
+<g id="replica-face-pass"><path d="M168 286 Q300 232 432 286 L424 238 Q300 196 176 238 Z" fill="#191410"/><path d="M214 330 Q250 306 286 328 M322 328 Q356 306 390 330" stroke="#191410" stroke-width="20" fill="none" stroke-linecap="round"/><ellipse cx="262" cy="366" rx="21" ry="27" fill="#191410"/><ellipse cx="358" cy="366" rx="21" ry="27" fill="#191410"/><circle cx="269" cy="356" r="5" fill="#fff"/><circle cx="365" cy="356" r="5" fill="#fff"/><path d="M238 424 Q300 402 366 416 Q352 478 300 480 Q252 476 238 424 Z" fill="#7a2a20" stroke="#191410" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M244 422 Q300 406 360 418 L354 436 Q300 424 250 438 Z" fill="#fff"/><ellipse cx="302" cy="464" rx="34" ry="14" fill="#e87a8a"/></g></svg>
