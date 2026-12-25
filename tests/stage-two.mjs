@@ -14,7 +14,7 @@ try {
         "export function drawSheetActor(",
         `export function drawSheetActor(ctx, art, frame) {
          drawActor(ctx, art, frame);
-         window.lastCard = {id:art.id, speaking:frame.speaking};
+         window.lastCard = {id:art.id, speaking:frame.speaking, preview:frame.preview, signature:frame.originalArt};
        }
        function drawActor(`,
       ),
@@ -78,6 +78,21 @@ try {
   for (const role of ["Boy", "Girl"]) {
     const picker = page.getByLabel(role + " character", { exact: true });
     assert.equal(await picker.inputValue(), stageTwoForRole(role)[0].id);
+    // Trigger a new audition from Create. The previous tab's last painted
+    // canvas must not satisfy this check.
+    for (const actor of [...stageTwoForRole(role)].reverse()) {
+      await page.evaluate(() => { window.lastCard = null; });
+      await picker.selectOption(actor.id);
+      await page.waitForFunction(
+        (id) => window.lastCard?.id === id && window.lastCard.preview &&
+          window.lastCard.signature && !window.lastCard.speaking,
+        actor.id,
+        {timeout: 10000},
+      );
+      if (process.env.CARD_PREVIEWS && actor.id === "nobita")
+        await page.locator(".sr-view canvas").first()
+          .screenshot({path: ".local/create-nobita.png"});
+    }
   }
   const ids = ["Boy", "Girl"].flatMap((role) =>
     stageTwoForRole(role).map((c) => c.id),

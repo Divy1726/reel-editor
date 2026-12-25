@@ -6,6 +6,7 @@ try {
   const sheet = await page.evaluate(async () => {
     const { stageTwoCast } = await import("/src/stageTwoCast.js");
     const { stageTwoPlates } = await import("/src/pure2d/stageTwoPlates.js");
+    const { fitCard } = await import("/src/rig/cardFit.js");
     const { loadPlate } = await import("/src/rig/plate.js");
     const { drawSheetActor, loadStageSheet } =
       await import("/src/rig/stageSvg.js");
@@ -30,6 +31,45 @@ try {
         plate.img.naturalHeight !== meta.h
       )
         throw Error(c.id + " failed decode");
+      const live = fitCard(art, plate, true);
+      const changed = fitCard(art, plate, false);
+      const unit = art.floor / plate.h;
+      if (
+        !live.ear?.every(Number.isFinite) ||
+        live.sheet !== art ||
+        !(
+          live.eye < live.neck &&
+          // Broad shoulders can overlap the jaw on a forward-leaning pose.
+          live.eye < live.shoulderY &&
+          live.neck < live.hip &&
+          live.shoulderY < live.hip &&
+          live.hip < art.floor
+        ) ||
+        Math.abs(live.width / unit - plate.width) > 1e-6 ||
+        live.stance * 2 < live.legWidth
+      )
+        throw Error(c.id + " invalid card geometry");
+      for (const key of [
+        "stance",
+        "hip",
+        "eye",
+        "neck",
+        "width",
+        "shoulder",
+        "shoulderY",
+        "legWidth",
+        "armWidth",
+      ]) {
+        if (!Number.isFinite(live[key]) || live[key] !== changed[key])
+          throw Error(c.id + " wardrobe moved " + key);
+      }
+      if (changed.sleeve || changed.boot)
+        throw Error(c.id + " custom wardrobe overridden");
+      if (
+        c.id === "nobita" &&
+        (live.sleeve !== "#ffca21" || live.boot !== "#2378b6")
+      )
+        throw Error("Missing default yellow polo or blue shoes");
       canvas.width = meta.w;
       canvas.height = meta.h;
       const read = () => ctx.getImageData(0, 0, meta.w, meta.h).data;

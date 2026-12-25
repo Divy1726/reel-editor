@@ -507,7 +507,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
   // caller's clothing, props or location just because that shot was selected.
   const fittingShot = React.useCallback(
     (r) => {
-      if (inspect && cast[r]?.stageTwo)
+      if ((inspect || tryingCast) && cast[r]?.stageTwo)
         return { ...demo, place: cast[r].previewPlace, actor: r, who: r, locked: false };
       const visible = (s) =>
         s &&
@@ -540,7 +540,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
         wardrobe: undefined,
       };
     },
-    [d.shots, shot, changed, d.world, plan, inspect, d.wardrobe, printing, wardrobeRules, cast.Boy, cast.Girl],
+    [d.shots, shot, changed, d.world, plan, inspect, tryingCast, d.wardrobe, printing, wardrobeRules, cast.Boy, cast.Girl],
   );
   const setup = React.useMemo(() => {
     if (audition) {
@@ -583,6 +583,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
     }
     if (inspect || tryingCast) {
       const fitted = fittingShot(role);
+      const demoPose = inspect ? pose : rehearsal;
       // Keep a locked performance pose, but audition the chosen actor alone.
       if (tryingCast && fitted.locked && !printing)
         return {
@@ -625,14 +626,14 @@ function ScriptEditor({ studio, ratio, close, build }) {
         words: [],
         marks: false,
         performanceLayer: actingEnabled(d),
-        ...(inspect
+        ...(inspect || (tryingCast && person?.stageTwo)
           ? {
               look: d.look,
               crowd: "Off",
-              ...pose,
-              inspectDetail: detail,
-              cardPreview: !!person?.stageTwo && pose === rehearsal,
-              expression: pose.mood,
+              ...demoPose,
+              inspectDetail: inspect && detail,
+              cardPreview: !!person?.stageTwo && demoPose === rehearsal,
+              expression: demoPose.mood,
               performance: null,
               holdReaction: false,
               sofa: false,
@@ -645,12 +646,12 @@ function ScriptEditor({ studio, ratio, close, build }) {
               timing: null,
               gestureWindow: null,
               actingWindow: null,
-              actingCue: pose.actingCue || "Auto",
+              actingCue: demoPose.actingCue || "Auto",
               motionWindow: null,
               start: 0,
               end: 3,
               speechEnd: 3,
-              who: pose.action === "Listen" ? "Narrator" : role,
+              who: demoPose.action === "Listen" ? "Narrator" : role,
             }
           : {}),
       };
@@ -687,7 +688,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
       candidate && tryingCast
         ? { ...d, cast: { ...d.cast, [role]: candidate.id } }
         : d,
-      inspect && person?.stageTwo ? [] : wardrobeRules,
+      (inspect || tryingCast) && person?.stageTwo ? [] : wardrobeRules,
     );
     if (inspect && person && pose.originalId === person.id)
       dressed.costumes[role] = {
@@ -712,7 +713,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
     pose.originalId,
     role,
   ]);
-  const wardrobeFields = { d, cast, rules: inspect && person?.stageTwo ? [] : wardrobeRules, scene: fittingShot };
+  const wardrobeFields = { d, cast, rules: (inspect || tryingCast) && person?.stageTwo ? [] : wardrobeRules, scene: fittingShot };
   const active = activeProfile(studio);
   const recording = preview?.key === voiceKey(d) ? preview.recording : null;
   let story;

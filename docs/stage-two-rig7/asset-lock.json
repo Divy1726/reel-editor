@@ -78,7 +78,7 @@
         900
       ],
       "bones": "5646f2e42cfc7170443d1121c4fff50652fd98032a791d211c173b97aff10518",
-      "face": "9201e7f51a1a7488fddcd066b4e7ed62dcc1cdb2002b7f0071a1430ddb4546d0",
+      "face": "678bf4003f5f9bddc273d4b9d72d8be832cb8c172630733b5fe5cecc013f7830",
       "masks": {
         "head": "d0e41edf65ae99951bf4bcfc652ec8e7abe4d0539bbfffc35b072b4941532074",
         "torso": "32e64f9006074f4040965530301f18642e9910c3356130ce10d5a00f08387cea",
@@ -101,7 +101,7 @@
         888
       ],
       "bones": "eb4b8ff05f99a8e26cbed5acd9d77332de011b53a6c61d2275b607030336410b",
-      "face": "d5cdfd7d932f2c2e994b6c2ac935d5a5b746912efc593457ec8078fda2b69166",
+      "face": "3f461b5e736fda29a75173fc159ca42490bfd5da898bfeaecc6f6a19bf3fb0d9",
       "masks": {
         "head": "d049f45ceaf4f10165bee2395fbc94d14e2cdc33945d8ea88d67394eb7fa463d",
         "torso": "4387d4ba538b7a8f1c47f6bbb5cca072d1de5c76b6b93e57092ed318244a61b9",
@@ -124,7 +124,7 @@
         852
       ],
       "bones": "93f47257cb8c8da014ed8ca0b25961a49605fc4eababc6cb17c65b01d4199662",
-      "face": "a5404a4cf9760886e40268c113dbf5b0a7d566cff063d1efeb03818cbb8b6d23",
+      "face": "48766e4c033cd98d51fd5b5ae83d6b6e3bcf4c4b9a8b3310163a588412286268",
       "masks": {
         "head": "47ff4deb75689997f1321ca723eb5da269f7177f8c162e8c7d6e21ba5de210b9",
         "torso": "0711bbac5475275eb1fd473d36860bc165b21f2ebe37a8f4d2ce69d849273378",
@@ -147,7 +147,7 @@
         688
       ],
       "bones": "9de5ea84b1675325b103643a72f9eda02adb98faf02be3243eb74577601cd495",
-      "face": "fe368e7c28d1d6974824609427b3d07d05e688db75a8bf9c92743ebe129d97dc",
+      "face": "0fa547e8fde704ba5cf16929e489438273dfd657028894d5f596daad8e1bdd07",
       "masks": {
         "head": "ce931cf92a785f6e438a6a7c4d3550acbdbb2335b15f5c76671121eb228b6d14",
         "torso": "ea7c5af41faec75e26738f51b2d7673671846da13d5489c97298297089089f94",
@@ -170,7 +170,7 @@
         850
       ],
       "bones": "5838a540b02e99b45d38d1789d9acbf6e864df2fd62394e57f63b9765d7ebd7f",
-      "face": "1c473e7aea066992d343d45fb4778083b8ba8c3cdcad84c6bd9e896d3a410f25",
+      "face": "fc348f075379de4a7cc1e6cba093fc10f15fe18d76427c397e1338684c3874b0",
       "masks": {
         "head": "c68606698acdb4c348b3c9493a46d00f3b93fa3e642b57c7f0d0d55e972f55f0",
         "torso": "8d6938f62cc1f168dda2d554c78e248d151096c0777cbc4be63361a9073b0f2f",
@@ -239,7 +239,7 @@
         1100
       ],
       "bones": "928d49527fa2af91eb59a768e0c0b1a34f35dc5b57b3c70cb5d42726fe532d1c",
-      "face": "4901522b2439135b011ca451770b273e86d3cf2b3ff5546af66174e950d6ef3d",
+      "face": "f22c66c9db9231234d62168d783296b24890422ff5698cabaeec9579bee4ec2d",
       "masks": {
         "head": "8150504372248cf92691ce7e474062b26e3704ba591a998ea3f2d197000a3899",
         "torso": "a42a880e7611ec777050f9d1c518c3d6264403c0d800c52c800c0cfa10435bb1",
@@ -262,7 +262,7 @@
         1100
       ],
       "bones": "75277707a9b92329ea69c42a6c32b953b1acbaeda5d336d711b17ac6e1344996",
-      "face": "3269ccbc7f99e15c79acd3ab97585e9f3544a416b21202f9f5e4f41c170f5bcf",
+      "face": "1d7efc5fb5dbb2129ee3f9f3c46e3d58e4c087d9a0e6cb1be6ef88c591c021c4",
       "masks": {
         "head": "89fd89c3fcb50f1891ce56590814ffa45ed7048ccdce906eeaba304dd16d74b2",
         "torso": "8797ad934c9607bd55a8b75c160f70950f603148df8d88fe71496f337963290d",

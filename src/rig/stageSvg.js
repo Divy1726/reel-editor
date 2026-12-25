@@ -793,37 +793,61 @@ function reverseLayer(art, head, color) {
   art[key] = canvas;
   return canvas;
 }
-export function drawStageLeg(ctx, art, c, q, g, leg, hip, seat, dance) {
+export function drawStageLeg(ctx, art, c, q, g, leg, hip, seat, dance, boot) {
   const scale = art.scale;
   const { ankle, knee, angle } = leg;
   const width = art.legWidth * scale;
   const stride = Math.min(1, -hip / 0.85);
-  const spread = Math.max(
-    width * 0.59,
-    Math.min(0.17, art.shoulder * scale * 0.5),
-    seat * 0.205,
-  );
-  const sx = q * spread * (g.moving ? 0.74 : 1);
+  const spread = art.stance
+    ? Math.max(width * 0.56, art.stance * scale, seat * 0.19)
+    : Math.max(
+        width * 0.59,
+        Math.min(0.17, art.shoulder * scale * 0.5),
+        seat * 0.205,
+      );
+  const pelvis = art.stance
+    ? Math.min(spread, art.shoulder * scale * 0.57)
+    : spread;
+  const sx = q * pelvis * (g.moving ? 0.74 : 1);
   const strideX = g.moving
     ? sx * 0.54 + ankle.z * stride
     : q * spread + (dance ? ankle.z * 0.26 : 0);
   const x = strideX + seat * 0.068;
-  const y = -0.078 - (ankle.y - 0.093) * stride;
+  const sole = -(ankle.y - 0.093) * stride;
+  const y =
+    sole -
+    (art.boot
+      ? art.unit * scale * (art.id === "johnny-bravo" ? 9 : 17)
+      : 0.078);
   const kx = g.moving
     ? knee.z * stride + sx * 0.36
-    : (sx + x) * 0.5 + 0.19 * seat;
+    : (sx + x) * 0.5 + 0.19 * seat + (art.sheet ? q * 0.012 : 0);
   const ky = hip * (g.moving ? knee.y / g.height : 0.52) - seat * 0.075;
-  const color = art.legStyle ? c.skin : art.trouser || c.pants || c.bottoms;
+  const color = art.trouser || (art.legStyle ? c.skin : c.pants || c.bottoms);
   ctx.save();
   ctx.lineCap = ctx.lineJoin = "round";
   const stroke = (ink, w, from = 0) => {
     ctx.beginPath();
     if (from) ctx.moveTo(kx + (x - kx) * from, ky + (y - ky) * from);
     else {
-      ctx.moveTo(sx, hip - 0.026);
-      ctx.lineTo(kx, ky);
+      ctx.moveTo(sx, hip - (art.sheet ? 0.049 : 0.026));
+      if (art.sheet) {
+        // Ease around the knee while preserving the ankle contact.
+        ctx.lineTo(kx + (sx - kx) * 0.19, ky + (hip - ky) * 0.19);
+        ctx.quadraticCurveTo(
+          kx,
+          ky,
+          kx + (x - kx) * 0.19,
+          ky + (y - ky) * 0.19,
+        );
+      } else ctx.lineTo(kx, ky);
     }
-    ctx.lineTo(x, y);
+    // Keep the knee round, with a flat cuff tucked inside the upper shoe.
+    ctx.lineCap = art.sheet ? "butt" : "round";
+    const inset = art.sheet ? Math.min(0.094, width * 0.21) : 0;
+    const cuff = art.sheet ? Math.min(0.05, width * 0.28) : 0;
+    ctx.lineTo(x + (kx - x) * inset, y + (art.sheet ? 0.024 - cuff : 0));
+    if (art.sheet) ctx.lineTo(x, y + 0.024);
     ctx.lineWidth = w;
     ctx.strokeStyle = ink;
     ctx.stroke();
@@ -831,9 +855,18 @@ export function drawStageLeg(ctx, art, c, q, g, leg, hip, seat, dance) {
   stroke("#211919", width + 0.028);
   stroke(color, width);
   stroke("rgba(55,27,28,.12)", width * 0.48);
-  if (art.legStyle === "sock") {
+  if (
+    art.legStyle === "sock" ||
+    (art.boot && ["shinchan", "nobita"].includes(art.id))
+  ) {
     stroke("#302021", width + 0.029, 0.62);
     stroke("#fffaf0", width, 0.62);
+  }
+  if (art.boot) {
+    ctx.translate(x, sole);
+    boot(ctx, art, q, angle);
+    ctx.restore();
+    return;
   }
   const shoe = art.shoes[q < 0 ? 0 : 1];
   const ratio = Math.min(scale, 0.44 / shoe.bitmap.width);

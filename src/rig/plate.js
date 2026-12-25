@@ -22,7 +22,7 @@ export const landmarks = {
     3,
     "#fefaef",
     46,
-    "M24 0H143V59L156 63V90L146 104L132 113L111 121L52 123L26 133Z",
+    "M24 0H143V59L156 63V88L138 91L123 103L112 104L112 121L52 123L26 133Z",
     82,
     102,
   ],
@@ -33,7 +33,7 @@ export const landmarks = {
     4,
     "#fdd39c",
     58,
-    "M35 0H160V81L114 99L84 101L42 82Z",
+    "M35 0H160V81L130 80Q111 104 84 101L42 82Z",
     99,
     108,
   ],
@@ -56,7 +56,7 @@ export const landmarks = {
     6,
     "#f7cfa8",
     63,
-    "M28 0H130L141 100L108 108L65 106L29 101Z",
+    "M28 0H129L131 81L145 102L111 107L64 106L29 101Z",
     90,
     70,
   ],
@@ -89,7 +89,7 @@ export const landmarks = {
     7,
     "#fcd3a7",
     70,
-    "M0 0H200V95L136 76L115 78L108 105L95 113L51 110L0 85Z",
+    "M0 0H200V91L136 76L116 80L109 104L98 111L51 110L0 85Z",
     93,
     106,
   ],
@@ -100,7 +100,7 @@ export const landmarks = {
     5,
     "#fdce8e",
     67,
-    "M20 0H155L141 89L113 109L78 112L34 97Z",
+    "M20 0H155V83L115 83Q99 120 60 110L34 93Z",
     90,
     116,
   ],
@@ -145,7 +145,7 @@ export const landmarks = {
     10,
     "#fcc387",
     62,
-    "M0 0H200V110L152 110L105 121L52 125L0 111Z",
+    "M0 0H200V116L180 117L157 107Q94 136 39 120L0 100Z",
     100,
     178,
   ],
@@ -156,7 +156,7 @@ export const landmarks = {
     3,
     "#fdd8a1",
     57,
-    "M0 0H133L113 75L97 97L59 94L0 106Z",
+    "M0 0H133L118 71Q110 92 84 97L59 93L0 102Z",
     75,
     100,
   ],
@@ -219,7 +219,7 @@ function eyes(ctx, p, f) {
       ctx.restore();
     }
   }
-  if (close < 0.02 && Math.abs(shift) < 0.05) return;
+  if (close < 0.12 && Math.abs(shift) < 0.25) return;
   const k = p.img.naturalHeight / p.h;
   for (const x of new Set([left, right])) {
     ctx.save();
@@ -304,6 +304,16 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
     ctx.scale(scale, scale);
     // Pin the lower jaw to the animated neck even on broad or narrow faces.
     ctx.translate(-p.cx, plateOffset(p, art));
+    // Complete the cheek hidden by the plush toy on the reference.
+    if (p.id === "nene") {
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.ellipse(105, 87, 21, 20, -0.52, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#231915";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
     ctx.clip(p.cut);
   } else {
     const sheet = frame.performance?.sheet;
@@ -316,6 +326,14 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
     ctx.translate(-100, -p.h);
   }
   ctx.drawImage(p.img, 100 - p.w / 2, 0, p.w, p.h);
+  if (headOnly && p.id === "nobita") {
+    ctx.beginPath();
+    ctx.moveTo(68, 109);
+    ctx.quadraticCurveTo(99, 117, 114, 83);
+    ctx.strokeStyle = "#281910";
+    ctx.lineWidth = 1.7;
+    ctx.stroke();
+  }
   if (!frame.preview) {
     eyes(ctx, p, frame);
     if (
@@ -347,7 +365,13 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
       );
       ctx.fill();
       ctx.restore();
-      paintMouth(ctx, art, frame, [p.x, p.y, p.r], true);
+      paintMouth(
+        ctx,
+        art,
+        frame,
+        [p.x, p.y - (p.id === "nobita" ? 2 : 0), p.r],
+        true,
+      );
     }
     if (frame.overlay) {
       ctx.translate(p.cx || 100, p.eye);
@@ -359,8 +383,8 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
   return true;
 }
 
-export function plateOffset(p, art) {
-  const chin = {
+export function chinHeight(p) {
+  return {
     shinchan: 121,
     nene: 110,
     nobita: 110,
@@ -379,6 +403,9 @@ export function plateOffset(p, art) {
     olive: 51,
     "ai-chan": 113,
   }[p.id];
+}
+export function plateOffset(p, art) {
+  const chin = chinHeight(p);
   const socket = ((art.neck - art.eye) * p.width) / art.width;
   return socket - chin + 2;
 }
