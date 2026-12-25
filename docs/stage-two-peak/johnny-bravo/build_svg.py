@@ -285,7 +285,62 @@ johnny_fg = f'''
 <rect width="600" height="900" fill="url(#vign)"/>
 <rect width="600" height="900" fill="url(#grain2)"/>
 '''
-johnny = svg(johnny_bg + johnny_mg + johnny_body + johnny_depth + johnny_fg + label("JOHNNY BRAVO", "FLEX  •  CHOP  •  HEY BABY"), "Johnny Bravo")
+
+# Vibe pass 2026-12-25: pompadour sweep+curl, smirk, flex bicep, 4-finger fist;
+# Mitzi hair-over-eye, eye-roll, smirk, stolen diamond grip, hip curve, noir light.
+johnny_vibe = f"""
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M222 238 Q208 120 262 66 Q330 22 384 62 Q402 130 390 238 Q348 204 304 212 Q258 204 222 238Z" fill="#f7c948" stroke="{INK}" stroke-width="7"/>
+<path d="M262 66 Q300 30 352 44 Q322 58 306 84 Q286 58 262 66Z" fill="#ffd94d" stroke="{INK}" stroke-width="6"/>
+<path d="M246 200 Q260 110 316 70 M282 210 Q292 120 344 82 M330 208 Q336 130 372 96" fill="none" stroke="#d99a1f" stroke-width="6"/>
+<path d="M238 150 Q300 118 384 140" fill="none" stroke="#ffe89a" stroke-width="8" opacity=".8"/>
+<path d="M252 300 h104 q6 34 -22 46 h-60 q-28 -12 -22 -46Z" fill="#f2b183"/>
+<path d="M268 318 Q306 338 348 310" fill="none" stroke="{INK}" stroke-width="7"/>
+<path d="M348 310 q10 -2 14 -12" fill="none" stroke="{INK}" stroke-width="5"/>
+<path d="M286 344 q22 8 42 0" fill="none" stroke="#c97e52" stroke-width="4"/>
+<!-- flex bicep bulge + vein + motion arcs -->
+<path d="M62 470 Q44 390 92 356 Q150 338 176 392 Q186 452 140 482 Q92 500 62 470Z" fill="#f2b183" stroke="{INK}" stroke-width="6"/>
+<path d="M92 380 Q118 420 104 462 M126 372 Q146 410 136 450" fill="none" stroke="#c97e52" stroke-width="5"/>
+<path d="M36 330 Q20 400 44 466 M196 330 Q214 400 192 462" fill="none" stroke="{INK}" stroke-width="5" opacity=".5"/>
+<!-- fist: 4 finger separations + thumb wrap -->
+<g fill="#f2b183" stroke="{INK}" stroke-width="5">
+<rect x="66" y="300" width="26" height="52" rx="13"/><rect x="94" y="292" width="26" height="58" rx="13"/>
+<rect x="122" y="294" width="26" height="56" rx="13"/><rect x="150" y="304" width="24" height="46" rx="12"/>
+<path d="M64 352 Q118 374 174 350 L170 386 Q118 402 68 384Z"/>
+<ellipse cx="70" cy="368" rx="14" ry="22" transform="rotate(28 70 368)"/>
+</g>
+<!-- comb in back pocket -->
+<g stroke="{INK}" stroke-width="4"><rect x="348" y="578" width="34" height="12" rx="4" fill="#161616"/>
+<path d="M354 590 v14 M362 590 v14 M370 590 v14 M378 590 v14" stroke="#161616" stroke-width="5"/></g>
+</g>"""
+mitzi_vibe = f"""
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 0 H600 V900 H0Z" fill="#0a1420" opacity=".14"/>
+<path d="M180 0 H420 L520 900 H80Z" fill="#ffe9b8" opacity=".10"/>
+<!-- stolen diamond in raised glove: 3 glove fingers gripping gem -->
+<polygon points="146,78 176,108 146,146 116,108" fill="#bfefff" stroke="{INK}" stroke-width="5"/>
+<path d="M116 108 H176 M146 78 L132 108 L146 146 L160 108" fill="none" stroke="#5aa7c9" stroke-width="3"/>
+<path d="M96 66 l6 14 M196 60 l-4 14 M146 38 v16" stroke="#fff" stroke-width="5"/>
+<g fill="#7b2fbf" stroke="{INK}" stroke-width="4.5">
+<rect x="112" y="128" width="16" height="40" rx="8" transform="rotate(18 120 148)"/>
+<rect x="132" y="136" width="16" height="42" rx="8" transform="rotate(4 140 157)"/>
+<rect x="152" y="132" width="16" height="38" rx="8" transform="rotate(-14 160 151)"/>
+<ellipse cx="108" cy="150" rx="11" ry="20" transform="rotate(34 108 150)"/>
+</g>
+<!-- hip curve + slit leg shading + waist sash -->
+<path d="M392 470 Q420 580 398 760 L366 760 Q386 600 364 500Z" fill="#5b1e96" opacity=".75"/>
+<path d="M330 620 Q356 700 348 800" fill="none" stroke="#e9c6ff" stroke-width="6" opacity=".8"/>
+<path d="M238 452 Q300 472 364 452 L364 482 Q300 502 238 482Z" fill="#3d1470" stroke="{INK}" stroke-width="4"/>
+<!-- hip glove fingers: 4 curled on hip -->
+<g fill="#7b2fbf" stroke="{INK}" stroke-width="4.5">
+<rect x="356" y="516" width="15" height="44" rx="7.5" transform="rotate(24 363 538)"/>
+<rect x="374" y="524" width="15" height="46" rx="7.5" transform="rotate(14 381 547)"/>
+<rect x="391" y="534" width="15" height="42" rx="7.5" transform="rotate(4 398 555)"/>
+<rect x="406" y="546" width="14" height="36" rx="7" transform="rotate(-8 413 564)"/>
+</g>
+</g>"""
+
+johnny = svg(johnny_bg + johnny_mg + johnny_body + johnny_depth + johnny_vibe + johnny_fg + label("JOHNNY BRAVO", "FLEX  •  CHOP  •  HEY BABY"), "Johnny Bravo")
 
 # ---------------- MITZI ----------------
 mitzi_bg = f'''
@@ -522,7 +577,7 @@ mitzi_fg = f'''
 <rect width="600" height="900" fill="url(#vign)"/>
 <rect width="600" height="900" fill="url(#grain2)"/>
 '''
-mitzi = svg(mitzi_bg + mitzi_mg + mitzi_body + mitzi_depth + mitzi_fg + label("MITZI", "EYE-ROLL  •  HAIR TOSS  •  HMPH"), "Mitzi")
+mitzi = svg(mitzi_bg + mitzi_mg + mitzi_body + mitzi_depth + mitzi_vibe + mitzi_fg + label("MITZI", "EYE-ROLL  •  HAIR TOSS  •  HMPH"), "Mitzi")
 
 (OUT / "johnny-bravo.svg").write_text(johnny)
 (OUT / "mitzi.svg").write_text(mitzi)

@@ -472,6 +472,31 @@ def popeye():
     return inject(s,detail_popeye()+fg_props(0))+grain_finish()
 
 # ---------------- OLIVE ----------------
+
+def vibe_olive():
+    """Vibe pass: smaller pointed nose, hearts, waving 4-finger hand, skirt sway."""
+    return f"""<g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M232 196 Q300 182 312 210 Q314 252 288 262 Q250 266 236 240 Q230 216 232 196Z" fill="#f8cdb0"/>
+    <path d="M302 202 Q274 214 258 236 Q264 250 284 246 Q302 238 304 218" fill="#f8cdb0" stroke="{INK}" stroke-width="6"/>
+    <circle cx="268" cy="240" r="3" fill="#b96f3e"/>
+    <path d="M274 198 q14 10 28 0 M320 196 q12 8 24 0" fill="none" stroke="{INK}" stroke-width="5"/>
+    <ellipse cx="306" cy="276" rx="13" ry="16" fill="#7a1f2b" stroke="{INK}" stroke-width="5"/>
+    <ellipse cx="306" cy="282" rx="7" ry="6" fill="#e56b7f"/>
+    <path d="M392 150 q14 -18 28 0 q14 -18 28 0 q2 22 -28 38 q-30 -16 -28 -38Z" fill="#ff6b9a" stroke="{INK}" stroke-width="4"/>
+    <path d="M150 220 q10 -13 20 0 q10 -13 20 0 q1 16 -20 27 q-21 -11 -20 -27Z" fill="#ff8fb3" stroke="{INK}" stroke-width="4"/>
+    <g fill="#ffd9b8" stroke="{INK}" stroke-width="5">
+    <ellipse cx="206" cy="168" rx="30" ry="34"/>
+    <rect x="168" y="104" width="16" height="52" rx="8" transform="rotate(-20 176 130)"/>
+    <rect x="190" y="94" width="16" height="58" rx="8" transform="rotate(-6 198 123)"/>
+    <rect x="212" y="96" width="16" height="56" rx="8" transform="rotate(10 220 124)"/>
+    <rect x="232" y="108" width="15" height="46" rx="7.5" transform="rotate(26 239 131)"/>
+    <ellipse cx="240" cy="176" rx="12" ry="22" transform="rotate(38 240 176)"/>
+    </g>
+    <path d="M146 120 Q128 170 146 220 M262 104 Q282 150 268 198" fill="none" stroke="{INK}" stroke-width="4" opacity=".5"/>
+    <path d="M252 688 Q286 664 318 688 Q348 664 380 688 L384 726 Q348 704 316 726 Q284 704 248 726Z" fill="#23232b" stroke="{INK}" stroke-width="5"/>
+    <path d="M252 714 Q316 692 380 714" fill="none" stroke="#d9a45b" stroke-width="4"/>
+    </g>"""
+
 def olive():
     s=bg(1)+backlight(300,440,196,388)+shadow(300,862,150,24)
     s+=bollard(72,756,.85)+rope_coil(520,856,.85)+crate(500,760,.8,-3)+barrel(84,648,.7)
@@ -561,7 +586,7 @@ def olive():
     <ellipse cx="306" cy="276" rx="13" ry="16" fill="#7a1f2b" {S(5)}/><ellipse cx="306" cy="282" rx="7" ry="6" fill="#e56b7f"/>
     <path d="M410 250 q10 14 0 28 q-10-14 0-28 M438 300 q8 12 0 24 q-8-12 0-24" fill="#e01e2b" {S(3.5)}/>
     <text x="300" y="892" font-family="Arial Black,Arial" font-size="30" font-weight="900" text-anchor="middle" fill="#fff" stroke="{INK}" stroke-width="6" paint-order="stroke">OLIVE</text>'''
-    return inject(s,detail_olive()+fg_props(1))+grain_finish()
+    return inject(s,detail_olive()+vibe_olive()+fg_props(1))+grain_finish()
 
 # ---------------- MEAN MAN / BLUTO ----------------
 def mean():

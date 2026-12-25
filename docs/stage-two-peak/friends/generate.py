@@ -718,6 +718,63 @@ def monica_head(skin,hair,hairL):
     return ''.join(s)
 
 # ---------- JOEY ----------
+def vibe_overlay(name):
+    """Vibe pass 2026-12-25: hair behaviour, expression, 4-finger grips.
+    Rachel = layered flips + blue eyes + side-smile + bag grip.
+    Monica = wavy hair fall + raised brow + spatula flip + grip fingers."""
+    if name=='rachel':
+        return """<g stroke-linecap="round" stroke-linejoin="round">
+        <!-- layered Rachel flips covering shark-fin hair sides -->
+        <path d="M238 120 Q196 170 204 250 Q196 300 222 338 Q214 300 238 282 Q226 330 254 352 Q246 260 252 180 Q250 140 238 120Z" fill="#a97c46" stroke="#211712" stroke-width="6"/>
+        <path d="M362 120 Q404 170 396 250 Q404 300 378 338 Q386 300 362 282 Q374 330 346 352 Q354 260 348 180 Q350 140 362 120Z" fill="#a97c46" stroke="#211712" stroke-width="6"/>
+        <path d="M226 160 Q218 240 236 316 M374 160 Q382 240 364 316" fill="none" stroke="#e3c188" stroke-width="7"/>
+        <path d="M244 150 Q238 230 250 300 M356 150 Q362 230 350 300" fill="none" stroke="#7d5a30" stroke-width="4" opacity=".7"/>
+        <!-- knowing side-smile replacing open mouth -->
+        <ellipse cx="300" cy="243" rx="27" ry="16" fill="#eebd94"/>
+        <path d="M280 240 Q302 254 326 236" fill="none" stroke="#b04a5a" stroke-width="6"/>
+        <path d="M326 236 q6 -3 8 -9" fill="none" stroke="#b04a5a" stroke-width="4"/>
+        <ellipse cx="256" cy="222" rx="13" ry="7" fill="#f0a58e" opacity=".75"/>
+        <ellipse cx="344" cy="222" rx="13" ry="7" fill="#f0a58e" opacity=".75"/>
+        <!-- pointed pumps over block heels -->
+        <path d="M240 802 L300 802 L326 838 L252 838 L238 820Z" fill="#211712" stroke="#211712" stroke-width="5"/>
+        <path d="M318 802 L378 802 L404 838 L330 838 L316 820Z" fill="#2c211b" stroke="#211712" stroke-width="5"/>
+        <path d="M252 838 l-3 20 h13 l5 -20 M330 838 l-3 20 h13 l5 -20" fill="#211712"/>
+        </g>"""
+    if name=='monica':
+        return """<g stroke-linecap="round" stroke-linejoin="round">
+        <!-- wavy silky hair fall replacing straight witch curtains -->
+        <path d="M246 110 Q214 190 226 270 Q210 330 236 392 Q228 350 252 336 Q240 386 268 408 Q258 300 262 200 Q262 140 246 110Z" fill="#332016" stroke="#1c110a" stroke-width="6"/>
+        <path d="M354 110 Q386 190 374 270 Q390 330 364 392 Q372 350 348 336 Q360 386 332 408 Q342 300 338 200 Q338 140 354 110Z" fill="#332016" stroke="#1c110a" stroke-width="6"/>
+        <path d="M240 160 Q232 260 248 350 M360 160 Q368 260 352 350" fill="none" stroke="#7a563e" stroke-width="6"/>
+        <path d="M256 180 Q250 270 262 340 M344 180 Q350 270 338 340" fill="none" stroke="#5d4030" stroke-width="4"/>
+        <!-- competitive expression: one brow up, blush, tight proud smile -->
+        <path d="M252 140 Q272 128 292 138" fill="none" stroke="#241610" stroke-width="7"/>
+        <path d="M308 146 Q328 140 348 146" fill="none" stroke="#241610" stroke-width="7"/>
+        <ellipse cx="300" cy="244" rx="27" ry="16" fill="#f6cdb0"/>
+        <path d="M280 242 Q300 256 322 240" fill="none" stroke="#c1272d" stroke-width="7"/>
+        <ellipse cx="258" cy="222" rx="13" ry="7" fill="#f0a58e" opacity=".8"/>
+        <ellipse cx="342" cy="222" rx="13" ry="7" fill="#f0a58e" opacity=".8"/>
+        <!-- spatula FLIP: pancake mid-air + motion arcs -->
+        <ellipse cx="468" cy="104" rx="40" ry="13" transform="rotate(-16 468 104)" fill="#f2c979" stroke="#211712" stroke-width="5"/>
+        <ellipse cx="468" cy="100" rx="28" ry="7" transform="rotate(-16 468 100)" fill="#f7dc9e"/>
+        <path d="M420 140 Q448 96 500 84 M414 168 Q436 124 486 106" fill="none" stroke="#211712" stroke-width="4" opacity=".55"/>
+        <!-- spatula grip: palm + 4 fingers wrapped round handle + thumb -->
+        <g fill="#f6cdb0" stroke="#211712" stroke-width="4.5">
+        <ellipse cx="492" cy="288" rx="24" ry="30" transform="rotate(-14 492 288)"/>
+        <rect x="468" y="258" width="44" height="14" rx="7" transform="rotate(-24 490 265)"/>
+        <rect x="466" y="276" width="46" height="14" rx="7" transform="rotate(-24 489 283)"/>
+        <rect x="468" y="294" width="42" height="14" rx="7" transform="rotate(-24 489 301)"/>
+        <rect x="472" y="311" width="36" height="13" rx="6.5" transform="rotate(-24 490 317)"/>
+        <ellipse cx="516" cy="292" rx="10" ry="19" transform="rotate(24 516 292)"/>
+        </g>
+        <!-- apron life: waist bow + hem curve + pocket shadow -->
+        <path d="M300 466 L262 442 Q252 466 262 490Z M300 466 L338 442 Q348 466 338 490Z" fill="#c1272d" stroke="#211712" stroke-width="5"/>
+        <circle cx="300" cy="466" r="11" fill="#8f1d22" stroke="#211712" stroke-width="4"/>
+        <path d="M244 606 Q300 626 356 606" fill="none" stroke="#c9b896" stroke-width="5"/>
+        </g>"""
+    return ""
+
+
 def joey():
     skin="#e2a173"; hair="#2a1e18"; jacket="#3b2e29"; jsh="#261c18"; jeans="#31517d"
     s=[bg('joey'),char_shadow()]
@@ -859,7 +916,7 @@ def rachel():
     s.append(f'<path d="M406 486 Q428 474 444 488 Q450 498 440 504 Q420 500 406 496Z" fill="{skin}" {o4}/>'
       f'<ellipse cx="438" cy="492" rx="4.4" ry="3.4" transform="rotate(24 438 492)" fill="#fbe3d2" stroke="#c98a5e" stroke-width="1.8"/>')
     s.append(rachel_head(skin,hair,hairL,hairD))
-    s.append(depth_overlay('rachel')); s.append(fg_overlay()); s.append(grain(23))
+    s.append(depth_overlay('rachel')); s.append(vibe_overlay('rachel')); s.append(fg_overlay()); s.append(grain(23))
     return wrap(''.join(s),'Rachel Green — Central Perk')
 
 def monica():
@@ -933,7 +990,7 @@ def monica():
       # handle end cap + rivet below fist
       f'<circle cx="478" cy="344" r="10" fill="#4a3220" {o4}/><circle cx="478" cy="344" r="3.4" fill="#d9a45b"/>')
     s.append(monica_head(skin,hair,hairL))
-    s.append(depth_overlay('monica')); s.append(fg_overlay()); s.append(grain(37))
+    s.append(depth_overlay('monica')); s.append(vibe_overlay('monica')); s.append(fg_overlay()); s.append(grain(37))
     return wrap(''.join(s),'Monica Geller — Central Perk')
 
 def wrap(body,title):

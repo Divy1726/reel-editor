@@ -245,6 +245,31 @@
 <g stroke="#e9c6ff" stroke-width="5"><path d="M336 812q22-8 42 2M236 814q20-8 38 2"/></g>
 </g>
 
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 0 H600 V900 H0Z" fill="#0a1420" opacity=".14"/>
+<path d="M180 0 H420 L520 900 H80Z" fill="#ffe9b8" opacity=".10"/>
+<!-- stolen diamond in raised glove: 3 glove fingers gripping gem -->
+<polygon points="146,78 176,108 146,146 116,108" fill="#bfefff" stroke="#16120e" stroke-width="5"/>
+<path d="M116 108 H176 M146 78 L132 108 L146 146 L160 108" fill="none" stroke="#5aa7c9" stroke-width="3"/>
+<path d="M96 66 l6 14 M196 60 l-4 14 M146 38 v16" stroke="#fff" stroke-width="5"/>
+<g fill="#7b2fbf" stroke="#16120e" stroke-width="4.5">
+<rect x="112" y="128" width="16" height="40" rx="8" transform="rotate(18 120 148)"/>
+<rect x="132" y="136" width="16" height="42" rx="8" transform="rotate(4 140 157)"/>
+<rect x="152" y="132" width="16" height="38" rx="8" transform="rotate(-14 160 151)"/>
+<ellipse cx="108" cy="150" rx="11" ry="20" transform="rotate(34 108 150)"/>
+</g>
+<!-- hip curve + slit leg shading + waist sash -->
+<path d="M392 470 Q420 580 398 760 L366 760 Q386 600 364 500Z" fill="#5b1e96" opacity=".75"/>
+<path d="M330 620 Q356 700 348 800" fill="none" stroke="#e9c6ff" stroke-width="6" opacity=".8"/>
+<path d="M238 452 Q300 472 364 452 L364 482 Q300 502 238 482Z" fill="#3d1470" stroke="#16120e" stroke-width="4"/>
+<!-- hip glove fingers: 4 curled on hip -->
+<g fill="#7b2fbf" stroke="#16120e" stroke-width="4.5">
+<rect x="356" y="516" width="15" height="44" rx="7.5" transform="rotate(24 363 538)"/>
+<rect x="374" y="524" width="15" height="46" rx="7.5" transform="rotate(14 381 547)"/>
+<rect x="391" y="534" width="15" height="42" rx="7.5" transform="rotate(4 398 555)"/>
+<rect x="406" y="546" width="14" height="36" rx="7" transform="rotate(-8 413 564)"/>
+</g>
+</g>
 <!-- foreground cropped dumbbell bottom-left + plate bottom-right = nearest layer -->
 <g stroke="#16120e" stroke-width="6" stroke-linejoin="round">
 <path d="M-10 872h150" stroke="#22222a" stroke-width="16" stroke-linecap="round"/>

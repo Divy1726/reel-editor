@@ -783,6 +783,37 @@ def card(name, sky, bg, fg, under="", detail="", fg_layer=""):
     with open(os.path.join(OUT,name),"w") as f: f.write(svg)
     print(name, len(svg))
 
+
+def nene_vibe():
+    """Vibe pass: bunny squeezed (dent, X eyes), 4-finger grips both sides,
+    anger vein, pigtail motion arcs."""
+    return """<g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M96 300 Q70 360 96 420 M504 300 Q530 360 504 420" fill="none" stroke="#2B1A12" stroke-width="5" opacity=".5"/>
+    <!-- anger vein on forehead -->
+    <path d="M398 252 q14 -14 28 0 q-14 6 -14 20 q-6 -12 -14 -20 M398 252 q-6 12 2 24 M426 252 q6 12 -2 24" fill="none" stroke="#e23b3b" stroke-width="6"/>
+    <!-- squeezed bunny face -->
+    <ellipse cx="320" cy="592" rx="86" ry="66" fill="#fdfaf4" stroke="#2B1A12" stroke-width="6"/>
+    <path d="M272 566 l22 22 M294 566 l-22 22 M350 566 l22 22 M372 566 l-22 22" stroke="#2B1A12" stroke-width="6"/>
+    <path d="M306 622 q8 -9 16 0 q8 9 16 0" fill="none" stroke="#2B1A12" stroke-width="5"/>
+    <ellipse cx="320" cy="606" rx="10" ry="7" fill="#ff8fb3" stroke="#2B1A12" stroke-width="3"/>
+    <ellipse cx="258" cy="606" rx="16" ry="9" fill="#f49a8a" opacity=".8"/>
+    <ellipse cx="384" cy="606" rx="16" ry="9" fill="#f49a8a" opacity=".8"/>
+    <!-- impact star where fist drives in -->
+    <polygon points="452,540 462,568 492,560 470,580 486,604 458,594 446,622 438,594 410,602 430,580 410,558 438,564" fill="#ffd94d" stroke="#2B1A12" stroke-width="4"/>
+    <!-- left grip: 4 fingers wrapping bunny side + thumb -->
+    <g fill="#ffd9b2" stroke="#2B1A12" stroke-width="4.5">
+    <rect x="196" y="566" width="52" height="16" rx="8"/><rect x="192" y="586" width="56" height="16" rx="8"/>
+    <rect x="194" y="606" width="54" height="16" rx="8"/><rect x="200" y="626" width="46" height="15" rx="7.5"/>
+    <ellipse cx="252" cy="600" rx="12" ry="22" transform="rotate(-24 252 600)"/>
+    </g>
+    <!-- right grip: 4 fingers driving in + thumb -->
+    <g fill="#ffd9b2" stroke="#2B1A12" stroke-width="4.5">
+    <rect x="392" y="566" width="52" height="16" rx="8"/><rect x="392" y="586" width="56" height="16" rx="8"/>
+    <rect x="392" y="606" width="54" height="16" rx="8"/><rect x="394" y="626" width="46" height="15" rx="7.5"/>
+    <ellipse cx="388" cy="600" rx="12" ry="22" transform="rotate(24 388 600)"/>
+    </g>
+    </g>"""
+
 card("shinchan.svg",("#35B6F2","#CDEFFF"),bg_shinchan(),shinchan(),shinchan_under(),shinchan_detail(),shinchan_fg())
-card("nene.svg",("#3FB9F0","#D8F4FF"),bg_nene(),nene(),nene_under(),nene_detail(),nene_fg())
+card("nene.svg",("#3FB9F0","#D8F4FF"),bg_nene(),nene(),nene_under(),nene_detail()+nene_vibe(),nene_fg())
 card("ai-chan.svg",("#4FC3F7","#FFE9F4"),bg_ai(),ai_chan(),ai_under(),ai_detail(),ai_fg())

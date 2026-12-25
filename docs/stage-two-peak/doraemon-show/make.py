@@ -285,9 +285,9 @@ def nob_detail():
 # Nobita   = shortest, huge head + huge glasses, straight bangs, slumped, knock-kneed.
 
 def dek_detail():
-    hair=folds(["M246 132 q58 -26 112 6","M252 152 q52 -20 100 4","M262 118 q46 -18 88 -2"],"#5a5348",3.5,.8)
-    shirt=folds(["M256 340 q-6 60 0 118","M252 462 q48 12 96 0"],"#4a9ec4",4,.7)
-    shorts=folds(["M262 512 q-4 40 0 76","M338 512 q4 40 0 76","M300 540 v36"],"#22354f",4,.8)
+    hair=folds(["M226 140 q70 -34 140 -18"],"#5a5348",3.5,.6)
+    shirt=folds(["M256 386 q-4 52 2 96","M252 470 q48 12 96 0"],"#7fd3b4",4,.7)
+    shorts=folds(["M262 528 q-3 38 1 72","M340 528 q3 38 -1 72","M302 552 v34"],"#123f46",4,.8)
     return f'''{hair}{shirt}{shorts}
     <path d="M272 262 q28 14 56 0 l-3 18 q-25 10 -50 0Z" fill="{SKIN_SH}" opacity=".6"/>
     <path d="M262 648 q-2 62 0 118 M338 648 q4 62 10 118" fill="none" stroke="{SKIN_SH}" stroke-width="6" opacity=".45"/>
@@ -309,7 +309,7 @@ def nob_detail():
     <path d="M268 392 q32 14 64 0 l-3 16 q-29 10 -58 0Z" fill="{SKIN_SH}" opacity=".6"/>
     {rim(["M392 430 q14 56 8 112"],3.5,"#ffe98a")}'''
 
-# ---------------- DEKISUGI (tall, slim, smart) ----------------
+# ---------------- DEKISUGI (canon: diagonal fringe wedge, Shizuka eyes, mint shirt) ----------------
 def dekisugi():
     bg=sky()+distant()+cloud(90,118,.9)+cloud(452,92,1.0)
     bg+=f'''<rect x="-10" y="300" width="238" height="330" fill="#fff3d6" {S(5)}/>
@@ -328,94 +328,93 @@ def dekisugi():
     <path d="M462 430 h138 M462 560 h138" stroke="{O}" stroke-width="7"/>
     {''.join(f'<path d="M{478+i*20} 430 v130" stroke="{O}" stroke-width="5"/>' for i in range(6))}
     </g>'''+bush(520,700,.9)+bush(70,712,.8)+petals(5)
+    MINT="#b9ecd9"; MINT_SH="#7fd3b4"; TEAL="#1f6f78"; COLLAR="#3d6fd6"
     body=f'''
-    <!-- long slim legs -->
-    <path d="M256 588 h38 l-4 196 h-32 Z" fill="{SKIN}" {S(5)}/>
-    <path d="M310 588 h38 l14 196 h-34 Z" fill="{SKIN}" {S(5)}/>
-    <path d="M290 610 l-2 174 h-14 l3 -174Z" fill="{SKIN_SH}" opacity=".5"/>
-    {sock(254,748,32,60)}{sock(326,748,32,60)}
-    {shoe(262,840,"#2e9be6",-1)}{shoe(350,844,"#2e9be6",1)}
-    <!-- slim shorts -->
-    <path d="M240 472 h122 l6 124 h-56 l-12 -58 l-12 58 h-54 Z" fill="#3d5a80" {S(5.5)}/>
-    <path d="M240 472 h122 l2 24 h-126Z" fill="#2f4767"/>
-    <path d="M254 508 q16 12 30 3 M348 508 q-16 12 -30 3" fill="none" stroke="{O}" stroke-width="4"/>
-    <!-- slim upright torso, tapered waist -->
-    <path d="M238 296 q62 -24 124 0 l-8 182 q-54 14 -108 0 Z" fill="#8fd8f2" {S(5.5)}/>
-    <path d="M330 288 q30 8 32 24 l-6 164 q-22 6 -42 7Z" fill="#63b8dd" opacity=".65"/>
-    <path d="M274 282 l26 28 l26 -28 l14 20 l-40 32 l-40 -32Z" fill="#c9f0fc" {S(4.5)}/>
-    <path d="M300 334 v132" stroke="{O}" stroke-width="4"/>
-    <circle cx="300" cy="362" r="5" fill="#fff" {S(3)}/><circle cx="300" cy="408" r="5" fill="#fff" {S(3)}/><circle cx="300" cy="450" r="5" fill="#fff" {S(3)}/>
-    <!-- left arm raised, index up (smart explaining pose) -->
-    <path d="M244 300 q-40 2 -52 34 q16 22 46 14 l10 -30Z" fill="#8fd8f2" {S(5.5)}/>
-    <path d="M200 332 q-26 -34 -18 -78 l32 -6 q0 40 22 66Z" fill="{SKIN}" {S(5)}/>
-    <!-- left hand: index up, middle/ring/pinky curled into palm, thumb across them -->
-    <path d="M176 282 q-6 -34 16 -44 l34 4 q16 14 10 40 q-28 16 -60 0Z" fill="{SKIN}" {S(4.5)}/>
-    {finger(206,246,204,214,208,182,19)}
-    {finger(226,250,238,258,228,272,17)}
-    {finger(214,262,228,272,216,284,16)}
-    {finger(198,272,210,284,198,292,15)}
-    {finger(182,258,196,246,214,248,17)}
-    <!-- right upper arm OUTSIDE the book: shoulder -> elbow out at his side -->
-    {limb([(386,332),(452,420),(492,512)],33)}
-    <path d="M356 300 q42 0 56 34 q-18 24 -50 14 l-12 -32Z" fill="#8fd8f2" {S(5.5)}/>
-    <path d="M366 344 q22 10 44 2" fill="none" stroke="{O}" stroke-width="4"/>
-    <!-- BOOK pressed to chest/side: spine to body, cream fore-edge/pages out -->
-    <g transform="rotate(-4 396 432)">
-      <path d="M346 360 h104 l16 14 v150 h-104Z" fill="#12325e"/>
-      <path d="M332 348 h108 l16 14 v152 h-108Z" fill="#1d4e9e" {S(6)}/>
-      <path d="M440 348 l16 14 v152 l-16 -14Z" fill="#fff3d0" {S(4.5)}/>
-      <path d="M444 372 l9 8 M444 402 l9 8 M444 432 l9 8 M444 462 l9 8 M444 492 l9 8" stroke="#d9c9a0" stroke-width="3.5"/>
-      <path d="M332 348 h17 v166 h-17Z" fill="#163a75"/>
-      <path d="M353 352 v158" stroke="#0f2c56" stroke-width="4"/>
-      <path d="M332 348 h108 v15 h-108Z" fill="#2e6fd6"/>
-      <rect x="362" y="380" width="66" height="54" rx="7" fill="#ffffff" {S(4)}/>
-      <text x="395" y="419" font-family="Verdana" font-size="30" font-weight="bold" text-anchor="middle" fill="#e23b3b">100</text>
-      <path d="M364 456 h58 M364 474 h42" stroke="#bcd9ea" stroke-width="6"/>
-      <path d="M338 500 l96 8" stroke="#0f2c56" stroke-width="5" opacity=".6"/>
+    <!-- legs: weight on viewer-left leg, other relaxed stepped across -->
+    <path d="M252 606 h42 l-2 188 h-36Z" fill="{SKIN}" {S(5)}/>
+    <path d="M312 606 h42 l26 182 h-36Z" fill="{SKIN}" {S(5)}/>
+    <path d="M290 626 l-1 168 h-13 l2 -168Z" fill="{SKIN_SH}" opacity=".45"/>
+    {sock(252,742,34,66)}{sock(340,740,34,64)}
+    {shoe(264,842,"#274b7a",-1)}{shoe(366,846,"#274b7a",1)}
+    <ellipse cx="238" cy="824" rx="15" ry="10" fill="{MINT}" {S(3.5)}/>
+    <ellipse cx="392" cy="828" rx="15" ry="10" fill="{MINT}" {S(3.5)}/>
+    <!-- teal shorts -->
+    <path d="M236 492 h130 l8 124 h-58 l-14 -54 l-14 54 h-58Z" fill="{TEAL}" {S(5.5)}/>
+    <path d="M236 492 h130 l2 24 h-134Z" fill="#17545c"/>
+    <path d="M252 528 q15 11 28 3 M352 528 q-15 11 -28 3" fill="none" stroke="{O}" stroke-width="4"/>
+    <!-- mint long-sleeve torso, relaxed slight lean -->
+    <path d="M232 322 q68 -26 136 0 l10 176 q-78 18 -156 0Z" fill="{MINT}" {S(5.5)}/>
+    <path d="M330 312 q36 8 38 26 l8 158 q-28 8 -56 10Z" fill="{MINT_SH}" opacity=".55"/>
+    <path d="M252 470 q50 12 100 0" fill="none" stroke="{MINT_SH}" stroke-width="5"/>
+    <!-- viewer-left arm hangs relaxed: long sleeve to wrist -->
+    <path d="M238 326 q-44 14 -50 76 l-6 118 q22 14 46 4 l16 -128 q6 -48 -6 -70Z" fill="{MINT}" {S(5.5)}/>
+    <path d="M186 500 q22 12 44 2" fill="none" stroke="{O}" stroke-width="4"/>
+    <!-- relaxed hand: ONE integrated silhouette, thumb bump + 3 finger grooves -->
+    <path d="M194 508 q-12 30 -4 52 q5 14 20 13 q9 7 19 0 q12 2 14 -14 q2 -27 -10 -49 q-19 -11 -39 -2Z" fill="{SKIN}" {S(5)}/>
+    <path d="M205 544 q1 14 -2 25 M219 546 q2 13 0 26 M232 541 q3 11 3 21" fill="none" stroke="{O}" stroke-width="3.5"/>
+    <path d="M192 530 q14 4 20 16" fill="none" stroke="{SKIN_SH}" stroke-width="3.5"/>
+    <!-- blue pointed collar over mint -->
+    <path d="M264 304 l36 30 l36 -30 l12 20 l-48 34 l-48 -34Z" fill="{COLLAR}" {S(5)}/>
+    <path d="M282 304 q18 12 36 0 l-18 22Z" fill="{SKIN}"/>
+    <!-- viewer-right upper arm down to elbow at hip (sleeve), forearm under book -->
+    <path d="M362 326 q42 12 50 70 l8 96 q-20 16 -46 6 l-18 -104 q-4 -46 6 -68Z" fill="{MINT}" {S(5.5)}/>
+    <path d="M376 478 q22 12 44 0" fill="none" stroke="{O}" stroke-width="4"/>
+    <!-- BOOK cradled against hip, tilted with body, spine toward body -->
+    <g transform="rotate(-7 420 510)">
+      <path d="M366 428 h108 l15 13 v146 h-108Z" fill="#12325e"/>
+      <path d="M354 416 h110 l15 13 v148 h-110Z" fill="#1d4e9e" {S(6)}/>
+      <path d="M464 416 l15 13 v148 l-15 -13Z" fill="#fff3d0" {S(4.5)}/>
+      <path d="M468 442 l8 7 M468 472 l8 7 M468 502 l8 7 M468 532 l8 7" stroke="#d9c9a0" stroke-width="3.5"/>
+      <path d="M354 416 h16 v161 h-16Z" fill="#163a75"/>
+      <path d="M354 416 h110 v14 h-110Z" fill="#2e6fd6"/>
+      <rect x="384" y="448" width="62" height="50" rx="7" fill="#ffffff" {S(4)}/>
+      <text x="415" y="485" font-family="Verdana" font-size="29" font-weight="bold" text-anchor="middle" fill="#e23b3b">100</text>
+      <path d="M386 520 h54 M386 537 h38" stroke="#bcd9ea" stroke-width="6"/>
+      <!-- wrist/forearm tucked behind book bottom, connects to sleeve elbow -->
+      <path d="M368 560 q-6 34 14 48 l44 6 q10 -28 -6 -48Z" fill="{SKIN}" {S(5)}/>
+      <!-- integrated cradle hand: palm under book, 3 fingers wrap UP front lower edge
+           as bumps in ONE outline, thumb pad on cover side; grooves only as creases -->
+      <path d="M384 596 q-16 -6 -14 -24 q1 -14 16 -18 q6 -2 12 4 q0 -10 10 -11 q9 -1 12 8 q2 -9 11 -9 q9 0 11 9 q3 -8 12 -7 q9 2 8 15 q0 20 -12 30 q-32 14 -66 3Z" fill="{SKIN}" {S(5)}/>
+      <path d="M420 560 q1 11 -2 21 M442 559 q1 11 -2 22" fill="none" stroke="{O}" stroke-width="3.5"/>
+      <path d="M398 578 q16 8 34 5" fill="none" stroke="{SKIN_SH}" stroke-width="3.5"/>
     </g>
-    <!-- forearm bends up from elbow, wrist right of the fore-edge (side-clamp) -->
-    {limb([(492,512),(472,468)],28)}
-    <path d="M468 492 q14 6 28 0" fill="none" stroke="{SKIN_SH}" stroke-width="4"/>
-    <!-- knuckle column at the fore-edge: back of hand seen side-on, joins wrist to fingers -->
-    <path d="M446 410 q30 -8 34 20 l-4 66 q-2 20 -24 18 l-12 -6 q6 -50 6 -98Z" fill="{SKIN}" {S(4.5)}/>
-    <path d="M452 434 q12 4 24 0 M452 456 q12 4 24 0 M452 477 q11 4 22 0" fill="none" stroke="{SKIN_SH}" stroke-width="3.5"/>
-    <!-- fingers BEHIND book wrapping around fore-edge: fingertips on front margin,
-         graduated curl index->pinky, each with contact shadow on the cover -->
-    <path d="M430 402 q26 -6 34 4 q-14 10 -34 6Z M428 428 q28 -6 36 4 q-14 11 -36 7Z M428 454 q27 -6 35 4 q-14 11 -35 7Z M430 479 q24 -5 31 4 q-13 10 -31 6Z" fill="#0f2c56" opacity=".45"/>
-    {finger(464,424,450,419,438,425,14,SKIN,False)}
-    {finger(466,446,451,441,437,447,15,SKIN,False)}
-    {finger(465,467,451,462,438,468,14,SKIN,False)}
-    {finger(462,487,450,483,440,488,13,SKIN,False)}
-    <!-- thumb ON the front cover, opposing the fingers (pinch), nail + thenar pad -->
-    <path d="M452 500 q-26 16 -52 4 q22 -22 44 -18Z" fill="#0f2c56" opacity=".4"/>
-    {finger(456,504,438,490,420,468,18)}
-    <path d="M448 506 q-16 10 -32 6 q10 -16 28 -18Z" fill="{SKIN}" {S(4)}/>
+    {sparkle(492,402,.8)}{sparkle(150,300,.65)}
     '''
     head=f'''
-    <g transform="rotate(2 300 190)">
-    <path d="M284 248 h32 l3 40 q-19 10 -38 0Z" fill="{SKIN}" {S(4.5)}/>
-    <ellipse cx="228" cy="192" rx="14" ry="21" fill="{SKIN}" {S(4.5)}/>
-    <ellipse cx="372" cy="192" rx="14" ry="21" fill="{SKIN}" {S(4.5)}/>
-    <!-- narrow oval face, tapered chin -->
-    <path d="M300 100 q72 0 72 82 q0 62 -72 82 q-72 -20 -72 -82 q0 -82 72 -82Z" fill="{SKIN}" {S(5.5)}/>
-    <path d="M340 118 q32 26 32 70 q0 44 -30 64 q18 -68 -2 -134Z" fill="{SKIN_SH}" opacity=".38"/>
-    <!-- neat side-sweep: diagonal fringe, part + cowlick flick, short sideburns -->
-    <path d="M228 196 q-8 -72 44 -92 l-14 -18 q26 -2 38 14 q52 -16 78 22 q14 36 0 80 q-4 -30 -20 -42 q-52 -34 -102 -14 q-16 8 -22 56Z" fill="{HAIR}" {S(5.5)}/>
-    <path d="M250 140 q52 -30 104 2 M262 122 q44 -20 84 -2" fill="none" stroke="{HAIR_SH}" stroke-width="4.5"/>
-    <!-- straight neat brows -->
-    <path d="M248 176 q20 -7 38 -2 M314 174 q18 -5 38 2" fill="none" stroke="{O}" stroke-width="5"/>
-    <!-- calm almond eyes, half-lidded, NO glasses -->
-    <path d="M250 200 q17 -13 36 0 q-17 12 -36 0Z" fill="#ffffff" {S(4)}/>
-    <path d="M314 200 q17 -13 36 0 q-17 12 -36 0Z" fill="#ffffff" {S(4)}/>
-    <circle cx="269" cy="199" r="7.5" fill="#3a2417"/><circle cx="331" cy="199" r="7.5" fill="#3a2417"/>
-    <circle cx="272" cy="196" r="2.6" fill="#fff"/><circle cx="334" cy="196" r="2.6" fill="#fff"/>
-    <path d="M248 196 q20 -12 40 -2 M312 194 q20 -10 40 2" fill="none" stroke="{O}" stroke-width="5"/>
-    <path d="M298 212 q7 9 0 14" fill="none" stroke="{O}" stroke-width="4"/>
-    <path d="M282 240 q18 11 36 -1" fill="none" stroke="{O}" stroke-width="5"/>
-    <ellipse cx="252" cy="228" rx="11" ry="6" fill="#f49a8a" opacity=".65"/>
-    <ellipse cx="348" cy="228" rx="11" ry="6" fill="#f49a8a" opacity=".65"/>
+    <g transform="rotate(-2 300 200)">
+    <path d="M282 282 h36 l3 36 q-21 11 -42 0Z" fill="{SKIN}" {S(4.5)}/>
+    <!-- back hair: flares to wedge points at jaw level -->
+    <path d="M214 150 q-10 68 2 110 l-14 18 q32 6 52 -12 l92 0 q20 18 52 12 l-14 -18 q12 -42 2 -110 q-86 -40 -172 0Z" fill="{HAIR}" {S(5.5)}/>
+    <ellipse cx="204" cy="222" rx="16" ry="23" fill="{SKIN}" {S(4.5)}/>
+    <ellipse cx="396" cy="222" rx="16" ry="23" fill="{SKIN}" {S(4.5)}/>
+    <path d="M200 214 q9 9 2 20 M400 214 q-9 9 -2 20" fill="none" stroke="{SKIN_SH}" stroke-width="3.5"/>
+    <!-- wide round child face, soft chin -->
+    <path d="M300 104 q96 0 96 92 q0 82 -96 104 q-96 -22 -96 -104 q0 -92 96 -92Z" fill="{SKIN}" {S(5.5)}/>
+    <path d="M356 128 q40 30 40 76 q0 52 -38 78 q24 -78 -2 -154Z" fill="{SKIN_SH}" opacity=".32"/>
+    <!-- signature diagonal fringe wedge: point at viewer-left, sweep up to right -->
+    <path d="M172 206 Q196 92 306 78 Q398 76 404 158 Q402 188 388 196 Q340 146 282 150 Q224 156 172 206Z" fill="{HAIR}" {S(5.5)}/>
+    <path d="M214 150 Q300 104 382 128 M238 126 Q312 94 378 108" fill="none" stroke="{HAIR_SH}" stroke-width="4.5"/>
+    <path d="M196 176 Q280 122 368 140" fill="none" stroke="#6a6258" stroke-width="3.5" opacity=".8"/>
+    <!-- cowlick: two small spikes top viewer-right -->
+    <path d="M386 96 q14 -14 32 -14 q-10 10 -22 14 q14 0 22 6 q-16 6 -30 2 q-8 -2 -2 -8Z" fill="{HAIR}" {S(4)}/>
+    <!-- soft brows just under fringe line -->
+    <path d="M226 178 q26 -12 50 -4 M324 172 q24 -8 48 4" fill="none" stroke="{O}" stroke-width="5.5"/>
+    <!-- Shizuka eyes: huge black ovals, white crescent outer-lower, highlight -->
+    <ellipse cx="254" cy="222" rx="20" ry="28" fill="#ffffff" {S(4)}/>
+    <ellipse cx="346" cy="222" rx="20" ry="28" fill="#ffffff" {S(4)}/>
+    <ellipse cx="257" cy="221" rx="15" ry="25" fill="#1c1410"/>
+    <ellipse cx="343" cy="221" rx="15" ry="25" fill="#1c1410"/>
+    <circle cx="251" cy="210" r="4.5" fill="#fff"/><circle cx="337" cy="210" r="4.5" fill="#fff"/>
+    <path d="M234 206 q20 -13 40 -2 M326 204 q20 -11 40 2" fill="none" stroke="{O}" stroke-width="5"/>
+    <!-- tiny hook nose, wide gentle smile -->
+    <path d="M302 240 q-9 10 -2 17 q6 5 13 1" fill="none" stroke="{O}" stroke-width="4.5"/>
+    <path d="M274 270 q26 16 52 -1 q-5 18 -26 19 q-21 -1 -26 -18Z" fill="#a63a4a" {S(4)}/>
+    <path d="M286 283 q14 6 28 0 q-5 7 -14 7 q-9 0 -14 -7Z" fill="#ff8fa3"/>
+    <ellipse cx="232" cy="262" rx="14" ry="7" fill="#f49a8a" opacity=".35"/>
+    <ellipse cx="368" cy="262" rx="14" ry="7" fill="#f49a8a" opacity=".35"/>
     </g>'''
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">{DEFS}{bg}{ground()}{dek_bg_depth()}{haze()}{back_separation()}{contact([(262,852,56),(350,856,56)])}{body}{head}{dek_detail()}{fg_outdoor()}{finish()}{nameplate("DEKISUGI","#2e9be6")}</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">{DEFS}{bg}{ground()}{dek_bg_depth()}{haze()}{back_separation()}{contact([(264,856,56),(366,860,56)])}{body}{head}{dek_detail()}{fg_outdoor()}{finish()}{nameplate("DEKISUGI","#2e9be6")}</svg>'
+
 
 # ---------------- SHIZUKA (round face, twin bunches, A-line) ----------------
 def shizuka():
@@ -458,20 +457,14 @@ def shizuka():
     <path d="M101 280 l-9 11 l15 3Z" fill="#e8c898" {S(3)}/>
     <rect x="356" y="368" width="34" height="15" rx="5" transform="rotate(20 373 376)" fill="#2b2118" {S(3.5)}/>
     <circle cx="398" cy="392" r="8" fill="#2b2118" {S(3.5)}/>
-    <!-- LEFT hand on neck: thumb under, four fingers curled over fingerboard -->
-    <ellipse cx="126" cy="312" rx="21" ry="28" transform="rotate(28 126 318)" fill="{SKIN}" {S(4.5)}/>
-    {finger(166,324,156,314,148,304,12)}
-    {finger(112,262,120,276,138,284,13)}
-    {finger(106,276,115,289,134,295,14)}
-    {finger(104,291,113,302,130,306,13)}
-    {finger(106,305,114,314,128,316,12)}
-    <!-- RIGHT hand bow grip at frog: thumb under, fingers draped over stick, pinky on top -->
-    {finger(376,414,366,400,372,384,16)}
-    <ellipse cx="394" cy="394" rx="25" ry="21" transform="rotate(20 394 394)" fill="{SKIN}" {S(4.5)}/>
-    {finger(368,364,376,378,374,396,14)}
-    {finger(382,368,390,383,388,402,15)}
-    {finger(396,373,403,387,399,405,14)}
-    {finger(404,396,414,385,407,371,13)}
+    <!-- LEFT hand on neck: ONE integrated silhouette, 3 finger bumps over fingerboard, thumb under -->
+    <path d="M104 268 q-10 30 2 58 q6 16 24 18 q18 2 26 -14 q6 -12 -2 -22 q8 -6 4 -16 q-3 -9 -14 -9 q2 -10 -7 -14 q-9 -3 -15 5 q-4 -8 -12 -6 q-8 2 -6 12Z" fill="{SKIN}" {S(4.5)}/>
+    <path d="M118 282 q10 8 24 8 M114 300 q11 8 25 7" fill="none" stroke="{O}" stroke-width="3.5"/>
+    <path d="M150 330 q14 -4 18 -16 q-12 -8 -24 -2 q-4 12 6 18Z" fill="{SKIN}" {S(4)}/>
+    <!-- RIGHT hand bow grip: ONE integrated silhouette draped over stick, 3 finger bumps, thumb under -->
+    <path d="M366 372 q-8 26 4 44 q8 13 26 12 q16 -1 22 -16 q5 -12 -4 -20 q7 -7 2 -16 q-4 -8 -14 -7 q1 -10 -8 -13 q-9 -2 -14 6 q-5 -7 -12 -4 q-7 3 -2 14Z" fill="{SKIN}" {S(4.5)}/>
+    <path d="M380 386 q9 9 22 10 M378 404 q10 8 23 8" fill="none" stroke="{O}" stroke-width="3.5"/>
+    <path d="M368 416 q-12 6 -12 18 q13 7 24 -2 q2 -13 -12 -16Z" fill="{SKIN}" {S(4)}/>
     """
     body=f'''
     <path d="M260 632 h34 l-2 152 h-30Z" fill="{SKIN}" {S(5)}/>
