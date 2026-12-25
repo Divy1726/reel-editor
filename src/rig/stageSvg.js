@@ -51,7 +51,7 @@ const sheets = {
     225,
     [300, 393, 39],
     335,
-    "l151-170 b171-180 a181 r182 b183-189 h190-195",
+    "l151-170 b171-180 a181 r182 b183-189 h190 e191-195",
     "190.12-13",
     "",
   ],
@@ -71,7 +71,7 @@ const sheets = {
     308,
     [312, 406, 85],
     332,
-    "l116-130 b131-142 h143-145 b146-149 l150",
+    "l116-130 a131-132 r133-135 b136-140 a141-142 r143 h144-145 b146-149 l150",
     "144.15-17",
     "144.9-12",
   ],
@@ -141,7 +141,7 @@ const sheets = {
     143,
     [305, 251, 23],
     196,
-    "b52-63 a64-73 h74-94 b95-96 h97 b98-99",
+    "b52-62 l63-66 a67-73 h74-94 b95-96 h97 b98-99",
     "89-91",
     "82-86",
   ],
@@ -192,10 +192,32 @@ const tailoring = {
   brian: [716, 88, 491, "269-271 287-292"],
   lois: [591, 78, 387, "278-289 294-295"],
   "johnny-bravo": [585, 170, 382, "52-58 64-65"],
-  mitzi: [548, 62, 341, "54-63 66"],
+  mitzi: [548, 62, 341, "54-62"],
   popeye: [635, 88, 474, "229-233"],
   olive: [488, 38, 365, "230"],
   "mean-man": [568, 161, 357, "238"],
+};
+// Original shoe groups, movable lower garment, leg width in SVG units,
+// arm width and exposed leg/sock treatment. Keep the designed silhouettes
+// when switching from an illustrated pose to a moving skeleton.
+const cuts = {
+  joey: ["1848-1850", "1851-1852", "", 58, 43],
+  rachel: ["1860-1862", "1863-1865", "1866-1875", 35, 37, "bare"],
+  monica: ["1860-1862", "1863-1865", "", 55, 39],
+  dekisugi: ["387", "388", "391-393", 34, 38, "sock"],
+  shizuka: ["453", "454", "", 31, 34, "sock"],
+  nobita: ["166", "167", "168-170", 36, 31, "sock"],
+  shinchan: ["124", "125", "127-130", 50, 45, "sock"],
+  nene: ["97", "98", "101-104", 40, 38, "sock"],
+  "ai-chan": ["105", "106", "", 38, 36, "sock"],
+  peter: ["269.5", "269.6", "", 40, 39],
+  brian: ["266", "267", "", 60, 38],
+  lois: ["268", "269", "", 65, 38],
+  "johnny-bravo": ["48.0", "48.1", "", 41, 77],
+  mitzi: ["66", "63.2-3", "", 31, 36, "bare"],
+  popeye: ["227", "228", "", 92, 56],
+  olive: ["228.0-1", "228.2-3", "229", 27, 29, "bare"],
+  "mean-man": ["232", "232", "", 90, 80],
 };
 const cache = new Map();
 function elements(root, selector) {
@@ -282,7 +304,40 @@ async function loadSheet(c) {
   const overlay = root.querySelector("#replica-face-pass");
   // The original head already has a swept hair silhouette, separate lenses,
   // temples, nose and a removable grin. The later patch paints a second face.
-  if (id === "johnny-bravo") overlay?.remove();
+  if (id === "johnny-bravo") {
+    overlay?.remove();
+    // Preserve the source crest and separate shades. Leave chin clearance
+    // below the teeth even when the neck tilts towards a raised shoulder.
+    root.children[68].setAttribute(
+      "d",
+      "M238 196H362L372 280L361 328Q359 339 348 340H252Q241 339 239 328L228 280Z",
+    );
+    root.children[69].setAttribute(
+      "d",
+      "M332 196H362L372 280L361 328Q359 339 348 340H331Q350 271 332 196Z",
+    );
+    for (const part of elements(root, "81-82"))
+      part.setAttribute("transform", "translate(0 47) scale(1 .83)");
+  }
+  if (id === "joey") {
+    for (const eye of overlay?.querySelectorAll('[data-part="eyes"]') || []) {
+      const cx = Number(eye.getAttribute("cx")) < 300 ? 272 : 328;
+      eye.setAttribute(
+        "transform",
+        "translate(" +
+          cx +
+          " 178) scale(1.12 1.24) translate(" +
+          -cx +
+          " -178)",
+      );
+    }
+  }
+  if (id === "shinchan") {
+    // Hide the original smile corners and eyebrows with the baked mouth.
+    // Retain the continuous skin fill beneath the animated features.
+    for (const path of elements(root, "144.7-8 144.18"))
+      path.setAttribute("display", "none");
+  }
   const mouth =
     {
       joey: [300, 241, 37],
@@ -291,7 +346,7 @@ async function loadSheet(c) {
       lois: [300, 288, 27],
       mitzi: [302, 256, 20],
       brian: [379, 332, 50],
-      "johnny-bravo": [300, 324, 47],
+      "johnny-bravo": [300, 318, 47],
       shinchan: [308, 402, 63],
       olive: [300, 282, 13],
     }[id] || oldMouth;
@@ -309,6 +364,8 @@ async function loadSheet(c) {
   const layers = parts
     .split(" ")
     .map((part) => [part[0], elements(root, part.slice(1))]);
+  // Pivot the raised hand and forearm together, even when the shirt
+  // sits between them in SVG painter order.
   if (overlay?.parentNode) layers.push(["h", [overlay]]);
   fitCardOutfit(root, layers, c, neck, tailoring[id][0], tailoring[id][1]);
   const defs = Array.from(root.children).filter((e) =>
@@ -331,14 +388,26 @@ async function loadSheet(c) {
   // Indices within each authored eye group. Highlights must follow the iris,
   // while glasses, eyelashes and sclera stay anchored to the head.
   const indices = {
-    "ai-chan":"all", shinchan:"all", nobita:"all", brian:[3,4],
-    dekisugi:[2,3,4,5], joey:[1,2,3,5,6,7], lois:[2,3],
-    "mean-man":[1,2], mitzi:[1], monica:[1,2,3,6,7,8],
-    rachel:[1,2,3,6,7,8], nene:[2,3], peter:[4,5], popeye:[1],
-    shizuka:[2,3,4,5,6,7],
+    "ai-chan": "all",
+    shinchan: "all",
+    nobita: "all",
+    brian: [3, 4],
+    dekisugi: [2, 3, 4, 5],
+    joey: [1, 2, 3, 5, 6, 7],
+    lois: [2, 3],
+    "mean-man": [1, 2],
+    mitzi: [1],
+    monica: [1, 2, 3, 6, 7, 8],
+    rachel: [1, 2, 3, 6, 7, 8],
+    nene: [2, 3],
+    peter: [4, 5],
+    popeye: [1],
+    shizuka: [2, 3, 4, 5, 6, 7],
   }[id];
-  const pupils = eyes.filter((_,i)=>indices==="all" || indices?.includes(i));
-  const fixed = eyes.filter(n=>!pupils.includes(n));
+  const pupils = eyes.filter(
+    (_, i) => indices === "all" || indices?.includes(i),
+  );
+  const fixed = eyes.filter((n) => !pupils.includes(n));
   const [lip, eyesLayer, pupilLayer, browLayer] = await Promise.all([
     decode(root, defs, lips),
     fixed.length && decode(root, defs, fixed),
@@ -358,6 +427,13 @@ async function loadSheet(c) {
     defs,
     shirt.split(" ").flatMap((part) => elements(root, part)),
   );
+  const [left, right, hem, legWidth, armWidth, legStyle] = cuts[id];
+  const [shoeL, shoeR, skirt] = await Promise.all(
+    [left, right, hem].map((ids) =>
+      ids ? decode(root, defs, elements(root, ids)) : null,
+    ),
+  );
+  if (!shoeL || !shoeR) throw Error("Missing shoe artwork for " + id);
   const rear = back && (await decode(root, defs, elements(root, back)));
   if (!lip || !garment || !drawings.length)
     throw Error("Incomplete character layers for " + id);
@@ -377,6 +453,11 @@ async function loadSheet(c) {
     shoulder,
     shoulderY,
     garment,
+    shoes: [shoeL, shoeR],
+    skirt,
+    legWidth,
+    armWidth,
+    legStyle,
     rear,
     scale: Math.min(2.77 / floor, 0.00338),
   };
@@ -407,40 +488,63 @@ function paint(ctx, part) {
   if (part) ctx.drawImage(part.bitmap, part.left, part.top);
 }
 function features(ctx, art, frame) {
-  drawFeatures(ctx,art,frame);
+  drawFeatures(ctx, art, frame);
   if (frame.overlay) {
     ctx.save();
-    ctx.translate(300,art.eye);
-    ctx.scale(art.width/.92,art.width/.92);
+    ctx.translate(300, art.eye);
+    ctx.scale(art.width / 0.92, art.width / 0.92);
     frame.overlay();
     ctx.restore();
   }
 }
-function drawFeatures(ctx,art,frame) {
-  const { speech, blink=0, mood, acting, expression } = frame;
-  const motion=acting && frame.beat?.m2d;
-  const squint=Math.min(.5,Math.max(0,acting?.squint||0));
-  const wide=Math.min(.26,Math.max(0,expression?.wide||0));
+function drawFeatures(ctx, art, frame) {
+  const { speech, blink = 0, mood, acting, expression } = frame;
+  const motion = acting && frame.beat?.m2d;
+  const squint = Math.min(0.5, Math.max(0, acting?.squint || 0));
+  const wide = Math.min(0.26, Math.max(0, expression?.wide || 0));
   const [x, y, r] = art.mouth;
   const face = frame.performance?.face;
+  ctx.save();
+  if (frame.yaw) {
+    const profile = Math.sin(frame.yaw * Math.PI);
+    ctx.beginPath();
+    ctx.rect(300 - art.width * (0.65 - 0.74 * profile ** 4), 0, 600, 900);
+    ctx.clip();
+  }
   if (art.browLayer) {
     ctx.save();
-    ctx.translate(0, -(face?.brow || 0) * 5 - Math.max(-7,Math.min(7,(acting?.brow||0)*art.width)));
+    ctx.translate(
+      0,
+      -(face?.brow || 0) * 5 -
+        Math.max(-7, Math.min(7, (acting?.brow || 0) * art.width)),
+    );
     paint(ctx, art.browLayer);
     ctx.restore();
   }
   if (art.eyesLayer || art.pupilLayer) {
     ctx.save();
     const pop = face ? 1 + face.eyePop - frame.performance.identity.eyes : 1;
-    pivot(ctx, 300, art.eye, 0, 1 + (pop - 1) * 0.28, pop * Math.max(.46,Math.min(1.29,(motion?.open??1)+wide-squint)) * (1 - 0.95 * Math.min(1,blink)));
+    pivot(
+      ctx,
+      300,
+      art.eye,
+      0,
+      1 + (pop - 1) * 0.28,
+      pop *
+        Math.max(0.46, Math.min(1.29, (motion?.open ?? 1) + wide - squint)) *
+        (1 - 0.95 * Math.min(1, blink)),
+    );
     if (art.eyesLayer) paint(ctx, art.eyesLayer);
     if (art.pupilLayer) {
-      ctx.translate(Math.max(-5,Math.min(5,(frame.gaze||0)*art.width*.38)),
-        Math.max(-3,Math.min(3,(acting?.lower||0)*art.width*.12)));
-      paint(ctx,art.pupilLayer);
+      ctx.translate(
+        Math.max(-5, Math.min(5, (frame.gaze || 0) * art.width * 0.38)),
+        Math.max(-3, Math.min(3, (acting?.lower || 0) * art.width * 0.12)),
+      );
+      paint(ctx, art.pupilLayer);
     }
     ctx.restore();
   }
+  ctx.restore();
   if (frame.sunglasses && art.id !== "johnny-bravo") {
     ctx.save();
     ctx.translate(300, art.eye);
@@ -468,7 +572,9 @@ function drawFeatures(ctx,art,frame) {
   if (
     !open &&
     !frame.speaking &&
-    !/Sad|Angry|Nervous|Shocked|Confused|Embarrassed|Deadpan|Suspicious|Smirk|Scared|Worried|Frustrated/.test(mood)
+    !/Sad|Angry|Nervous|Shocked|Confused|Embarrassed|Deadpan|Suspicious|Smirk|Scared|Worried|Frustrated/.test(
+      mood,
+    )
   ) {
     paint(ctx, art.lip);
     return;
@@ -477,21 +583,31 @@ function drawFeatures(ctx,art,frame) {
   ctx.translate(x, y);
   const mouthGain = face && open ? Math.min(1.32, face.mouthScale) : 1;
   ctx.scale(
-    r * (1 + Math.max(-.1,Math.min(.13,(motion?.channels.mouthWidth||0)*.17))) * (1 - 0.44 * round) * (1 + (mouthGain - 1) * 0.42),
+    r *
+      (1 +
+        Math.max(
+          -0.1,
+          Math.min(0.13, (motion?.channels.mouthWidth || 0) * 0.17),
+        )) *
+      (1 - 0.44 * round) *
+      (1 + (mouthGain - 1) * 0.42),
     r * mouthGain,
   );
   ctx.lineWidth = Math.max(0.045, 2.7 / r);
   ctx.strokeStyle = "#251519";
   ctx.fillStyle = "#591e2b";
   ctx.beginPath();
-  const smile = (motion?.frame.corner||0) + (expression?.gain ?? 1) * (/Happy|Smirk|Laugh/.test(mood)
-    ? 0.21
-    : /Sad|Angry|Nervous|Worried|Frustrated/.test(mood)
-      ? -0.16
-      : 0);
+  const smile =
+    (motion?.frame.corner || 0) +
+    (expression?.gain ?? 1) *
+      (/Happy|Smirk|Laugh/.test(mood)
+        ? 0.21
+        : /Sad|Angry|Nervous|Worried|Frustrated/.test(mood)
+          ? -0.16
+          : 0);
   const h = open > 0.03 ? 0.09 + open * 0.52 : 0;
   ctx.moveTo(-0.9, 0);
-  ctx.quadraticCurveTo(0, smile - h, 0.9, -(expression?.asymmetry || 0)*5);
+  ctx.quadraticCurveTo(0, smile - h, 0.9, -(expression?.asymmetry || 0) * 5);
   if (h) {
     ctx.quadraticCurveTo(0, smile + 1.75 * h, -0.9, 0);
     ctx.fill();
@@ -508,7 +624,107 @@ function drawFeatures(ctx,art,frame) {
   } else ctx.stroke();
   ctx.restore();
 }
-export function drawTailoring(ctx, art, legs) {
+// Cache derived reverse silhouettes per decoded sheet, never per animation frame.
+function reverseLayer(art, head, color) {
+  const key = head ? "reverseHead" : "reverseCoat";
+  if (art[key]) return art[key];
+  const canvas = document.createElement("canvas");
+  canvas.width = 600;
+  canvas.height = 900;
+  const ctx = canvas.getContext("2d");
+  if (head) {
+    for (const part of art.drawings) if (part.kind === "h") paint(ctx, part);
+  } else paint(ctx, art.garment);
+  ctx.globalCompositeOperation = "source-in";
+  ctx.fillStyle = color || "#393031";
+  ctx.fillRect(0, 0, 600, 900);
+  ctx.globalCompositeOperation = "source-atop";
+  ctx.strokeStyle = "rgba(18,12,13,.24)";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  if (head) {
+    for (const x of [-0.25, -0.13, 0.13, 0.25]) {
+      ctx.moveTo(300 + x * art.width, art.eye - art.width * 0.43);
+      ctx.quadraticCurveTo(
+        300 + x * art.width * 1.4,
+        art.eye,
+        300 + x * art.width * 0.7,
+        art.neck,
+      );
+    }
+  } else {
+    ctx.moveTo(300, art.neck);
+    ctx.lineTo(300, art.hip);
+    ctx.moveTo(300 - art.shoulder, art.shoulderY);
+    ctx.quadraticCurveTo(
+      300,
+      art.shoulderY + 50,
+      300 + art.shoulder,
+      art.shoulderY,
+    );
+  }
+  ctx.stroke();
+  art[key] = canvas;
+  return canvas;
+}
+export function drawStageLeg(ctx, art, c, q, g, leg, hip, seat, dance) {
+  const scale = art.scale;
+  const { ankle, knee, angle } = leg;
+  const width = art.legWidth * scale;
+  const stride = Math.min(1, -hip / 0.85);
+  const spread = Math.max(
+    width * 0.59,
+    Math.min(0.17, art.shoulder * scale * 0.5),
+    seat * 0.205,
+  );
+  const sx = q * spread * (g.moving ? 0.74 : 1);
+  const strideX = g.moving
+    ? sx * 0.54 + ankle.z * stride
+    : q * spread + (dance ? ankle.z * 0.26 : 0);
+  const x = strideX + seat * 0.068;
+  const y = -0.078 - (ankle.y - 0.093) * stride;
+  const kx = g.moving
+    ? knee.z * stride + sx * 0.36
+    : (sx + x) * 0.5 + 0.19 * seat;
+  const ky = hip * (g.moving ? knee.y / g.height : 0.52) - seat * 0.075;
+  const color = art.legStyle ? c.skin : c.pants || c.bottoms;
+  ctx.save();
+  ctx.lineCap = ctx.lineJoin = "round";
+  const stroke = (ink, w, from = 0) => {
+    ctx.beginPath();
+    if (from) ctx.moveTo(kx + (x - kx) * from, ky + (y - ky) * from);
+    else {
+      ctx.moveTo(sx, hip - 0.026);
+      ctx.lineTo(kx, ky);
+    }
+    ctx.lineTo(x, y);
+    ctx.lineWidth = w;
+    ctx.strokeStyle = ink;
+    ctx.stroke();
+  };
+  stroke("#211919", width + 0.028);
+  stroke(color, width);
+  stroke("rgba(55,27,28,.12)", width * 0.48);
+  if (art.legStyle === "sock") {
+    stroke("#302021", width + 0.029, 0.62);
+    stroke("#fffaf0", width, 0.62);
+  }
+  const shoe = art.shoes[q < 0 ? 0 : 1];
+  const ratio = Math.min(scale, 0.44 / shoe.bitmap.width);
+  ctx.translate(x, y + 0.078);
+  ctx.rotate(angle);
+  ctx.scale(art.id === "mean-man" && q > 0 ? -ratio : ratio, ratio);
+  ctx.drawImage(shoe.bitmap, -shoe.bitmap.width * 0.5, -shoe.bitmap.height);
+  ctx.restore();
+}
+export function drawTailoring(
+  ctx,
+  art,
+  legs,
+  yaw = 0,
+  jacket,
+  movingLegs = false,
+) {
   ctx.save();
   ctx.scale(art.scale, art.scale);
   ctx.translate(-300, legs ? -art.floor : -art.hip);
@@ -516,15 +732,71 @@ export function drawTailoring(ctx, art, legs) {
     for (const part of art.drawings) if (part.kind === "l") paint(ctx, part);
   } else {
     paint(ctx, art.rear);
-    paint(ctx, art.garment);
+    if (art.id === "mitzi" && movingLegs) {
+      // Bend the lower skirt at the waist. Keep the neckline on the rig.
+      const waist = art.hip;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, 600, waist + 1);
+      ctx.clip();
+      paint(ctx, art.garment);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(0, waist);
+      ctx.scale(
+        1,
+        Math.max(0.24, Math.min(0.94, (movingLegs / art.scale - 58) / 245)),
+      );
+      ctx.translate(0, -waist);
+      ctx.beginPath();
+      ctx.rect(0, waist, 600, 900 - waist);
+      ctx.clip();
+      paint(ctx, art.garment);
+      ctx.restore();
+      ctx.restore();
+      return;
+    }
+    if (movingLegs && art.skirt) {
+      ctx.save();
+      pivot(
+        ctx,
+        300,
+        art.hip,
+        0,
+        1,
+        Math.min(1, movingLegs / ((art.floor - art.hip) * art.scale)),
+      );
+      paint(ctx, art.skirt);
+      ctx.restore();
+    }
+    if (yaw > 0.55) ctx.drawImage(reverseLayer(art, false, jacket), 0, 0);
+    else paint(ctx, art.garment);
   }
   ctx.restore();
 }
 export function drawSheetHead(ctx, art, frame) {
   ctx.save();
+  const yaw = frame.yaw || 0;
+  const profile = Math.sin(yaw * Math.PI);
+  ctx.translate(0.085 * profile, 0);
+  ctx.scale(1 - 0.13 * profile, 1);
   const scale = 0.92 / art.width;
   ctx.scale(scale, scale);
   ctx.translate(-300, -art.eye);
+  if (yaw > 0.55) {
+    const reverse = reverseLayer(
+      art,
+      true,
+      art.id === "brian" ? frame.skin : frame.hair,
+    );
+    ctx.save();
+    ctx.shadowColor = "#211715";
+    ctx.shadowBlur = 3;
+    ctx.drawImage(reverse, 0, 0);
+    ctx.restore();
+    ctx.restore();
+    return;
+  }
   if (art.id === "brian") {
     ctx.save();
     ctx.beginPath();
@@ -536,6 +808,11 @@ export function drawSheetHead(ctx, art, frame) {
   for (const part of art.drawings)
     if (part.kind === "h" && !(art.rear && part === art.drawings[0]))
       paint(ctx, part);
+  if (profile > 0) {
+    ctx.translate(300 + art.width * 0.085 * profile, 0);
+    ctx.scale(1 - 0.19 * profile, 1);
+    ctx.translate(-300, 0);
+  }
   features(ctx, art, frame);
   ctx.restore();
 }
@@ -562,13 +839,13 @@ export function drawSheetActor(ctx, art, frame) {
   const strength = Math.min(1, beat.energy * beat.build);
   const breathe = Math.sin(t * 3.3) * 0.006;
   const lean =
-    Math.max(-.09,Math.min(.09,(beat.m2d?.lean||0)*.56)) +
+    Math.max(-0.09, Math.min(0.09, (beat.m2d?.lean || 0) * 0.56)) +
     (motion?.sheet.lean || 0) +
     (signature?.shake || 0) * 0.018 * strength * Math.sin(t * 31) +
     (signature?.lean || 0) * 0.21 * strength +
     0.009 * Math.sin(t * 2.8);
   const flex =
-    Math.max(-.055,Math.min(.055,-(beat.m2d?.squash||0)*.35)) +
+    Math.max(-0.055, Math.min(0.055, -(beat.m2d?.squash || 0) * 0.35)) +
     ((signature?.stretch || 0) - (signature?.squash || 0)) * 0.29 * strength;
   const headScale = motion ? 1 + motion.head.scale - motion.identity.head : 1;
   const head = () =>
@@ -576,27 +853,52 @@ export function drawSheetActor(ctx, art, frame) {
       ctx,
       300,
       art.neck,
-      Math.max(-0.18, Math.min(0.18, tilt + (art.pupilLayer ? 0 : (frame.gaze||0)*.75) + (motion?.head.tilt || 0))) +
+      Math.max(
+        -0.18,
+        Math.min(
+          0.18,
+          tilt +
+            (art.pupilLayer ? 0 : (frame.gaze || 0) * 0.75) +
+            (motion?.head.tilt || 0),
+        ),
+      ) +
         0.012 * Math.sin(t * 2.3),
       headScale,
       headScale,
     );
   const spine = () =>
-    pivot(ctx, 300, hip, lean, 1 - flex * 0.3 + (beat.m2d?.puff||0)*.035, 1 + breathe + flex);
+    pivot(
+      ctx,
+      300,
+      hip,
+      lean,
+      1 - flex * 0.3 + (beat.m2d?.puff || 0) * 0.035,
+      1 + breathe + flex,
+    );
   for (const part of art.drawings) {
     ctx.save();
+    if (part.kind === "e" && !frame.preview && !/Sad|Cry/.test(frame.mood)) {
+      ctx.restore();
+      continue;
+    }
     if (part.kind !== "l") spine();
-    if (part.kind === "h") head();
+    if (part.kind === "h" || part.kind === "e") head();
     if (part.kind === "a" || part.kind === "r") {
       const side = part.kind === "a" ? -1 : 1;
-      const hand = side<0 ? beat.m2d?.handL : beat.m2d?.handR;
+      const hand = side < 0 ? beat.m2d?.handL : beat.m2d?.handR;
       const lift = (signature?.armRaise || 0) + (signature?.propLift || 0);
       pivot(
         ctx,
         300 + side * art.shoulder,
         art.shoulderY,
         side *
-          (Math.max(-.22,Math.min(.22,(hand?.x||0)*side*.45-(hand?.y||0)*.65)) +
+          (Math.max(
+            -0.22,
+            Math.min(
+              0.22,
+              (hand?.x || 0) * side * 0.45 - (hand?.y || 0) * 0.65,
+            ),
+          ) +
             0.024 * Math.sin(t * 4) +
             (motion
               ? 0.5 * motion.arms.swing - 0.46 * motion.arms.followThrough

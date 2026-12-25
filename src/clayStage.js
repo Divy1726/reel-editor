@@ -741,6 +741,9 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
     const cycling = !cut && s.action === "Ride";
     const pair = s.actor === "Both",
       moving = !cut && ["Walk", "Run", "Sprint"].includes(s.action);
+    const hugInset = hug && pair && !group && s.performanceLayer && s.stageTwoEvaluator!==false &&
+      s.pure2d!==false && ["M2D","Toon","Ink"].includes(s.look) && cast.Boy?.stageTwo && cast.Girl?.stageTwo
+      ? .433 : .304;
     const actors = [],
       detail = cut && insert(k, scene, s, photo);
     if (!cut)
@@ -755,6 +758,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         const shot = {
           ...s,
           ...(s.score?.presenter && !pair && !group && {who:role,offscreen:false}),
+          ...(hug && {hugInset}),
           adult: !!person?.portrait,
           passive: !active,
           actingCue: active ? s.actingCue : "Off",
@@ -1101,7 +1105,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           ? smooth((s.action === "Enter car" ? u : 1 - u) * 1.41 - 0.26)
           : 0;
         const gap = hug
-          ? 0.731 - 0.304 * embrace
+          ? 0.731 - hugInset * embrace
           : s.action === "Hold hands"
             ? (naturalCast ? 0.45 : 0.61)
             : s.action === "Couple dance"

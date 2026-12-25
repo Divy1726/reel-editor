@@ -1,0 +1,908 @@
+{
+ "schema": 6,
+ "approval": "neutral-not-approved",
+ "push": false,
+ "characters": {
+  "joey": {
+   "sourceHash": "03843641613865d14e3de3bc840d1801943cd56de20574c727aee91b7310fcc3",
+   "anchors": {
+    "mouth": [
+     0.53,
+     0.19
+    ],
+    "headw": 0.3,
+    "hip": 0.62,
+    "ear": [
+     0.686,
+     0.14500000000000002
+    ],
+    "neck": 0.275,
+    "shoulder_r": [
+     0.77,
+     0.3
+    ],
+    "shoulder_l": [
+     0.29000000000000004,
+     0.3
+    ],
+    "torso_half": 0.2
+   },
+   "skin": [
+    215,
+    161,
+    123
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  },
+  "rachel": {
+   "sourceHash": "486e342a31933326b3ad52c52198a5656ca25d6ff663e20b3b2898b0eb116989",
+   "anchors": {
+    "mouth": [
+     0.5,
+     0.21
+    ],
+    "headw": 0.3,
+    "hip": 0.62,
+    "ear": [
+     0.656,
+     0.16499999999999998
+    ],
+    "neck": 0.295,
+    "shoulder_r": [
+     0.74,
+     0.32
+    ],
+    "shoulder_l": [
+     0.26,
+     0.32
+    ],
+    "torso_half": 0.2
+   },
+   "skin": [
+    220,
+    176,
+    141
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  },
+  "monica": {
+   "sourceHash": "631a0dc8047e6a545a7055f3a028feb5c3dde0924c12af580fce97b97c871f1d",
+   "anchors": {
+    "mouth": [
+     0.5,
+     0.21
+    ],
+    "headw": 0.3,
+    "hip": 0.62,
+    "ear": [
+     0.656,
+     0.16499999999999998
+    ],
+    "neck": 0.295,
+    "shoulder_r": [
+     0.74,
+     0.32
+    ],
+    "shoulder_l": [
+     0.26,
+     0.32
+    ],
+    "torso_half": 0.2
+   },
+   "skin": [
+    226,
+    188,
+    161
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  },
+  "dekisugi": {
+   "sourceHash": "731324b758b5401d0b1ba92c0c59531409ab3c002b3368dc5d48b081b28c8172",
+   "anchors": {
+    "mouth": [
+     0.51,
+     0.235
+    ],
+    "headw": 0.38,
+    "hip": 0.6,
+    "ear": [
+     0.7076,
+     0.19
+    ],
+    "neck": 0.32,
+    "shoulder_r": [
+     0.75,
+     0.345
+    ],
+    "shoulder_l": [
+     0.27,
+     0.345
+    ],
+    "torso_half": 0.2
+   },
+   "skin": [
+    252,
+    211,
+    159
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  },
+  "shizuka": {
+   "sourceHash": "98f0901458a2d3f5904e744d243effd6c8f287b52ec61c2b7e63c5e87d5824c4",
+   "anchors": {
+    "mouth": [
+     0.48,
+     0.24
+    ],
+    "headw": 0.38,
+    "hip": 0.6,
+    "ear": [
+     0.6776,
+     0.195
+    ],
+    "neck": 0.325,
+    "shoulder_r": [
+     0.72,
+     0.35
+    ],
+    "shoulder_l": [
+     0.24,
+     0.35
+    ],
+    "torso_half": 0.2
+   },
+   "skin": [
+    253,
+    215,
+    162
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  },
+  "nobita": {
+   "sourceHash": "950c6d3237cde89e226d67c0d3306a22d8c52b8e1995793a1d2d73bb5858e22e",
+   "anchors": {
+    "mouth": [
+     0.48,
+     0.255
+    ],
+    "headw": 0.42,
+    "hip": 0.6,
+    "ear": [
+     0.6984,
+     0.21000000000000002
+    ],
+    "neck": 0.34,
+    "shoulder_r": [
+     0.72,
+     0.365
+    ],
+    "shoulder_l": [
+     0.24,
+     0.365
+    ],
+    "torso_half": 0.2
+   },
+   "skin": [
+    248,
+    220,
+    175
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  },
+  "shinchan": {
+   "sourceHash": "2319da6cca8519b8c0226f48bf15924d62d47c2bd43c11f8c0f733f38f06e958",
+   "anchors": {
+    "mouth": [
+     0.47,
+     0.345
+    ],
+    "headw": 0.5,
+    "hip": 0.6,
+    "ear": [
+     0.73,
+     0.3
+    ],
+    "neck": 0.43,
+    "shoulder_r": [
+     0.71,
+     0.45499999999999996
+    ],
+    "shoulder_l": [
+     0.22999999999999998,
+     0.45499999999999996
+    ],
+    "torso_half": 0.2
+   },
+   "skin": [
+    212,
+    173,
+    127
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  },
+  "nene": {
+   "sourceHash": "3a7d3f7227df6cddf1c8e1a4fed7028bbef1f662a4740cb5739f7f75226e0b44",
+   "anchors": {
+    "mouth": [
+     0.48,
+     0.235
+    ],
+    "headw": 0.38,
+    "hip": 0.6,
+    "ear": [
+     0.6776,
+     0.19
+    ],
+    "neck": 0.32,
+    "shoulder_r": [
+     0.72,
+     0.345
+    ],
+    "shoulder_l": [
+     0.24,
+     0.345
+    ],
+    "torso_half": 0.2
+   },
+   "skin": [
+    252,
+    212,
+    169
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  },
+  "ai-chan": {
+   "sourceHash": "9f77ac3afa67caf9482e87f8663954d8ffc45f16a2bb0c204134399fc520ff34",
+   "anchors": {
+    "mouth": [
+     0.47,
+     0.225
+    ],
+    "headw": 0.34,
+    "hip": 0.6,
+    "ear": [
+     0.6468,
+     0.18
+    ],
+    "neck": 0.31,
+    "shoulder_r": [
+     0.71,
+     0.335
+    ],
+    "shoulder_l": [
+     0.22999999999999998,
+     0.335
+    ],
+    "torso_half": 0.2
+   },
+   "skin": [
+    250,
+    214,
+    171
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  },
+  "peter": {
+   "sourceHash": "a055861da823f125d241040bd6464c7606f2fc6db10c539b307f05f040881714",
+   "anchors": {
+    "mouth": [
+     0.5,
+     0.235
+    ],
+    "headw": 0.3,
+    "hip": 0.62,
+    "ear": [
+     0.656,
+     0.19
+    ],
+    "neck": 0.32,
+    "shoulder_r": [
+     0.74,
+     0.345
+    ],
+    "shoulder_l": [
+     0.26,
+     0.345
+    ],
+    "torso_half": 0.27
+   },
+   "skin": [
+    246,
+    191,
+    160
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  },
+  "lois": {
+   "sourceHash": "413e59c7beeb3373ed04ca401e9f05d3738a728616bce2f93d78fc65028f88df",
+   "anchors": {
+    "mouth": [
+     0.5,
+     0.2
+    ],
+    "headw": 0.3,
+    "hip": 0.62,
+    "ear": [
+     0.656,
+     0.15500000000000003
+    ],
+    "neck": 0.28500000000000003,
+    "shoulder_r": [
+     0.74,
+     0.31
+    ],
+    "shoulder_l": [
+     0.26,
+     0.31
+    ],
+    "torso_half": 0.2
+   },
+   "skin": [
+    248,
+    207,
+    168
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  },
+  "brian": {
+   "sourceHash": "d675b8c1d8003c03e3e7f5ef5601d9e14ac4c049068eb4a10add46ba34f6ec49",
+   "anchors": {
+    "mouth": [
+     0.55,
+     0.24
+    ],
+    "headw": 0.34,
+    "hip": 0.66,
+    "ear": [
+     0.7268000000000001,
+     0.195
+    ],
+    "neck": 0.325,
+    "shoulder_r": [
+     0.79,
+     0.35
+    ],
+    "shoulder_l": [
+     0.31000000000000005,
+     0.35
+    ],
+    "torso_half": 0.2
+   },
+   "skin": [
+    227,
+    218,
+    198
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  },
+  "johnny-bravo": {
+   "sourceHash": "b1ca8ef3d6d2898720d19e34e50c9088fd37f541a3fe28de2065fba3994ecc73",
+   "anchors": {
+    "mouth": [
+     0.5,
+     0.36
+    ],
+    "headw": 0.3,
+    "hip": 0.62,
+    "ear": [
+     0.656,
+     0.315
+    ],
+    "neck": 0.445,
+    "shoulder_r": [
+     0.74,
+     0.47
+    ],
+    "shoulder_l": [
+     0.26,
+     0.47
+    ],
+    "torso_half": 0.27
+   },
+   "skin": [
+    245,
+    206,
+    168
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  },
+  "mitzi": {
+   "sourceHash": "eedcdc0920062a9d73ceb49636fab6dcefbfacd25d1573877931fcbd5c385904",
+   "anchors": {
+    "mouth": [
+     0.5,
+     0.2
+    ],
+    "headw": 0.3,
+    "hip": 0.62,
+    "ear": [
+     0.656,
+     0.15500000000000003
+    ],
+    "neck": 0.28500000000000003,
+    "shoulder_r": [
+     0.74,
+     0.31
+    ],
+    "shoulder_l": [
+     0.26,
+     0.31
+    ],
+    "torso_half": 0.2
+   },
+   "skin": [
+    245,
+    206,
+    168
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  },
+  "popeye": {
+   "sourceHash": "4be5930bc2f836f64a6f17c792e06a9a68363379a7b2d423144539bd4696dcb3",
+   "anchors": {
+    "mouth": [
+     0.48,
+     0.24
+    ],
+    "headw": 0.3,
+    "hip": 0.62,
+    "ear": [
+     0.636,
+     0.195
+    ],
+    "neck": 0.325,
+    "shoulder_r": [
+     0.72,
+     0.35
+    ],
+    "shoulder_l": [
+     0.24,
+     0.35
+    ],
+    "torso_half": 0.2
+   },
+   "skin": [
+    201,
+    161,
+    124
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  },
+  "olive": {
+   "sourceHash": "0c180b67a00c70bc085753b49522705fa618b9f125db3a92239f469cde3ae254",
+   "anchors": {
+    "mouth": [
+     0.4,
+     0.16
+    ],
+    "headw": 0.2,
+    "hip": 0.62,
+    "ear": [
+     0.504,
+     0.115
+    ],
+    "neck": 0.245,
+    "shoulder_r": [
+     0.64,
+     0.27
+    ],
+    "shoulder_l": [
+     0.16000000000000003,
+     0.27
+    ],
+    "torso_half": 0.13
+   },
+   "skin": [
+    245,
+    206,
+    168
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  },
+  "mean-man": {
+   "sourceHash": "2689df5176d64386e4275e5b22624914d475282fa9d5c7df0fe5c34f45b67b1f",
+   "anchors": {
+    "mouth": [
+     0.48,
+     0.24
+    ],
+    "headw": 0.34,
+    "hip": 0.62,
+    "ear": [
+     0.6568,
+     0.195
+    ],
+    "neck": 0.325,
+    "shoulder_r": [
+     0.72,
+     0.35
+    ],
+    "shoulder_l": [
+     0.24,
+     0.35
+    ],
+    "torso_half": 0.27
+   },
+   "skin": [
+    205,
+    155,
+    120
+   ],
+   "layers": [
+    "leg_l",
+    "leg_r",
+    "pelvis",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "head"
+   ],
+   "hiddenFill": "torso edge-extend behind arms",
+   "capabilities": {
+    "semanticLayers": true,
+    "ikArmsLegs": true,
+    "faceVariantsPerCharStyle": true,
+    "cleanTransparency": true,
+    "walkFootPlant": true,
+    "sitChair": true,
+    "turnaroundDerivedViews": true,
+    "hugContactIK": true,
+    "handTracedArtistLayers": false,
+    "authoredTurnaroundSheets": false,
+    "rhubarbLocal": false
+   }
+  }
+ }
+}

@@ -52,7 +52,7 @@ export function beatEnvelope(t, apex = 0.18, hold = 0.55) {
 }
 export const CLIPS = {
   // normalized intents, channel masks, contact windows
-  sad: { dur: 1.2, mask: ["face", "head", "root"] },
+  sad: { dur: 1.6, mask: ["face", "head", "root"] },
   happy: { dur: 1.2, mask: ["face", "head", "root"] },
   back: { dur: 1, mask: ["root", "head"] },
   idle: { dur: 2.4, mask: ["face", "head", "root"] },
@@ -73,7 +73,11 @@ export const CLIPS = {
   phone: { dur: 2.0, mask: ["armR", "face"], propTarget: "ear" },
   drink: { dur: 1.6, mask: ["armR", "face"], propTarget: "mouth" },
   hug: { dur: 1.8, mask: ["armL", "armR", "root"], pairContact: "partnerBack" },
-  turn: { dur: 0.9, mask: ["root", "head"] },
+  turn: {
+    dur: 0.9,
+    mask: ["root", "head"],
+    views: ["front", "threequarter", "side", "back"],
+  },
   deadpan: { dur: 1.2, mask: ["face", "head"] },
 };
 export function evaluateActor(rig, intent, t) {
@@ -132,14 +136,30 @@ export function evaluateActor(rig, intent, t) {
       );
     });
   }
-  if (intent.clip === "hug" && intent.partnerBack)
-    pose.armR = solveTwoBone(
-      shoulderR,
-      intent.partnerBack,
-      H * 0.24,
-      H * 0.24,
-      -1,
-    );
+  if (intent.clip === "turn" || intent.clip === "back") {
+    const requested = intent.clip === "back" ? "back" : intent.view;
+    pose.view = CLIPS.turn.views.includes(requested) ? requested : "side";
+  }
+  if (intent.clip === "sit") pose.seatY = intent.seatY ?? H * 0.8;
+  if (intent.clip === "hug") {
+    pose.occlusion = { armL: "behindPartner", armR: "overPartnerBack" };
+    if (intent.partnerBack) {
+      pose.armL = solveTwoBone(
+        shoulderL,
+        intent.partnerBack,
+        H * 0.24,
+        H * 0.24,
+        1,
+      );
+      pose.armR = solveTwoBone(
+        shoulderR,
+        intent.partnerBack,
+        H * 0.24,
+        H * 0.24,
+        -1,
+      );
+    }
+  }
   return pose;
 }
 // Check the data contract only. This does not certify visual approval.
@@ -169,7 +189,20 @@ export function stagePose(
   rig,
   s,
   t,
-  { action, walk, run, seat, call, phase, mood, gain, speech, gaze, legAt },
+  {
+    action,
+    walk,
+    run,
+    seat,
+    call,
+    phase,
+    mood,
+    gain,
+    speech,
+    gaze,
+    legAt,
+    seatY,
+  },
 ) {
   const clip = walk
     ? run
@@ -199,6 +232,22 @@ export function stagePose(
                       Laughing: "laugh",
                     }[mood] || "idle";
   const { d } = beatPhase(s, t);
+  const requested =
+    clip === "turn"
+      ? String(
+          s.turnView ||
+            s.view ||
+            [s.direction, s.note, s.timing?.notes]
+              .join(" ")
+              .match(
+                /\b(?:view|turn)\s*:\s*(front|three[ -]?quarter|side|back)\b/i,
+              )?.[1] ||
+            "side",
+        )
+          .toLowerCase()
+          .replace(/[ -]/g, "")
+      : "side";
+  const view = CLIPS.turn.views.includes(requested) ? requested : "side";
   const pose = evaluateActor(
     rig,
     {
@@ -211,9 +260,20 @@ export function stagePose(
       beatTime: d + 0.18,
       legAt,
       liveGrip: true,
+      view,
+      seatY,
     },
     t,
   );
+  if (pose.view) {
+    const progress = Math.max(
+      0,
+      Math.min(1, t / Math.min(CLIPS.turn.dur, (s.end - s.start || 2) * 0.7)),
+    );
+    pose.yaw =
+      { front: 0, threequarter: 0.25, side: 0.5, back: 1 }[pose.view] *
+      (clip === "back" ? 1 : progress * progress * (3 - 2 * progress));
+  }
   if (walk) {
     // Follow the locomotion clock. Do not start a second stride oscillator.
     pose.lean = (run ? 0.04 : 0.022) * Math.sin(phase * 2 * Math.PI) * gain;
@@ -234,6 +294,7 @@ export function contactPole(pose, sx, sy, x, y, ex, ey, body) {
     body.forearm,
     sign,
   );
+  if (pose.clip === "hug") pose[sx < 0 ? "armL" : "armR"] = sol;
   pose.contact = sol;
   return [ex * 0.65 + sol.elbow.x * 0.35, ey * 0.65 + sol.elbow.y * 0.35];
 }
