@@ -32,6 +32,7 @@ import { paintArm } from "./rig/inkArm.js";
 import { bodyFor, postureFor, applyPosture, projectedArm, traceTorso } from "./pure2d/body.js";
 import { headAnchors, solvePropContact, qaPropContact } from "./pure2d/propContact.js";
 import { evaluateActor, certifyRig } from "./pure2d/stageTwoEvaluator.js";
+import { plateImage, stageTwoPlates } from "./pure2d/stageTwoPlates.js";
 export function inkActor(k, root, c, s, chairPose) {
   const m2d = s.look === "M2D";
   const toon = s.look === "Toon" || m2d;
@@ -543,6 +544,41 @@ export function inkActor(k, root, c, s, chairPose) {
       : null;
     if (stageTwoPose) { acting.squash = (acting.squash || 0) + (stageTwoPose.squash - 1);
       acting.tilt = (acting.tilt || 0) + stageTwoPose.lean * stageTwoPose.envelope; }
+    // Shown = product: stage-two cast draws its authored plate (the exact
+    // render shown for approval), not the generic rig below. The plate is
+    // embedded as text (stageTwoPlates.js) because binary PNG pushes were
+    // dropped, which is why the product Shinchan differed from the render.
+    // Opt out per shot with stageTwoPlate:false.
+    const plate = (c.card && s.stageTwoPlate !== false) ? plateImage(c.id) : null;
+    if (plate) {
+      const meta = stageTwoPlates[c.id];
+      const sideP = walk ? 1 : direction;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.setTransform(320 * sideP, 0, 0, 320, 352, 1043);
+      oval(0, 0.012, 0.468, 0.044, "#240d363d", 0);
+      const squash = Math.max(-0.18, Math.min(0.18, acting.squash || 0));
+      const bob = walk ? -Math.abs(Math.sin(beat * (run ? 11 : 7))) * 0.05
+        : Math.sin(beat * 3) * 0.008;
+      const baseH = c.kind === "kid" ? 2.15 : c.kind === "dog" ? 1.9 : 3.05;
+      const H = baseH * (1 + squash * 0.5) * (seat > 0.5 ? 0.86 : 1);
+      const W = H * (meta.w / meta.h) * (1 - squash * 0.5);
+      ctx.save();
+      ctx.translate(0, bob);
+      ctx.rotate((acting.tilt || 0) * 0.5);
+      ctx.drawImage(plate, -W / 2, -H, W, H);
+      ctx.restore();
+      if (toon) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.save();
+        ctx.globalCompositeOperation = "source-atop";
+        ctx.fillStyle = paperPattern;
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.restore();
+      }
+      tex.needsUpdate = true;
+      return;
+    }
     const side = walk ? 1 : direction;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
