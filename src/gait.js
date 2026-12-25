@@ -122,6 +122,7 @@ export function gait(action, t, seat = 0, u = 0.5) {
             : 0.941 - 0.3 * seat;
   return {
     moving,
+    phase,
     run,
     sample,
     travel: moving ? phase * stride : 0,

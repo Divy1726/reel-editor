@@ -3,17 +3,15 @@ import assert from "node:assert/strict";
 try {
   await page.goto("http://127.0.0.1:5173/");
   const result = await page.evaluate(
-    async (actions) => {
+    async ({ actions, look, enabled }) => {
       const { stage } = await import("/src/clayStage.js");
       const { originals, guestCast } = await import("/src/characters.js");
       const { politicalCast } = await import("/src/politicalCast.js");
       const { stageTwoCast } = await import("/src/stageTwoCast.js");
-      const cast = [
-        ...originals,
-        ...guestCast,
-        ...stageTwoCast,
-        ...politicalCast,
-      ];
+      const cast =
+        look !== "M2D"
+          ? stageTwoCast
+          : [...originals, ...guestCast, ...stageTwoCast, ...politicalCast];
       const out = stage(
         document.createElement("canvas"),
         270,
@@ -32,7 +30,8 @@ try {
               actor: role,
               who: role,
               action,
-              look: "M2D",
+              look,
+              performanceLayer: enabled,
               place: "Home",
               lens: "Wide",
               crowd: "Off",
@@ -53,19 +52,28 @@ try {
                 [0.4, 0.8, "A"],
                 [0.8, 4, "F"],
               ],
-              observeInk: (sample) => samples.push(sample),
+              observeInk: (sample, side) => samples.push({ ...sample, side }),
             },
             { Boy: c, Girl: c },
             true,
           );
           for (const at of [0.21, 0.5, 3.25]) draw(at, 0.8);
           const valid =
-            samples.length === 3 &&
+            samples.length === (action === "Hug" ? 6 : 3) &&
+            samples.filter((v) => v.side === role).length === 3 &&
             samples.every(
-              (v, i) =>
+              (v) =>
                 [v.angle, v.gaze, v.mouth].every(Number.isFinite) &&
+                (!c.stageTwo ||
+                  (!enabled
+                    ? !v.stagePose
+                    : Number.isFinite(v.stagePose?.envelope) &&
+                      (!["Walk", "Run", "Sit"].includes(action) ||
+                        v.stagePose.legs?.length === 2) &&
+                      (!["Call", "Drink", "Hug"].includes(action) ||
+                        Number.isFinite(v.stagePose.contact?.contactError)))) &&
                 (action === "Listen" ? v.gaze > 0 : v.gaze < 0) &&
-                (action === "Listen" || i === 1
+                (action === "Listen" || v.side !== role || v.t === 0.5
                   ? v.mouth < 0.05
                   : v.mouth > 0.05),
             );
@@ -73,15 +81,40 @@ try {
             faults.push([
               c.id,
               action,
-              samples.map((v) => [v.gaze, v.mouth, v.angle]),
+              samples.map((v) => [
+                v.side,
+                v.t,
+                v.gaze,
+                v.mouth,
+                v.angle,
+                v.stagePose?.clip,
+                v.stagePose?.contact?.contactError,
+              ]),
             ]);
         }
       }
       return { count: cast.length, faults };
     },
-    process.env.FULL_CAST
-      ? ["Walk", "Run", "Sit", "Dance", "Check phone", "React"]
-      : ["Talk", "Listen", "Point"],
+    {
+      look: process.env.CAST_LOOK || "M2D",
+      enabled: !process.env.ACTING_OFF,
+      actions: process.env.PAIR_ONLY
+        ? ["Hug"]
+        : process.env.FULL_CAST
+          ? [
+              "Walk",
+              "Run",
+              "Sit",
+              "Dance",
+              "Check phone",
+              "React",
+              "Call",
+              "Drink",
+              "Hug",
+              "Turn",
+            ]
+          : ["Talk", "Listen", "Point"],
+    },
   );
   console.log(
     result.count,
@@ -89,7 +122,10 @@ try {
     result.faults.length,
     "failed checks",
   );
-  assert.ok(result.count >= 40);
+  assert.equal(
+    result.count,
+    process.env.CAST_LOOK && process.env.CAST_LOOK !== "M2D" ? 17 : 40,
+  );
   assert.deepEqual(result.faults.slice(0, 4), []);
   assert.deepEqual(errors, []);
 } finally {

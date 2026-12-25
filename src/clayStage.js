@@ -803,10 +803,11 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
             ? chair(k, scene)
             : null;
         const ink = flatCast(s.look, person);
+        if (ink && s.look==="Ink" && s.observeInk) shot.observeInk=sample=>s.observeInk(sample,role);
         if (ink && (s.look==="Toon" || s.look==="M2D")) {
           if(seat) seat.visible=false;
           const observe=trackDrawing(coverage,shot);
-          shot.observeInk=s.observeInk ? sample=>{observe(sample);s.observeInk(sample);} : observe;
+          shot.observeInk=s.observeInk ? sample=>{observe(sample);s.observeInk(sample,role);} : observe;
         }
         if (s.subtle) shot.marks = false;
         const outfit = member?.outfit || s.costumes?.[role];

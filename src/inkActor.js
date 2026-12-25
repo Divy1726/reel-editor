@@ -35,9 +35,12 @@ import { stageProp } from "./rig/stageArt.js";
 import { paintArm } from "./rig/inkArm.js";
 import { bodyFor, postureFor, applyPosture, projectedArm, traceTorso } from "./pure2d/body.js";
 import { headAnchors, solvePropContact, qaPropContact } from "./pure2d/propContact.js";
+import { bindStageRig, stagePose, contactPole } from "./pure2d/stageTwoEvaluator.js";
 import { loadStageSheet, drawSheetActor, drawSheetHead, drawTailoring } from "./rig/stageSvg.js";
 export async function inkActor(k, root, c, s, chairPose) {
   const art = c.stageTwo && ["M2D","Toon","Ink"].includes(s.look) ? await loadStageSheet(c) : null;
+  const stageRig = art && !s.cardPreview && s.stageTwoEvaluator !== false &&
+    s.pure2d !== false && s.performanceLayer !== false ? bindStageRig(art) : null;
   const m2d = s.look === "M2D";
   const toon = s.look === "Toon" || m2d || !!art;
   const adult = toon && !!c.portrait;
@@ -577,7 +580,6 @@ export async function inkActor(k, root, c, s, chairPose) {
     const posture = applyPosture(body,
       postureFor(s, { seat, walk }), { t: beat });
     oval(posture.hipShift, 0, 0.468, 0.044, "#240d363d", 0);
-    const headTilt = acting.head * .26 + acting.tilt + (B?.m2d?.headTilt || 0) + (B?.m2d?.frame.boil || 0);
     const rawSpeech = speechPose(s,t,volume);
     let speech = track ? track.speak(t,volume,rawSpeech) : rawSpeech;
     const drop = B?.m2d?.motion?.jawDrop;
@@ -591,9 +593,23 @@ export async function inkActor(k, root, c, s, chairPose) {
       if (uni.tremble) ctx.translate(uni.tremble, 0);
     }
     const eyes = art && eyePose(u,beat,acting,B);
+    const intensity=actingGain(s)*(s.intensity ?? 1)*(s.subtle ? .42:1)*(s.passive ? .6:1);
+    const pose=stageRig && stagePose(stageRig,s,t,{
+      action:a,walk,run,seat,call,phase:g.phase,mood:m,legAt:q=>leg(g,q),
+      gain:Math.max(0,Math.min(1.5,intensity)),speech,gaze:eyes.gaze,
+    });
+    const headTilt = acting.head * .26 + acting.tilt + (B?.m2d?.headTilt || 0) + (B?.m2d?.frame.boil || 0);
     const performance = art && s.pure2d !== false && !s.cardPreview && s.performanceLayer !== false
-      ? stageTwoFrame(c,s,t,{intensity:actingGain(s)*(s.intensity ?? 1)*(s.subtle ? .42:1)*(s.passive ? .6:1),leanDir:direction})
+      ? stageTwoFrame(c,s,t,{intensity,leanDir:direction})
       : null;
+    // Replace the sheet's root accent instead of applying a second transform.
+    if (pose && performance && pose.clip !== "idle") {
+      performance.sheet.lean = pose.lean*direction;
+      performance.sheet.scaleY = pose.squash + .008*sin(t*2.1);
+      performance.sheet.scaleX = 2-pose.squash;
+      performance.sheet.translateY = 0;
+      performance.face.brow += (pose.clip==="angry" ? -.5 : .25)*pose.envelope;
+    }
     const frame = art && { performance, speech,
       acting:s.cardPreview ? null : eyes.acting,
       expression:s.cardPreview ? null : expressionAt(s,t,u,eyes.acting,design),
@@ -614,7 +630,7 @@ export async function inkActor(k, root, c, s, chairPose) {
     if (art && cardPose) {
       if(!s.cardPreview) applyBodyMotion();
       drawSheetActor(ctx,art,frame);
-      s.observeInk?.({t,mood:m,angle:headTilt+(performance?.head.tilt||0),hand:B.hand,delta:B.delta,gaze:B.gaze,mouth:frame.speaking ? speech.volume : 0,stageTwo:performance});
+      s.observeInk?.({t,mood:m,angle:headTilt+(performance?.head.tilt||0),hand:B.hand,delta:B.delta,gaze:B.gaze,mouth:frame.speaking ? speech.volume : 0,stageTwo:performance,stagePose:pose});
       tex.needsUpdate=true;
       return;
     }
@@ -633,7 +649,7 @@ export async function inkActor(k, root, c, s, chairPose) {
     const hip = fixedLegs ? (art.hip-art.floor)*art.scale : -g.height;
     if (fixedLegs) drawTailoring(ctx,art,true);
     else for (const q of [-1, 1]) {
-      const { ankle, knee, angle } = leg(g, q);
+      const { ankle, knee, angle } = pose?.legs?.[q<0?0:1] ?? leg(g, q);
       const proj = (p) => (walk ? p.z : p.x + p.z * 0.27);
       // Keep shoes apart and planted throughout a sit/stand transition.
       // Draw both knees slightly forward in the actor's facing direction.
@@ -692,7 +708,7 @@ export async function inkActor(k, root, c, s, chairPose) {
     // Read the live cutout transform, including spring motion and nod.
     if (toon) {
       ctx.save();
-      rig.head(ctx, B, beat, headTilt, acting.nod);
+      rig.head(ctx, B, beat, headTilt+(pose?.lean||0), acting.nod);
       ctx.restore();
     }
     const h = rig?.nodes.head;
@@ -905,10 +921,14 @@ export async function inkActor(k, root, c, s, chairPose) {
       }
       // Single body table: socket inside shoulder cap at torso edge,
       // cap+seam+clavicle drawn over the joint (reference construction).
-      const [sx, sy] = tailored ? [q*art.shoulder*art.scale,(art.shoulderY-art.hip)*art.scale]
+      const socket = stageRig?.anchors[q<0 ? "shoulder_l" : "shoulder_r"];
+      const [sx, sy] = socket ? [(socket[0]-.5)*stageRig.width*art.scale,(socket[1]-stageRig.anchors.hip)*stageRig.height*art.scale]
+        : tailored ? [q*art.shoulder*art.scale,(art.shoulderY-art.hip)*art.scale]
         : (q < 0 ? posture.left : posture.right).socket;
       let depth = 0;
       if (!driving) {
+        if(pose && ((q<0 && propSol) || (a==="Hug" && goal)))
+          [ex,ey]=contactPole(pose,sx,sy,x,y,ex,ey,body);
         const solved = projectedArm(body,[sx,sy],[x,y],[ex,ey]);
         [ex, ey] = solved.elbow;
         if (!(q < 0 && propSol)) [x, y] = solved.hand;
@@ -1172,6 +1192,7 @@ export async function inkActor(k, root, c, s, chairPose) {
         t,
         mood: m,
         angle: rig.nodes.head.rotation,
+        stagePose:pose,
         propContact: propSol ? qaPropContact(propSol, anchors) : null,
         hand: B.lift,
         delta: B.delta,

@@ -131,7 +131,7 @@ const sheets = {
     159,
     [301, 325, 51],
     263,
-    "l46-48 b49-59 a60 r61 b62-65 h66-83 b84 h85 b86-87",
+    "l46-48 b49-58 b64-65 h66-83 b84 h85 a60 r61",
     "81-82",
     "",
   ],
@@ -191,7 +191,7 @@ const tailoring = {
   peter: [698, 138, 427, "271.0-9 272"],
   brian: [716, 88, 491, "269-271 287-292"],
   lois: [591, 78, 387, "278-289 294-295"],
-  "johnny-bravo": [585, 170, 382, "52-59 64-65"],
+  "johnny-bravo": [585, 170, 382, "52-58 64-65"],
   mitzi: [548, 62, 341, "54-63 66"],
   popeye: [635, 88, 474, "229-233"],
   olive: [488, 38, 365, "230"],
@@ -280,6 +280,9 @@ async function loadSheet(c) {
   const [floor, neck, width, oldMouth, oldEye, parts, lipIds, eyeIds] =
     sheets[id];
   const overlay = root.querySelector("#replica-face-pass");
+  // The original head already has a swept hair silhouette, separate lenses,
+  // temples, nose and a removable grin. The later patch paints a second face.
+  if (id === "johnny-bravo") overlay?.remove();
   const mouth =
     {
       joey: [300, 241, 37],
@@ -288,7 +291,7 @@ async function loadSheet(c) {
       lois: [300, 288, 27],
       mitzi: [302, 256, 20],
       brian: [379, 332, 50],
-      "johnny-bravo": [300, 329, 47],
+      "johnny-bravo": [300, 324, 47],
       shinchan: [308, 402, 63],
       olive: [300, 282, 13],
     }[id] || oldMouth;
@@ -306,7 +309,7 @@ async function loadSheet(c) {
   const layers = parts
     .split(" ")
     .map((part) => [part[0], elements(root, part.slice(1))]);
-  if (overlay) layers.push(["h", [overlay]]);
+  if (overlay?.parentNode) layers.push(["h", [overlay]]);
   fitCardOutfit(root, layers, c, neck, tailoring[id][0], tailoring[id][1]);
   const defs = Array.from(root.children).filter((e) =>
     ["defs", "style"].includes(e.localName),
