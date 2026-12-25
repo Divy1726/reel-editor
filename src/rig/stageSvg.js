@@ -325,9 +325,21 @@ async function loadSheet(c) {
   const lips = feature("lip", lipIds),
     eyes = feature("eyes", eyeIds),
     brows = feature("brows", "");
-  const [lip, eyesLayer, browLayer] = await Promise.all([
+  // Indices within each authored eye group. Highlights must follow the iris,
+  // while glasses, eyelashes and sclera stay anchored to the head.
+  const indices = {
+    "ai-chan":"all", shinchan:"all", nobita:"all", brian:[3,4],
+    dekisugi:[2,3,4,5], joey:[1,2,3,5,6,7], lois:[2,3],
+    "mean-man":[1,2], mitzi:[1], monica:[1,2,3,6,7,8],
+    rachel:[1,2,3,6,7,8], nene:[2,3], peter:[4,5], popeye:[1],
+    shizuka:[2,3,4,5,6,7],
+  }[id];
+  const pupils = eyes.filter((_,i)=>indices==="all" || indices?.includes(i));
+  const fixed = eyes.filter(n=>!pupils.includes(n));
+  const [lip, eyesLayer, pupilLayer, browLayer] = await Promise.all([
     decode(root, defs, lips),
-    eyes.length && decode(root, defs, eyes),
+    fixed.length && decode(root, defs, fixed),
+    pupils.length && decode(root, defs, pupils),
     brows.length && decode(root, defs, brows),
   ]);
   for (const node of [...lips, ...eyes, ...brows])
@@ -356,6 +368,7 @@ async function loadSheet(c) {
     drawings,
     lip,
     eyesLayer,
+    pupilLayer,
     browLayer,
     hip,
     shoulder,
@@ -391,20 +404,38 @@ function paint(ctx, part) {
   if (part) ctx.drawImage(part.bitmap, part.left, part.top);
 }
 function features(ctx, art, frame) {
-  const { speech, blink, mood } = frame;
+  drawFeatures(ctx,art,frame);
+  if (frame.overlay) {
+    ctx.save();
+    ctx.translate(300,art.eye);
+    ctx.scale(art.width/.92,art.width/.92);
+    frame.overlay();
+    ctx.restore();
+  }
+}
+function drawFeatures(ctx,art,frame) {
+  const { speech, blink=0, mood, acting, expression } = frame;
+  const motion=acting && frame.beat?.m2d;
+  const squint=Math.min(.5,Math.max(0,acting?.squint||0));
+  const wide=Math.min(.26,Math.max(0,expression?.wide||0));
   const [x, y, r] = art.mouth;
   const face = frame.performance?.face;
   if (art.browLayer) {
     ctx.save();
-    ctx.translate(0, -(face?.brow || 0) * 5);
+    ctx.translate(0, -(face?.brow || 0) * 5 - Math.max(-7,Math.min(7,(acting?.brow||0)*art.width)));
     paint(ctx, art.browLayer);
     ctx.restore();
   }
-  if (art.eyesLayer) {
+  if (art.eyesLayer || art.pupilLayer) {
     ctx.save();
     const pop = face ? 1 + face.eyePop - frame.performance.identity.eyes : 1;
-    pivot(ctx, 300, art.eye, 0, 1 + (pop - 1) * 0.28, pop * (1 - 0.95 * blink));
-    paint(ctx, art.eyesLayer);
+    pivot(ctx, 300, art.eye, 0, 1 + (pop - 1) * 0.28, pop * Math.max(.46,Math.min(1.29,(motion?.open??1)+wide-squint)) * (1 - 0.95 * Math.min(1,blink)));
+    if (art.eyesLayer) paint(ctx, art.eyesLayer);
+    if (art.pupilLayer) {
+      ctx.translate(Math.max(-5,Math.min(5,(frame.gaze||0)*art.width*.38)),
+        Math.max(-3,Math.min(3,(acting?.lower||0)*art.width*.12)));
+      paint(ctx,art.pupilLayer);
+    }
     ctx.restore();
   }
   if (frame.sunglasses && art.id !== "johnny-bravo") {
@@ -434,7 +465,7 @@ function features(ctx, art, frame) {
   if (
     !open &&
     !frame.speaking &&
-    !/Sad|Angry|Nervous|Shocked|Confused/.test(mood)
+    !/Sad|Angry|Nervous|Shocked|Confused|Embarrassed|Deadpan|Suspicious|Smirk|Scared|Worried|Frustrated/.test(mood)
   ) {
     paint(ctx, art.lip);
     return;
@@ -443,21 +474,21 @@ function features(ctx, art, frame) {
   ctx.translate(x, y);
   const mouthGain = face && open ? Math.min(1.32, face.mouthScale) : 1;
   ctx.scale(
-    r * (1 - 0.44 * round) * (1 + (mouthGain - 1) * 0.42),
+    r * (1 + Math.max(-.1,Math.min(.13,(motion?.channels.mouthWidth||0)*.17))) * (1 - 0.44 * round) * (1 + (mouthGain - 1) * 0.42),
     r * mouthGain,
   );
   ctx.lineWidth = Math.max(0.045, 2.7 / r);
   ctx.strokeStyle = "#251519";
   ctx.fillStyle = "#591e2b";
   ctx.beginPath();
-  const smile = /Happy|Smirk|Laugh/.test(mood)
+  const smile = (motion?.frame.corner||0) + (expression?.gain ?? 1) * (/Happy|Smirk|Laugh/.test(mood)
     ? 0.21
-    : /Sad|Angry|Nervous/.test(mood)
+    : /Sad|Angry|Nervous|Worried|Frustrated/.test(mood)
       ? -0.16
-      : 0;
+      : 0);
   const h = open > 0.03 ? 0.09 + open * 0.52 : 0;
   ctx.moveTo(-0.9, 0);
-  ctx.quadraticCurveTo(0, smile - h, 0.9, 0);
+  ctx.quadraticCurveTo(0, smile - h, 0.9, -(expression?.asymmetry || 0)*5);
   if (h) {
     ctx.quadraticCurveTo(0, smile + 1.75 * h, -0.9, 0);
     ctx.fill();
@@ -528,11 +559,13 @@ export function drawSheetActor(ctx, art, frame) {
   const strength = Math.min(1, beat.energy * beat.build);
   const breathe = Math.sin(t * 3.3) * 0.006;
   const lean =
+    Math.max(-.09,Math.min(.09,(beat.m2d?.lean||0)*.56)) +
     (motion?.sheet.lean || 0) +
     (signature?.shake || 0) * 0.018 * strength * Math.sin(t * 31) +
     (signature?.lean || 0) * 0.21 * strength +
     0.009 * Math.sin(t * 2.8);
   const flex =
+    Math.max(-.055,Math.min(.055,-(beat.m2d?.squash||0)*.35)) +
     ((signature?.stretch || 0) - (signature?.squash || 0)) * 0.29 * strength;
   const headScale = motion ? 1 + motion.head.scale - motion.identity.head : 1;
   const head = () =>
@@ -540,26 +573,28 @@ export function drawSheetActor(ctx, art, frame) {
       ctx,
       300,
       art.neck,
-      Math.max(-0.18, Math.min(0.18, tilt + (motion?.head.tilt || 0))) +
+      Math.max(-0.18, Math.min(0.18, tilt + (art.pupilLayer ? 0 : (frame.gaze||0)*.75) + (motion?.head.tilt || 0))) +
         0.012 * Math.sin(t * 2.3),
       headScale,
       headScale,
     );
   const spine = () =>
-    pivot(ctx, 300, hip, lean, 1 - flex * 0.3, 1 + breathe + flex);
+    pivot(ctx, 300, hip, lean, 1 - flex * 0.3 + (beat.m2d?.puff||0)*.035, 1 + breathe + flex);
   for (const part of art.drawings) {
     ctx.save();
     if (part.kind !== "l") spine();
     if (part.kind === "h") head();
     if (part.kind === "a" || part.kind === "r") {
       const side = part.kind === "a" ? -1 : 1;
+      const hand = side<0 ? beat.m2d?.handL : beat.m2d?.handR;
       const lift = (signature?.armRaise || 0) + (signature?.propLift || 0);
       pivot(
         ctx,
         300 + side * art.shoulder,
         art.shoulderY,
         side *
-          (0.024 * Math.sin(t * 4) +
+          (Math.max(-.22,Math.min(.22,(hand?.x||0)*side*.45-(hand?.y||0)*.65)) +
+            0.024 * Math.sin(t * 4) +
             (motion
               ? 0.5 * motion.arms.swing - 0.46 * motion.arms.followThrough
               : 0) +

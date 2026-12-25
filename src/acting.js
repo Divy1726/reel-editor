@@ -28,7 +28,7 @@ function articulate(s, t, level) {
   const at = (s.start || 0) + t;
   const retake = s.retakeWindows?.some(([a, b]) => at >= a && at < b);
   if (
-    s.offscreen ||
+    s.offscreen || s.passive || s.action === "Listen" ||
     level <= 0 ||
     !Number.isFinite(level) ||
     (!retake && at < (s.words?.[0]?.at ?? -Infinity) - 0.028) ||

@@ -210,17 +210,7 @@ export async function inkActor(k, root, c, s, chairPose) {
     oval(0, 0.148, 0.013, 0.013, paper, 0);
     ctx.restore();
   };
-  function head(t, u, vol, beat, accent, acting, rounding, B, speech) {
-    const sway = hairMotion(s, t, acting, design);
-    const face = expressionAt(s, t, u, acting, design);
-    if (style === "ponytail") {
-      ctx.save();
-      ctx.translate(-0.28, -0.3);
-      ctx.rotate(sway);
-      oval(-0.206, 0.211, 0.154, 0.426, hair, 0.023, 0.21);
-      oval(-0.057, 0.013, 0.075, 0.105, jacket, 0.019, 0.33);
-      ctx.restore();
-    }
+  function eyePose(u,beat,acting,B) {
     const blink = Math.max(
       acting.blink,
       Math.pow(
@@ -254,6 +244,25 @@ export async function inkActor(k, root, c, s, chairPose) {
           squint:acting.squint+motion.frame.squint*.4,lower:acting.lower+(motion.channels.gazeY||0)*.12};
       }
       B.gaze = gaze;
+    }
+    return {blink,gaze,acting};
+  }
+  function head(t, u, vol, beat, accent, acting, rounding, B, speech) {
+    const sway = hairMotion(s, t, acting, design);
+    const face = expressionAt(s, t, u, acting, design);
+    if (style === "ponytail") {
+      ctx.save();
+      ctx.translate(-0.28, -0.3);
+      ctx.rotate(sway);
+      oval(-0.206, 0.211, 0.154, 0.426, hair, 0.023, 0.21);
+      oval(-0.057, 0.013, 0.075, 0.105, jacket, 0.019, 0.33);
+      ctx.restore();
+    }
+    const eyes=eyePose(u,beat,acting,B);
+    const {blink,gaze}=eyes;
+    acting=eyes.acting;
+    if (toon) {
+      const motion=B.m2d;
       ctx.save();
       if (c.stageTwo) {
         const ratio = parseFloat(c.deepDetail.body.head_body.split(":")[1]) || 3.4;
@@ -573,20 +582,37 @@ export async function inkActor(k, root, c, s, chairPose) {
     let speech = track ? track.speak(t,volume,rawSpeech) : rawSpeech;
     const drop = B?.m2d?.motion?.jawDrop;
     if(drop && !speech.volume && !speech.shape) speech={...speech,volume:drop*.55,round:.65};
-    const performance = art && !s.cardPreview && s.performanceLayer !== false
+    const uni = canvasAdapter(acting.universal, s.look);
+    function applyBodyMotion() {
+      if (!uni) return;
+      ctx.translate(uni.translateX, uni.translateY);
+      ctx.rotate(uni.rotate + uni.spin);
+      ctx.scale(uni.scaleX, uni.scaleY);
+      if (uni.tremble) ctx.translate(uni.tremble, 0);
+    }
+    const eyes = art && eyePose(u,beat,acting,B);
+    const performance = art && s.pure2d !== false && !s.cardPreview && s.performanceLayer !== false
       ? stageTwoFrame(c,s,t,{intensity:actingGain(s)*(s.intensity ?? 1)*(s.subtle ? .42:1)*(s.passive ? .6:1),leanDir:direction})
       : null;
-    const frame = art && { performance, speech, print:c.print, side, sunglasses:s.sunglasses, blink: Math.max(acting.blink || 0, B?.m2d?.frame.blink || 0),
-      speaking: !s.cardPreview && !s.offscreen && !s.passive && (s.who === s.side || s.presenter) &&
+    const frame = art && { performance, speech,
+      acting:s.cardPreview ? null : eyes.acting,
+      expression:s.cardPreview ? null : expressionAt(s,t,u,eyes.acting,design),
+      gaze:s.cardPreview ? 0 : eyes.gaze,
+      overlay:m2d && s.marks!==false && !s.subtle && !s.cardPreview
+        ? ()=>k.motion.drawM2DOverlays(ctx,s,B.build*B.energy,adult) : null,
+      print:c.print, side, sunglasses:s.sunglasses, blink: Math.max(eyes.blink || 0, B?.m2d?.frame.blink || 0),
+      speaking: a !== "Listen" && !s.cardPreview && !s.offscreen && !s.passive && (s.who === s.side || s.presenter) &&
         !!(s.words?.length || s.text?.trim() || s.mouthCues?.length || volume > 0),
       tilt: headTilt, beat:B, t, signature, mood:m };
     // Keep the complete illustrated silhouette when the script permits the authored pose.
     // For articulated actions the same separated head follows the IK skeleton below.
+    const foldPose = B?.m2d?.preset === "unimpressed-hold" && !s.drink && ["Talk","Stand","Listen","React"].includes(a);
     const cardPose = s.cardPreview || (
-      !seat && !walk && !driving && !call && !s.drink && !crossed && !handsUp &&
+      !foldPose && B?.m2d?.preset !== "facepalm" && !seat && !walk && !driving && !call && !s.drink && !crossed && !handsUp &&
       ["Stand","Talk","Listen","React","Laugh","Cry","Argue"].includes(a) &&
       (!s.gesture || ["Auto","Easy","None"].includes(s.gesture)));
     if (art && cardPose) {
+      if(!s.cardPreview) applyBodyMotion();
       drawSheetActor(ctx,art,frame);
       s.observeInk?.({t,mood:m,angle:headTilt+(performance?.head.tilt||0),hand:B.hand,delta:B.delta,gaze:B.gaze,mouth:frame.speaking ? speech.volume : 0,stageTwo:performance});
       tex.needsUpdate=true;
@@ -653,13 +679,7 @@ export async function inkActor(k, root, c, s, chairPose) {
       ctx.scale(1 - squash * 0.5, 1 + squash * 0.5);
     }
     // Universal Performance Layer (all canvas looks, adult-damped upstream)
-    const uni = canvasAdapter(acting.universal, s.look);
-    if (uni) {
-      ctx.translate(uni.translateX, uni.translateY);
-      ctx.rotate(uni.rotate + uni.spin);
-      ctx.scale(uni.scaleX, uni.scaleY);
-      if (uni.tremble) ctx.translate(uni.tremble, 0);
-    }
+    applyBodyMotion();
     ctx.rotate(
       (walk ? (run ? 0.196 : 0.077) : 0.013 * sin(beat * 3)) +
         0.21 * seat * (1 - seat) * 4,
@@ -842,7 +862,7 @@ export async function inkActor(k, root, c, s, chairPose) {
             line(dark, 0.012, x - 0.081, y + 0.184, x + 0.015, y + 0.074);
           }
         }
-        if (!call && !phonePose(a) && (crossed || ["Arms crossed","Fold arms"].includes(a) || (B.m2d?.preset === "unimpressed-hold" && !s.drink && ["Talk","Stand","Listen","React"].includes(a)))) {
+        if (!call && !phonePose(a) && (crossed || ["Arms crossed","Fold arms"].includes(a) || foldPose)) {
           x = -q * 0.25;
           y = -0.401 + q * 0.069;
           ex = q * 0.375;
@@ -1104,7 +1124,7 @@ export async function inkActor(k, root, c, s, chairPose) {
       ctx.restore();
     } else if (!top) printText(ctx, c.print, 0.01, -0.36, 0.46);
     const leftGrip = walk ? null : arm(-1);
-    const folded = !call && !phonePose(a) && (crossed || ["Arms crossed","Fold arms"].includes(a));
+    const folded = !call && !phonePose(a) && (crossed || foldPose || ["Arms crossed","Fold arms"].includes(a));
     if (folded) leftGrip?.();
     const rightGrip = arm(1);
     if (art) {

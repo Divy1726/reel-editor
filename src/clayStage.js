@@ -761,7 +761,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           gesture: active ? s.gesture : "Auto",
           side: role,
           observeSpeech: (p,v,at)=>{
-            if(s.scoreCut!=="simulation" && !s.passive && v>.075 && at<(s.speechEnd??s.end) && !s.offscreen && (s.who===role||s.score?.presenter)){
+            if(s.scoreCut!=="simulation" && !shot.passive && shot.action!=="Listen" && v>.075 && at<(s.speechEnd??s.end) && !s.offscreen && (s.who===role||s.score?.presenter)){
               coverage.voiced++;
               if(p.volume>.045)coverage.opened++;
             }
@@ -805,7 +805,8 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
         const ink = flatCast(s.look, person);
         if (ink && (s.look==="Toon" || s.look==="M2D")) {
           if(seat) seat.visible=false;
-          shot.observeInk=trackDrawing(coverage,shot);
+          const observe=trackDrawing(coverage,shot);
+          shot.observeInk=s.observeInk ? sample=>{observe(sample);s.observeInk(sample);} : observe;
         }
         if (s.subtle) shot.marks = false;
         const outfit = member?.outfit || s.costumes?.[role];

@@ -62,7 +62,7 @@ export function trackDrawing(report, s) {
         samples[0].t < 0.06
       ) {
         const speaks =
-          !s.offscreen &&
+          !s.offscreen && !s.passive && s.action !== "Listen" &&
           s.who !== "Narrator" &&
           s.who === (s.side || s.actor) &&
           s.words?.length;

@@ -95,10 +95,10 @@ try {
     ctx.setTransform(150, 0, 0, 150, 150, 440);
     for (const id of ids) {
       const art = await loadStageSheet({ id, stageTwo: true });
-      function render(volume, tilt = 0, speaking = true, performance = null) {
+      function render(volume, tilt = 0, speaking = true, performance = null, gaze = 0) {
         ctx.clearRect(-1, -3, 2, 4);
         drawSheetActor(ctx, art, {
-          performance,
+          performance, gaze,
           t: 0,
           beat: { energy: 1, build: 1 },
           speech: { volume },
@@ -117,6 +117,7 @@ try {
       if (
         !art.drawings.some((p) => p.kind === "h") ||
         open === render(0) ||
+        render(.9,0,true,null,-.048) === render(.9,0,true,null,.051) ||
         open === render(0.9, 0.1) ||
         open !== render(0.9) ||
         rest !== render(0.9, 0, false)

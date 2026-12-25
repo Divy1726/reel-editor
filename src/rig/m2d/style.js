@@ -71,7 +71,7 @@ export function m2dBeat(s, t, baseBeat, adult = false) {
     .match(/(?:^|[| ])m2d\s*:\s*([a-z-]+)/i)?.[1]
     ?.toLowerCase();
   const listener =
-    s.passive || (s.side && s.who && s.who !== s.side && s.who !== "Narrator");
+    s.passive || s.offscreen || s.action === "Listen" || (s.side && s.who && s.who !== s.side && !s.presenter);
   const gestureHit = GESTURE_MAP.find(([re]) => re.test(instruction));
   const stress =
     s.directorBeat?.stress ??
@@ -94,7 +94,7 @@ export function m2dBeat(s, t, baseBeat, adult = false) {
             ? "present-evidence"
             : undefined;
   const bound = presetForBeat({
-    preset: listener ? automatic : named || automatic,
+    preset: s.passive ? automatic : named || automatic,
     mood:
       gestureHit?.[1] === "arms-fly-up"
         ? "shock"
@@ -114,7 +114,7 @@ export function m2dBeat(s, t, baseBeat, adult = false) {
     family: adult ? "adult" : "core",
     vocalAccentTime: stress,
     start: s.start || 0,
-    end: (s.start || 0) + (s.duration || 2),
+    end: s.end > (s.start || 0) ? s.end : (s.start || 0) + (s.duration || 2),
   });
   const sample = bound.sample((s.start || 0) + t);
   const ch = sample.channels || {};

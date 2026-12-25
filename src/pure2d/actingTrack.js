@@ -21,7 +21,7 @@ export function actingTrack(s, c, adult) {
     s.offscreen ||
     s.who === "Narrator" ||
     s.action === "Listen" ||
-    (s.who && s.who !== s.actor);
+    s.passive || (s.who && s.who !== (s.side || s.actor));
   return (t, level, p, f) => {
     const amp = listening ? 0 : Math.max(0, Math.min(1, level || 0));
     const {
