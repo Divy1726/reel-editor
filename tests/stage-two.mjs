@@ -3,6 +3,23 @@ import { stageTwoForRole } from "../src/stageTwoCast.js";
 import assert from "node:assert/strict";
 
 try {
+  // Observe the real preview path, including wardrobe resolution and the
+  // synthetic preview audio. A head on the generic body must fail here.
+  await page.route("**/src/rig/stageSvg.js*", async (route) => {
+    const response = await route.fetch();
+    const source = await response.text();
+    await route.fulfill({
+      response,
+      body: source.replace(
+        "export function drawSheetActor(",
+        `export function drawSheetActor(ctx, art, frame) {
+         drawActor(ctx, art, frame);
+         window.lastCard = {id:art.id, speaking:frame.speaking};
+       }
+       function drawActor(`,
+      ),
+    });
+  });
   await page.goto("http://127.0.0.1:5173/");
   await click("Script to Reel");
   await click("Characters");
@@ -21,6 +38,37 @@ try {
       .getByRole("button", { name: actor.name, exact: true })
       .and(page.locator("[aria-pressed=true]"))
       .waitFor();
+  }
+  for (const mode of ["2D", "M2D"]) {
+    await click(mode);
+    for (const role of ["Boy", "Girl"]) {
+      await click(role);
+      const outfit = page.getByLabel(role + " outfit", { exact: true });
+      await click(role === "Boy" ? "Clay Boy" : "Clay Girl");
+      await outfit.selectOption("hoodie");
+      const actors = stageTwoForRole(role);
+      for (const actor of actors) {
+        await click(actor.name);
+        await page.waitForFunction(
+          (id) => window.lastCard?.id === id && !window.lastCard.speaking,
+          actor.id,
+        );
+        assert.equal(await outfit.inputValue(), "Auto", actor.name);
+        if (process.env.CARD_PREVIEWS) {
+          await page
+            .locator(".sr-view canvas")
+            .first()
+            .screenshot({ path: ".local/" + mode + "-" + actor.id + ".png" });
+        }
+      }
+      await outfit.selectOption("formal");
+      await click(actors[0].name);
+      assert.equal(await outfit.inputValue(), "Auto");
+      await click(actors.at(-1).name);
+      assert.equal(await outfit.inputValue(), "formal");
+      await outfit.selectOption("Auto");
+      await click(actors[0].name);
+    }
   }
   await click("Create");
   assert.equal(

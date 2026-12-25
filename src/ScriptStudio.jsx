@@ -15,7 +15,7 @@ import { MotionLibrary } from "./MotionLibrary.jsx";
 import { SetControls } from "./SetControls.jsx";
 import { DirectionMenu } from "./CastBench.jsx";
 import { carSet, inCar } from "./vehicle.js";
-import { dressShot, wardrobePlan } from "./wardrobe.js";
+import { dressShot, wardrobePlan, wardrobeKey } from "./wardrobe.js";
 import { CastBench, rehearsal, HandMenu, ActingMenu } from "./CastBench.jsx";
 import { Wardrobe } from "./Wardrobe.jsx";
 import "./wardrobe.css";
@@ -423,6 +423,10 @@ function ScriptEditor({ studio, ratio, close, build }) {
     }
     const apply = (actor) => {
       const fields = chooseCharacter(d, role, value);
+      if (tab === "Characters" && stageTwoCast.some(c => c.id === value)) {
+        setPose(rehearsal);
+        zoom(false);
+      }
       const keep = new Set(Object.values(fields.cast));
       const people = d.people.filter((c) => !c.installed || keep.has(c.id));
       if (actor) people.push(actor);
@@ -503,6 +507,8 @@ function ScriptEditor({ studio, ratio, close, build }) {
   // caller's clothing, props or location just because that shot was selected.
   const fittingShot = React.useCallback(
     (r) => {
+      if (inspect && cast[r]?.stageTwo)
+        return { ...demo, place: cast[r].previewPlace, actor: r, who: r, locked: false };
       const visible = (s) =>
         s &&
         (s.actor === r || s.actor === "Both") &&
@@ -530,7 +536,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
         place,
         actor: r,
         who: r,
-        locked: !!(sameSet && !d.wardrobe?.[r] && !printing),
+        locked: !!(sameSet && !d.wardrobe?.[wardrobeKey(r, cast[r])] && !printing),
         wardrobe: undefined,
       };
     },
@@ -625,6 +631,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
               crowd: "Off",
               ...pose,
               inspectDetail: detail,
+              cardPreview: !!person?.stageTwo && pose === rehearsal,
               expression: pose.mood,
               performance: null,
               holdReaction: false,
@@ -680,7 +687,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
       candidate && tryingCast
         ? { ...d, cast: { ...d.cast, [role]: candidate.id } }
         : d,
-      wardrobeRules,
+      inspect && person?.stageTwo ? [] : wardrobeRules,
     );
     if (inspect && person && pose.originalId === person.id)
       dressed.costumes[role] = {
@@ -705,7 +712,7 @@ function ScriptEditor({ studio, ratio, close, build }) {
     pose.originalId,
     role,
   ]);
-  const wardrobeFields = { d, cast, rules: wardrobeRules, scene: fittingShot };
+  const wardrobeFields = { d, cast, rules: inspect && person?.stageTwo ? [] : wardrobeRules, scene: fittingShot };
   const active = activeProfile(studio);
   const recording = preview?.key === voiceKey(d) ? preview.recording : null;
   let story;

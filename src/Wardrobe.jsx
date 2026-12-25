@@ -7,7 +7,7 @@ import {
   lengths,
 } from "./eveningLooks.js";
 import { Shirt } from "lucide-react";
-import { outfits, resolveOutfit, wear } from "./wardrobe.js";
+import { outfits, resolveOutfit, wear, wardrobeKey } from "./wardrobe.js";
 
 const names = Object.fromEntries(outfits.map(({ id, name }) => [id, name]));
 const stageStyles = ["original", "denim", "club", "lounge", "trail", "formal"];
@@ -28,7 +28,8 @@ export function Wardrobe({
   const local = !!shot;
   const base = local ? "Inherit" : "Auto";
   const values = (shot || d).wardrobe || {};
-  const custom = roles.some(
+  const keyFor = (role) => local ? role : wardrobeKey(role, cast[role]);
+  const custom = roles.map(keyFor).some(
     (r) =>
       (values[r]?.style && values[r].style !== base) ||
       values[r]?.color ||
@@ -60,7 +61,7 @@ export function Wardrobe({
       )}
       <div className="sr-wardrobe-list">
         {(activeRole ? [activeRole] : roles).map((role) => {
-          const selected = values[role] || {};
+          const selected = values[keyFor(role)] || {};
           const actorHere = shot?.roleCast?.[role] || cast[role];
           const available = supportsEvening(actorHere, role);
           const current =
@@ -72,7 +73,7 @@ export function Wardrobe({
           const focus = () => preview?.(role);
           const change = (fields) => {
             focus();
-            update({ wardrobe: { ...values, [role]: fields } });
+            update({ wardrobe: { ...values, [keyFor(role)]: fields } });
           };
           const set = (fields) => change({ ...selected, ...fields });
           if (

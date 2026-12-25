@@ -150,11 +150,11 @@ export async function inkActor(k, root, c, s, chairPose) {
   const shape = shapeFor(c);
   const body = bodyFor(c, { adult, shape });
   const outline =
-    !adult && c.cut && c.cut !== "original" &&
+    !art && !adult && c.cut && c.cut !== "original" &&
     Object.values(shape).some(Boolean) &&
     !["long", "coat", "dress"].includes(c.cut);
   const top =
-    !adult && c.cut && c.cut !== "original"
+    !art && !adult && c.cut && c.cut !== "original"
       ? fabric({ ...c, inkFront: true })
       : null;
   const short =
@@ -571,16 +571,17 @@ export async function inkActor(k, root, c, s, chairPose) {
     let speech = track ? track.speak(t,volume,rawSpeech) : rawSpeech;
     const drop = B?.m2d?.motion?.jawDrop;
     if(drop && !speech.volume && !speech.shape) speech={...speech,volume:drop*.55,round:.65};
-    const frame = art && { speech, blink: Math.max(acting.blink || 0, B?.m2d?.frame.blink || 0),
-      speaking: !s.offscreen && !s.passive && (s.who === s.side || s.presenter) &&
+    const frame = art && { speech, print:c.print, side, sunglasses:s.sunglasses, blink: Math.max(acting.blink || 0, B?.m2d?.frame.blink || 0),
+      speaking: !s.cardPreview && !s.offscreen && !s.passive && (s.who === s.side || s.presenter) &&
         !!(s.words?.length || s.text?.trim() || s.mouthCues?.length || volume > 0),
       tilt: headTilt, beat:B, t, signature, mood:m };
     // Keep the complete illustrated silhouette when the script permits the authored pose.
     // For articulated actions the same separated head follows the IK skeleton below.
-    if (art && !seat && !walk && !driving && !call && !s.drink && !crossed && !handsUp &&
-      (!c.outfit || c.outfit === "original") && !c.print?.text && !s.sunglasses &&
+    const cardPose = s.cardPreview || (
+      !seat && !walk && !driving && !call && !s.drink && !crossed && !handsUp &&
       ["Stand","Talk","Listen","React","Laugh","Cry","Argue"].includes(a) &&
-      (!s.gesture || ["Auto","Easy","None"].includes(s.gesture))) {
+      (!s.gesture || ["Auto","Easy","None"].includes(s.gesture)));
+    if (art && cardPose) {
       drawSheetActor(ctx,art,frame);
       s.observeInk?.({t,mood:m,angle:headTilt,hand:B.hand,delta:B.delta,gaze:B.gaze,mouth:speech.volume});
       tex.needsUpdate=true;
@@ -596,7 +597,7 @@ export async function inkActor(k, root, c, s, chairPose) {
       ctx.restore();
     }
     const dance = a === "Dance" && sampleMotion("Dance", beat % 1);
-    const tailored = art && (!c.outfit || c.outfit === "original") && !outline;
+    const tailored = !!art;
     const fixedLegs = tailored && !walk && !seat && !dance && !driving && !chairPose;
     const hip = fixedLegs ? (art.hip-art.floor)*art.scale : -g.height;
     if (fixedLegs) drawTailoring(ctx,art,true);

@@ -1,3 +1,5 @@
+import { fabricKey, fitCardOutfit } from "./stageClothes.js";
+import { printText } from "../shirtPrint.js";
 // Drawing order and pivots in the supplied 600 x 900 SVGs (m2d 9b9a577).
 // Ranges are inclusive element indices, ignoring comments and whitespace.
 // Nested selectors preserve the parent transforms, styles and clip paths.
@@ -266,7 +268,8 @@ async function decode(root, defs, nodes) {
   }
 }
 
-async function loadSheet(id) {
+async function loadSheet(c) {
+  const { id } = c;
   const response = await fetch("/cast/M2D/stage-two/" + id + ".svg");
   if (!response.ok) throw Error("Missing character drawing for " + id);
   const root = new DOMParser().parseFromString(
@@ -274,12 +277,14 @@ async function loadSheet(id) {
     "image/svg+xml",
   ).documentElement;
   const [floor, neck, width, mouth, eye, parts, lipIds, eyeIds] = sheets[id];
-  const defs = Array.from(root.children).filter((e) =>
-    ["defs", "style"].includes(e.localName),
-  );
+
   const layers = parts
     .split(" ")
     .map((part) => [part[0], elements(root, part.slice(1))]);
+  fitCardOutfit(root, layers, c, neck, tailoring[id][0], tailoring[id][1]);
+  const defs = Array.from(root.children).filter((e) =>
+    ["defs", "style"].includes(e.localName),
+  );
   const lips = elements(root, lipIds),
     eyes = elements(root, eyeIds);
   const [lip, eyesLayer] = await Promise.all([
@@ -321,17 +326,18 @@ async function loadSheet(id) {
 }
 export function loadStageSheet(c) {
   if (!c.stageTwo || !Object.hasOwn(sheets, c.id)) return;
-  if (!cache.has(c.id)) {
+  const key = fabricKey(c);
+  if (!cache.has(key)) {
     if (cache.size >= 6) cache.delete(cache.keys().next().value);
     cache.set(
-      c.id,
-      loadSheet(c.id).catch((e) => {
-        cache.delete(c.id);
+      key,
+      loadSheet(c).catch((e) => {
+        cache.delete(key);
         throw e;
       }),
     );
   }
-  return cache.get(c.id);
+  return cache.get(key);
 }
 
 function pivot(ctx, x, y, angle, sx = 1, sy = 1) {
@@ -350,6 +356,25 @@ function features(ctx, art, frame) {
     ctx.save();
     pivot(ctx, 300, art.eye, 0, 1, 1 - 0.95 * blink);
     paint(ctx, art.eyesLayer);
+    ctx.restore();
+  }
+  if (frame.sunglasses && art.id !== "johnny-bravo") {
+    ctx.save();
+    ctx.translate(300, art.eye);
+    ctx.scale(art.width, art.width);
+    ctx.fillStyle = "#182538";
+    ctx.strokeStyle = "#101119";
+    ctx.lineWidth = 0.022;
+    ctx.beginPath();
+    ctx.moveTo(-0.42, -0.065);
+    ctx.lineTo(0.42, -0.065);
+    ctx.stroke();
+    for (const sign of [-1, 1]) {
+      ctx.beginPath();
+      ctx.roundRect(sign * 0.176 - 0.155, -0.09, 0.31, 0.19, 0.074);
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.restore();
   }
   const open =
@@ -467,6 +492,24 @@ export function drawSheetActor(ctx, art, frame) {
       );
     }
     paint(ctx, part);
+    ctx.restore();
+  }
+  if (frame.print?.text?.trim()) {
+    ctx.save();
+    const lower = frame.print.area === "Lower";
+    if (!lower) spine();
+    ctx.translate(
+      300,
+      lower ? hip + 24 : art.shoulderY + (hip - art.shoulderY) * 0.37,
+    );
+    ctx.scale(frame.side || 1, 1);
+    printText(
+      ctx,
+      frame.print,
+      0,
+      0,
+      Math.min(160, art.shoulder * (lower ? 0.68 : 1.12)),
+    );
     ctx.restore();
   }
   ctx.save();

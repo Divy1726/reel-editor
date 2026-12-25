@@ -583,9 +583,16 @@ function directed(t, role) {
   return pick;
 }
 export const validColor = (c) => /^#[0-9a-f]{6}$/i.test(c);
+// Card characters have their own silhouettes. An unrelated saved role outfit
+// would replace their bodies with the standard cutout torso and legs.
+export function wardrobeKey(role, actor) {
+  const id = actor?.id || actor;
+  return stageTwoIds.has(id) ? role + ":" + id : role;
+}
 export function resolveOutfit(s, role, d = {}, rules = wardrobePlan(d)) {
+  const actorKey = wardrobeKey(role, s.roleCast?.[role] || d.cast?.[role]);
   const per = s.wardrobe?.[role],
-    base = d.wardrobe?.[role];
+    base = d.wardrobe?.[actorKey];
   const local =
     per?.style && per.style !== "Inherit"
       ? per
@@ -728,5 +735,6 @@ export function wear(c, look, role) {
     cut: item.cut,
     pattern: item.pattern,
     outfit: item.id,
+    ...(c.stageTwo && validColor(look.color) ? {fabricOverride:true} : {}),
   };
 }

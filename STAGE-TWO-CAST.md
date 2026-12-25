@@ -7,10 +7,15 @@ In M2D and Pure 2D the live actor loads layers from the same SVG. Auto with
 no costume direction keeps the illustrated outfit. Ordinary dialogue keeps
 the card pose with moving head, torso, mouth and available eye and arm layers.
 Actions like walking and phone calls use the illustrated head and garment
-with articulated limbs. Custom outfits replace the illustrated garment.
+with articulated limbs. Outfits use the original fabric outlines, with
+card-specific colors, patterns and tailoring details. A saved Boy or Girl
+outfit no longer replaces a card body. Pick any override again for that
+specific character. Auto follows explicit reel directions during generation.
+Choose Character original to lock the original style. The Characters tab
+auditions the actor independently of the current scene and brief.
 The scene supplies the background. When re-exporting card art, update the
-element ranges in src/rig/stageSvg.js and run node tests/stage-two.mjs. The six clothing
-choices use the existing outfit library. Explicit scenes override preview locations.
+element ranges in src/rig/stageSvg.js and fabric masks in src/rig/stageClothes.js.
+Run node tests/stage-two.mjs and node tests/stage-clothes.mjs. Explicit scenes override preview locations.
 Existing projects retain their chosen actors and must be regenerated for new frames.
 
 The source mentions a PNG proof that is not present in the Git tree. Generate
