@@ -1,3 +1,4 @@
+import { renderPlate } from "./plate.js";
 import { fabricKey, fitCardOutfit } from "./stageClothes.js";
 import { printText } from "../shirtPrint.js";
 // Drawing order and pivots in the supplied 600 x 900 SVGs (m2d be4391a).
@@ -367,6 +368,37 @@ async function loadSheet(c) {
   // Pivot the raised hand and forearm together, even when the shirt
   // sits between them in SVG painter order.
   if (overlay?.parentNode) layers.push(["h", [overlay]]);
+  // Match the newer authored wardrobe on the old separated SVG pieces.
+  const original = fabricKey(c) === id;
+  const palette =
+    original &&
+    {
+      shizuka: { "#ff8fb2": "#ffda7c", "#ef6f97": "#e8ac54" },
+      dekisugi: {
+        "#b9ecd9": "#89cee3",
+        "#7fd3b4": "#66acc4",
+        "#1f6f78": "#164173",
+        "#17545c": "#123057",
+      },
+      nene: {
+        "#ff6fa5": "#ffadb3",
+        "#ff8fb2": "#ffadb3",
+        "#d94f83": "#da717a",
+        "#e8a90e": "#da717a",
+      },
+      shinchan: { "#ffd21f": "#ef3624", "#ffc93c": "#ca201c" },
+      popeye: { "#1673c8": "#103651", "#0f5da6": "#09273d" },
+      "mean-man": {
+        "#1d6fbc": "#eeb332",
+        "#175a9e": "#c78524",
+        "#0f4a86": "#a46716",
+      },
+    }[id];
+  if (palette)
+    for (const node of root.querySelectorAll("[fill]")) {
+      const color = palette[node.getAttribute("fill").toLowerCase()];
+      if (color) node.setAttribute("fill", color);
+    }
   fitCardOutfit(root, layers, c, neck, tailoring[id][0], tailoring[id][1]);
   const defs = Array.from(root.children).filter((e) =>
     ["defs", "style"].includes(e.localName),
@@ -458,6 +490,7 @@ async function loadSheet(c) {
     legWidth,
     armWidth,
     legStyle,
+    trouser: original && { popeye: "#103651", "mean-man": "#eeb332" }[id],
     rear,
     scale: Math.min(2.77 / floor, 0.00338),
   };
@@ -564,6 +597,12 @@ function drawFeatures(ctx, art, frame) {
     }
     ctx.restore();
   }
+  drawMouth(ctx, art, frame, [x, y, r]);
+}
+function drawMouth(ctx, art, frame, [x, y, r], plate = false) {
+  const { speech, mood, acting, expression } = frame;
+  const motion = acting && frame.beat?.m2d;
+  const face = frame.performance?.face;
   const open =
     !frame.speaking || speech.shape === "A" || speech.shape === "X"
       ? 0
@@ -593,7 +632,8 @@ function drawFeatures(ctx, art, frame) {
       (1 + (mouthGain - 1) * 0.42),
     r * mouthGain,
   );
-  ctx.lineWidth = Math.max(0.045, 2.7 / r);
+  ctx.lineWidth = plate ? 0.087 : Math.max(0.045, 2.7 / r);
+  ctx.lineCap = "round";
   ctx.strokeStyle = "#251519";
   ctx.fillStyle = "#591e2b";
   ctx.beginPath();
@@ -687,7 +727,7 @@ export function drawStageLeg(ctx, art, c, q, g, leg, hip, seat, dance) {
     ? knee.z * stride + sx * 0.36
     : (sx + x) * 0.5 + 0.19 * seat;
   const ky = hip * (g.moving ? knee.y / g.height : 0.52) - seat * 0.075;
-  const color = art.legStyle ? c.skin : c.pants || c.bottoms;
+  const color = art.legStyle ? c.skin : art.trouser || c.pants || c.bottoms;
   ctx.save();
   ctx.lineCap = ctx.lineJoin = "round";
   const stroke = (ink, w, from = 0) => {
@@ -780,6 +820,10 @@ export function drawSheetHead(ctx, art, frame) {
   const profile = Math.sin(yaw * Math.PI);
   ctx.translate(0.085 * profile, 0);
   ctx.scale(1 - 0.13 * profile, 1);
+  if (renderPlate(ctx, art, frame, drawMouth, true)) {
+    ctx.restore();
+    return;
+  }
   const scale = 0.92 / art.width;
   ctx.scale(scale, scale);
   ctx.translate(-300, -art.eye);
@@ -817,6 +861,7 @@ export function drawSheetHead(ctx, art, frame) {
   ctx.restore();
 }
 export function drawSheetActor(ctx, art, frame) {
+  if (renderPlate(ctx, art, frame, drawMouth)) return;
   const { tilt, t, beat, signature } = frame;
   const motion = frame.performance;
   const scale = art.scale;

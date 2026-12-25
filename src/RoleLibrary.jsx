@@ -1,3 +1,4 @@
+import { stageTwoPlates } from "./pure2d/stageTwoPlates.js";
 import { characterLooks } from "./characterLooks.js";
 import React, { useState } from "react";
 import {
@@ -93,7 +94,7 @@ export function RoleLibrary({
 }) {
   const [name, setName] = useState("");
   const card = (item) =>
-    item.stageTwo ? "/" + item.card :
+    item.stageTwo ? stageTwoPlates[item.id]?.src || "/" + item.card :
     d.look === "Toon" || d.look === "M2D" || d.look === "Facet"
       ? "/cast/" + d.look + "/" + item.id + ".webp"
       : item.thumbnail || "/cast/" + item.id + ".webp";

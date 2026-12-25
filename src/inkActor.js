@@ -1,3 +1,4 @@
+import { loadPlate } from "./rig/plate.js";
 import { cartoonBeat, toonMouth, toonParts } from "./rig/cartoon.js";
 
 import { canvasAdapter } from "./performance/adapters.js";
@@ -39,6 +40,7 @@ import { bindStageRig, stagePose, contactPole } from "./pure2d/stageTwoEvaluator
 import { loadStageSheet, drawSheetActor, drawSheetHead, drawStageLeg, drawTailoring } from "./rig/stageSvg.js";
 export async function inkActor(k, root, c, s, chairPose) {
   const art = c.stageTwo && ["M2D","Toon","Ink"].includes(s.look) ? await loadStageSheet(c) : null;
+  const plate = art && s.stageTwoPlate !== false ? await loadPlate(c.id) : null;
   const stageRig = art && !s.cardPreview && s.stageTwoEvaluator !== false &&
     s.pure2d !== false && s.performanceLayer !== false ? bindStageRig(art) : null;
   const m2d = s.look === "M2D";
@@ -181,10 +183,10 @@ export async function inkActor(k, root, c, s, chairPose) {
       ? fabric({ ...c, inkFront: true })
       : null;
   const originalArt = art && (!c.outfit||c.outfit==="original") && !c.fabricOverride;
-  const short = originalArt ? !["joey","monica","dekisugi","lois","mitzi"].includes(c.id) :
+  const short = originalArt ? !["joey","monica","lois","mitzi"].includes(c.id) :
     (toon && !adult && !top && !(art && ["joey","monica","dekisugi"].includes(c.id))) ||
     ["tee", "polo", "tank", "dress"].includes(c.cut);
-  const sleeve = originalArt && c.id==="dekisugi" ? "#b9ecd9" : c.pattern === "varsity" ? shirt : jacket;
+  const sleeve = (originalArt && plate && ({dekisugi:"#89cee3",shizuka:"#ffd879",nene:"#ffadb3"})[c.id]) || (c.pattern === "varsity" ? shirt : jacket);
   const girl = s.side === "Girl",
     longHair = ["bob", "bun", "braid", "ponytail"].includes(style),
     cap = style === "cap",
@@ -632,7 +634,7 @@ export async function inkActor(k, root, c, s, chairPose) {
       performance.sheet.translateY = 0;
       performance.face.brow += (pose.clip==="angry" ? -.5 : .25)*pose.envelope;
     }
-    const frame = art && { performance, speech, preview:!!s.cardPreview, yaw:pose?.yaw||0, hair, skin,
+    const frame = art && { plate, originalArt, performance, speech, preview:!!s.cardPreview, yaw:pose?.yaw||0, hair, skin,
       acting:s.cardPreview ? null : eyes.acting,
       expression:s.cardPreview ? null : expressionAt(s,t,u,eyes.acting,design),
       gaze:s.cardPreview ? 0 : eyes.gaze,

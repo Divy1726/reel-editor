@@ -1,17 +1,9 @@
 import { page, browser, errors } from "./browser.mjs";
 import { writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { stageTwoCast as actors } from "../src/stageTwoCast.js";
+import { stageTwoPlates } from "../src/pure2d/stageTwoPlates.js";
 const sources = Object.fromEntries(
-  actors.map((c) => [
-    c.id,
-    execFileSync("git", ["show", "5da3e18:public/" + c.card], {
-      maxBuffer: 8000000,
-    }).toString("utf8")
-      // Upstream joey.svg has an unmatched closing group before the face.
-      .replace(c.id==="joey" ? /<\/g>(?=<g id="replica-face-pass")/ : /$^/,""),
-  ]),
+  Object.entries(stageTwoPlates).map(([id, v]) => [id, v.src]),
 );
 try {
   await page.goto("http://127.0.0.1:5173/");
@@ -28,15 +20,22 @@ try {
     ctx.fillRect(0, 0, sheet.width, sheet.height);
     ctx.fillStyle = "#fff";
     ctx.font = "bold 16px Arial";
-    ["m2d - 5da3e18", "Character preview", "Phone call", "Walk"].forEach(
+    ["m2d - 089b479", "Character preview", "Phone call", "Walk"].forEach(
       (label, i) => ctx.fillText(label, i * 210 + 12, 24),
     );
     ctx.translate(0, 36);
     for (const [i, c] of stageTwoCast.entries()) {
       const image = new Image();
-      image.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(sources[c.id])));
+      image.src = sources[c.id];
       await image.decode();
-      ctx.drawImage(image, 0, i * 310, 204, 306);
+      const w = Math.min(204, (306 * image.width) / image.height);
+      ctx.drawImage(
+        image,
+        (204 - w) / 2,
+        i * 310,
+        w,
+        (w * image.height) / image.width,
+      );
       for (const [j, action] of ["Stand", "Call", "Walk"].entries()) {
         const draw = await out.load(
           {

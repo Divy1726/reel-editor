@@ -864,5 +864,7 @@
 }
 
 .sr-cast-grid img.stage-card {
-  object-position: 50% 34%;
+  object-position: 50% 50%;
+  object-fit: contain;
+  background: #f1dfc3;
 }
