@@ -31,6 +31,7 @@ import { inkHand, handPlan, handFrame } from "./rig/hands.js";
 import { paintArm } from "./rig/inkArm.js";
 import { bodyFor, postureFor, applyPosture, projectedArm, traceTorso } from "./pure2d/body.js";
 import { headAnchors, solvePropContact, qaPropContact } from "./pure2d/propContact.js";
+import { evaluateActor, certifyRig } from "./pure2d/stageTwoEvaluator.js";
 export function inkActor(k, root, c, s, chairPose) {
   const m2d = s.look === "M2D";
   const toon = s.look === "Toon" || m2d;
@@ -529,6 +530,19 @@ export function inkActor(k, root, c, s, chairPose) {
         ? Math.exp(-(((s.start + t - word.at - 0.08) / 0.114) ** 2))
         : 0;
     const acting = performancePose(s, t, u);
+    // Stage-two canonical evaluator (v5, local NO PUSH): one motion authority
+    // for stage-two cast; opt out per shot with stageTwoEvaluator:false.
+    const stageTwoPose = (c.card && c.performance && s.stageTwoEvaluator !== false)
+      ? evaluateActor({ anchors: { mouth: [.5, .2], ear: [.67, .155], hip: .62,
+          shoulder_r: [.74, .31], shoulder_l: [.26, .31] },
+          width: 704, height: 1088, layers: ["head","torso","arm_l","arm_r","leg_l","leg_r","pelvis"],
+          sourceHash: c.id },
+        { clip: walk ? (run ? "run" : "walk") : seat > .5 ? "sit" : call ? "phone"
+            : a === "Drink" ? "drink" : a === "Turn" ? "turn" : shock ? "shock" : "idle",
+          expression: m, viseme: volume > .12 ? "D" : volume > .04 ? "C" : "X" }, t)
+      : null;
+    if (stageTwoPose) { acting.squash = (acting.squash || 0) + (stageTwoPose.squash - 1);
+      acting.tilt = (acting.tilt || 0) + stageTwoPose.lean * stageTwoPose.envelope; }
     const side = walk ? 1 : direction;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
