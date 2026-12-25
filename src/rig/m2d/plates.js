@@ -2,7 +2,7 @@ import metadata from "./backgrounds/index.json";
 import { m2dSetPlate } from "./style.js";
 
 // Emit independent URLs, including in the production worker build.
-const files = import.meta.glob("./backgrounds/variants/*.svg", {
+const files = import.meta.glob(["./backgrounds/variants/*.svg","./backgrounds/*.svg"], {
   eager: true,
   query: "?url",
   import: "default",
@@ -14,11 +14,17 @@ export async function loadPlate(s, w, h) {
   );
   if (!selected) return null;
   const image = new Image();
-  image.src =
-    files[
-      "./backgrounds/variants/" + selected.set + "-" + selected.variant + ".svg"
-    ];
-  await image.decode();
+  const variant = files["./backgrounds/variants/" + selected.set + "-" + selected.variant + ".svg"];
+  const base = files["./backgrounds/" + selected.set + ".svg"];
+  if (!variant && !base) return null;
+  image.src = variant || base;
+  try {
+    await image.decode();
+  } catch (error) {
+    if (!variant || !base || variant === base) throw error;
+    image.src = base;
+    await image.decode();
+  }
   const canvas = document.createElement("canvas");
   canvas.height = Math.min(1920, Math.max(720, h));
   canvas.width = Math.round((canvas.height * w) / h);
