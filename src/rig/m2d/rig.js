@@ -1,3 +1,4 @@
+import {validateSkin} from "./skin.js"
 // Rig spec: loader, validator, hierarchy transforms, and the parameter-only
 // auto-wiring that turns a character JSON (palette/hair/proportions) into a
 // full cutout rig. One schema for core cartoon cast + adult political cast;
@@ -53,7 +54,11 @@ export function validateCharacter(spec) {
   if (spec.emotionIntensity !== undefined && (!isNum(spec.emotionIntensity) || spec.emotionIntensity < 0 || spec.emotionIntensity > 1)) {
     errors.push('emotionIntensity: number in [0,1]');
   }
-  if (spec.rig) errors.push(...validateRig(spec.rig).errors.map((e) => `rig.${e}`));
+  if (spec.rig){
+    const checked=validateRig(spec.rig)
+    errors.push(...checked.errors.map(e=>"rig."+e))
+    warnings.push(...checked.warnings)
+  }
   return { ok: errors.length === 0, errors, warnings };
 }
 
@@ -62,21 +67,32 @@ export function validateRig(rig) {
   const errors = [], warnings = [];
   if (!rig || typeof rig !== 'object') return { ok: false, errors: ['rig must be an object'], warnings };
   if (!Array.isArray(rig.parts) || rig.parts.length === 0) errors.push('parts: non-empty array required');
+  if(errors.length)return {ok:false,errors,warnings}
+  for(const key of ['parts','springs','ikChains']){
+    const items=rig[key]??[]
+    if(!Array.isArray(items)||items.some(v=>!v||typeof v!=='object'))errors.push(key+': expected an array of records')
+  }
+  if(rig.parts.length>512)errors.push('parts: maximum 512')
+  if(errors.length)return {ok:false,errors,warnings}
   const ids = new Set();
   for (const part of rig.parts ?? []) {
-    if (!part.id) { errors.push('parts[]: every part needs an id'); continue; }
+    if (typeof part.id!=="string" || !part.id || part.id in Object.prototype) { errors.push('parts[]: every part needs an id'); continue; }
     if (ids.has(part.id)) errors.push(`parts: duplicate id "${part.id}"`);
     ids.add(part.id);
     for (const field of ['pivot', 'offset']) {
       const v = part[field];
-      if (v !== undefined && (!isNum(v.x) || !isNum(v.y))) errors.push(`part ${part.id}.${field}: {x,y} finite numbers`);
+      if (v !== undefined && (!v || !isNum(v.x) || !isNum(v.y))) errors.push(`part ${part.id}.${field}: {x,y} finite numbers`);
     }
     if (part.size && (!isNum(part.size.w) || !isNum(part.size.h) || part.size.w <= 0 || part.size.h <= 0)) {
       errors.push(`part ${part.id}.size: positive {w,h}`);
     }
+    for(const k of ["scaleX","scaleY","rotation"]) if(part[k]!==undefined && (!isNum(part[k]) || (k!=="rotation" && Math.abs(part[k])<1e-6)))errors.push(part.id+": invalid "+k)
     if (part.z !== undefined && !isNum(part.z)) errors.push(`part ${part.id}.z: number`);
   }
   for (const part of rig.parts ?? []) {
+    if(part.mesh){
+      try{validateSkin(part.mesh,ids)}catch(e){errors.push(part.id+": "+e.message)}
+    }
     if (part.parent != null && !ids.has(part.parent)) errors.push(`part ${part.id}: parent "${part.parent}" not found`);
   }
   // Cycle detection via DFS colouring.
@@ -93,7 +109,7 @@ export function validateRig(rig) {
   for (const id of ids) visit(id, []);
   for (const chain of rig.ikChains ?? []) {
     for (const k of ['root', 'mid', 'end']) if (!ids.has(chain[k])) errors.push(`ikChain ${chain.id ?? '?'}: ${k} "${chain[k]}" not a part`);
-    if (!(chain.l1 > 0) || !(chain.l2 > 0)) errors.push(`ikChain ${chain.id ?? '?'}: l1/l2 must be > 0`);
+    if (!isNum(chain.l1)|| !isNum(chain.l2)|| !(chain.l1 > 0) || !(chain.l2 > 0)) errors.push(`ikChain ${chain.id ?? '?'}: l1/l2 must be > 0`);
     if (chain.maxStretch !== undefined && (!isNum(chain.maxStretch) || chain.maxStretch < 1 || chain.maxStretch > 1.6)) {
       errors.push(`ikChain ${chain.id ?? '?'}: maxStretch in [1,1.6]`);
     }
@@ -102,7 +118,7 @@ export function validateRig(rig) {
       errors.push(`ikChain ${chain.id ?? '?'}: pole {x,y} finite numbers`);
     }
     const jl = chain.jointLimits;
-    if (jl !== undefined && (!isNum(jl.min) || !isNum(jl.max) || jl.min < 0 || jl.max > Math.PI || jl.min >= jl.max)) {
+    if (jl !== undefined && (!jl || !isNum(jl.min) || !isNum(jl.max) || jl.min < 0 || jl.max > Math.PI || jl.min >= jl.max)) {
       errors.push(`ikChain ${chain.id ?? '?'}: jointLimits {min,max} with 0 <= min < max <= PI`);
     }
   }
@@ -114,7 +130,8 @@ export function validateRig(rig) {
     }
   }
   const mouth = rig.variantSets?.mouth;
-  if (mouth) for (const v of MOUTH_VARIANTS) if (!mouth.includes(v)) warnings.push(`variantSets.mouth missing "${v}" (Rhubarb set is A-H + X)`);
+  if (mouth && !Array.isArray(mouth)) errors.push("variantSets.mouth: expected array");
+  else if (mouth) for (const v of MOUTH_VARIANTS) if (!mouth.includes(v)) warnings.push(`variantSets.mouth missing "${v}" (Rhubarb set is A-H + X)`);
   return { ok: errors.length === 0, errors, warnings };
 }
 

@@ -37,7 +37,17 @@ export const landmarks = {
     99,
     108,
   ],
-  joey: [95, 73, 16, 4, "#d5a27a", 49, "M60 0H131V62L107 88H79L60 65Z", 95, 63],
+  joey: [
+    95,
+    73,
+    16,
+    4,
+    "#d5a27a",
+    49,
+    "M60 0H131V61L120 68L110 81L104 87H85L76 78L71 68L60 63Z",
+    95,
+    63,
+  ],
   "johnny-bravo": [
     92,
     123,
@@ -191,23 +201,141 @@ const windows = {
   shizuka: [63, 97, 7, 10],
   mitzi: [106, 106, 5, 3],
 };
+// Native-pixel rectangles above the lashes. Redistribute the existing
+// forehead pixels above and below each brow instead of painting a second one.
+const facialRegions = {
+  joey: {
+    brows: [
+      [140, 111, 220, 161],
+      [225, 111, 290, 161],
+    ],
+    mouth: [160, 246, 286, 284],
+  },
+  rachel: {
+    brows: [
+      [128, 121, 193, 165],
+      [194, 118, 256, 162],
+    ],
+    mouth: [158, 254, 227, 292],
+  },
+  monica: {
+    brows: [
+      [157, 105, 223, 144],
+      [223, 105, 289, 144],
+    ],
+    mouth: [186, 242, 260, 284],
+  },
+};
+function cleanLipBed(id, img) {
+  const box = facialRegions[id]?.mouth;
+  if (!box) return;
+  const [x, y, right, bottom] = box,
+    w = right - x,
+    h = bottom - y;
+  const cv = document.createElement("canvas");
+  cv.width = w;
+  cv.height = h;
+  const g = cv.getContext("2d", { willReadFrequently: true });
+  g.drawImage(img, x, y, w, h, 0, 0, w, h);
+  const image = g.getImageData(0, 0, w, h),
+    data = image.data;
+  // Interpolate the actor's own cheek tones at each scanline. Preserve
+  // the source perimeter, moustache texture and chin outline.
+  // The tapered jaw intersects the lower corners on Joey's plate.
+  // Borrow skin immediately above the smile instead of that dark contour.
+  for (let j = 0; j < h; j++)
+    for (let i = 0; i < w; i++) {
+      const l = j * w * 4,
+        r = l + (w - 1) * 4,
+        a = l + i * 4,
+        t = i / (w - 1);
+      const mix = Math.min(1, i / 3, (w - 1 - i) / 3, j / 3, (h - 1 - j) / 3);
+      for (let c = 0; c < 3; c++)
+        data[a + c] =
+          data[a + c] * (1 - mix) +
+          (id === "joey"
+            ? data[4 * i + c]
+            : data[l + c] * (1 - t) + data[r + c] * t) *
+            mix;
+    }
+  g.putImageData(image, 0, 0);
+  return cv;
+}
+function moveBrows(ctx, p, f) {
+  const k = p.img.naturalHeight / p.h;
+  for (const [side, [x, y, right, bottom]] of facialRegions[
+    p.id
+  ].brows.entries()) {
+    const manual = f.acting?.brows?.[side] || 0;
+    const automatic =
+      {
+        Angry: -0.37,
+        Suspicious: side ? 0.36 : -0.36,
+        Confused: side ? 0.8 : -0.22,
+        Smirk: side ? 0.57 : 0,
+        Shocked: 0.92,
+        Sad: 0.25,
+        Worried: 0.46,
+      }[f.mood] || 0;
+    const lift = Math.max(
+      -0.38,
+      Math.min(
+        1,
+        manual ||
+          automatic * (f.expression?.gain ?? 1) + (f.acting?.brow || 0) * 1.5,
+      ),
+    );
+    if (Math.abs(lift) < 0.015) continue;
+    const w = right - x,
+      h = bottom - y,
+      delta = -lift * h * 0.21;
+    for (const [a, b, dy, dest] of [
+      [0, 0.35, 0, delta],
+      [0.35, 0.85, delta, delta],
+      [0.85, 1, delta, 0],
+    ]) {
+      ctx.drawImage(
+        p.img,
+        x,
+        y + h * a,
+        w,
+        h * (b - a),
+        100 - p.w / 2 + x / k,
+        (y + h * a + dy) / k,
+        w / k,
+        (h * (b - a) + dest - dy + 0.32) / k,
+      );
+    }
+  }
+}
 function eyes(ctx, p, f) {
   const box = windows[p.id];
   if (!box) return;
   const [left, right, rx, ry] = box;
-  const close = Math.min(
+  const blink = Math.min(
     1,
     (f.blink || 0) + Math.max(0, f.acting?.squint || 0),
   );
   const shift = Math.min(1, Math.max(-1, (f.gaze || 0) * 4)) * rx * 0.28;
   const strength = Math.min(1, Math.abs(f.expression?.gain ?? 1));
-  if (/Angry|Suspicious|Confused|Shocked|Sad|Worried|Smirk/.test(f.mood)) {
+  if (facialRegions[p.id]) moveBrows(ctx, p, f);
+  else if (
+    f.acting?.brows?.some(Boolean) ||
+    /Angry|Suspicious|Confused|Shocked|Sad|Worried|Smirk/.test(f.mood)
+  ) {
     for (const x of new Set([left, right])) {
       const side = x === left ? -1 : 1;
       const raised = /Confused|Smirk/.test(f.mood) && side > 0;
       const slope = (/Angry|Suspicious/.test(f.mood) ? -0.38 : 0.24) * strength;
       ctx.save();
-      ctx.translate(x, p.eye - ry * (1.24 + (raised ? 0.8 : 0.2) * strength));
+      ctx.translate(
+        x,
+        p.eye -
+          ry *
+            ((f.acting?.brows?.[side > 0 ? 1 : 0] || 0) * 0.85 +
+              1.24 +
+              (raised ? 0.8 : 0.2) * strength),
+      );
       ctx.scale(side, 1);
       ctx.lineWidth = Math.max(1, rx * 0.27);
       ctx.lineCap = "round";
@@ -219,19 +347,38 @@ function eyes(ctx, p, f) {
       ctx.restore();
     }
   }
-  const widen=Math.max(0,Math.min(.22,(f.acting?.eyeLift||0)*.36));
-  const down=(f.lookDown || 0)*ry*.24*(1-close);
-  if (close < 0.12 && Math.abs(shift) < 0.25 && !down && !widen) return;
+  const widen = Math.max(0, Math.min(0.22, (f.acting?.eyeLift || 0) * 0.36));
+
   const k = p.img.naturalHeight / p.h;
   for (const x of new Set([left, right])) {
     ctx.save();
+    const side = x === left ? 0 : 1;
+    const close = Math.min(
+      1,
+      Math.max(
+        blink,
+        f.acting?.lids?.[side] || 0,
+        side ? f.acting?.wink || 0 : 0,
+      ),
+    );
+    const down = (f.lookDown || 0) * ry * 0.24 * (1 - close);
+    if (close < 0.02 && Math.abs(shift) < 0.25 && !down && !widen) {
+      ctx.restore();
+      continue;
+    }
     ctx.translate(x, p.eye);
     ctx.beginPath();
     ctx.ellipse(0, 0, rx, ry, 0, 0, 2 * Math.PI);
     ctx.clip();
-    ctx.fillStyle = close > 0.45 ? p.color : "#fffaf2";
+    ctx.fillStyle = p.color;
     ctx.fillRect(-rx, -ry, rx * 2, ry * 2);
     if (close < 0.86) {
+      // Occlude the eye behind the lids instead of crushing the iris.
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry * (1 - close), 0, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = "#fffaf2";
+      ctx.fillRect(-rx, -ry, 2 * rx, 2 * ry);
       ctx.drawImage(
         p.img,
         (x - 100 + p.w / 2 - rx) * k,
@@ -239,9 +386,9 @@ function eyes(ctx, p, f) {
         2 * rx * k,
         2 * ry * k,
         shift - rx,
-        down - ry * (1 - close + widen),
+        down - ry * (1 + widen),
         2 * rx,
-        2 * ry * (1 - close + widen),
+        2 * ry * (1 + widen),
       );
     } else {
       ctx.fillStyle = "#281915";
@@ -273,6 +420,7 @@ export function loadPlate(id) {
         return {
           id,
           img,
+          lipBed: cleanLipBed(id, img),
           w,
           h,
           x,
@@ -365,8 +513,47 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
           radius,
         ),
       );
-      ctx.fill();
+      if (p.lipBed) {
+        const [x, y] = facialRegions[p.id].mouth;
+        const k = p.img.naturalHeight / p.h;
+        ctx.drawImage(
+          p.lipBed,
+          100 - p.w / 2 + x / k - p.x,
+          y / k - p.y,
+          p.lipBed.width / k,
+          p.lipBed.height / k,
+        );
+      } else ctx.fill();
       ctx.restore();
+      if (
+        !frame.sunglasses &&
+        !["brian", "popeye", "olive", "mean-man", "johnny-bravo"].includes(p.id)
+      ) {
+        const lift = Math.min(1, Math.max(0, frame.speech?.volume || 0));
+        const smile = /Happy|Smirk|Laugh/.test(frame.mood)
+          ? Math.min(1, frame.expression?.gain ?? 1)
+          : 0;
+        if (lift || smile) {
+          ctx.save();
+          ctx.globalCompositeOperation = "source-atop";
+          ctx.fillStyle =
+            "rgba(179,67,38," + (0.085 * smile + 0.055 * lift) + ")";
+          for (const sign of [-1, 1]) {
+            ctx.beginPath();
+            ctx.ellipse(
+              p.x + sign * p.r * 1.12,
+              p.y - p.ry * (0.74 + 0.45 * lift),
+              p.r * 0.3,
+              p.ry * 0.52,
+              sign * 0.19,
+              0,
+              2 * Math.PI,
+            );
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
       paintMouth(
         ctx,
         art,

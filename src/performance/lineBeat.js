@@ -1,9 +1,29 @@
+import { responses, responseAt } from "./response.js";
+import { takePeak } from "./take.js";
 // Silent scene controls. Keep timed brief notes lower priority than a
 // scene tag. Never search the spoken line for commands.
 export const beatChoices = {
-  beat: ["Auto", "Double take", "Hold", "Recoil", "Lean in", "Off"],
+  beat: [
+    "Auto",
+    "Double take",
+    "Hold",
+    "Recoil",
+    "Lean in",
+    ...responses,
+    "Off",
+  ],
   head: ["Auto", "Nod", "Shake", "Tilt", "Quiet"],
-  eyes: ["Auto", "Dart", "Blink", "Narrow", "Widen"],
+  eyes: ["Auto", "Dart", "Blink", "Narrow", "Widen", "Wink left", "Wink right"],
+  brow: ["Auto", "Raise left", "Raise right", "Furrow"],
+  listener: [
+    "Auto",
+    "Hold",
+    "Double take",
+    "Recoil",
+    "Lean in",
+    ...responses,
+    "Off",
+  ],
   fingers: ["Auto", "Open", "Curl", "Relax"],
   diction: ["Auto", "Clear", "Soft"],
 };
@@ -16,7 +36,7 @@ export function readBeat(s) {
   for (const source of [s.timing?.notes, s.note, s.direction]) {
     if (typeof source !== "string") continue;
     for (const [, key, value] of source.matchAll(
-      /(?:^|[|;,\n])\s*(beat|head|eyes|fingers|diction|peak)\s*:\s*([^|;,\n\]]+)/gi,
+      /(?:^|[|;,\n])\s*(beat|head|eyes|listener|brow|fingers|diction|peak)\s*:\s*([^|;,\n\]]+)/gi,
     )) {
       const k = key.toLowerCase(),
         v = value.trim().replace(/[.]$/, "");
@@ -31,6 +51,10 @@ export function readBeat(s) {
         if (match) out[k] = match;
       }
     }
+  }
+  for (const key of Object.keys(beatChoices)) {
+    const value = s.beatOverrides?.[key];
+    if (beatChoices[key].includes(value)) out[key] = value;
   }
   return out;
 }
@@ -62,15 +86,17 @@ export function planBeat(s, c) {
           ? "Lean in"
           : "Hold"
     : cue.beat;
-  const start = s.start ?? 0,
-    end = s.end ?? start + 1;
+  const start = s.beatWindow?.start ?? s.start ?? 0,
+    end = s.beatWindow?.end ?? s.end ?? start + 1;
   const word = s.words?.find(
     (w) => Number.isFinite(w.at) && normalize(w.word) === cue.peak,
   );
   const anchor = cue.peak?.endsWith("%")
     ? start + parseInt(cue.peak, 10) * 0.01 * (end - start)
     : word?.at;
-  const stress = anchor ?? s.directorBeat?.stress ?? s.score?.stress;
+  const measured = takePeak({ ...s, start, end });
+  const stress =
+    anchor ?? s.directorBeat?.stress ?? s.score?.stress ?? measured;
   const peak =
     Number.isFinite(stress) && stress >= start && stress <= end
       ? stress
@@ -104,11 +130,59 @@ export function planBeat(s, c) {
         olive: 1.1,
         "mean-man": 1.22,
       }[c.id] ?? 1);
-  return { ...cue, beat, peak, explicit: anchor != null, strength, tempo };
+  return {
+    ...cue,
+    beat,
+    peak,
+    explicit: anchor != null || (measured != null && stress === measured),
+    strength,
+    tempo,
+  };
+}
+// Reactions belong to the receiving actor, not to the speaking rig.
+// Only copy timing. Never inherit a speaker wink, hand or diction override.
+export function listenerPlan(s, index = 0) {
+  const cue = readBeat(s);
+  if (
+    s.performanceLayer === false ||
+    s.cardPreview ||
+    s.action === "Freeze" ||
+    s.actingCue === "Off" ||
+    cue.listener === "Off" ||
+    cue.beat === "Off"
+  )
+    return null;
+  const explicit = cue.listener && cue.listener !== "Auto";
+  const reveal = /Shocked|Scared|Confused|Suspicious|Smirk/.test(
+    s.expression || s.mood,
+  );
+  if (!explicit && !reveal && !s.take) return null;
+  const plan = planBeat({ ...s, passive: false }, {});
+  if (!plan) return null;
+  const peak = Math.min(
+    (s.beatWindow?.end ?? s.end) - 0.025,
+    plan.peak + 0.19 + index * 0.071,
+  );
+  if (peak < (s.beatWindow?.start ?? s.start)) return null;
+  return {
+    peak,
+    beat: explicit
+      ? cue.listener
+      : s.mood === "Shocked"
+        ? "Stunned hold"
+        : s.mood === "Suspicious"
+          ? "Side eye"
+          : reveal
+            ? "Double take"
+            : "Lean in",
+    strength: explicit ? 0.84 : reveal ? 0.64 : 0.36,
+    tempo: 1.08 + index * 0.04,
+  };
 }
 export function lineBeat(p, at, gain = 1) {
   const d = (at - p.peak) / p.tempo;
   const k = gain * p.strength;
+  const response = responseAt(p.beat, d, k);
   const eye = pulse(d + 0.085, 0.07, 0.085, 0.19);
   const hit = pulse(d, 0.16, 0.08, 0.33);
   const body = pulse(d - 0.055, 0.16, 0.105, 0.39);
@@ -137,7 +211,15 @@ export function lineBeat(p, at, gain = 1) {
           : lean
             ? 0.46 * hit
             : 0;
-  return {
+  const motion = {
+    winkLeft: p.eyes === "Wink left" ? pulse(d, 0.058, 0.085, 0.125) : 0,
+    winkRight: p.eyes === "Wink right" ? pulse(d, 0.058, 0.085, 0.125) : 0,
+    browLeft:
+      (p.brow === "Raise left" ? 1 : p.brow === "Furrow" ? -0.55 : 0) * hit * k,
+    browRight:
+      (p.brow === "Raise right" ? 1 : p.brow === "Furrow" ? -0.55 : 0) *
+      hit *
+      k,
     tilt: 0.095 * head * k,
     nod: 0.066 * nod * k,
     lean:
@@ -161,6 +243,27 @@ export function lineBeat(p, at, gain = 1) {
       pulse(d - 0.035, 0.135, 0.12, 0.27) *
       k,
   };
+  if (!response) return motion;
+  if (p.eyes && p.eyes !== "Auto")
+    for (const key of [
+      "wide",
+      "narrow",
+      "blink",
+      "gaze",
+      "winkLeft",
+      "winkRight",
+    ])
+      response[key] = motion[key];
+  if (p.head && p.head !== "Auto") {
+    response.tilt = motion.tilt;
+    response.nod = motion.nod;
+  }
+  if (p.brow && p.brow !== "Auto") {
+    response.browLeft = motion.browLeft;
+    response.browRight = motion.browRight;
+  }
+  if (p.fingers && p.fingers !== "Auto") response.curl = motion.curl;
+  return response;
 }
 export function shapeDiction(speech, p) {
   if (!p || !speech.volume || ["A", "X"].includes(speech.shape)) return speech;
@@ -192,7 +295,10 @@ export function beatWarnings(script, brief = "") {
         .split(/[|;,]/);
       const seen = new Set();
       for (const field of fields) {
-        const m = /^\s*(beat|eyes|head|fingers|peak|diction)\s*:/i.exec(field);
+        const m =
+          /^\s*(beat|eyes|listener|brow|head|fingers|peak|diction)\s*:/i.exec(
+            field,
+          );
         if (!m) continue;
         const key = m[1].toLowerCase();
         const value = readBeat({ direction: field })[key];

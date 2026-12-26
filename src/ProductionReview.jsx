@@ -1,3 +1,4 @@
+import {beatChoices,readBeat} from "./performance/lineBeat.js";
 import React, { useEffect, useMemo, useState, useRef } from "react";
 import {
   Play,
@@ -716,6 +717,13 @@ function ShotDetail({
                       shot={scene}
                       change={(fields) => update(...Object.entries(fields)[0])}
                     />
+                    {["Ink","Toon","M2D"].includes(scene.look??draft.look) &&
+                      ["eyes","brow","listener","head","fingers","diction","beat"].map(key=>
+                       <React.Fragment key={key}>
+                         {menu(({eyes:"Eyes",brow:"Brow",listener:"Listener reaction",head:"Head beat",fingers:"Fingers",diction:"Diction",beat:"Acting beat"})[key],
+                           readBeat(scene)[key]||"Auto",beatChoices[key],
+                           value=>update("beatOverrides",{...scene.beatOverrides,[key]:value}))}
+                       </React.Fragment>)}
                     <ActingMenu
                       shot={scene}
                       change={({ actingCue }) => update("actingCue", actingCue)}

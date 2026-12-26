@@ -90,7 +90,7 @@ export function renderKey(first, last, levels, scene, cast, config) {
     : isSitcomActor(visible);
   return JSON.stringify(
     [
-      ["M2D", "Ink", "Toon"].includes(scene.look) ? (signature ? "stage-v32" : "stage-v31") : scene.performanceLayer ? "stage-v18" : "stage-v16",
+      ["M2D", "Ink", "Toon"].includes(scene.look) ? (signature ? "stage-v34" : "stage-v33") : scene.performanceLayer ? "stage-v18" : "stage-v16",
       first,
       last,
       config,

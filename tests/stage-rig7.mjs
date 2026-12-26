@@ -3,7 +3,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
 mkdirSync(".local", { recursive: true });
 try {
-  await page.goto("http://127.0.0.1:5173/");
+  await page.goto("http://127.0.0.1:5173/package.json",{timeout:60000});
   await page.exposeFunction("saveRigSample", (id, data) =>
     writeFileSync(".local/rig7-" + id, Buffer.from(data, "base64")),
   );

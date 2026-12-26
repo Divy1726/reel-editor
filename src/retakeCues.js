@@ -1,3 +1,4 @@
+import {analyzeTake,calibrate} from "./performance/take.js"
 // Keep caption boundaries and spellings intact. Re-time only an unambiguous match.
 export function retimeCaption(c, takes = []) {
   if (
@@ -72,7 +73,8 @@ export async function alignRetake(
       console.warn("Retake mouth cues unavailable", e.message);
     }
   signal.throwIfAborted();
-  return words.length || cues.length ? { words, cues } : null;
+  const [track]=calibrate([analyzeTake(pcm,24000)])
+  return words.length || cues.length ? { words, cues,...(track&&{track}) } : null;
 }
 export function rebaseRetakes(cut, windows) {
   const fallback = [];
@@ -84,6 +86,13 @@ export function rebaseRetakes(cut, windows) {
       fallback.push([a, b]);
       continue;
     }
+    if (timing.track || cut.take) {
+      const frames=(cut.take?.frames??[]).filter(f=>f.at<a||f.at>=b)
+        .concat((timing.track?.frames??[]).map(f=>({...f,at:a+f.at})).filter(f=>f.at<b))
+        .sort((x,y)=>x.at-y.at)
+      if(frames.length)cut.take={source:"pcm-v1",frames}
+      else delete cut.take
+    }
     const before = (cut.mouthCues || []).flatMap(([x, y, v]) =>
       [
         [x, Math.min(y, a), v],
@@ -91,9 +100,9 @@ export function rebaseRetakes(cut, windows) {
       ].filter(([l, r]) => r > l),
     );
     cut.mouthCues = before
-      .concat(timing.cues.map(([x, y, v]) => [a + x, Math.min(b, a + y), v]))
+      .concat((timing.cues??[]).map(([x, y, v]) => [a + x, Math.min(b, a + y), v]).filter(([x,y])=>y>x))
       .sort((l, r) => l[0] - r[0]);
-    const words = timing.words
+    const words = (timing.words??[])
       .map((w) => ({ ...w, at: w.at + a }))
       .filter((w) => w.at >= cut.start && w.at < Math.min(cut.end, b));
     cut.words = (cut.words || [])

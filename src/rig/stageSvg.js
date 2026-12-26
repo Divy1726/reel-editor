@@ -679,6 +679,11 @@ function drawMouth(ctx, art, frame, [x, y, r], plate = false) {
     );
   }
   const mouthGain = face && open ? Math.min(1.32, face.mouthScale) : 1;
+  // Respect the short jaw clearance of the fitted portraits, including /aa/.
+  if(plate && open && ["joey","rachel","monica"].includes(art.id)){
+    ctx.translate(0,-r*.072*open)
+    ctx.scale(1-.085*open,1-.22*open)
+  }
   ctx.scale(
     r *
       (1 +
@@ -692,7 +697,7 @@ function drawMouth(ctx, art, frame, [x, y, r], plate = false) {
   );
   ctx.lineWidth = plate ? 0.087 : Math.max(0.045, 2.7 / r);
   ctx.lineCap = "round";
-  ctx.strokeStyle = "#251519";
+  ctx.strokeStyle = plate && ["monica","rachel"].includes(art.id) ? (art.id==="monica"?"#88132a":"#91424e") : "#251519";
   ctx.fillStyle = "#591e2b";
   ctx.beginPath();
   const smile =

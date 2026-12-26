@@ -33,7 +33,7 @@ export function actingTrack(s, c, adult) {
       contact,
     } = pure2dFrame(s, t, {
       character,
-      envelope: [{ at: (s.start || 0) + t, amp, pitch: 0 }],
+      envelope: !listening && s.take?.frames?.length ? s.take.frames : [{ at: (s.start || 0) + t, amp, pitch: 0 }],
     });
     const a = (p.motion = preset
       ? samplePresetAt(name, t, { at, dur, who: character })

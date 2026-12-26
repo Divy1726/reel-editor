@@ -311,7 +311,7 @@ export function RoleLibrary({
                     )}
                     <span className="sr-choice-label">
                       {item.name || "Untitled"}
-                      {item.stageTwo && <small>{item.show}</small>}
+                      {item.stageTwo && <small title="Front artwork with articulated movement. Side and back views are approximate.">{item.show} · Front rig</small>}
                       {voice && (
                         <small>
                           {item === turbo

@@ -296,7 +296,7 @@ Example sequences for different genres. Each arrow represents a possible new sho
 All 10 lens values — Medium, Wide, Close, Extreme, Shoulder, Reveal, Pan, Push, Track, Reaction.
 
 - Establish geography with Wide. Medium shows gestures. Close brings out the reaction. Save Extreme for one important detail. Shoulder helps a shared conversation. Reveal introduces new information. Reaction emphasizes the listener. Pan, Push and Track are framing choices for movement.
-- `Move:` Auto, Steady, Push in, Pull back, Arc left, Arc right, Follow, Orbit reveal, Dolly zoom, Crane down. Use Follow for travel, Dolly zoom for a surprise, and Crane down to establish a location. Choose Steady when movement would hide the point. Use Push in for pressure and Pull back to reveal the setting. Keep arcs short and motivated. Avoid conflicting lens and motion requests. A Reveal lens alone does not control which actor is hidden.
+- `Move:` Auto, Steady, Push in, Reaction push, Pull back, Arc left, Arc right, Follow, Orbit reveal, Dolly zoom, Crane down. Use Follow for travel, Dolly zoom for a surprise, and Crane down to establish a location. Choose Steady when movement would hide the point. Use Push in for pressure and Pull back to reveal the setting. Keep arcs short and motivated. Avoid conflicting lens and motion requests. A Reveal lens alone does not control which actor is hidden.
 - Light — Night, Day, Warm, Dramatic. Sunset Beach can imply Warm. Always put the chosen light after the place.
 - Crowd — `No crowd`, `Light crowd`, `Busy crowd`, `Party crowd`. Omit for Auto. Repeat the crowd across reverse shots on the same set. A close shot can frame people out while leaving the party audible.
 - Weather — `Clear weather`, `Rain`, `Snow`, `Fog`. Omit for Auto. Write the weather after the location, especially for Snow Valley. Choose an outdoor setting where the effect makes sense.
@@ -580,3 +580,18 @@ Check privately and fix mistakes before returning the two blocks.
 - Do both boxes agree on who we see, where they are, what their hands hold and how they feel? Is every new speaker block directed? Are the locations, mood, gesture names and field values in this guide?
 - Are the only spoken words those intended for captions? Are the limits respected? Is there one contiguous hook and at least one line after it? Does the ending appear once?
 - Return only **Creative brief** and **Voiceover script** with their two copyable blocks. If this is the first message and there is no concept yet, reply only “Send me your reel concept.”
+
+## Optional 2D performance directions
+
+Put these silent directions inside a scene tag. Use a single accent per thought. Keep them out of spoken text.
+
+```text
+[scene: Both | Cafe | Talk | Medium | Smirk | Peak: vacuum | Eyes: Wink left | Brow: Raise right | Listener: Double take | Move: Reaction push]
+[boy, calm]
+I put it on the robot vacuum.
+```
+
+- Eyes accepts Auto, Blink, Dart, Narrow, Widen, Wink left or Wink right. Left and right refer to the drawing before mirroring. Profiles and dark glasses limit visibility.
+- Brow accepts Auto, Raise left, Raise right or Furrow. Beat and Listener also accept Stunned hold, Side eye and Slow disbelief. Listener also accepts Auto, Hold, Double take, Recoil, Lean in or Off. A passive partner reacts after the accent with a silent mouth. Use a two-person performance shot for this control.
+- Peak accepts one spoken word or a percentage like 65%. The actor uses this before automatic stress selection. Reaction push uses the camera's scored stress or the middle of its own range and makes a short push with a small settle. Use Steady to lock the camera.
+- In Production, select a shot and time range, change the performance controls and apply the range. An explicit menu choice overrides the tagged value for that interval. Preview before accepting.

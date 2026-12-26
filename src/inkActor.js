@@ -55,7 +55,8 @@ export async function inkActor(k, root, c, s, chairPose) {
   const m2d = s.look === "M2D";
   const toon = s.look === "Toon" || m2d || !!art || (s.look === "Ink" && !!c.portrait);
   const adult = toon && !!c.portrait;
-  const cue = toon && !previewCard ? planBeat(s,c) : null;
+  const cue = !previewCard && (toon || s.look==="Ink") ?
+    (s.passive ? s.reaction && {...s.reaction,strength:s.reaction.strength*(adult?.56:1)} : planBeat(s,c)) : null;
   if (cue?.explicit) {
     const listener = s.offscreen || s.who === "Narrator" || (s.who && s.side !== s.who);
     s = { ...s, directorBeat: { listener, ...s.directorBeat, stress: cue.peak, linePeak: cue.peak } };
@@ -73,9 +74,10 @@ export async function inkActor(k, root, c, s, chairPose) {
   const cv = document.createElement("canvas");
   // Preserve world units per pixel. Broad forearms and an extended finger can
   // cross the normal card boundary even after the wrist target is constrained.
-  const bleed = s.action === "Point" && (art?.sheet || adult) ? 128 : 0;
-  cv.width = 704 + 2 * bleed;
-  cv.height = 1088;
+  const bleed = s.action === "Point" && (art?.sheet || adult || m2d) ? 128 : 0;
+  const density=k.textureScale??1
+  cv.width = (704 + 2 * bleed)*density;
+  cv.height = 1088*density;
   let ctx = cv.getContext("2d");
   const paperPattern = toon ? grainPattern(ctx) : null;
   const tex = new T.CanvasTexture(cv);
@@ -89,7 +91,7 @@ export async function inkActor(k, root, c, s, chairPose) {
   tex.minFilter = T.LinearFilter;
   const plane = k.mesh(
     root,
-    new T.PlaneGeometry(cv.width / 320, 3.4, 1, 34),
+    new T.PlaneGeometry(cv.width / (320*density), 3.4, 1, 34),
     new T.MeshBasicMaterial({
       map: tex,
       transparent: true,
@@ -461,7 +463,7 @@ export async function inkActor(k, root, c, s, chairPose) {
         (suspicious ? 0.76 : 1),
     );
     for (const q of [-1, 1]) {
-      const lid = eyelid * (q > 0 ? 1 - acting.wink : 1);
+      const lid = eyelid * (1-Math.max(q>0 ? acting.wink||0:0, acting.lids?.[q>0?1:0]||0));
       const x = 0.093 + q * 0.173;
       const y = -0.015;
       ctx.save();
@@ -513,7 +515,7 @@ export async function inkActor(k, root, c, s, chairPose) {
                   : 0.009;
       const by =
         -0.19 -
-        acting.brow -
+        acting.brow - (acting.brows?.[q>0?1:0]||0)*.045 -
         0.036 * accent +
         0.058 * acting.squint -
         (q > 0 ? acting.oneBrow : 0) -
@@ -585,7 +587,9 @@ export async function inkActor(k, root, c, s, chairPose) {
           0.405 - i * i * 0.004,
         );
   }
+  let rendered
   return (t, u, volume) => {
+    if(rendered && !s.observeInk && !s.observeSpeech && rendered.t===t && rendered.u===u && rendered.volume===volume)return
     if (toon)
       root.userData.wobble.value = Math.floor(((s.start || 0) + t) * 8) * 2.1;
     const B = toon
@@ -628,11 +632,13 @@ export async function inkActor(k, root, c, s, chairPose) {
       acting.blink=Math.max(acting.blink,detail.blink);
       acting.eyeShift=detail.gaze;
       acting.eyeLift=detail.wide;
+      acting.lids=[detail.winkLeft,detail.winkRight]
+      acting.brows=[detail.browLeft,detail.browRight]
     }
     const side = walk || (art && s.actor !== "Both" && !s.discussion) ? 1 : direction;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.setTransform(320 * side, 0, 0, 320, cv.width / 2, 1043);
+    ctx.setTransform(320 * side*density, 0, 0, 320*density, cv.width / 2, 1043*density);
     ctx.lineCap = ctx.lineJoin = "round";
     const posture = applyPosture(body,
       postureFor(s, { seat, walk }), { t: beat });
@@ -685,6 +691,7 @@ export async function inkActor(k, root, c, s, chairPose) {
     // For articulated actions the same separated head follows the IK skeleton below.
     const foldPose = B?.m2d?.preset === "unimpressed-hold" && !s.drink && ["Talk","Stand","Listen","React"].includes(a);
     const live=limbRig && !previewCard && motionAt(c.id,a,pose,frame,beat,performance?intensity:0);
+    let gripErrorPx=null
     const joints=s.observeInk && live ? [] : null;
     const cardPose = previewCard || (!live &&
       !foldPose && B?.m2d?.preset !== "facepalm" && !seat && !walk && !driving && !call && !s.drink && !crossed && !handsUp &&
@@ -1080,7 +1087,7 @@ export async function inkActor(k, root, c, s, chairPose) {
         // Reserve room for the extended index finger after torso lean and mirroring.
         // Constrain the wrist target before IK so the elbow follows the shorter reach.
         const matrix = ctx.getTransform();
-        const edge = matrix.a < 0 ? bleed : cv.width - bleed;
+        const edge = matrix.a < 0 ? bleed*density : cv.width - bleed*density;
         const limit = Math.abs(matrix.a) > 1
           ? (edge - matrix.e - matrix.c*y)/matrix.a - (adult ? .21 : .26)
           : .84;
@@ -1166,6 +1173,11 @@ export async function inkActor(k, root, c, s, chairPose) {
         [ex, ey] = solved.elbow;
         if (!(q < 0 && propSol)) [x, y] = solved.hand;
         depth = solved.depth;
+      }
+      if(q<0 && propSol && s.observeInk){
+        const m=ctx.getTransform()
+        const dx=x-propSol.handTarget[0], dy=y-propSol.handTarget[1]
+        gripErrorPx=Math.hypot(m.a*dx+m.c*dy,m.b*dx+m.d*dy)
       }
       joints?.push({q,sx,sy,ex,ey,x,y});
       const tank = c.cut === "tank" || (originalArt && ["brian","mitzi"].includes(c.id));
@@ -1470,6 +1482,7 @@ export async function inkActor(k, root, c, s, chairPose) {
         mood: m,
         angle: rig.nodes.head.rotation,
         ...(business ? { hairTuck:tuck,signatureItem:routine?.item } : {}),stagePose:pose,joints,clip:live?.name,stageTwo:performance,viseme:speech.shape,
+        gripErrorPx, lids:acting.lids, brows:acting.brows, peak:cue?.peak,
         propContact: propSol ? qaPropContact(propSol, anchors) : null,
         hand: B.lift,
         delta: B.delta,
@@ -1499,6 +1512,7 @@ export async function inkActor(k, root, c, s, chairPose) {
       ctx.restore();
     }
     tex.needsUpdate = true;
+    rendered={t,u,volume};
   };
 }
 

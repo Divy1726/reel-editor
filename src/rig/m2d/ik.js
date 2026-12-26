@@ -38,6 +38,7 @@ export function softClamp(v, lo, hi, softBand = 0.1) {
  * segmentScale (artwork stretch), limitApplied, poleSide, bend.
  */
 export function solveTwoBone(root, target, l1, l2, bendOrOpts = 1) {
+  if(![root?.x,root?.y,target?.x,target?.y,l1,l2].every(Number.isFinite))throw new Error('solveTwoBone: finite points and lengths required')
   if (!(l1 > 0) || !(l2 > 0)) throw new Error('solveTwoBone: lengths must be > 0');
   const opts = typeof bendOrOpts === 'object' && bendOrOpts !== null ? bendOrOpts : { bend: bendOrOpts };
   const maxStretch = Math.max(1, opts.maxStretch ?? IK_DEFAULTS.maxStretch);
@@ -136,6 +137,7 @@ export function poleForLimb(root, target, { side = 'R', kind = 'arm', distance =
  */
 export function solveChainFABRIK(points, lengths, target, { iterations = 12, tolerance = 0.01, pole = null, poleWeight = 0.25, maxBendPerJoint = null } = {}) {
   if (!Array.isArray(points) || points.length < 2) throw new Error('solveChainFABRIK: need >= 2 points');
+  if(!Array.isArray(lengths)||!lengths.every(x=>Number.isFinite(x)&&x>0)||![...points,target,...(pole?[pole]:[])].every(p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y))||!Number.isFinite(iterations)||iterations<1||iterations>256)throw Error("solveChainFABRIK: invalid points, lengths or iterations")
   if (lengths.length !== points.length - 1) throw new Error('solveChainFABRIK: lengths must be points.length - 1');
   const pts = points.map((p) => ({ ...p }));
   const root = { ...pts[0] };

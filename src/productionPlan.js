@@ -211,8 +211,10 @@ export function expandShots(shots) {
         start: at(a),
         end: at(b),
       });
+      s.beatWindow = {start:shot.start,end:shot.end}
       // A camera cut inside a gesture must not restart the gesture.
       for (const [field, key] of [
+        ["beatOverrides", "beatWindow"],
         ["actingCue", "actingWindow"],
         ["gesture", "gestureWindow"],
         ["cameraMove", "cameraWindow"],

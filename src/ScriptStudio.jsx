@@ -192,7 +192,7 @@ function StageView({
     el.current.replaceChildren(canvas);
     const [w, h] = dimensions(ratio, 360);
     try {
-      const view = stage(canvas, w, h, false);
+      const view = stage(canvas, w, h, false, true, true);
       renderer.current = { view, queue: Promise.resolve() };
       return () => {
         renderer.current = null;

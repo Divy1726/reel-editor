@@ -1,10 +1,15 @@
 import { page, browser, errors } from "./browser.mjs";
 import assert from "node:assert/strict";
 try {
-  await page.goto("http://127.0.0.1:5173/");
+  await page.goto("http://127.0.0.1:5173/package.json", { timeout: 60000 });
   const result = await page.evaluate(async () => {
     const { stageTwoCast } = await import("/src/stageTwoCast.js");
     const { politicalCast } = await import("/src/politicalCast.js");
+    const { originals, guestCast } = await import("/src/characters.js");
+    const core = [...originals, ...guestCast].map((c, i) => ({
+      ...c,
+      role: i % 2 ? "Girl" : "Boy",
+    }));
     const portraits = politicalCast.map((c) => ({ ...c, role: "Boy" }));
     const { inkActor } = await import("/src/inkActor.js");
     const { workshop } = await import("/src/workshop.js");
@@ -28,7 +33,7 @@ try {
     let checks = 0;
     for (const look of ["Ink", "Toon", "M2D"]) {
       const k = Object.assign(workshop(look), { motion, makeCutout });
-      for (const c of [...stageTwoCast, ...portraits]) {
+      for (const c of [...stageTwoCast, ...portraits, ...core]) {
         for (const action of [
           "Talk",
           "Listen",
@@ -65,13 +70,24 @@ try {
             ],
             marks: false,
           };
+          let pose;
+          shot.observeInk = ({ joints, angle, viseme, hand, gripErrorPx }) => {
+            pose = JSON.stringify([joints, angle, viseme, hand]);
+            if (
+              gripErrorPx != null &&
+              (!Number.isFinite(gripErrorPx) || gripErrorPx > 1)
+            )
+              faults.push({ look, id: c.id, action, gripErrorPx });
+          };
           const draw = await inkActor(k, root, c, shot, action === "Sit");
           const image = root.children[0].material.map.image;
           const read = (t) => {
             draw(t, t / 2, 0.74);
             ctx.clearRect(0, 0, 88, 136);
             ctx.drawImage(image, 0, 0, 88, 136);
-            return ctx.getImageData(0, 0, 88, 136).data;
+            const pixels = ctx.getImageData(0, 0, 88, 136).data;
+            pixels.pose = pose;
+            return pixels;
           };
           if (action === "Point") {
             const peak = read(0.8);
@@ -87,14 +103,36 @@ try {
           }
           const a = read(0.27),
             b = read(0.87),
-            again = read(0.27);
+            c1 = read(1.27),
+            again = read(0.27),
+            b1 = read(0.87),
+            c2 = read(1.27);
+          if (
+            c1.pose !== c2.pose ||
+            b1.pose !== b.pose ||
+            b1.some((v, k) => Math.abs(v - b[k]) > 2) ||
+            c2.some((v, k) => Math.abs(v - c1[k]) > 2)
+          )
+            faults.push({
+              look,
+              id: c.id,
+              action,
+              repeat: true,
+              pose: c1.pose !== c2.pose || b1.pose !== b.pose,
+              delta: b1.reduce(
+                (m, v, i) =>
+                  Math.max(m, Math.abs(v - b[i]), Math.abs(c1[i] - c2[i])),
+                0,
+              ),
+            });
           let changes = 0,
-            drift = 0,
+            drift = a.pose === again.pose ? 0 : 1,
             pixels = 0;
           for (let j = 3; j < a.length; j += 4) {
             if (a[j] > 100) pixels++;
             if (Math.abs(a[j] - b[j]) > 20) changes++;
-            if (Math.abs(a[j] - again[j]) > 10) drift++;
+            for (let k = j - 3; k <= j; k++)
+              if (Math.abs(a[k] - again[k]) > 2) drift++;
           }
           if (pixels < 90 || changes < 6 || drift > 0)
             faults.push({ look, id: c.id, action, pixels, changes, drift });
@@ -111,7 +149,7 @@ try {
     return { checks, faults };
   });
   console.log(result.checks, result.faults.length, result.faults.slice(0, 3));
-  assert.equal(result.checks, 34 * 13 * 3);
+  assert.equal(result.checks, 40 * 13 * 3);
   assert.equal(result.faults.length, 0);
   assert.deepEqual(errors, []);
 } finally {

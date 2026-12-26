@@ -293,6 +293,7 @@ export function cutBeat(s) {
       start,
       end,
       scoreCut,
+      beatWindow: { start: s.start, end: s.end },
       motionWindow: { start: s.start, end: s.end },
       ...fields,
     };

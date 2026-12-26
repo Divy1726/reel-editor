@@ -53,7 +53,11 @@ function articulate(s, t, level) {
   const look = at + (cartoon ? Math.min(.06,Math.max(.03,s.lipLead ?? .045)) : s.score ? .026 : 0);
   const cues = s.mouthCues || [],
     j = cues.findIndex(([a, b]) => look >= a && look < b);
-  if ((s.score || cartoon) && word && (j<0 || !shapes[cues[j][2]] || (cues[j][2]==="X" && level>.14))) {
+  // Recover a recognizer dropout only on a sustained X over loud speech.
+  // A consonant closure or a short X must never turn into a vowel.
+  const dropout=j>=0 && cues[j][2]==="X" && level>.14 &&
+    cues[j][1]-cues[j][0]>.32 && (!s.take || s.take.frames?.some(f=>Math.abs(f.at-at)<.025 && f.amp>.25))
+  if ((s.score || cartoon) && word && (j<0 || !shapes[cues[j][2]] || dropout)) {
     const token=word.word||"", vowels=token.match(/ee|oo|ou|ai|[aeiouy]/gi)||["a"];
     const vowel=vowels[Math.min(vowels.length-1, Math.floor(phase*vowels.length))];
     const shape=phase<.13&&/^[pbm]/i.test(token)?"A":/oo|u/i.test(vowel)?"F":/o/i.test(vowel)?"E":/a/i.test(vowel)?"D":"C";
@@ -88,6 +92,7 @@ export function refreshPerformance(cut, windows) {
   const overlap = windows.filter(([a, b]) => a < end && b > start);
   if (!overlap.length) return;
   cut.retakeWindows = overlap;
+  delete cut.take;
 }
 export function turnClock(s) {
   const span = s.end - s.start;

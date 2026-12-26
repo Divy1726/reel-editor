@@ -28,6 +28,7 @@ function sampleSeries(samples, at) {
 
 export function normaliseEnvelope(s, ctx = {}) {
   const env = ctx.envelope || s.envelope;
+  if (env && env===s.take?.frames && s.take.source==="pcm-v1" && env.length) return env;
   if (Array.isArray(env) && env.length) {
     return env.map((e) => ({ at: e.at ?? 0, amp: clamp(e.amp ?? 0), pitch: e.pitch ?? 0 }))
       .sort((a, b) => a.at - b.at);
@@ -68,7 +69,7 @@ export function voiceDrive(s, t, ctx = {}) {
   const energy = clamp(s.intensity ?? 0.85);
 
   // Pitch baseline = mean of voiced samples; brow follows deviation.
-  const voiced = samples.filter((e) => e.amp > 0.15);
+  const voiced = samples===s.take?.frames ? [] : samples.filter((e) => e.amp > 0.15);
   const pitchMean = voiced.length
     ? voiced.reduce((a, e) => a + e.pitch, 0) / voiced.length : 0;
   const pitchDev = clamp((now.pitch - pitchMean) / 6, -1, 1); // ~semitones

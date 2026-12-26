@@ -481,6 +481,7 @@ export async function timeStory(story, r, settings, signal, stage) {
   );
   r.review = rows.flatMap((row, i) => (row.review ? [i + 1] : []));
 }
+import {lineTakes} from "./performance/take.js";
 let lastCues;
 async function lipTrack(
   d,
@@ -503,13 +504,16 @@ async function lipTrack(
     .filter((l, i) => recording.starts[i] < end)
     .map((l) => pronounce(l.text, d.dictionary))
     .join(" ");
-  const key = JSON.stringify([recording.audioKey, words, end]);
+  const samples=recording.pcm.subarray(0,Math.ceil(end*rate));
   try {
     stage("Rhubarb · timing English mouth shapes");
-    if (lastCues?.key === key) return lastCues.cues;
+    const digest=await globalThis.crypto?.subtle?.digest("SHA-256",samples);
+    signal.throwIfAborted();
+    const key=digest && JSON.stringify([recording.audioKey,words,end,rate,Array.from(new Uint8Array(digest))]);
+    if (key && lastCues?.key === key) return lastCues.cues;
     const payload = new Blob([
       JSON.stringify(words) + "\n",
-      recording.pcm.subarray(0, Math.ceil(end * rate)),
+      samples,
     ]);
     const { cues } = await localRequest("mouth", payload, signal, settings);
     if (!cues?.length) return [];
@@ -663,12 +667,17 @@ export async function storyboard(d, result, settings, signal, stage, onShots) {
     direction(),
   ]);
   signal.throwIfAborted();
+  const tracks = recording.pcm && shots.some(s=>["Toon","Ink","M2D"].includes(s.look??d.look)) ?
+    lineTakes(recording,story.lines.slice(0,Math.max(...shots.map(s=>s.line??0))+1),rate) : [];
   for (const [i, s] of shots.entries()) {
+    if (tracks[s.line] && s.performanceLayer!==false) s.take=tracks[s.line];
+    else delete s.take;
     if (!s.locked) s.deepDirected = !!d.maxThink;
     s.mouthCues =
       s.who === "Narrator" && !analysis.ir?.beats?.[s.line]?.presenter
         ? []
-        : cues.filter(([a, b]) => a < s.end && b > s.start);
+        : cues.filter(([a,b])=>a<Math.min(s.end,recording.ends[s.line]??s.end)
+          && b>Math.max(s.start,recording.starts[s.line]??s.start));
     s.offscreen =
       s.who !== "Narrator" && s.actor !== s.who && s.actor !== "Both";
     s.previousAction =

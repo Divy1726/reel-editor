@@ -6,6 +6,7 @@ export const directing = {
     "Auto",
     "Steady",
     "Push in",
+    "Reaction push",
     "Pull back",
     "Arc left",
     "Arc right","Follow","Orbit reveal","Dolly zoom","Crane down",
@@ -42,6 +43,7 @@ const notes = {
       "Push in",
       /\b(?:camera |slow |slowly )?(?:push(?:es)?|doll(?:y|ies))[- ]in\b/i,
     ],
+    ["Reaction push", /\breaction push\b/i],
     ["Pull back", /\b(?:pulls? back|doll(?:y|ies) out)\b/i],
     ["Follow", /\b(?:follow(?:ing)? (?:camera|shot|the actor|the subject)|tracking shot|camera follows)\b/i],
     ["Orbit reveal",/\borbit(?:ing)? reveal\b/i],
@@ -144,6 +146,17 @@ export function cameraPath(s, clock) {
     Math.min(1, (clock - start) / Math.max(1 / 30, end - start)),
   );
   const t = u * u * (3 - 2 * u);
+  if(mode==="Reaction push"){
+    const span=end-start
+    const stress=s.directorBeat?.stress??s.score?.stress
+    const peak=Number.isFinite(stress)?Math.max(start,Math.min(end,stress)):start+span*.54
+    const ease=x=>{const v=Math.max(0,Math.min(1,x));return v*v*(3-2*v)}
+    // Approach quickly, settle by two percent and hold through the reaction.
+    const amount=s.actor==="Both"?.044:s.lens==="Close"?.055:.115
+    const hit=Math.max(start,Math.min(end-.12,peak-.055))
+    const delta=clock-hit
+    return {yaw:0,scale:1-amount*(ease(delta/.145)-.16*ease((delta-.145)/.21))}
+  }
   const cinematic=cinemaMove(mode,t);if(cinematic)return cinematic;
   const scale =
     mode === "Push in"

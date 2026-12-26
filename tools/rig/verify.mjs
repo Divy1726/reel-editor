@@ -13,7 +13,7 @@ const path = new URL(
 );
 const sha = (v) => createHash("sha256").update(v).digest("hex");
 const bytes = (src) => {
-  const buf = Buffer.from(src.split(",")[1], "base64");
+  const buf = src.startsWith('/rig-plates/') ? readFileSync(new URL('../../public'+src, import.meta.url)) : Buffer.from(src.split(",")[1], "base64");
   assert.equal(buf.toString("ascii", 8, 12), "WEBP");
   return buf;
 };

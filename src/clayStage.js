@@ -1,3 +1,4 @@
+import {listenerPlan} from "./performance/lineBeat.js";
 import {trackDrawing} from "./rig/drawingQA.js";
 import {paperSet,drawSet} from "./rig/paperSet.js";
 import { flatCast } from "./characterLooks.js";
@@ -530,7 +531,7 @@ async function placeObject(scene, s) {
   ).userData.frameBlocker = true;
 }
 
-export function stage(canvas, width, height, shadows = true, preserve = true) {
+export function stage(canvas, width, height, shadows = true, preserve = true, preview = false) {
   const engine = new T.WebGLRenderer({
     canvas,
     antialias: shadows || preserve,
@@ -678,6 +679,9 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
     clear();
     scene = new T.Scene();
     const k = workshop(s.look);
+    // Keep close-ups and every export full resolution, including small call tiles.
+    if(preview && width<=540 && ["Wide","Track","Medium"].includes(s.lens))
+      k.textureScale=s.lens==="Medium"?.875:.75
     if (s.look === "M2D") k.motion = await import("./rig/m2d/performance.js");
     if (s.look === "Toon" || s.look === "M2D" || s.look === "Ink") k.makeCutout = (await import("./rig/cutout.js")).makeCutout;
     const room = await setDress(
@@ -762,6 +766,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           ...(hug && {hugInset}),
           adult: !!person?.portrait,
           passive: !active,
+          reaction: active ? null : listenerPlan(s,index),
           actingCue: active ? s.actingCue : "Off",
           gesture: active ? s.gesture : "Auto",
           side: role,
@@ -787,7 +792,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true) {
           who:"Narrator", offscreen:true, words:[], mouthCues:[], text:"",
           action:seated(s)?"Sit":"Listen",mood:index%2?"Calm":"Deadpan",
           expression:"Calm",gesture:"Auto",performance:null,marks:false,
-          previousAction:undefined, start:s.start+index*.23,end:s.end+index*.23,
+          previousAction:undefined, start:s.start,end:s.end,
         });
         if (auto && pair)
           shot.action = hood
