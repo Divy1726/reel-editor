@@ -83,7 +83,7 @@ try {
               { word: "Well", at: 0.25 },
               { word: "then", at: 1.7 },
             ],
-            text: "Well then",
+            text: "Well then", direction:id==="rachel"?"Hair set: tuck":"",
             marks: false,
             gesture: "Auto",
             mouthCues: Array.from("XBDEAXCFDX", (v, j) => [
@@ -97,7 +97,7 @@ try {
           true,
         );
         for (let j = 0; j < N; j++) {
-          const t = quick ? 0.75 : j / fps;
+          const t = quick ? 1.18 : j / fps;
           draw(t, solo ? 0 : 0.46);
           if (quick || j === 18)
             g.drawImage(cv, (i % 3) * w, Math.floor(i / 3) * h);
@@ -119,8 +119,8 @@ try {
           const hits = samples.filter(
             (s, i) => s.hairTuck > 0.95 && !(samples[i - 1]?.hairTuck > 0.95),
           );
-          if (hits.length !== 3)
-            throw Error("Expected three hair adjustments, got " + hits.length);
+          if (hits.length !== 1)
+            throw Error("Expected one directed hair adjustment, got " + hits.length);
         }
       }
       if (!solo) await window.saveSix("png", sheet.toDataURL().split(",")[1]);

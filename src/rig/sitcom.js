@@ -1,3 +1,4 @@
+import {planHair,hairContact} from "./hairMotion.js";
 const cast = new Map(
   Object.entries({
     joey: "Sandwich",
@@ -48,17 +49,12 @@ export function signaturePlan(id, s, notes) {
   return {
     id,
     item: off ? null : cast.get(id),
-    hair,
-    first: /\bhair set:\s*on\b/i.test(notes),
+    hair: hair && !/\bhands:/i.test(notes) ? planHair(s,notes) : null,
   };
 }
 // Absolute timing avoids restarting the same flourish at every camera cut.
 export function hairTuck(plan, s, t) {
-  if (!plan?.hair) return 0;
-  const time = (t + (plan.first ? 0 : s.start || 0)) % 18;
-  const cue = time >= 12.8 ? 12.8 : time >= 5.65 ? 5.65 : 0.15;
-  const d = time - cue;
-  return ease(d / 0.46) * (1 - ease((d - 0.83) / 0.49));
+  return hairContact(plan?.hair,(s.start||0)+t)?.approach||0;
 }
 export function carryPose(plan, sx, sy, beat, accent, walk) {
   const drift = Math.sin(beat * 2.4),

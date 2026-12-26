@@ -1,3 +1,5 @@
+import { brianMuzzle } from "./brianMuzzle.js";
+import { rachelHair } from "./rachelHair.js";
 import { portraitEyes, silence } from "./dialogueFace.js";
 import { stageTwoPlates } from "../pure2d/stageTwoPlates.js";
 
@@ -254,7 +256,7 @@ function cleanLipBed(id, img) {
       for (let c = 0; c < 3; c++)
         data[a + c] =
           data[a + c] * (1 - mix) +
-          (id === "joey"
+          (id === "joey" || id==="rachel"
             ? data[4 * i + c]
             : data[l + c] * (1 - t) + data[r + c] * t) *
             mix;
@@ -454,6 +456,8 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
   if (headOnly ? !p.cut : !frame.originalArt || frame.print?.text?.trim())
     return false;
   ctx.save();
+  const rachel=headOnly&&p.id==="rachel"&&!frame.preview;
+  const brian=headOnly&&p.id==="brian"&&!frame.preview;
   if (headOnly) {
     const scale = 0.92 / p.width;
     ctx.scale(scale, scale);
@@ -469,7 +473,11 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
       ctx.lineWidth = 1.6;
       ctx.stroke();
     }
-    ctx.clip(p.cut);
+    if(rachel) rachelHair(ctx,frame,"rear");
+    if(rachel||brian)ctx.save();
+    if(rachel)ctx.clip(new Path2D("M70 18H110V67Q101 86 90 86Q78 84 70 69Z"));
+    else if(brian)ctx.clip(new Path2D("M24 0H143V61H77L74 82L79 97L108 110V121L52 123L26 133Z"));
+    else ctx.clip(p.cut);
   } else {
     const sheet = frame.performance?.sheet;
     const sy = Math.max(0.94, Math.min(1.06, sheet?.scaleY || 1));
@@ -481,6 +489,7 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
     ctx.translate(-100, -p.h);
   }
   ctx.drawImage(p.img, 100 - p.w / 2, 0, p.w, p.h);
+  if(rachel||brian)ctx.restore();
   if (headOnly && p.id === "nobita") {
     ctx.beginPath();
     ctx.moveTo(68, 109);
@@ -491,7 +500,8 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
   }
   if (!frame.preview) {
     eyes(ctx, p, frame);
-    if (
+    if(brian)brianMuzzle(ctx,frame);
+    else if (
       frame.speaking || frame.intent ||
       /Happy|Laugh|Calm|Sad|Angry|Shocked|Confused|Nervous|Worried|Smirk|Deadpan|Suspicious|Embarrassed|Frustrated|Scared|Listen/.test(
         frame.mood,
@@ -567,6 +577,7 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
         true,
       );
     }
+    if(rachel)rachelHair(ctx,frame,"front");
     if (frame.overlay) {
       ctx.translate(p.cx || 100, p.eye);
       ctx.scale(p.h / 2.77, p.h / 2.77);

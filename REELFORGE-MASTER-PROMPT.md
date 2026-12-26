@@ -67,7 +67,7 @@ Case closed.
 
 With the original cast selected, allow the signature prop automatically during ordinary talk, reaction, standing and walking shots. Joey carries a sandwich, Rachel a handbag, Monica a spatula, Peter a remote and Brian a martini glass. Lois rests a hand on her hip. Scripted phone, drinking and two-hand tasks take priority. Add `Signature prop: Off` to suppress the routine on an eligible shot. Keep the same choice across adjacent shots for continuity.
 
-Rachel occasionally adjusts her hair while standing, listening, talking, reacting or sitting. `Hair set: Off` suppresses it. `Hair set: On` starts the timing pattern at the cut. For an uninterrupted first adjustment, allow 1.5 seconds with the gesture hand free. Avoid explicit finger and gesture instructions on that shot.
+Rachel adjusts her hair on selected emotional beats with a free hand. Use `Hair set: brush`, `Hair set: tuck`, `Hair set: nervous`, `Hair set: shoulder` or `Hair set: sweep` on the active shot. Allow two seconds for approach and release. `Hair set: On` requests one tuck and `Hair set: Off` suppresses adjustments. Skip explicit hand, gesture and finger directions on that shot. Automatic gestures depend on dialogue and timing.
 
 Example with Rachel selected as Girl
 

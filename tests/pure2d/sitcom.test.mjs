@@ -49,19 +49,48 @@ test("only the six sitcom actors get routines and themed rooms", () => {
 
 test("Rachel tucks hair on the absolute clock, including after seeks", () => {
   const s = { action: "Talk", start: 0 };
-  const auto = signaturePlan("rachel", s, "");
-  for (const t of [0.7, 6.25, 13.5, 18.7])
-    assert.equal(hairTuck(auto, s, t), 1);
-  for (const t of [0, 2, 8, 15]) assert.equal(hairTuck(auto, s, t), 0);
-  assert.equal(hairTuck(auto, { ...s, start: 6 }, 0.25), 1);
+  const auto = signaturePlan("rachel", { ...s, mood: "Nervous" }, "");
+  for (const t of [0.7, 0.92]) assert.equal(hairTuck(auto, s, t), 1);
+  for (const t of [0, 2, 6.25, 13.5, 18.7])
+    assert.equal(hairTuck(auto, s, t), 0);
+  assert.equal(hairTuck(auto, { ...s, start: 0.45 }, 0.25), 1);
+  assert.equal(hairTuck(signaturePlan("rachel", s, ""), s, 0.7), 0);
+  assert.equal(
+    hairTuck(
+      signaturePlan("rachel", { ...s, start: 6, mood: "Nervous" }, ""),
+      { ...s, start: 6 },
+      0.7,
+    ),
+    0,
+  );
   for (const note of ["Hair set: Off", "Gesture: Halt", "Fingers: Curl"])
     assert.equal(hairTuck(signaturePlan("rachel", s, note), s, 0.7), 0);
   assert.equal(
     hairTuck(
-      signaturePlan("rachel", s, "Hair set: On"),
+      signaturePlan("rachel", { ...s, start: 8 }, "Hair set: On"),
       { ...s, start: 8 },
       0.7,
     ),
     1,
+  );
+});
+
+import { planHair, hairContact, hairLag } from "../../src/rig/hairMotion.js";
+test("five directed contacts release and settle on the same seekable clock", () => {
+  const positions = new Set();
+  for (const name of ["tuck", "brush", "nervous", "shoulder", "sweep"]) {
+    const event = planHair({ start: 3, end: 5 }, "Hair set: " + name);
+    assert.equal(event.explicit, true);
+    const mid = hairContact(event, 3.83);
+    positions.add(JSON.stringify([mid.x, mid.y]));
+    assert.ok(mid.touch > 0.8 && mid.push > 0);
+    assert.equal(hairContact(event, 4.96), null);
+    assert.deepEqual(mid, hairContact(event, 3.83));
+  }
+  assert.equal(positions.size, 5);
+  assert.equal(planHair({ start: 3, end: 3.4 }, "Hair set: brush"), undefined);
+  assert.deepEqual(
+    hairLag(0, false, 52, null, () => null),
+    { middle: 0, tip: 0 },
   );
 });

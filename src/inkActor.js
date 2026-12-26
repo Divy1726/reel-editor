@@ -1,3 +1,5 @@
+import {hairContact,hairLag} from "./rig/hairMotion.js";
+import {hairSocket,rachelHair} from "./rig/rachelHair.js";
 import { planDialogue, sampleDialogue } from "./performance/dialoguePose.js";
 import { gestureTarget, drawGesture } from "./rig/dialogueHands.js";
 import { limbSkin, fillStrip } from "./rig/m2d/limbSkin.js";
@@ -39,7 +41,7 @@ import { inkHand, handPlan, handFrame } from "./rig/hands.js";
 import { stageTwoFrame } from "./pure2d/stageTwoPerformance.js";
 import { actingGain } from "./performance/strength.js";
 import { signatureTrack } from "./stageTwoCast.js";
-import { rearDetails, signaturePlan, carryPose, hairTuck, accessory } from "./rig/sitcom.js";
+import { rearDetails, signaturePlan, carryPose, accessory } from "./rig/sitcom.js";
 import { stageProp } from "./rig/stageArt.js";
 import { paintArm } from "./rig/inkArm.js";
 import { bodyFor, postureFor, applyPosture, projectedArm, traceTorso } from "./pure2d/body.js";
@@ -860,8 +862,15 @@ export async function inkActor(k, root, c, s, chairPose) {
       }) : null;
     const routine = !crossed && !handsUp && !foldPose && !call && !driving &&
       B?.m2d?.preset !== "facepalm" ? business : null;
-    const tuck = !hands[1].grip && hands[1].at == null && !s.gestureWindow && routine ? hairTuck(routine,s,t) : 0;
-    if (art?.sheet && frame.yaw<.55) rearDetails(ctx,c.id,h,beat,tuck,walk,m);
+    const locks = c.id==="rachel" && plate && art && frame.yaw<=.55 && !frame.sunglasses;
+    const touch = locks && !hands[1].grip && (routine?.hair?.explicit || hands[1].at == null) && !s.gestureWindow && routine?.hair ?
+      hairContact(routine.hair,(s.start||0)+t) : null;
+    const tuck=touch?.approach||0;
+    const lockMatrix=touch&&hairSocket(h,plate,plateOffset(plate,art),frame.yaw);
+    if(locks){
+      frame.hairContact=touch;
+      frame.hairLag=hairLag(h.rotation,walk,beat,intent,delay=>sampleDialogue(dialogue,(s.start||0)+t-delay,intensity));
+    }else if (art?.sheet && frame.yaw<.55) rearDetails(ctx,c.id,h,beat,0,walk,m);
     const arm = (q) => {
       const swing = g.foot(q).arm;
       let x = q * 0.422,
@@ -1163,18 +1172,20 @@ export async function inkActor(k, root, c, s, chairPose) {
         ex=sx-.17;ey=sy+bones.upperArm*.91;
       }
       const brushing = q>0 && tuck>0 && !goal;
-      if (brushing) {
-        x+=(h.x+h.scale.x*.54-x)*tuck+.095*Math.sin(PI*tuck);
-        y+=(h.y+.064+.06*Math.sin(beat*5)-y)*tuck;
-        ex+=(sx+.23-ex)*tuck;
-        ey+=(sy+.14-ey)*tuck;
-      }
-      const staged = !brushing && !held && !hands[q<0?0:1].grip && !goal &&
+      const staged = !held && !hands[q<0?0:1].grip && !goal &&
         !crossed && !foldPose && !handsUp && !driving && !hugLayers && !s.gestureWindow &&
         gestureTarget(intent,q,sx,sy,bones.reach,h);
       if(staged){
         sy+=intent.shoulder;
         ({x,y,ex,ey}=staged);
+      }
+      const wristAngle=brushing ? (staged?.angle??1.43)*(1-tuck)-2.15*tuck+.18*touch.sweep*tuck+h.rotation*tuck : 0;
+      if (brushing) {
+        const anchor=lockMatrix.transformPoint({x:Math.max(113,touch.x+4)+frame.hairLag.middle,y:touch.y});
+        x+=(anchor.x-.17*cos(wristAngle)-x)*tuck+.12*sin(PI*tuck);
+        y+=(anchor.y-.17*sin(wristAngle)-y)*tuck;
+        ex+=(sx+.26-ex)*tuck;
+        ey+=(sy+.095-ey)*tuck;
       }
       let depth = 0;
       if (!driving) {
@@ -1249,7 +1260,19 @@ export async function inkActor(k, root, c, s, chairPose) {
           }
         }
         if(held) return accessory(ctx,held,x,y,angle,skin,accent);
-        if(brushing && tuck>.36) return accessory(ctx,"Tuck",x,y,.12*tuck,skin,accent);
+        if(brushing){
+          const curl=touch.touch*(touch.type==="nervous"?.37:.18);
+          const curls=[curl,curl+.04,curl+.13,curl+.26].map((v,i)=>v*tuck+(staged?.curls[i]??.46)*(1-tuck));
+          drawGesture(ctx,{angle:wristAngle,phase:tuck,thumb:.27+.41*touch.touch,curls},q,x,y,skin,dark);
+          if(touch.touch && touch.type!=="sweep"){
+            ctx.save();
+            ctx.transform(lockMatrix.a,lockMatrix.b,lockMatrix.c,lockMatrix.d,lockMatrix.e,lockMatrix.f);
+            ctx.globalAlpha*=touch.touch;
+            rachelHair(ctx,frame,"strand");
+            ctx.restore();
+          }
+          return;
+        }
         if (!business && signature && (!art || !s.gesture || s.gesture === "Auto") && q < 0 && !hands[0].grip && !goal)
           { if(!live || s.signatureProp) stageProp(ctx, c.id, x, y, oval, rect, line); }
         if (toon && a === "Read" && q < 0) {
