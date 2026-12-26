@@ -1,7 +1,8 @@
 // Run against npm run dev with local Chrome. Uses a disposable browser profile.
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch({ channel: "chrome", headless: true,
+  args: process.env.RIG_GPU === "accelerated" ? ["--force-high-performance-gpu"] : [] });
 const page = await browser.newPage({ viewport: { width: 1366, height: 800 } });
 const errors = [];
 page.on("pageerror", (e) => {

@@ -595,3 +595,17 @@ I put it on the robot vacuum.
 - Brow accepts Auto, Raise left, Raise right or Furrow. Beat and Listener also accept Stunned hold, Side eye and Slow disbelief. Listener also accepts Auto, Hold, Double take, Recoil, Lean in or Off. A passive partner reacts after the accent with a silent mouth. Use a two-person performance shot for this control.
 - Peak accepts one spoken word or a percentage like 65%. The actor uses this before automatic stress selection. Reaction push uses the camera's scored stress or the middle of its own range and makes a short push with a small settle. Use Steady to lock the camera.
 - In Production, select a shot and time range, change the performance controls and apply the range. An explicit menu choice overrides the tagged value for that interval. Preview before accepting.
+
+
+### Additional 2D acting cues
+
+Use one named beat per role. Put the word marker on the line being spoken.
+Use `Listener: Swallow` for an anxious catch, `Listener: Quiet wince` for embarrassment or `Listener: Delayed laugh` for a short stare followed by a two-pulse laugh. These movement cues add no recorded sound. The same names work under `Beat` for the speaker. Explicit eye and finger cues override that channel only.
+
+```text
+[scene: Both | Cafe | Talk | Medium | Nervous | Peak: receipt | Listener: Quiet wince | Move: Reaction push]
+[girl, deadpan]
+You left the receipt on the table.
+```
+
+The camera approaches the marked stress. Listener motion follows it. Use a percentage such as `Peak: 55%` when word timing is unavailable.

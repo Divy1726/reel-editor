@@ -34,7 +34,7 @@ import * as T from "three";
 import { workshop } from "./workshop.js";
 import { puppet, doorAngle } from "./puppet.js";
 import { cameraCompensation, relight } from "./cinema.js";
-import { cameraPath } from "./direction.js";
+import { cameraPath, cameraAccent } from "./direction.js";
 import { dispose } from "./characters.js";
 const wood = "#8e472b",
   steel = "#243247",
@@ -681,7 +681,8 @@ export function stage(canvas, width, height, shadows = true, preserve = true, pr
     const k = workshop(s.look);
     // Keep close-ups and every export full resolution, including small call tiles.
     if(preview && width<=540 && ["Wide","Track","Medium"].includes(s.lens))
-      k.textureScale=s.lens==="Medium"?.875:.75
+      k.textureScale = s.lens === "Medium" ? .875 :
+        s.discussion?.length >= 3 ? .5 : s.actor === "Both" ? .625 : .75
     if (s.look === "M2D") k.motion = await import("./rig/m2d/performance.js");
     if (s.look === "Toon" || s.look === "M2D" || s.look === "Ink") k.makeCutout = (await import("./rig/cutout.js")).makeCutout;
     const room = await setDress(
@@ -1070,6 +1071,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true, pr
       !s.labBeat &&
       !s.cameraPath &&
       (close || (pair && s.action === "Hold hands" && lens === "Medium"));
+    const accentTime = cameraAccent(s);
     const draw = (sec, level = 0, orbit = 0) => {
       if (disposed) return;
       const t = Math.min(span, Math.max(0, sec + offset)),
@@ -1238,7 +1240,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true, pr
                                 Shoulder: 1.813,
                               }[lens] || 1.778;
       const path =
-        inspection || auto || cut ? null : cameraPath(s, (s.start || 0) + t);
+        inspection || auto || cut ? null : cameraPath(s, (s.start || 0) + t, accentTime);
       const shotWidth = path
         ? Math.max(1.26, baseWidth * path.scale)
         : move
@@ -1545,7 +1547,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true, pr
       // Universal camera language + color script + background life:
       // punch-in/whip/shake/OTS deltas over the existing solve, restored
       // after render so seeks stay deterministic. All styles identical.
-      const uniCam = !cut && !insert && !group && !s.family && s.cameraMove !== 'Steady' && cameraLanguage(s, t);
+      const uniCam = s.cameraMove !== 'Reaction push' && !cut && !insert && !group && !s.family && s.cameraMove !== 'Steady' && cameraLanguage(s, t);
       const uniBase = uniCam && { zoom: camera.zoom, pos: camera.position.clone(), rot: camera.rotation.z };
       if (uniCam) {
         camera.zoom *= Math.min(1.08, uniCam.zoom);

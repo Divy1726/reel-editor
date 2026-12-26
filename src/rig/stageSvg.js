@@ -1,3 +1,4 @@
+import { limbSkin, fillStrip } from "./m2d/limbSkin.js";
 import { renderPlate } from "./plate.js";
 import { fabricKey, fitCardOutfit } from "./stageClothes.js";
 import { printText } from "../shirtPrint.js";
@@ -712,6 +713,7 @@ function drawMouth(ctx, art, frame, [x, y, r], plate = false) {
   if (plate && !frame.speaking) {
     const curve =
       ({
+        Happy: 0.47, Laugh: 0.58, Calm: 0.08, Embarrassed: 0.16, Deadpan: 0,
         Sad: -0.42,
         Angry: -0.25,
         Shocked: 0.38,
@@ -720,8 +722,21 @@ function drawMouth(ctx, art, frame, [x, y, r], plate = false) {
         Worried: -0.33,
         Suspicious: 0.07,
       }[mood] ?? -0.03) * emotion;
+    // A held intake of breath has no speech envelope or syllable pulses.
+    if (/Shocked|Scared/.test(mood) && emotion>.1) {
+      ctx.ellipse(0,0,.72*emotion,.29*emotion,0,0,Math.PI*2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
     ctx.moveTo(-0.87, 0);
     ctx.quadraticCurveTo(-0.12, curve, 0.87, 0);
+    if (/Happy|Laugh/.test(mood) && emotion>.1) {
+      ctx.quadraticCurveTo(0,curve*1.72,-.87,0);
+      ctx.fillStyle="#fff7e4";
+      ctx.fill();
+    }
     ctx.stroke();
     ctx.restore();
     return;
@@ -866,21 +881,17 @@ export function drawStageLeg(
   const color = art.trouser || (art.legStyle ? c.skin : c.pants || c.bottoms);
   ctx.save();
   ctx.lineCap = ctx.lineJoin = "round";
+  const rings = limbSkin(sx,hip-(art.sheet?.049:.026),kx,ky,x,y+(art.sheet?.024:0),width*.5,width*.46,width*.05);
   const stroke = (ink, w, from = 0) => {
+    if (!from && w >= width) {
+      fillStrip(ctx,rings,ink,(w-width)*.5,0,!!art.sheet);
+      return;
+    }
     ctx.beginPath();
     if (from) ctx.moveTo(kx + (x - kx) * from, ky + (y - ky) * from);
     else {
-      ctx.moveTo(sx, hip - (art.sheet ? 0.049 : 0.026));
-      if (art.sheet) {
-        // Ease around the knee while preserving the ankle contact.
-        ctx.lineTo(kx + (sx - kx) * 0.19, ky + (hip - ky) * 0.19);
-        ctx.quadraticCurveTo(
-          kx,
-          ky,
-          kx + (x - kx) * 0.19,
-          ky + (y - ky) * 0.19,
-        );
-      } else ctx.lineTo(kx, ky);
+      ctx.moveTo(sx,hip);
+      for(const [px,py] of rings.slice(1,-1))ctx.lineTo(px,py);
     }
     // Keep the knee round, with a flat cuff tucked inside the upper shoe.
     ctx.lineCap = art.sheet ? "butt" : "round";

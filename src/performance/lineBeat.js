@@ -94,7 +94,7 @@ export function planBeat(s, c) {
   const anchor = cue.peak?.endsWith("%")
     ? start + parseInt(cue.peak, 10) * 0.01 * (end - start)
     : word?.at;
-  const measured = takePeak({ ...s, start, end });
+  const measured = anchor == null && s.directorBeat?.stress == null && s.score?.stress == null ? takePeak({ ...s, start, end }) : undefined;
   const stress =
     anchor ?? s.directorBeat?.stress ?? s.score?.stress ?? measured;
   const peak =
@@ -153,9 +153,8 @@ export function listenerPlan(s, index = 0) {
   )
     return null;
   const explicit = cue.listener && cue.listener !== "Auto";
-  const reveal = /Shocked|Scared|Confused|Suspicious|Smirk/.test(
-    s.expression || s.mood,
-  );
+  const mood = s.expression || s.mood;
+  const reveal = /Shocked|Scared|Confused|Suspicious|Smirk|Embarrassed|Nervous|Laugh/.test(mood);
   if (!explicit && !reveal && !s.take) return null;
   const plan = planBeat({ ...s, passive: false }, {});
   if (!plan) return null;
@@ -168,9 +167,12 @@ export function listenerPlan(s, index = 0) {
     peak,
     beat: explicit
       ? cue.listener
-      : s.mood === "Shocked"
+      : mood === "Embarrassed" ? "Quiet wince"
+      : mood === "Nervous" ? "Swallow"
+      : mood === "Laugh" ? "Delayed laugh"
+      : mood === "Shocked"
         ? "Stunned hold"
-        : s.mood === "Suspicious"
+        : mood === "Suspicious"
           ? "Side eye"
           : reveal
             ? "Double take"

@@ -30,7 +30,8 @@ try {
       };
     }
     const faults = [];
-    let checks = 0;
+    let checks = 0, maxReachPx = 0, contacts = 0;
+    const unreachable = new Set();
     for (const look of ["Ink", "Toon", "M2D"]) {
       const k = Object.assign(workshop(look), { motion, makeCutout });
       for (const c of [...stageTwoCast, ...portraits, ...core]) {
@@ -71,7 +72,13 @@ try {
             marks: false,
           };
           let pose;
-          shot.observeInk = ({ joints, angle, viseme, hand, gripErrorPx }) => {
+          shot.observeInk = ({ joints, angle, viseme, hand, gripErrorPx, reachErrorPx }) => {
+            if (reachErrorPx != null) {
+              contacts++;
+              if(!Number.isFinite(reachErrorPx)) faults.push({look,id:c.id,action,reachErrorPx});
+              maxReachPx = Math.max(maxReachPx,reachErrorPx);
+              if(reachErrorPx > 1) unreachable.add(c.id+"/"+action);
+            }
             pose = JSON.stringify([joints, angle, viseme, hand]);
             if (
               gripErrorPx != null &&
@@ -146,9 +153,11 @@ try {
         }
       }
     }
-    return { checks, faults };
+    return { checks, faults, contacts, maxReachPx, unreachable:[...unreachable] };
   });
   console.log(result.checks, result.faults.length, result.faults.slice(0, 3));
+  console.log(result.contacts, result.maxReachPx, result.unreachable);
+  assert.ok(result.contacts > 0);
   assert.equal(result.checks, 40 * 13 * 3);
   assert.equal(result.faults.length, 0);
   assert.deepEqual(errors, []);

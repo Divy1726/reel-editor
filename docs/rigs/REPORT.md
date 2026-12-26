@@ -1,3 +1,5 @@
+> Current delivery, remaining work and benchmark evidence are in [the follow-up report](FOLLOWUP.md). The figures below are the earlier baseline.
+
 # ReelForge 2D engineering and review report
 
 **PARTIALLY IMPLEMENTED** · starting point 3433a7c236712f0e5d717b879490c35809437e94 on script-to-reel, clean and matching origin at intake. main, ai-studio, m2d and m2d-body were ancestors at fetch. No merge, dependency installation, trained weights or new service. Run `git log -1 --format=%H -- docs/rigs/REPORT.md` for the delivery commit and `git diff --stat 3433a7c HEAD` for exact changes. This is a focused production update and evidence pack. Human bind, view and performance acceptance are open.

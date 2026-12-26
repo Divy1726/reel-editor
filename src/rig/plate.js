@@ -269,6 +269,7 @@ function moveBrows(ctx, p, f) {
     const manual = f.acting?.brows?.[side] || 0;
     const automatic =
       {
+        Happy: side ? .32 : .21, Laugh: .48,
         Angry: -0.37,
         Suspicious: side ? 0.36 : -0.36,
         Confused: side ? 0.8 : -0.22,
@@ -312,9 +313,10 @@ function eyes(ctx, p, f) {
   const box = windows[p.id];
   if (!box) return;
   const [left, right, rx, ry] = box;
+  const joy = /Happy|Laugh/.test(f.mood) ? Math.min(1, f.expression?.gain ?? 1) : 0;
   const blink = Math.min(
     1,
-    (f.blink || 0) + Math.max(0, f.acting?.squint || 0),
+    (f.blink || 0) + joy * .19 + Math.max(0, f.acting?.squint || 0),
   );
   const shift = Math.min(1, Math.max(-1, (f.gaze || 0) * 4)) * rx * 0.28;
   const strength = Math.min(1, Math.abs(f.expression?.gain ?? 1));
@@ -347,7 +349,8 @@ function eyes(ctx, p, f) {
       ctx.restore();
     }
   }
-  const widen = Math.max(0, Math.min(0.22, (f.acting?.eyeLift || 0) * 0.36));
+  const surprise = /Shocked|Scared/.test(f.mood) ? strength : 0;
+  const widen = Math.max(0, Math.min(0.22, (f.acting?.eyeLift || 0) * 0.36 + surprise*.19));
 
   const k = p.img.naturalHeight / p.h;
   for (const x of new Set([left, right])) {
@@ -361,7 +364,7 @@ function eyes(ctx, p, f) {
         side ? f.acting?.wink || 0 : 0,
       ),
     );
-    const down = (f.lookDown || 0) * ry * 0.24 * (1 - close);
+    const down = ((f.lookDown || 0)*.24 + (/Sad|Worried/.test(f.mood) ? .15*strength : 0))*ry*(1-close);
     if (close < 0.02 && Math.abs(shift) < 0.25 && !down && !widen) {
       ctx.restore();
       continue;
@@ -375,7 +378,7 @@ function eyes(ctx, p, f) {
     if (close < 0.86) {
       // Occlude the eye behind the lids instead of crushing the iris.
       ctx.beginPath();
-      ctx.ellipse(0, 0, rx, ry * (1 - close), 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -joy*ry*.15, rx, ry * (1 - close), 0, 0, Math.PI * 2);
       ctx.clip();
       ctx.fillStyle = "#fffaf2";
       ctx.fillRect(-rx, -ry, 2 * rx, 2 * ry);
@@ -385,9 +388,9 @@ function eyes(ctx, p, f) {
         (p.eye - ry) * k,
         2 * rx * k,
         2 * ry * k,
-        shift - rx,
+        shift - rx*(1-.14*surprise),
         down - ry * (1 + widen),
-        2 * rx,
+        2 * rx*(1-.14*surprise),
         2 * ry * (1 + widen),
       );
     } else {
@@ -488,7 +491,7 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
     eyes(ctx, p, frame);
     if (
       frame.speaking ||
-      /Sad|Angry|Shocked|Confused|Nervous|Worried|Smirk|Deadpan|Suspicious|Embarrassed|Frustrated|Scared|Listen/.test(
+      /Happy|Laugh|Calm|Sad|Angry|Shocked|Confused|Nervous|Worried|Smirk|Deadpan|Suspicious|Embarrassed|Frustrated|Scared|Listen/.test(
         frame.mood,
       )
     ) {

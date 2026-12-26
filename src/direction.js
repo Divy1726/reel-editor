@@ -1,3 +1,4 @@
+import { planBeat } from "./performance/lineBeat.js";
 // Direction is resolved once per shot, independent of playback order.
 import {cinemaMove} from "./cinema.js";
 export const directing = {
@@ -137,7 +138,10 @@ export function performanceDirection(s, pose, side) {
   }
   return pose;
 }
-export function cameraPath(s, clock) {
+export function cameraAccent(s) {
+  if (s.cameraMove === "Reaction push") return planBeat(s,{})?.peak ?? s.directorBeat?.stress ?? s.score?.stress ?? null;
+}
+export function cameraPath(s, clock, accent = cameraAccent(s)) {
   const mode = s.cameraMove;
   if (!mode || mode === "Auto") return;
   const { start, end } = s.cameraWindow || s;
@@ -148,7 +152,7 @@ export function cameraPath(s, clock) {
   const t = u * u * (3 - 2 * u);
   if(mode==="Reaction push"){
     const span=end-start
-    const stress=s.directorBeat?.stress??s.score?.stress
+    const stress=accent
     const peak=Number.isFinite(stress)?Math.max(start,Math.min(end,stress)):start+span*.54
     const ease=x=>{const v=Math.max(0,Math.min(1,x));return v*v*(3-2*v)}
     // Approach quickly, settle by two percent and hold through the reaction.

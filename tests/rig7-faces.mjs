@@ -95,7 +95,9 @@ try {
       const Y = 28 + 155 * i;
       for (const [j, shape] of cues.entries()) {
         const x = j * 145;
-        faces.add(draw(moods[j], { volume: 0 }, false));
+        const rendered = draw(moods[j], { volume: 0 }, false);
+        if (j === 1 && rendered === neutral) faults.push([c.id, "happy matches calm"]);
+        faces.add(rendered);
         g.drawImage(cv, x, Y, 143, 134);
         const speech = speechPose(
           { look: "M2D", mouthCues: [[0, 1, shape]], start: 0, end: 1 },

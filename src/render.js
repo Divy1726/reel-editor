@@ -1,4 +1,4 @@
-import { videoSource, styledProject, firstFrame } from "./patchFrames.js";
+import { videoSource, styledProject, exportFrameCount } from "./patchFrames.js";
 import { kinetic } from "./kinetic";
 import { masterMix } from "./audioTools";
 import { active, duration, dimensions, clamp } from "./model";
@@ -363,7 +363,7 @@ async function encodeMP4(
       throw videoError(e);
     }
     await document.fonts.ready;
-    const count = firstFrame(seconds, fps);
+    const count = exportFrameCount(seconds, fps);
     for (let i = 0; i < count; i++) {
       check();
       if (checkpoints && i % (4 * fps) === 0) {

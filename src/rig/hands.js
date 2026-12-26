@@ -359,14 +359,15 @@ export function inkHand(ctx, oval, line, skin, dark, plan, s, q, t, u, x, y, per
           ? 0.104
           : (0.184 - 0.097 * curl) * [1, 1.07, 0.96, 0.81][j];
       const h = j * 0.044 - 0.065;
-      line(
-        color,
-        outline ? 0.069 : 0.045,
-        -q * 0.028,
-        h,
-        -q * len,
-        h - len * (phone ? 0.035 : pose[15 + j]),
-      );
+      // Bend at both knuckles. Keep locked grips pinned, and lead the
+      // gesture with the index while the little finger trails.
+      const bend = phone || plan.grip ? 0 : curl * (.016 + j*.003);
+      const spread = len*(phone ? .035 : pose[15+j]);
+      const tip = h-spread;
+      line(color,outline?.069:.045,-q*.028,h,
+        -q*len*.62,h-spread*.43-bend,
+        -q*len*.88,tip-bend*.58,
+        -q*len,tip+bend*.32);
     }
     line(
       color,

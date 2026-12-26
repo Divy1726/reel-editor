@@ -106,7 +106,7 @@ try {
     return results;
   });
   writeFileSync(
-    ".local/audit/" + name + "-bench.json",
+    (process.env.PROOF_DIR || ".local/audit/") + name + "-bench.json",
     JSON.stringify(results, null, 2),
   );
   console.log(JSON.stringify(results));

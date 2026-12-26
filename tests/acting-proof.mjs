@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import os from "node:os";
 const root = ".local/audit/",
   name = process.env.BASE ? "before" : "after",
-  path = root + name;
+  path = (process.env.PROOF_DIR || root) + name;
 try {
   const lines = Array.from({ length: 6 }, (_, i) => {
     const get = (ext) => readFileSync(root + i + "." + ext);
@@ -29,12 +29,12 @@ try {
   );
   const free = os.freemem();
   const stats = await page.evaluate(
-    async ({ lines, name }) => {
+    async ({ lines, name, aligned, cinema }) => {
       const { stage } = await import("/src/clayStage.js"),
         { stageTwoCast } = await import("/src/stageTwoCast.js"),
         { movieWriter } = await import("/src/movieWriter.js");
       const analysis =
-        name === "after" ? await import("/src/performance/take.js") : null;
+        aligned ? await import("/src/performance/take.js") : null;
       const canvas = (width, height) =>
         Object.assign(document.createElement("canvas"), { width, height });
       const rate = 48000,
@@ -129,6 +129,12 @@ try {
           mouthCues: line.cues,
           take: analysis?.calibrate([analysis.analyzeTake(pad, rate)])[0],
         };
+        if(cinema) {
+          shot.lens = ["Wide","Medium","Close","Medium","Close","Medium"][i];
+          shot.cameraMove = ["Push in","Steady","Reaction push","Reaction push","Steady","Pull back"][i];
+          if(i === 0) shot.direction = "Listener: Quiet wince | Peak: 48%";
+          if(i === 2) shot.direction = "Beat: Swallow | Peak: 57%";
+        }
         let start = performance.now();
         const draw = await out.load(shot, cast, false);
         load.push(performance.now() - start);
@@ -221,7 +227,7 @@ try {
         ),
       };
     },
-    { lines, name },
+    { lines, name, aligned: !process.env.BASE || !!process.env.ALIGNED_BASE, cinema: !!process.env.CINEMA },
   );
   console.log(stats);
   writeFileSync(

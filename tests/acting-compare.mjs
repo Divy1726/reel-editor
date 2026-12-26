@@ -3,7 +3,7 @@ import { page, browser, errors } from "./browser.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { randomInt } from "node:crypto";
 import assert from "node:assert/strict";
-const root = ".local/audit/";
+const root = process.env.PROOF_DIR || ".local/audit/";
 try {
   await page.goto("http://127.0.0.1:5173/package.json");
   const films = randomInt(2) ? ["before", "after"] : ["after", "before"];
@@ -20,7 +20,7 @@ try {
       );
       v.src = URL.createObjectURL(blob);
       await new Promise((ok, fail) => {
-        v.onloadedmetadata = ok;
+        v.onloadeddata = ok;
         v.onerror = fail;
       });
       const cv = document.createElement("canvas");
@@ -30,22 +30,36 @@ try {
       let face, frame;
       for (const t of [1.2, 5, 9, 12, 14.8, 18.6, 20.5]) {
         // seeked may fire before the compositor has presented a decoder surface.
-        await new Promise((ok,fail)=>{
-          let token
-          const timeout=setTimeout(()=>{
-            v.cancelVideoFrameCallback(token)
-            fail(Error('No matching decoded frame at '+t))
-          },5000)
-          const present=(_,meta)=>{
-            if(Math.abs(meta.mediaTime-t)<.035){
-              clearTimeout(timeout)
-              ok()
-            }else token=v.requestVideoFrameCallback(present)
-          }
-          token=v.requestVideoFrameCallback(present)
-          v.onerror=fail
-          v.currentTime=t
-        })
+        await new Promise((ok, fail) => {
+          let token;
+          // A paused hardware decoder can present the first seek without a
+          // compositor callback. Accept only a decoded, timestamped surface.
+          const done = () => {
+            clearTimeout(timeout);
+            v.cancelVideoFrameCallback(token);
+            v.onseeked = null;
+            ok();
+          };
+          v.onseeked = () => {
+            if (v.readyState < 2) return;
+            const sample = new VideoFrame(v);
+            const match = Math.abs(sample.timestamp / 1e6 - t) < 0.035;
+            sample.close();
+            if (match) done();
+          };
+          const timeout = setTimeout(() => {
+            v.cancelVideoFrameCallback(token);
+            fail(Error("No matching decoded frame at " + t));
+          }, 12000);
+          const present = (_, meta) => {
+            if (Math.abs(meta.mediaTime - t) < 0.035) {
+              done();
+            } else token = v.requestVideoFrameCallback(present);
+          };
+          token = v.requestVideoFrameCallback(present);
+          v.onerror = fail;
+          v.currentTime = t;
+        });
         const frameAt = new VideoFrame(v);
         g.drawImage(frameAt, 0, 0);
         frameAt.close();

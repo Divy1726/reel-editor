@@ -3,6 +3,12 @@
 export const FPS = 30;
 export const firstFrame = (seconds, fps = FPS) =>
   Math.ceil(seconds * fps - 1e-7) + 0;
+// A browser reports MP4 duration rounded to microseconds. An exact
+// 647-frame movie can therefore read as 21.566667 s. Only remove that
+// half-microsecond uncertainty at the export boundary, never from edit ranges.
+export function exportFrameCount(seconds, fps) {
+  return Math.max(1, firstFrame(seconds - .5e-6, fps));
+}
 export const frameAt = (seconds) => Math.floor(seconds * FPS + 1e-7);
 // Review patches use timeline-local seconds. Render patches stay in asset frames.
 export function trimReview(c, start, end) {

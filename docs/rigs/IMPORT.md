@@ -1,6 +1,6 @@
 # Adding a weighted cutout
 
-This path is available to callers of createPixiCharacter with Pixi v8. The current film renderer still uses Canvas artwork on Three planes. Its flat cards do not acquire mesh capability by having a rig file.
+This path is available to callers of createPixiCharacter with Pixi v8. The current film renderer still uses Canvas artwork on Three planes. Its articulated vector limbs use the same bindSkin evaluator on two-bone strips, with fixed shoulder/wrist and hip/ankle endpoints. Supply the usual character proportions and IK anchors. Flat cards do not acquire mesh capability by having a rig file. Custom textured Pixi parts are separate from those vector strips.
 
 1. Prepare a transparent, separately drawn patch with restored underlap and approved back/side drawings. Check the shoulder and wrist at rest and at maximum travel. Never bind the audit masks as a finished puppet.
 2. Start from a character accepted by loadCharacter in src/rig/m2d/rig.js. Add a mesh to an existing part. Each part needs an unambiguous id, parent chain and a finite local transform. XY values below are in the same world pixels as computeWorldTransforms at bind. UV is normalized to the supplied texture. Each vertex has one to four positive weights summing to one. Supply explicit triangles. Corrective shape deltas are applied in bind space before skinning.

@@ -189,7 +189,8 @@ test("responses have distinct apices, return to rest and honor eye overrides", (
     assert.deepEqual(lineBeat(p, p.peak), at);
     return at.tilt;
   });
-  assert.equal(new Set(states).size, 3);
+  assert.ok(responses.length >= 6);
+  assert.equal(new Set(states).size, responses.length);
 });
 test("retake alignment cannot leave an old accent under the new words", () => {
   const cut = {

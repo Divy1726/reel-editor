@@ -1,3 +1,4 @@
+import { limbSkin, fillStrip } from "./rig/m2d/limbSkin.js";
 import {planBeat,lineBeat,shapeDiction} from "./performance/lineBeat.js";
 import {cardStep,cardSwing} from "./rig/cardStride.js";
 import { fitCard, fittedTorso, boot, phoneFingers } from "./rig/cardFit.js";
@@ -179,14 +180,10 @@ export async function inkActor(k, root, c, s, chairPose) {
     ctx.stroke();
   }
   const limb = (color, size, ...ps) => {
-    line(dark, size + 0.037, ...ps);
-    line(color, size, ...ps);
-    if (toon)
-      line(
-        "#3a19312d",
-        size * 0.31,
-        ...ps.map((v, i) => v + (i ? (i % 2 ? 0.032 : -0.021) : 0)),
-      );
+    const rings = limbSkin(...ps, size*.5, size*.465, size*.036);
+    fillStrip(ctx,rings,dark,.0185);
+    fillStrip(ctx,rings,color);
+    if (toon) fillStrip(ctx,rings,"#3a19312d",-size*.345,.032);
   };
   const parts = toon ? toonParts(c, ctx, oval, rect, line, stroke) : null;
   const design = designFor(c),
@@ -691,7 +688,7 @@ export async function inkActor(k, root, c, s, chairPose) {
     // For articulated actions the same separated head follows the IK skeleton below.
     const foldPose = B?.m2d?.preset === "unimpressed-hold" && !s.drink && ["Talk","Stand","Listen","React"].includes(a);
     const live=limbRig && !previewCard && motionAt(c.id,a,pose,frame,beat,performance?intensity:0);
-    let gripErrorPx=null
+    let gripErrorPx=null, reachErrorPx=null
     const joints=s.observeInk && live ? [] : null;
     const cardPose = previewCard || (!live &&
       !foldPose && B?.m2d?.preset !== "facepalm" && !seat && !walk && !driving && !call && !s.drink && !crossed && !handsUp &&
@@ -1162,6 +1159,16 @@ export async function inkActor(k, root, c, s, chairPose) {
       if (!driving) {
         if(pose && ((q<0 && propSol) || (a==="Hug" && goal)))
           [ex,ey]=contactPole(pose,sx,sy,x,y,ex,ey,limbRig||body);
+        // A prop may be locked to the head beyond the wrist reach. Let
+        // the clavicle travel inside the sleeve cap before extending the arm.
+        if (q < 0 && propSol) {
+          const distance = Math.hypot(x-sx,y-sy);
+          const travel = Math.min(.043,Math.max(0,distance-bones.reach*1.18));
+          if (travel > 0) {
+            sx += (x-sx)*travel/distance;
+            sy += (y-sy)*travel/distance;
+          }
+        }
         const solved = projectedArm(limbRig||body,[sx,sy],[x,y],[ex,ey]);
         if(fitted && q<0 && propSol){
           // A tucked wrist projects towards the viewer. Stay on the same
@@ -1169,6 +1176,11 @@ export async function inkActor(k, root, c, s, chairPose) {
           const tuck=Math.max(0,1-Math.hypot(x-sx,y-sy)/bones.reach);
           solved.elbow[0]+=(sx-.18-solved.elbow[0])*tuck;
           solved.elbow[1]+=(sy+bones.upperArm*.8-solved.elbow[1])*tuck;
+        }
+        if (s.observeInk && q<0 && propSol) {
+          const m=ctx.getTransform();
+          const dx=solved.hand[0]-x,dy=solved.hand[1]-y;
+          reachErrorPx=Math.hypot(m.a*dx+m.c*dy,m.b*dx+m.d*dy);
         }
         [ex, ey] = solved.elbow;
         if (!(q < 0 && propSol)) [x, y] = solved.hand;
@@ -1482,7 +1494,7 @@ export async function inkActor(k, root, c, s, chairPose) {
         mood: m,
         angle: rig.nodes.head.rotation,
         ...(business ? { hairTuck:tuck,signatureItem:routine?.item } : {}),stagePose:pose,joints,clip:live?.name,stageTwo:performance,viseme:speech.shape,
-        gripErrorPx, lids:acting.lids, brows:acting.brows, peak:cue?.peak,
+        gripErrorPx, reachErrorPx, lids:acting.lids, brows:acting.brows, peak:cue?.peak,
         propContact: propSol ? qaPropContact(propSol, anchors) : null,
         hand: B.lift,
         delta: B.delta,
