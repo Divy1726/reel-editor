@@ -1,3 +1,4 @@
+import { portraitEyes, silence } from "./dialogueFace.js";
 import { stageTwoPlates } from "../pure2d/stageTwoPlates.js";
 
 // Plate coordinates use a 200 x 300 contain box, aligned at top center.
@@ -266,7 +267,7 @@ function moveBrows(ctx, p, f) {
   for (const [side, [x, y, right, bottom]] of facialRegions[
     p.id
   ].brows.entries()) {
-    const manual = f.acting?.brows?.[side] || 0;
+    const manual = f.acting?.brows?.[side] || f.intent?.brows[side] || 0;
     const automatic =
       {
         Happy: side ? .32 : .21, Laugh: .48,
@@ -321,10 +322,11 @@ function eyes(ctx, p, f) {
   const shift = Math.min(1, Math.max(-1, (f.gaze || 0) * 4)) * rx * 0.28;
   const strength = Math.min(1, Math.abs(f.expression?.gain ?? 1));
   if (facialRegions[p.id]) moveBrows(ctx, p, f);
-  else if (
+  if (portraitEyes(ctx,p,f)) return;
+  if (!facialRegions[p.id] && (
     f.acting?.brows?.some(Boolean) ||
     /Angry|Suspicious|Confused|Shocked|Sad|Worried|Smirk/.test(f.mood)
-  ) {
+  )) {
     for (const x of new Set([left, right])) {
       const side = x === left ? -1 : 1;
       const raised = /Confused|Smirk/.test(f.mood) && side > 0;
@@ -490,7 +492,7 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
   if (!frame.preview) {
     eyes(ctx, p, frame);
     if (
-      frame.speaking ||
+      frame.speaking || frame.intent ||
       /Happy|Laugh|Calm|Sad|Angry|Shocked|Confused|Nervous|Worried|Smirk|Deadpan|Suspicious|Embarrassed|Frustrated|Scared|Listen/.test(
         frame.mood,
       )
@@ -503,7 +505,7 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
       const radius =
         p.r * (p.id === "shinchan" ? 1.24 : p.id === "rachel" ? 1.26 : 1.09);
       const height =
-        p.ry + (p.id === "johnny-bravo" ? 0 : p.id === "lois" ? 2.15 : 1.2);
+        (frame.intent && p.id==="peter" ? 11 : p.ry) + (p.id === "johnny-bravo" ? 0 : p.id === "lois" ? 2.15 : 1.2);
       ctx.translate(p.x, p.y);
       ctx.rotate(p.id === "shinchan" ? -0.13 : 0);
       ctx.roundRect(
@@ -557,7 +559,7 @@ export function renderPlate(ctx, art, frame, paintMouth, headOnly = false) {
           ctx.restore();
         }
       }
-      paintMouth(
+      if(!silence(ctx,p,frame)) paintMouth(
         ctx,
         art,
         frame,

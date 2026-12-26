@@ -1,5 +1,7 @@
 # Master checklist through the fa0d478 follow-up
 
+See the [acting upgrade](ACTING.md) and [additional checklist](ACTING-TRACE.md) for subsequent changes.
+
 Master document lines are the stable requirement IDs. The intake columns preserve the original scope. Delivery is historical through fa0d478. The last column maps every line to the latest implementation, evidence and unresolved gates in [the current report](FOLLOWUP.md). A group link is not an acceptance mark. Delivery columns record the outcome of this change. Partial means verification or coverage remains open. See the matching workstream in REPORT.md for changes, results, measurements and exceptions. Resource rows cross-reference SOURCES.md by line.
 
 |ID|Area|Requirement or observed gap|Existing source|Disposition at intake|Plan|Delivery|Evidence and limitation reference|Follow-up review|

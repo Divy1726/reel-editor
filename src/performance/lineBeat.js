@@ -1,3 +1,5 @@
+import { emotionName, emotions } from "./dialoguePose.js";
+import { handNames } from "../rig/dialogueHands.js";
 import { responses, responseAt } from "./response.js";
 import { takePeak } from "./take.js";
 // Silent scene controls. Keep timed brief notes lower priority than a
@@ -298,12 +300,16 @@ export function beatWarnings(script, brief = "") {
       const seen = new Set();
       for (const field of fields) {
         const m =
-          /^\s*(beat|eyes|listener|brow|head|fingers|peak|diction)\s*:/i.exec(
+          /^\s*(beat|eyes|listener|brow|head|fingers|peak|diction|emotion|reaction face|hands|listener hands)\s*:/i.exec(
             field,
           );
         if (!m) continue;
         const key = m[1].toLowerCase();
-        const value = readBeat({ direction: field })[key];
+        const choices = key.endsWith("hands") ? handNames :
+          ["emotion","reaction face"].includes(key) ? Object.keys(emotions) : null;
+        const input = field.slice(m[0].length).trim().toLowerCase();
+        const value = !choices ? readBeat({ direction: field })[key] :
+          choices === handNames ? handNames.includes(input) : emotionName(input);
         const warn = (reason) =>
           warnings.push(
             source + " line " + (i + 1) + " · " + m[1] + " — " + reason,
@@ -311,7 +317,7 @@ export function beatWarnings(script, brief = "") {
         if (!value)
           warn(
             "Use " +
-              (beatChoices[key]?.join(", ") || "one word or 0% to 100%") +
+              ((choices || beatChoices[key])?.join(", ") || "one word or 0% to 100%") +
               ".",
           );
         else if (seen.has(key)) warn("Keep one value per scene.");

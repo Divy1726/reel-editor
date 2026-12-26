@@ -638,7 +638,16 @@ export async function storyboard(d, result, settings, signal, stage, onShots) {
   async function direction() {
     for (let i = 0; i < shots.length;) {
       if (matches[i]) {
-        shots[i] = { ...matches[i], ...shots[i], metrics: undefined };
+        // Older locked drafts can predate the direction pass. Fill absent
+        // fields locally so an undefined actor cannot mute the visible lead.
+        const shot = { ...matches[i], ...shots[i], metrics: undefined };
+        if (!shot.actor || !shot.action) {
+          const fallback = directBeat(shot, {}, shots[i - 1], plan);
+          shot.actor ||= fallback.actor;
+          shot.action ||= fallback.action;
+          shot.offscreen = shot.who !== "Narrator" && shot.actor !== "Both" && shot.actor !== shot.who;
+        }
+        shots[i] = shot;
         i++;
         if (!matches[i]) publish(i);
         continue;

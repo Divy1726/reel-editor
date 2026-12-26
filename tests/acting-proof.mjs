@@ -2,11 +2,12 @@ import { browser, page, errors } from "./browser.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import os from "node:os";
-const root = ".local/audit/",
+const actingDemo=!!process.env.ACTING_DEMO;
+const root = actingDemo ? ".local/acting/" : ".local/audit/",
   name = process.env.BASE ? "before" : "after",
   path = (process.env.PROOF_DIR || root) + name;
 try {
-  const lines = Array.from({ length: 6 }, (_, i) => {
+  const lines = Array.from({ length: actingDemo ? 12 : 6 }, (_, i) => {
     const get = (ext) => readFileSync(root + i + "." + ext);
     return {
       text: get("txt").toString().trim(),
@@ -29,7 +30,7 @@ try {
   );
   const free = os.freemem();
   const stats = await page.evaluate(
-    async ({ lines, name, aligned, cinema }) => {
+    async ({ lines, name, aligned, cinema, actingDemo }) => {
       const { stage } = await import("/src/clayStage.js"),
         { stageTwoCast } = await import("/src/stageTwoCast.js"),
         { movieWriter } = await import("/src/movieWriter.js");
@@ -42,7 +43,7 @@ try {
         w = 1080,
         h = 1920,
         cv = canvas(w, h),
-        sheet = canvas(810, 960),
+        sheet = canvas(810, actingDemo?1920:960),
         out = stage(cv, w, h, false, true);
       const muxer = movieWriter({
         video: { codec: "avc", width: w, height: h, frameRate: fps },
@@ -92,7 +93,7 @@ try {
           )
         ).getChannelData(0);
         const n = Math.ceil(pcm.length / 1600) + 6,
-          who = i % 2 ? "Girl" : "Boy";
+          who = (actingDemo ? [1,3,4,6,8,10].includes(i) : i % 2) ? "Girl" : "Boy";
         const pad = new Float32Array(n * 1600);
         pad.set(pcm);
         sound.push(pad);
@@ -135,6 +136,18 @@ try {
           if(i === 0) shot.direction = "Listener: Quiet wince | Peak: 48%";
           if(i === 2) shot.direction = "Beat: Swallow | Peak: 57%";
         }
+        if (actingDemo) {
+          const pair = [["joey","rachel"],["peter","monica"],["brian","lois"]][Math.floor(i/4)];
+          for (const [j,role] of ["Boy","Girl"].entries()) cast[role]=stageTwoCast.find(c=>c.id===pair[j]);
+          shot.mood=["Happy","Confused","Nervous","Smirk","Angry","Confused","Angry","Embarrassed","Sad","Confused","Sad","Happy"][i];
+          shot.actor=cinema && i%4!==0 ? who : "Both";
+          shot.place=i<4?"Cafe":"Home";
+          shot.lens=shot.actor==="Both"?"Medium":"Close";
+          shot.cameraMove=cinema && i%4===2?"Reaction push":"Steady";
+          shot.direction="Signature prop: Off";
+          shot.performanceLayer=true;
+          shot.previousText=i%4 ? lines[i-1].text : "";
+        }
         let start = performance.now();
         const draw = await out.load(shot, cast, false);
         load.push(performance.now() - start);
@@ -145,7 +158,7 @@ try {
             power += v * v;
           start = performance.now();
           draw(j / fps, Math.min(1, Math.sqrt(power / 1600) * 6));
-          if (j === 18)
+          if (j === (actingDemo ? Math.floor(n*.46) : 18))
             sheet
               .getContext("2d")
               .drawImage(cv, (i % 3) * 270, Math.floor(i / 3) * 480, 270, 480);
@@ -227,7 +240,7 @@ try {
         ),
       };
     },
-    { lines, name, aligned: !process.env.BASE || !!process.env.ALIGNED_BASE, cinema: !!process.env.CINEMA },
+    { lines, name, actingDemo, aligned: !process.env.BASE || !!process.env.ALIGNED_BASE, cinema: !!process.env.CINEMA },
   );
   console.log(stats);
   writeFileSync(

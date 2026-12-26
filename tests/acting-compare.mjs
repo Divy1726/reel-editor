@@ -28,7 +28,7 @@ try {
       cv.height = v.videoHeight;
       const g = cv.getContext("2d", { willReadFrequently: true });
       let face, frame;
-      for (const t of [1.2, 5, 9, 12, 14.8, 18.6, 20.5]) {
+      for (const t of [1.2, 5, 9, 12, 14.8, 18.6, 20.5, ... (v.duration>34 ? [24,28,31,34]:[])]) {
         // seeked may fire before the compositor has presented a decoder surface.
         await new Promise((ok, fail) => {
           let token;
@@ -113,7 +113,7 @@ try {
 <details><summary>Reveal order</summary>A · ${films[0]} &nbsp; B · ${films[1]}</details>
 <script>const files=${JSON.stringify(films)};function switchTo(i){const t=v.currentTime;v.pause();v.src=files[i]+'.mp4';v.currentTime=t}</script>`,
   );
-  console.log("Matched decoded PCM and checked 14 full-size MP4 frames");
+  console.log("Matched decoded PCM and checked paired full-size MP4 frames");
 } finally {
   await browser.close();
 }

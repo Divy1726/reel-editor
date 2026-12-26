@@ -9,7 +9,7 @@ try {
     const { expandShots, addRange } = await import("/src/productionPlan.js");
     const { readBeat } = await import("/src/performance/lineBeat.js");
     const script =
-      "[hook]\n[scene: Both | Cafe | Talk | Medium | Smirk | Eyes: Wink left | Listener: Stunned hold]\n[boy]\nWhere did you go?\n[scene: Girl | Cafe | Talk | Medium | Move: Reaction push]\n[girl]\nAbsolutely nowhere.\n[/hook]\n[narrator]\nThe end.";
+      "[hook]\n[scene: Both | Cafe | Talk | Medium | Smirk | Eyes: Wink left | Listener: Stunned hold | Emotion: Disbelief | Reaction face: Judgment | Hands: count 3 | Listener hands: guard]\n[boy]\nWhere did you go?\n[scene: Girl | Cafe | Talk | Medium | Move: Reaction push]\n[girl]\nAbsolutely nowhere.\n[/hook]\n[narrator]\nThe end.";
     const story = parseStory(script);
     const plan = makePlan(story);
     const recording = {
@@ -41,6 +41,30 @@ try {
       () => {},
     );
     const first = JSON.parse(JSON.stringify(result.shots[0]));
+    const { planDialogue } = await import("/src/performance/dialoguePose.js");
+    const lead = planDialogue({ ...first, side: "Boy" }, { id: "joey" });
+    const reply = planDialogue(
+      { ...first, passive: true, side: "Girl" },
+      { id: "rachel" },
+    );
+    if (
+      !lead?.arms ||
+      lead?.mood !== "Disbelief" ||
+      lead.gesture !== "count 3" ||
+      reply?.mood !== "Judgment" ||
+      reply.gesture !== "guard"
+    )
+      throw Error(
+        JSON.stringify([
+          first.action,
+          first.actor,
+          first.who,
+          first.gesture,
+          first.offscreen,
+          first.passive,
+          first.gestureCue,
+        ]),
+      );
     first.locked = false;
     const regions = expandShots([
       addRange(first, 0.4, 0.9, { beatOverrides: { eyes: "Blink" } }),

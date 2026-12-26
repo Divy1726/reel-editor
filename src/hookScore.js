@@ -149,6 +149,8 @@ export function scoreShots(list, ir, recording) {
     const stress = accent(s, recording?.pcm);
     const previous = list[i - 1];
     const fragment = previous?.line === s.line;
+    if(!fragment && previous?.place===s.place && previous?.text && s.start-previous.end<1.2)
+      s.previousText=previous.text;
     const proof =
       fragment || (b.evidence === "simulation" && s.place !== "Lab")
         ? null

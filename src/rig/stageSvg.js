@@ -658,6 +658,14 @@ function drawMouth(ctx, art, frame, [x, y, r], plate = false) {
   ctx.save();
   ctx.translate(x, y);
   if (shape === "A") ctx.scale(0.84, 1);
+  const intent = frame.intent;
+  if (intent && open > 0) {
+    const emphasis = Math.min(1, open * intent.face);
+    const snout = art.id === "brian";
+    const slant = /Smirk|Sarcastic|Disgust/.test(intent.mood) ? -0.14 * emphasis : 0;
+    ctx.transform(1 + (snout ? .28 : .13 * intent.arc) * emphasis, slant, 0,
+      1 + (snout ? .32 : /Furious|Shocked|Laugh/.test(intent.mood) ? .21 : .06) * emphasis, 0, 0);
+  }
   const emotion = Math.min(1.3, Math.max(0, expression?.gain ?? 1));
   // Keep reactions readable behind dark glasses. Silent reactions never
   // consume the other speaker's vowel envelope.

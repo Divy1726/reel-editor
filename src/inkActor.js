@@ -1,3 +1,5 @@
+import { planDialogue, sampleDialogue } from "./performance/dialoguePose.js";
+import { gestureTarget, drawGesture } from "./rig/dialogueHands.js";
 import { limbSkin, fillStrip } from "./rig/m2d/limbSkin.js";
 import {planBeat,lineBeat,shapeDiction} from "./performance/lineBeat.js";
 import {cardStep,cardSwing} from "./rig/cardStride.js";
@@ -58,6 +60,7 @@ export async function inkActor(k, root, c, s, chairPose) {
   const adult = toon && !!c.portrait;
   const cue = !previewCard && (toon || s.look==="Ink") ?
     (s.passive ? s.reaction && {...s.reaction,strength:s.reaction.strength*(adult?.56:1)} : planBeat(s,c)) : null;
+  const dialogue = !previewCard && toon ? planDialogue(s,c,cue) : null;
   if (cue?.explicit) {
     const listener = s.offscreen || s.who === "Narrator" || (s.who && s.side !== s.who);
     s = { ...s, directorBeat: { listener, ...s.directorBeat, stress: cue.peak, linePeak: cue.peak } };
@@ -257,11 +260,13 @@ export async function inkActor(k, root, c, s, chairPose) {
     oval(0, 0.148, 0.013, 0.013, paper, 0);
     ctx.restore();
   };
+  // Offset involuntary blinks by identity. Keep the script clock for intentional cues.
+  const blinkPhase = dialogue ? Array.from(String(c.id)).reduce((n,ch)=>(n*31+ch.charCodeAt(0))%101,0)*.061 : 0;
   function eyePose(u,beat,acting,B) {
     const blink = Math.max(
       acting.blink,
       Math.pow(
-        Math.max(0, cos(beat * 2.23 + 2.7 + 0.54 * sin(beat * 1.17))),
+        Math.max(0, cos(beat * 2.23 + blinkPhase + 2.7 + 0.54 * sin(beat * 1.17))),
         62,
       ),
     );
@@ -655,6 +660,10 @@ export async function inkActor(k, root, c, s, chairPose) {
     }
     const eyes = art && eyePose(u,beat,acting,B);
     const intensity=actingGain(s)*(s.intensity ?? 1)*(s.subtle ? .42:1)*(s.passive ? .6:1);
+    const intent = sampleDialogue(dialogue,(s.start||0)+t,intensity);
+    if(intent && (checking || call || s.gazeTarget && s.gazeTarget!=="Auto")){
+      intent.gaze=0;intent.down=0;
+    }
     const naturalHip=art ? (art.floor-art.hip)*art.scale : .941;
     const seatedHeight=Math.min(.81,Math.max(.55,naturalHip*.72));
     const legHeight=art ? naturalHip*(g.height/.941)+seat*(seatedHeight-naturalHip*.641/.941) : g.height;
@@ -674,19 +683,19 @@ export async function inkActor(k, root, c, s, chairPose) {
       performance.sheet.translateY = 0;
       performance.face.brow += (pose.clip==="angry" ? -.5 : .25)*pose.envelope;
     }
-    const frame = art && { plate, originalArt, performance, speech, lookDown: checking ? ease((t+.07)/.32) : 0, preview:!!previewCard, yaw:pose?.yaw||0, hair, skin,
+    const frame = art && { intent, plate, originalArt, performance, speech, lookDown: checking ? ease((t+.07)/.32) : 0, preview:!!previewCard, yaw:pose?.yaw||0, hair, skin,
       acting:previewCard ? null : eyes.acting,
       expression:previewCard ? null : expressionAt(s,t,u,eyes.acting,design),
       gaze:previewCard ? 0 : eyes.gaze,
       overlay:m2d && s.marks!==false && !s.subtle && !previewCard
         ? ()=>k.motion.drawM2DOverlays(ctx,s,B.build*B.energy,adult) : null,
-      print:c.print, side, sunglasses:s.sunglasses, blink: Math.max(eyes.blink || 0, B?.m2d?.frame.blink || 0),
+      print:c.print, side, sunglasses:s.sunglasses, blink: dialogue ? eyes.blink : Math.max(eyes.blink || 0, B?.m2d?.frame.blink || 0),
       speaking: a !== "Listen" && !previewCard && !s.offscreen && !s.passive && (s.who === s.side || s.presenter) &&
         !!(s.words?.length || s.text?.trim() || s.mouthCues?.length || volume > 0),
-      tilt: previewCard ? .012*sin(beat*2) : headTilt, beat:previewCard ? {...B,m2d:null,energy:0,hand:0}:B, t, signature, mood:m };
+      tilt: previewCard ? .012*sin(beat*2) : headTilt, beat:previewCard ? {...B,m2d:null,energy:0,hand:0}:B, t, signature, mood:intent?.mood||m };
     // Keep the complete illustrated silhouette when the script permits the authored pose.
     // For articulated actions the same separated head follows the IK skeleton below.
-    const foldPose = B?.m2d?.preset === "unimpressed-hold" && !s.drink && ["Talk","Stand","Listen","React"].includes(a);
+    const foldPose = !intent?.requested && B?.m2d?.preset === "unimpressed-hold" && !s.drink && ["Talk","Stand","Listen","React"].includes(a);
     const live=limbRig && !previewCard && motionAt(c.id,a,pose,frame,beat,performance?intensity:0);
     let gripErrorPx=null, reachErrorPx=null
     const joints=s.observeInk && live ? [] : null;
@@ -759,7 +768,12 @@ export async function inkActor(k, root, c, s, chairPose) {
     }
     ctx.save();
     ctx.translate(0, hip);
-    if(detail && !walk && !driving) ctx.rotate(detail.lean);
+    if(detail && !walk && !driving) ctx.rotate(detail.lean*(intent?.45:1));
+    if(intent && !walk && !driving && intent.arms && !hugLayers){
+      const stretch=Math.max(.87,Math.min(1.13,intent.stretch));
+      ctx.translate(intent.shift,0);
+      ctx.transform(1/Math.sqrt(stretch),intent.lean*.26,-intent.lean*.74,stretch,0,0);
+    }
     if(fitted && walk) ctx.translate(g.shift*.65,0);
     if(live){
       if(art.sheet && (a==="Stand" || a==="Listen") && !seat){
@@ -806,7 +820,7 @@ export async function inkActor(k, root, c, s, chairPose) {
     }
     const h = rig?.nodes.head;
     if (art) {
-      h.rotation=Math.max(-.28,Math.min(.28,h.rotation*.7+(live?.head||0) - (live && art.sheet && (a==="Stand" || a==="Listen") ? .018*sin(beat*1.51-.26)*Math.min(1,intensity) : 0)));
+      h.rotation=Math.max(-.28,Math.min(.28,h.rotation*(intent?.42:.7)+(intent?.tilt||0)+(live?.head||0) - (live && art.sheet && (a==="Stand" || a==="Listen") ? .018*sin(beat*1.51-.26)*Math.min(1,intensity) : 0)));
       if(checking) h.rotation-=.073*frame.lookDown;
       const size = tailored ? art.scale : Math.min(.88/art.width, .85/(art.neck-art.eye));
       const neck = tailored ? (art.neck-art.hip)*size : -.69;
@@ -1155,6 +1169,13 @@ export async function inkActor(k, root, c, s, chairPose) {
         ex+=(sx+.23-ex)*tuck;
         ey+=(sy+.14-ey)*tuck;
       }
+      const staged = !brushing && !held && !hands[q<0?0:1].grip && !goal &&
+        !crossed && !foldPose && !handsUp && !driving && !hugLayers && !s.gestureWindow &&
+        gestureTarget(intent,q,sx,sy,bones.reach,h);
+      if(staged){
+        sy+=intent.shoulder;
+        ({x,y,ex,ey}=staged);
+      }
       let depth = 0;
       if (!driving) {
         if(pose && ((q<0 && propSol) || (a==="Hug" && goal)))
@@ -1303,7 +1324,8 @@ export async function inkActor(k, root, c, s, chairPose) {
           ctx.scale(art ? handSize : body.handScale, art ? handSize : .66);
           ctx.translate(-x, -y);
         }
-        inkHand(
+        if (staged) drawGesture(ctx,staged,q,x,y,skin,dark);
+        else inkHand(
           ctx,
           oval,
           line,
@@ -1494,7 +1516,7 @@ export async function inkActor(k, root, c, s, chairPose) {
         mood: m,
         angle: rig.nodes.head.rotation,
         ...(business ? { hairTuck:tuck,signatureItem:routine?.item } : {}),stagePose:pose,joints,clip:live?.name,stageTwo:performance,viseme:speech.shape,
-        gripErrorPx, reachErrorPx, lids:acting.lids, brows:acting.brows, peak:cue?.peak,
+        intent, gripErrorPx, reachErrorPx, lids:acting.lids, brows:acting.brows, peak:cue?.peak,
         propContact: propSol ? qaPropContact(propSol, anchors) : null,
         hand: B.lift,
         delta: B.delta,

@@ -767,6 +767,7 @@ export function stage(canvas, width, height, shadows = true, preserve = true, pr
           ...(hug && {hugInset}),
           adult: !!person?.portrait,
           passive: !active,
+          dialogueText:s.text, dialogueMood:s.expression||s.mood,
           reaction: active ? null : listenerPlan(s,index),
           actingCue: active ? s.actingCue : "Off",
           gesture: active ? s.gesture : "Auto",

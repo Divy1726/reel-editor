@@ -609,3 +609,21 @@ You left the receipt on the table.
 ```
 
 The camera approaches the marked stress. Listener motion follows it. Use a percentage such as `Peak: 55%` when word timing is unavailable.
+
+## 2D dialogue performance
+
+Put optional controls in the scene tag. Keep the spoken line clean.
+
+```text
+[scene: Both | Cafe | Talk | Medium | Emotion: Disbelief | Hands: count 3 | Reaction face: Judgment | Listener hands: hip | Peak: three]
+[boy, confused]
+You ate all three?
+[scene: Both | Cafe | Talk | Medium | Emotion: Deadpan | Hands: rest | Reaction face: Shocked | Listener hands: guard | Peak: 60%]
+[girl, deadpan]
+I was protecting you from the fourth.
+```
+
+- Use `Emotion` for the speaker and `Reaction face` for the silent partner. Choose Happy, Laugh, Angry, Furious, Confused, Disbelief, Shocked, Suspicious, Sarcastic, Embarrassed, Frustrated, Scared, Sad, Cry, Disgust, Nervous, Awkward, Smirk, Deadpan, Judgment or Calm.
+- `Hands` and `Listener hands` accept offer, question, present, guard, stop, celebrate, point, count 1 through count 5, chop, fist, hip, rest, heart, fidget, scratch, facepalm, think, shrug, clap or wave. Pick one per person. Omit for automatic choice. The hand controls apply to free arms. Call, prop, driving, hugging and explicit pose controls retain priority.
+- Use `Peak` with an exact spoken word or a percentage. For offscreen voice, stage a listener and use reaction controls. Avoid assigning a speaker pose to someone listening.
+- The six detailed faces use individual landmarks. Other rigs use their existing face controls. These directions apply to 2D performance and do not switch voices, change dialogue timing or add casts.
